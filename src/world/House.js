@@ -5,20 +5,20 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const mat = {
-    plaster: new THREE.MeshStandardMaterial({ color: 0x77766e, roughness: 0.96 }),
-    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x4e5551, roughness: 1 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x3b3028, roughness: 1 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x171d1d, roughness: 1 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0x292d2a, roughness: 0.95 }),
+    plaster: new THREE.MeshStandardMaterial({ color: 0x89877e, roughness: 0.96 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x626963, roughness: 1 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, roughness: 1 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
     glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),
-    fabric: new THREE.MeshStandardMaterial({ color: 0x343d3d, roughness: 1 }),
-    faded: new THREE.MeshStandardMaterial({ color: 0x655b4c, roughness: 1 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0x353d3e, roughness: 0.72, metalness: 0.28 }),
-    board: new THREE.MeshStandardMaterial({ color: 0x39342d, roughness: 1 }),
-    roof: new THREE.MeshStandardMaterial({ color: 0x242b2b, roughness: 1 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x414b4a, roughness: 1 }),
+    faded: new THREE.MeshStandardMaterial({ color: 0x746754, roughness: 1 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x424b4c, roughness: 0.72, metalness: 0.28 }),
+    board: new THREE.MeshStandardMaterial({ color: 0x454037, roughness: 1 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0x2b3332, roughness: 1 }),
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
-    chalk: new THREE.MeshStandardMaterial({ color: 0x777b72, roughness: 1 })
+    chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 })
   };
   const box = (w,h,d, material, x,y,z, target=group) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
@@ -57,7 +57,6 @@ export function createHouse(scene) {
   }
   box(0.82,1.8,0.9,mat.trim,4.8,5.35,-5.1);
   box(1.02,0.16,1.08,mat.roof,4.8,6.28,-5.1);
-  // Uneven roof edge trim and a few dark shingles for a worn silhouette.
   for (const side of [-1,1]) {
     const fascia = box(0.16,0.22,14.25,mat.trim,side*7.05,3.13,-0.75);
     fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
@@ -139,7 +138,6 @@ export function createHouse(scene) {
   clockRim.position.set(1.8,2.1,-6.685); group.add(clockRim);
   box(0.018,0.105,0.018,mat.dark,1.8,2.125,-6.66);
   box(0.085,0.018,0.018,mat.dark,1.76,2.1,-6.655);
-  // Dark water damage below a leaking ceiling, plus a restrained chalk marking.
   box(1.5,0.012,0.8,mat.stain,-5.1,0.012,-5.4);
   box(0.7,0.012,0.42,mat.stain,4.8,0.012,-5.0);
   for (let i=0;i<3;i++) {

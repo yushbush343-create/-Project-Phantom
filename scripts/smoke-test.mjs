@@ -31,7 +31,9 @@ try {
     game.camera.position.set(-0.4, 1.65, 2.5);
     game.controls.yaw = Math.PI;
     game.controls.pitch = 0;
-    game.camera.rotation.set(0, Math.PI, 0, "YXZ");
+    game.controls.update(0);
+    game.camera.updateMatrixWorld(true);
+    game.house.door.updateMatrixWorld(true);
     window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE", bubbles: true }));
   });
   check("door interaction changes the door state", await desktop.evaluate(() => window.projectPhantom.house.door.userData.open === true));

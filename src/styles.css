@@ -3,3 +3,38 @@
 @media(pointer:coarse){.touch-controls{display:block}.hud-actions{right:16px;bottom:max(24px,env(safe-area-inset-bottom));flex-direction:column}.hud-button{padding:11px 12px}.hud-button span{font-size:.56rem}.hud-top{left:16px;right:16px}.hud-brand span{display:none}}
 @media(max-width:420px){.hud-settings{padding:16px}.settings-head h2{font-size:.88rem}.hud-status{font-size:.55rem}.hud-button{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Phase 2 visual polish: stronger hierarchy, readable controls, mobile-safe spacing. */
+.game-hud{letter-spacing:.11em}
+.hud-top{padding:10px 12px;border:1px solid #c5d8dc20;background:linear-gradient(90deg,#071014b8,#07101470);backdrop-filter:blur(5px)}
+.hud-brand{font-size:.76rem;letter-spacing:.2em;text-shadow:0 2px 12px #000}
+.hud-brand span{color:#a6b8bd;letter-spacing:.13em}
+.hud-status{padding:7px 10px;border:1px solid #a8c5ad38;background:#07110dc9;border-radius:2px;font-size:.62rem;white-space:nowrap}
+.hud-status i{flex:0 0 6px}
+.hud-button{min-height:42px;border:1px solid #b4cbd05c;background:linear-gradient(180deg,#18272ddf,#081115ed);box-shadow:0 5px 18px #0008,inset 0 1px #ffffff12;backdrop-filter:blur(10px);transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.hud-button:hover,.hud-button:focus-visible{background:#294149;border-color:#c2dce2a8;outline:2px solid #a9cbd455;outline-offset:2px}
+.hud-button:active{transform:translateY(1px);background:#304b52}
+.hud-settings{border-color:#a9c8ce77;box-shadow:0 22px 80px #000d,0 0 0 1px #ffffff0a,inset 0 1px #ffffff12}
+.settings-head{padding-bottom:13px;border-bottom:1px solid #d3e4e51c}
+.preset-row button{min-height:38px}
+.preset-row button:focus-visible,.reset-button:focus-visible,.settings-head button:focus-visible{outline:2px solid #a9cbd4;outline-offset:2px}
+.touch-controls{touch-action:none}
+.move-stick{border-color:#d0e0e077;background:radial-gradient(circle,#182a30a8,#08121699);box-shadow:0 8px 26px #0007,inset 0 0 22px #c3e0e40c}
+.move-knob{background:linear-gradient(145deg,#d8e7e744,#75949c33);box-shadow:0 2px 12px #0008}
+@media(pointer:coarse){
+  .hud-top{top:max(12px,env(safe-area-inset-top));left:12px;right:12px;padding:8px 9px}
+  .hud-actions{right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));gap:8px}
+  .hud-button{min-width:86px;min-height:44px;padding:11px 12px}
+  .move-stick{left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:118px;height:118px}
+  .move-knob{width:46px;height:46px;margin:-23px}
+  .look-hint{bottom:max(8px,env(safe-area-inset-bottom));font-size:.5rem}
+}
+@media(max-width:420px){
+  .hud-top{gap:8px}
+  .hud-brand{font-size:.68rem}
+  .hud-status{padding:6px 7px;font-size:.52rem}
+  .hud-actions{gap:6px}
+  .hud-button{min-width:78px;padding:10px 8px;font-size:.56rem}
+  .hud-settings{max-height:calc(100dvh - 32px);overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.hud-button{transition:none}}

@@ -56,10 +56,11 @@ export class Game {
           varying vec3 vBeamPosition;
           void main() {
             float depth = clamp(-vBeamPosition.z / 8.0, 0.0, 1.0);
-            float radial = length(vBeamPosition.xy) / max(uRadius * depth, 0.001);
+            // ConeGeometry is a single transparent shell: every surface fragment
+            // lies on its outer radius, so radial edge-fading would erase the whole beam.
+            // Fade along the shaft instead; the cone silhouette supplies its soft direction.
             float centerFade = smoothstep(0.015, 0.16, depth);
-            float edgeFade = 1.0 - smoothstep(0.68, 1.0, radial);
-            float alpha = uOpacity * centerFade * edgeFade * (1.0 - depth * 0.22);
+            float alpha = uOpacity * centerFade * (1.0 - depth * 0.22);
             if (alpha < 0.002) discard;
             gl_FragColor = vec4(uColor, alpha);
           }

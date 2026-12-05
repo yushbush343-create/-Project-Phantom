@@ -43,7 +43,7 @@ export class Game {
         opacity,
         depthWrite: false,
         side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         toneMapped: false
       });
       const mesh = new THREE.Mesh(geometry, material);
@@ -53,9 +53,9 @@ export class Game {
       this.camera.add(mesh);
       return mesh;
     };
-    this.flashlightBeam = makeBeam(1.42, 0.105, 0x8dbde3);
-    this.flashlightBeamMid = makeBeam(0.92, 0.085, 0xb8d8f3);
-    this.flashlightBeamCore = makeBeam(0.48, 0.12, 0xe0f1ff);
+    this.flashlightBeam = makeBeam(1.42, 0.24, 0x8dbde3);
+    this.flashlightBeamMid = makeBeam(0.92, 0.19, 0xb8d8f3);
+    this.flashlightBeamCore = makeBeam(0.48, 0.16, 0xe0f1ff);
 
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -95,7 +95,7 @@ export class Game {
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
     if(this.flashlightBeamCore?.visible){
-      this.flashlightBeamCore.material.opacity = 0.12 + Math.sin(this.elapsed * 3.2) * 0.012;
+      this.flashlightBeamCore.material.opacity = 0.16 + Math.sin(this.elapsed * 3.2) * 0.012;
     }
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }

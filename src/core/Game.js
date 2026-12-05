@@ -14,25 +14,43 @@ export class Game {
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
     this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.16;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
     createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
-    // Camera-following spotlight: update() keeps both light and target in world space.
-    this.flashlight=new THREE.SpotLight(0xe5f1ff,22,24,Math.PI/8,0.58,1.25);
+
+    // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
+    this.flashlight=new THREE.SpotLight(0xe5f1ff,38,22,Math.PI/7,0.62,1.35);
     this.flashlight.position.copy(this.camera.position);
     this.flashlightTarget=new THREE.Object3D();
     this.flashlightTarget.position.copy(this.camera.position).add(new THREE.Vector3(0,0,-8));
     this.scene.add(this.flashlight,this.flashlightTarget);
     this.flashlight.target=this.flashlightTarget;
     this.flashlight.visible=false;
+
+    const beamGeometry=new THREE.ConeGeometry(1.55,8,18,1,true);
+    beamGeometry.translate(0,-4,0);
+    beamGeometry.rotateX(-Math.PI/2);
+    this.flashlightBeam=new THREE.Mesh(beamGeometry,new THREE.MeshBasicMaterial({
+      color:0xb9d9f2,transparent:true,opacity:0.052,depthWrite:false,
+      blending:THREE.AdditiveBlending,side:THREE.DoubleSide
+    }));
+    this.flashlightBeam.position.set(0,-0.06,-0.18);
+    this.flashlightBeam.visible=false;
+    this.camera.add(this.flashlightBeam);
+
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   bindActions(){
-    const toggle=()=>{this.flashlight.visible=!this.flashlight.visible;document.querySelector("#runtime-status").textContent=this.flashlight.visible?"FLASHLIGHT ON":"SYSTEM ONLINE";};
+    const toggle=()=>{
+      const enabled=!this.flashlight.visible;
+      this.flashlight.visible=enabled;
+      this.flashlightBeam.visible=enabled;
+      document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
+    };
     const interact=()=>this.interact();
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
@@ -53,8 +71,9 @@ export class Game {
   update(dt){
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
-    this.flashlight.position.copy(p);this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
-    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=2.15+pulse;}
+    this.flashlight.position.copy(p);
+    this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
+    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=2.35+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
   dispose(){this.stop();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}

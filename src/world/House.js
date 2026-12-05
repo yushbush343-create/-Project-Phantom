@@ -132,7 +132,12 @@ export function createHouse(scene) {
   box(0.5,0.025,0.34,mat.paper,-4.6,0.035,-2.5).rotation.y=0.2;
   box(0.5,0.025,0.34,mat.paper,-4.0,0.04,-2.35).rotation.y=-0.3;
   box(0.42,0.55,0.07,mat.trim,1.8,2.1,-6.78);
-  box(0.3,0.42,0.035,mat.faded,1.8,2.1,-6.72);
+  const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.17,16),mat.paper);
+  clockFace.position.set(1.8,2.1,-6.70); group.add(clockFace);
+  const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.18,0.018,5,20),mat.metal);
+  clockRim.position.set(1.8,2.1,-6.685); group.add(clockRim);
+  box(0.018,0.105,0.018,mat.dark,1.8,2.125,-6.66);
+  box(0.085,0.018,0.018,mat.dark,1.76,2.1,-6.655);
   // Dark water damage below a leaking ceiling, plus a restrained chalk marking.
   box(1.5,0.012,0.8,mat.stain,-5.1,0.012,-5.4);
   box(0.7,0.012,0.42,mat.stain,4.8,0.012,-5.0);

@@ -14,7 +14,7 @@ export class Game {
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
     this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
@@ -32,7 +32,7 @@ export class Game {
 
     const beamGeometry=new THREE.ConeGeometry(1.55,8,18,1,true);
     beamGeometry.translate(0,-4,0);
-    beamGeometry.rotateX(-Math.PI/2);
+    beamGeometry.rotateX(Math.PI/2);
     this.flashlightBeam=new THREE.Mesh(beamGeometry,new THREE.MeshBasicMaterial({
       color:0xb9d9f2,transparent:true,opacity:0.052,depthWrite:false,
       blending:THREE.AdditiveBlending,side:THREE.DoubleSide
@@ -70,10 +70,13 @@ export class Game {
   }
   update(dt){
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
+    // Show the pitched roof only after the investigator leaves the interior.
+    const outside=Math.abs(this.camera.position.x)>7.8||this.camera.position.z>7.6||this.camera.position.z< -7.6;
+    if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
-    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=2.35+pulse;}
+    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
   dispose(){this.stop();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}

@@ -14,6 +14,7 @@ export function createHouse(scene) {
     fabric: new THREE.MeshStandardMaterial({ color: 0x343d3d, roughness: 1 }),
     faded: new THREE.MeshStandardMaterial({ color: 0x655b4c, roughness: 1 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x353d3e, roughness: 0.72, metalness: 0.28 }),
+    board: new THREE.MeshStandardMaterial({ color: 0x39342d, roughness: 1 }),
     roof: new THREE.MeshStandardMaterial({ color: 0x242b2b, roughness: 1 }),
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),

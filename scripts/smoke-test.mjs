@@ -1,0 +1,76 @@
+import { chromium, devices } from "playwright";
+
+const base = "http://127.0.0.1:5173";
+const browser = await chromium.launch({ headless: true });
+const results = [];
+const check = (name, condition) => {
+  if (!condition) throw new Error("FAIL: " + name);
+  results.push("PASS: " + name);
+};
+
+try {
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  desktop.on("pageerror", error => errors.push(error.message));
+  await desktop.goto(base);
+  await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  check("desktop renderer starts without page errors", errors.length === 0);
+
+  const beforeZ = await desktop.evaluate(() => window.projectPhantom.camera.position.z);
+  await desktop.keyboard.down("KeyW");
+  await desktop.waitForTimeout(350);
+  await desktop.keyboard.up("KeyW");
+  const afterZ = await desktop.evaluate(() => window.projectPhantom.camera.position.z);
+  check("W key moves the player forward", afterZ < beforeZ);
+
+  await desktop.locator("#flashlight-button").click();
+  check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible));
+
+  await desktop.evaluate(() => {
+    const game = window.projectPhantom;
+    game.camera.position.set(0, 1.65, 2.5);
+    game.controls.yaw = Math.PI;
+    game.controls.pitch = 0;
+    game.camera.rotation.set(0, Math.PI, 0, "YXZ");
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE", bubbles: true }));
+  });
+  check("door interaction changes the door state", await desktop.evaluate(() => window.projectPhantom.house.door.userData.open === true));
+
+  await desktop.locator("#hud-customize").click();
+  check("HUD customization panel opens", await desktop.locator("#hud-settings").isVisible());
+  await desktop.locator('[data-hud-preset="compact"]').click();
+  check("HUD preset applies compact scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "0.86");
+  await desktop.locator('[data-hud-toggle="crosshair"]').uncheck();
+  check("crosshair visibility toggle works", await desktop.locator("#crosshair").evaluate(el => el.hidden));
+  await desktop.locator("#hud-scale").fill("1.15");
+  check("HUD size slider updates scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "1.15");
+  await desktop.reload();
+  await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  check("HUD preferences persist after reload", await desktop.locator("#crosshair").evaluate(el => el.hidden));
+
+  const mobile = await browser.newPage({ ...devices["iPhone 13"] });
+  const mobileErrors = [];
+  mobile.on("pageerror", error => mobileErrors.push(error.message));
+  await mobile.goto(base);
+  await mobile.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  check("mobile touch viewport starts without page errors", mobileErrors.length === 0);
+  check("mobile joystick is visible", await mobile.locator("#move-stick").isVisible());
+
+  const mobileStart = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
+  const stick = mobile.locator("#move-stick");
+  const rect = await stick.boundingBox();
+  await mobile.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await mobile.mouse.down();
+  await mobile.mouse.move(rect.x + rect.width / 2, rect.y + rect.height * 0.22, { steps: 5 });
+  await mobile.waitForTimeout(350);
+  await mobile.mouse.up();
+  const mobileEnd = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
+  check("mobile joystick drag moves the player", mobileEnd < mobileStart);
+  await mobile.locator("#hud-customize").click();
+  check("mobile HUD customization opens", await mobile.locator("#hud-settings").isVisible());
+  check("no mobile runtime errors", mobileErrors.length === 0);
+
+  console.log(results.join("\n"));
+} finally {
+  await browser.close();
+}

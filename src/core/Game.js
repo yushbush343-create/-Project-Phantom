@@ -30,16 +30,54 @@ export class Game {
     this.flashlight.target=this.flashlightTarget;
     this.flashlight.visible=false;
 
-    const beamGeometry=new THREE.ConeGeometry(1.55,8,18,1,true);
-    beamGeometry.translate(0,-4,0);
-    beamGeometry.rotateX(Math.PI/2);
-    this.flashlightBeam=new THREE.Mesh(beamGeometry,new THREE.MeshBasicMaterial({
-      color:0xb9d9f2,transparent:true,opacity:0.052,depthWrite:false,
-      blending:THREE.AdditiveBlending,side:THREE.DoubleSide
-    }));
-    this.flashlightBeam.position.set(0,-0.06,-0.18);
-    this.flashlightBeam.visible=false;
-    this.camera.add(this.flashlightBeam);
+    // Two low-poly cone shells with a radial/axial opacity gradient create a focused
+    // flashlight shaft without expensive volumetric rendering or post-processing.
+    const makeBeam = (radius, opacity, color) => {
+      const geometry = new THREE.ConeGeometry(radius, 8, 24, 1, true);
+      geometry.translate(0, -4, 0);
+      geometry.rotateX(Math.PI / 2);
+      const material = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(color) },
+          uOpacity: { value: opacity },
+          uRadius: { value: radius }
+        },
+        vertexShader: `
+          varying vec3 vBeamPosition;
+          void main() {
+            vBeamPosition = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          uniform float uRadius;
+          varying vec3 vBeamPosition;
+          void main() {
+            float depth = clamp(-vBeamPosition.z / 8.0, 0.0, 1.0);
+            float radial = length(vBeamPosition.xy) / max(uRadius * depth, 0.001);
+            float centerFade = smoothstep(0.015, 0.16, depth);
+            float edgeFade = 1.0 - smoothstep(0.68, 1.0, radial);
+            float alpha = uOpacity * centerFade * edgeFade * (1.0 - depth * 0.22);
+            if (alpha < 0.002) discard;
+            gl_FragColor = vec4(uColor, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.NormalBlending,
+        toneMapped: false
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(0, -0.06, -0.18);
+      mesh.visible = false;
+      this.camera.add(mesh);
+      return mesh;
+    };
+    this.flashlightBeam = makeBeam(1.55, 0.052, 0x9fc9e8);
+    this.flashlightBeamCore = makeBeam(0.68, 0.105, 0xd4eaff);
 
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -48,7 +86,7 @@ export class Game {
     const toggle=()=>{
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
-      this.flashlightBeam.visible=enabled;
+      this.flashlightBeam.visible=enabled;\n      this.flashlightBeamCore.visible=enabled;
       document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
     };
     const interact=()=>this.interact();
@@ -76,6 +114,9 @@ export class Game {
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
+    if(this.flashlightBeamCore?.visible){
+      this.flashlightBeamCore.material.uniforms.uOpacity.value = 0.105 + Math.sin(this.elapsed * 3.2) * 0.006;
+    }
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}

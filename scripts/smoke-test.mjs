@@ -28,7 +28,7 @@ try {
 
   await desktop.evaluate(() => {
     const game = window.projectPhantom;
-    game.camera.position.set(0, 1.65, 2.5);
+    game.camera.position.set(-0.4, 1.65, 2.5);
     game.controls.yaw = Math.PI;
     game.controls.pitch = 0;
     game.camera.rotation.set(0, Math.PI, 0, "YXZ");
@@ -42,7 +42,7 @@ try {
   check("HUD preset applies compact scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "0.86");
   await desktop.locator('[data-hud-toggle="crosshair"]').uncheck();
   check("crosshair visibility toggle works", await desktop.locator("#crosshair").evaluate(el => el.hidden));
-  await desktop.locator("#hud-scale").fill("1.15");
+  await desktop.locator("#hud-scale").evaluate(el => { el.value = "1.15"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   check("HUD size slider updates scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "1.15");
   await desktop.reload();
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
@@ -66,7 +66,7 @@ try {
   await mobile.mouse.up();
   const mobileEnd = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
   check("mobile joystick drag moves the player", mobileEnd < mobileStart);
-  await mobile.locator("#hud-customize").click();
+  const yawBefore = await mobile.evaluate(() => window.projectPhantom.controls.yaw);\n  const session = await mobile.context().newCDPSession(mobile);\n  const canvasBox = await mobile.locator("#game-canvas").boundingBox();\n  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.7, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });\n  await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.78, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });\n  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });\n  const yawAfter = await mobile.evaluate(() => window.projectPhantom.controls.yaw);\n  check("mobile touch drag rotates the camera", yawAfter !== yawBefore);\n  await mobile.locator("#hud-customize").click();
   check("mobile HUD customization opens", await mobile.locator("#hud-settings").isVisible());
   check("no mobile runtime errors", mobileErrors.length === 0);
 

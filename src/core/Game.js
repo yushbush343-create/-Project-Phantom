@@ -14,13 +14,20 @@ export class Game {
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
     this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.16;
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
     createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
-    this.flashlight=new THREE.SpotLight(0xd7e6ed,3.2,18,Math.PI/7,.45,1.4);this.flashlight.position.set(0,0,0);this.flashlightTarget=new THREE.Object3D();this.scene.add(this.flashlight,this.flashlightTarget);this.flashlight.target=this.flashlightTarget;this.flashlight.visible=false;
+    // Camera-following spotlight: update() keeps both light and target in world space.
+    this.flashlight=new THREE.SpotLight(0xe5f1ff,22,24,Math.PI/8,0.58,1.25);
+    this.flashlight.position.copy(this.camera.position);
+    this.flashlightTarget=new THREE.Object3D();
+    this.flashlightTarget.position.copy(this.camera.position).add(new THREE.Vector3(0,0,-8));
+    this.scene.add(this.flashlight,this.flashlightTarget);
+    this.flashlight.target=this.flashlightTarget;
+    this.flashlight.visible=false;
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
@@ -47,7 +54,7 @@ export class Game {
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
-    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.025+Math.sin(this.elapsed*5.7)*.012;this.lighting.practical.intensity=.92+pulse;}
+    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=2.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
   dispose(){this.stop();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}

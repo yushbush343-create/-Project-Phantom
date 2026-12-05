@@ -153,8 +153,8 @@ export function createHouse(scene) {
     mark.rotation.y=(i-1)*0.18;
   }
 
-  // Exposed beams and scattered debris.
-  for (let x=-6.4;x<=6.4;x+=3.2) box(0.13,0.18,12.4,mat.trim,x,2.91,-0.5);
+  // Scattered debris. The interior ceiling is intentionally kept clear:
+  // the old exposed cross-room beams obscured the player's view and flashlight cone.
   for (let i=0;i<16;i++) {
     const x=-6.1+(i*1.73)%12.2, z=-5.8+(i*2.37)%10.8;
     const shard=box(0.16+(i%3)*0.08,0.035,0.12,i%2?mat.trim:mat.faded,x,0.035,z);

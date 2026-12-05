@@ -158,5 +158,5 @@ export function createHouse(scene) {
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
   scene.add(group);
-  return { group, materials: mat, spawn: new THREE.Vector3(0,1.65,3.8) };
+  return { group, materials: mat, door, spawn: new THREE.Vector3(0,1.65,3.8) };
 }

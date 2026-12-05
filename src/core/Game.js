@@ -4,80 +4,51 @@ import { createEnvironment } from "../world/Environment.js";
 import { createLighting } from "../world/Lighting.js";
 import { createHouse } from "../world/House.js";
 import { createAtmosphere } from "../world/Atmosphere.js";
+import { Controls } from "./Controls.js";
+import { HUD } from "./HUD.js";
 
 export class Game {
   constructor(canvas) {
     if (!canvas) throw new Error("Game canvas was not found.");
-    this.canvas = canvas;
-    this.clock = new THREE.Clock();
-    this.running = false;
-    this.frameId = 0;
-    this.elapsed = 0;
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(SETTINGS.backgroundColor);
-    this.scene.fog = new THREE.Fog(SETTINGS.fogColor, SETTINGS.fogNear, SETTINGS.fogFar);
-    this.camera = new THREE.PerspectiveCamera(70, 1, 0.1, 100);
-    this.camera.position.set(0, 1.65, 3.8);
-    this.renderer = new THREE.WebGLRenderer({
-      canvas, antialias: SETTINGS.antialias, alpha: false, powerPreference: "high-performance"
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SETTINGS.pixelRatioCap));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.88;
-    this.onResize = this.onResize.bind(this);
-    this.tick = this.tick.bind(this);
+    this.canvas=canvas;this.clock=new THREE.Clock();this.running=false;this.frameId=0;this.elapsed=0;
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
+    this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
+    this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.88;
+    this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
-
-  async init() {
-    createEnvironment(this.scene);
-    this.house = createHouse(this.scene);
-    this.lighting = createLighting(this.scene);
-    this.atmosphere = createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);
-    this.onResize();
-    window.addEventListener("resize", this.onResize, { passive: true });
-    window.addEventListener("orientationchange", this.onResize, { passive: true });
+  async init(){
+    createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
+    this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
+    this.flashlight=new THREE.SpotLight(0xd7e6ed,3.2,18,Math.PI/7,.45,1.4);this.flashlight.position.set(0,0,0);this.flashlightTarget=new THREE.Object3D();this.scene.add(this.flashlight,this.flashlightTarget);this.flashlight.target=this.flashlightTarget;this.flashlight.visible=false;
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
+    this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
-
-  onResize() {
-    const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height, false);
+  bindActions(){
+    const toggle=()=>{this.flashlight.visible=!this.flashlight.visible;document.querySelector("#runtime-status").textContent=this.flashlight.visible?"FLASHLIGHT ON":"SYSTEM ONLINE";};
+    const interact=()=>this.interact();
+    document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
+    window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
-
-  start() {
-    if (this.running) return;
-    this.running = true; this.clock.start(); this.tick();
+  interact(){
+    this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
+    const hits=this.raycaster.intersectObjects(this.interactables,true);
+    const door=this.house.door;
+    if(hits.length&&hits[0].distance<3.1){door.userData.open=!door.userData.open;door.rotation.y=door.userData.open?-.42-Math.PI/2:-.42;document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";}
+    else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
   }
-
-  tick() {
-    if (!this.running) return;
-    this.frameId = window.requestAnimationFrame(this.tick);
-    const delta = Math.min(this.clock.getDelta(), SETTINGS.maxDeltaSeconds);
-    this.update(delta);
-    this.renderer.render(this.scene, this.camera);
+  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
+  start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
+  tick(){
+    if(!this.running)return;this.frameId=window.requestAnimationFrame(this.tick);
+    const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);this.update(dt);this.renderer.render(this.scene,this.camera);
   }
-
-  update(delta) {
-    this.elapsed += delta;
-    this.atmosphere?.update(delta);
-    // A barely perceptible irregular pulse sells the old lamp without harsh flashing.
-    if (this.lighting?.practical) {
-      const pulse = Math.sin(this.elapsed * 2.1) * 0.025 + Math.sin(this.elapsed * 5.7) * 0.012;
-      this.lighting.practical.intensity = 0.92 + pulse;
-    }
+  update(dt){
+    this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
+    const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
+    this.flashlight.position.copy(p);this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
+    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.025+Math.sin(this.elapsed*5.7)*.012;this.lighting.practical.intensity=.92+pulse;}
   }
-
-  stop() { this.running = false; window.cancelAnimationFrame(this.frameId); }
-
-  dispose() {
-    this.stop();
-    this.atmosphere?.dispose();
-    window.removeEventListener("resize", this.onResize);
-    window.removeEventListener("orientationchange", this.onResize);
-    this.renderer.dispose();
-  }
+  stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
+  dispose(){this.stop();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

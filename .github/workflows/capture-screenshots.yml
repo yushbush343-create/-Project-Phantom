@@ -39,7 +39,7 @@ jobs:
       - name: Capture desktop screenshot
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
       - name: Capture mobile screenshot
-        run: npx playwright screenshot --browser chromium --device "iPhone 13" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-mobile.png
+        run: npx playwright screenshot --browser chromium --viewport-size "390,844" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-mobile.png
       - uses: actions/upload-artifact@v4
         with:
           name: project-phantom-live-screenshots

@@ -26,6 +26,7 @@ try {
   await desktop.locator("#flashlight-button").click();
   check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
   check("flashlight beam geometry points forward", await desktop.evaluate(() => { const g=window.projectPhantom.flashlightBeam.geometry; g.computeBoundingBox(); return g.boundingBox.min.z < -7.9 && Math.abs(g.boundingBox.max.z) < 0.01; }));
+  await desktop.screenshot({ path: "/tmp/project-phantom-desktop-flashlight.png" });
 
   await desktop.evaluate(() => {
     const game = window.projectPhantom;
@@ -79,6 +80,9 @@ try {
   check("mobile touch drag rotates the camera", yawAfter !== yawBefore);
   await mobile.locator("#hud-customize").click();
   check("mobile HUD customization opens", await mobile.locator("#hud-settings").isVisible());
+  await mobile.locator("#flashlight-button").click();
+  check("mobile flashlight toggles on", await mobile.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
+  await mobile.screenshot({ path: "/tmp/project-phantom-mobile-flashlight.png" });
   check("no mobile runtime errors", mobileErrors.length === 0);
 
   console.log(results.join("\n"));

@@ -3,6 +3,7 @@ import { SETTINGS } from "./Settings.js";
 import { createEnvironment } from "../world/Environment.js";
 import { createLighting } from "../world/Lighting.js";
 import { createHouse } from "../world/House.js";
+import { createAtmosphere } from "../world/Atmosphere.js";
 
 export class Game {
   constructor(canvas) {
@@ -11,6 +12,7 @@ export class Game {
     this.clock = new THREE.Clock();
     this.running = false;
     this.frameId = 0;
+    this.elapsed = 0;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(SETTINGS.backgroundColor);
     this.scene.fog = new THREE.Fog(SETTINGS.fogColor, SETTINGS.fogNear, SETTINGS.fogFar);
@@ -30,7 +32,8 @@ export class Game {
   async init() {
     createEnvironment(this.scene);
     this.house = createHouse(this.scene);
-    createLighting(this.scene);
+    this.lighting = createLighting(this.scene);
+    this.atmosphere = createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);
     this.onResize();
     window.addEventListener("resize", this.onResize, { passive: true });
@@ -58,12 +61,21 @@ export class Game {
     this.renderer.render(this.scene, this.camera);
   }
 
-  update(_delta) {}
+  update(delta) {
+    this.elapsed += delta;
+    this.atmosphere?.update(delta);
+    // A barely perceptible irregular pulse sells the old lamp without harsh flashing.
+    if (this.lighting?.practical) {
+      const pulse = Math.sin(this.elapsed * 2.1) * 0.025 + Math.sin(this.elapsed * 5.7) * 0.012;
+      this.lighting.practical.intensity = 0.92 + pulse;
+    }
+  }
 
   stop() { this.running = false; window.cancelAnimationFrame(this.frameId); }
 
   dispose() {
     this.stop();
+    this.atmosphere?.dispose();
     window.removeEventListener("resize", this.onResize);
     window.removeEventListener("orientationchange", this.onResize);
     this.renderer.dispose();

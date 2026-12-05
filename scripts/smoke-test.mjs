@@ -24,7 +24,8 @@ try {
   check("W key moves the player forward", afterZ < beforeZ);
 
   await desktop.locator("#flashlight-button").click();
-  check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible));
+  check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
+  check("flashlight beam geometry points forward", await desktop.evaluate(() => { const g=window.projectPhantom.flashlightBeam.geometry; g.computeBoundingBox(); return g.boundingBox.min.z < -7.9 && Math.abs(g.boundingBox.max.z) < 0.01; }));
 
   await desktop.evaluate(() => {
     const game = window.projectPhantom;

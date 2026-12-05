@@ -26,7 +26,7 @@ try {
   // Close the HUD settings overlay before interacting with the game HUD.
   if (await desktop.locator("#hud-settings").isVisible()) await desktop.locator("#hud-customize").click();
   await desktop.locator("#flashlight-button").click();
-  check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
+  check("flashlight button toggles the light", await desktop.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible && window.projectPhantom.flashlightBeamCore.visible));
   check("flashlight beam geometry points forward", await desktop.evaluate(() => { const g=window.projectPhantom.flashlightBeam.geometry; g.computeBoundingBox(); return g.boundingBox.min.z < -7.9 && Math.abs(g.boundingBox.max.z) < 0.01; }));
   await desktop.screenshot({ path: "/tmp/project-phantom-desktop-flashlight.png" });
 

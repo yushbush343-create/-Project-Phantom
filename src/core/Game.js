@@ -30,42 +30,17 @@ export class Game {
     this.flashlight.target=this.flashlightTarget;
     this.flashlight.visible=false;
 
-    // Two low-poly cone shells with a radial/axial opacity gradient create a focused
-    // flashlight shaft without expensive volumetric rendering or post-processing.
+    // Layered camera-local cone shells create a readable flashlight shaft.
+    // Basic materials are deliberately used here: the earlier custom shader passed
+    // tests but produced no clearly visible cone in real desktop/mobile captures.
     const makeBeam = (radius, opacity, color) => {
-      const geometry = new THREE.ConeGeometry(radius, 8, 24, 1, true);
+      const geometry = new THREE.ConeGeometry(radius, 8, 32, 1, true);
       geometry.translate(0, -4, 0);
       geometry.rotateX(Math.PI / 2);
-      const material = new THREE.ShaderMaterial({
-        uniforms: {
-          uColor: { value: new THREE.Color(color) },
-          uOpacity: { value: opacity },
-          uRadius: { value: radius }
-        },
-        vertexShader: `
-          varying vec3 vBeamPosition;
-          void main() {
-            vBeamPosition = position;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: `
-          uniform vec3 uColor;
-          uniform float uOpacity;
-          uniform float uRadius;
-          varying vec3 vBeamPosition;
-          void main() {
-            float depth = clamp(-vBeamPosition.z / 8.0, 0.0, 1.0);
-            // ConeGeometry is a single transparent shell: every surface fragment
-            // lies on its outer radius, so radial edge-fading would erase the whole beam.
-            // Fade along the shaft instead; the cone silhouette supplies its soft direction.
-            float centerFade = smoothstep(0.015, 0.16, depth);
-            float alpha = uOpacity * centerFade * (1.0 - depth * 0.22);
-            if (alpha < 0.002) discard;
-            gl_FragColor = vec4(uColor, alpha);
-          }
-        `,
+      const material = new THREE.MeshBasicMaterial({
+        color,
         transparent: true,
+        opacity,
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
@@ -73,12 +48,14 @@ export class Game {
       });
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(0, -0.06, -0.18);
+      mesh.renderOrder = 2;
       mesh.visible = false;
       this.camera.add(mesh);
       return mesh;
     };
-    this.flashlightBeam = makeBeam(1.28, 0.28, 0x9fc9e8);
-    this.flashlightBeamCore = makeBeam(0.52, 0.38, 0xd4eaff);
+    this.flashlightBeam = makeBeam(1.42, 0.105, 0x8dbde3);
+    this.flashlightBeamMid = makeBeam(0.92, 0.085, 0xb8d8f3);
+    this.flashlightBeamCore = makeBeam(0.48, 0.12, 0xe0f1ff);
 
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -88,6 +65,7 @@ export class Game {
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
       this.flashlightBeam.visible=enabled;
+      this.flashlightBeamMid.visible=enabled;
       this.flashlightBeamCore.visible=enabled;
       document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
     };
@@ -117,7 +95,7 @@ export class Game {
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
     if(this.flashlightBeamCore?.visible){
-      this.flashlightBeamCore.material.uniforms.uOpacity.value = 0.38 + Math.sin(this.elapsed * 3.2) * 0.018;
+      this.flashlightBeamCore.material.opacity = 0.12 + Math.sin(this.elapsed * 3.2) * 0.012;
     }
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }

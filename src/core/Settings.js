@@ -6,8 +6,8 @@ export const SETTINGS = Object.freeze({
   maxDeltaSeconds: 0.05,
   backgroundColor: 0x080b0e,
   fogColor: 0x10171b,
-  fogNear: 8,
-  fogFar: 42,
+  fogNear: 10,
+  fogFar: 48,
   shadowMapEnabled: false,
   antialias: false
 });

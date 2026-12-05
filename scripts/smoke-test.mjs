@@ -66,7 +66,15 @@ try {
   await mobile.mouse.up();
   const mobileEnd = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
   check("mobile joystick drag moves the player", mobileEnd < mobileStart);
-  const yawBefore = await mobile.evaluate(() => window.projectPhantom.controls.yaw);\n  const session = await mobile.context().newCDPSession(mobile);\n  const canvasBox = await mobile.locator("#game-canvas").boundingBox();\n  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.7, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });\n  await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.78, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });\n  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });\n  const yawAfter = await mobile.evaluate(() => window.projectPhantom.controls.yaw);\n  check("mobile touch drag rotates the camera", yawAfter !== yawBefore);\n  await mobile.locator("#hud-customize").click();
+  const yawBefore = await mobile.evaluate(() => window.projectPhantom.controls.yaw);
+  const session = await mobile.context().newCDPSession(mobile);
+  const canvasBox = await mobile.locator("#game-canvas").boundingBox();
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.7, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });
+  await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: canvasBox.x + canvasBox.width * 0.78, y: canvasBox.y + canvasBox.height * 0.5, id: 7 }] });
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  const yawAfter = await mobile.evaluate(() => window.projectPhantom.controls.yaw);
+  check("mobile touch drag rotates the camera", yawAfter !== yawBefore);
+  await mobile.locator("#hud-customize").click();
   check("mobile HUD customization opens", await mobile.locator("#hud-settings").isVisible());
   check("no mobile runtime errors", mobileErrors.length === 0);
 

@@ -86,7 +86,8 @@ export class Game {
     const toggle=()=>{
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
-      this.flashlightBeam.visible=enabled;\n      this.flashlightBeamCore.visible=enabled;
+      this.flashlightBeam.visible=enabled;
+      this.flashlightBeamCore.visible=enabled;
       document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
     };
     const interact=()=>this.interact();

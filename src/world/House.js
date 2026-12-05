@@ -5,20 +5,21 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const mat = {
-    plaster: new THREE.MeshStandardMaterial({ color: 0x89877e, roughness: 0.96 }),
-    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x626963, roughness: 1 }),
+    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, roughness: 0.96 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, roughness: 1 }),
     floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, roughness: 1 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
     glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),
-    fabric: new THREE.MeshStandardMaterial({ color: 0x414b4a, roughness: 1 }),
-    faded: new THREE.MeshStandardMaterial({ color: 0x746754, roughness: 1 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x56615e, roughness: 1 }),
+    faded: new THREE.MeshStandardMaterial({ color: 0x87785f, roughness: 1 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x424b4c, roughness: 0.72, metalness: 0.28 }),
     board: new THREE.MeshStandardMaterial({ color: 0x454037, roughness: 1 }),
     roof: new THREE.MeshStandardMaterial({ color: 0x2b3332, roughness: 1 }),
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
-    chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 })
+    chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0x555b54, roughness: 1 })
   };
   const box = (w,h,d, material, x,y,z, target=group) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
@@ -38,27 +39,34 @@ export function createHouse(scene) {
   wall(5.8,3.1,0.22,4.1,1.55,5.5,mat.dirtyPlaster);
   wall(2.4,0.45,0.22,0,2.88,5.5,mat.dirtyPlaster);
 
+  // The interior ceiling hides exterior roof undersides while the roof remains visible outside.
+  box(13.8,0.14,12.7,mat.ceiling,0,3.16,-0.55);
+  const roofGroup = new THREE.Group();
+  roofGroup.name = "ExteriorRoof";
+  roofGroup.visible = false;
+  group.add(roofGroup);
+
   // Roof: two pitched slabs, gable ends, ridge cap and a short chimney.
   const roofLength = 14.1;
   const roofWidth = Math.sqrt(7.25*7.25 + 1.85*1.85);
   const roofAngle = Math.atan2(1.85,7.25);
-  const leftRoof = box(roofWidth,0.24,roofLength,mat.roof,-3.62,4.02,-0.75);
+  const leftRoof = box(roofWidth,0.24,roofLength,mat.roof,-3.62,4.02,-0.75,roofGroup);
   leftRoof.rotation.z = roofAngle;
-  const rightRoof = box(roofWidth,0.24,roofLength,mat.roof,3.62,4.02,-0.75);
+  const rightRoof = box(roofWidth,0.24,roofLength,mat.roof,3.62,4.02,-0.75,roofGroup);
   rightRoof.rotation.z = -roofAngle;
-  box(0.34,0.3,14.25,mat.trim,0,4.94,-0.75);
+  box(0.34,0.3,14.25,mat.trim,0,4.94,-0.75,roofGroup);
   const gableShape = new THREE.Shape();
   gableShape.moveTo(-7,0); gableShape.lineTo(0,1.85); gableShape.lineTo(7,0); gableShape.closePath();
   const gableGeometry = new THREE.ShapeGeometry(gableShape);
   for (const z of [-7.08,5.58]) {
     const gable = new THREE.Mesh(gableGeometry,mat.dirtyPlaster);
     gable.position.set(0,3.05,z);
-    group.add(gable);
+    roofGroup.add(gable);
   }
-  box(0.82,1.8,0.9,mat.trim,4.8,5.35,-5.1);
-  box(1.02,0.16,1.08,mat.roof,4.8,6.28,-5.1);
+  box(0.82,1.8,0.9,mat.trim,4.8,5.35,-5.1,roofGroup);
+  box(1.02,0.16,1.08,mat.roof,4.8,6.28,-5.1,roofGroup);
   for (const side of [-1,1]) {
-    const fascia = box(0.16,0.22,14.25,mat.trim,side*7.05,3.13,-0.75);
+    const fascia = box(0.16,0.22,14.25,mat.trim,side*7.05,3.13,-0.75,roofGroup);
     fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
   }
 
@@ -157,5 +165,5 @@ export function createHouse(scene) {
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
   scene.add(group);
-  return { group, materials: mat, door, spawn: new THREE.Vector3(0,1.65,3.8) };
+  return { group, roofGroup, materials: mat, door, spawn: new THREE.Vector3(0,1.65,3.8) };
 }

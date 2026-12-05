@@ -4,15 +4,15 @@ A mobile-first, first-person paranormal horror game prototype built with Three.j
 
 ## Current milestone
 
-**Phase 1 — Foundation (0.1.0)**
+**Phase 2 — Abandoned suburban house (environment blockout)**
 
-- Vite development setup
-- Three.js renderer and game lifecycle
-- Mobile viewport handling
-- Conservative rendering defaults for mid-range Android devices
-- Modular folders reserved for world, player, entities, systems and UI
+- Modular low-poly house interior with living room, kitchen and side room
+- Entry door, windows, porch, damaged furniture and scattered debris
+- Suburban yard with cracked approach path, broken fence and dead trees
+- Restrained moonlight, warm practical light, cool entry glow and atmospheric fog
+- Shared materials and simple geometry to keep the scene lightweight
 
-The current scene is a renderer smoke-test environment. The abandoned suburban house, player controls, flashlight and ghost AI are planned for later milestones.
+This milestone builds the environment only. First-person movement, collision, flashlight and mobile controls remain Phase 3 work.
 
 ## Requirements
 
@@ -38,8 +38,7 @@ npm run preview
 ## Performance direction
 
 Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, 8 GB RAM).
-
-Initial choices favor mobile stability: capped pixel ratio, antialiasing disabled, no real-time shadows, limited lighting and a bounded frame delta. These are starting defaults and must be measured on-device before tuning.
+The scene uses simple geometry, shared materials, no real-time shadows, a capped pixel ratio and a small number of lights. These are conservative starting choices, not verified device benchmarks.
 
 ## Roadmap
 

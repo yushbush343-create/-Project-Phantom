@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b0e" />
+    <meta name="description" content="Project Phantom — a mobile-first paranormal horror game." />
+    <title>Project Phantom</title>
+  </head>
+  <body>
+    <main id="game-root" aria-label="Project Phantom game">
+      <canvas id="game-canvas"></canvas>
+      <section id="boot-screen" class="boot-screen" aria-live="polite">
+        <div class="boot-mark">PHANTOM</div>
+        <div class="boot-subtitle">A paranormal investigation experience</div>
+        <div class="boot-status" id="boot-status">INITIALIZING SYSTEMS</div>
+        <div class="boot-meter"><span></span></div>
+      </section>
+      <div id="game-hud" class="game-hud" hidden>
+        <div class="hud-brand">PHANTOM <span>FIELD TEST 0.1</span></div>
+        <div class="hud-status"><i></i><span id="runtime-status">SYSTEM ONLINE</span></div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

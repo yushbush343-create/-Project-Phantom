@@ -9,7 +9,8 @@ try {
  for (const [label,options] of [['desktop',{viewport:{width:1280,height:800}}],['mobile',devices['iPhone 13']]]) {
   const page=await browser.newPage(options), errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:5173');await page.waitForFunction(()=>window.projectPhantom);
-  await page.locator('#begin-case').click();await page.evaluate(()=>{projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();});
+  await page.locator("#menu-play").click();
+    await page.locator("#begin-case").click();await page.evaluate(()=>{projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();});
   const results = [];
   for(let index=0;index<ENTITIES.length;index++) {
    const key=ENTITIES[index].profile;

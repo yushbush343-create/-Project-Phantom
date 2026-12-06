@@ -161,12 +161,13 @@ export class Session {
     this.markers.forEach((marker, i) => { if (marker.visible) { marker.userData.core.position.y = .38 + Math.sin(this.game.elapsed * 2 + i) * .1; marker.userData.core.rotation.y += dt; marker.userData.ring.material.opacity = .45 + .2 * Math.sin(this.game.elapsed * 2 + i); } });
     const ghost = this.game.ghostAI;
     if (ghost.state === 'hunt' && this.lastGhostState !== 'hunt') this.cue(120, 1.2);
+    if (ghost.state === 'search' && this.lastGhostState === 'hunt') this.cue(205, .6);
     this.lastGhostState = ghost.state;
     const p = this.game.camera.position;
     const distance = ghost.group.visible ? Math.hypot(p.x - ghost.group.position.x, p.z - ghost.group.position.z) : 99;
     const threat = ghost.state === 'hunt' ? Math.max(0, 1 - distance / 5) : 0;
     this.vignette.style.opacity = String(threat * .85);
-    if (ghost.state === 'hunt' && distance < .7) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
+    if (ghost.state === 'hunt' && distance < .7 && ghost.hasLineOfSight(p)) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
     if (this.contactTime > 1.4) this.finish('caught');
   }
 }

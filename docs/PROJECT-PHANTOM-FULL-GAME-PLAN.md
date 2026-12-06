@@ -126,10 +126,10 @@ Planned AI states:
 1. ~~**Manifest:** entity appears after an intentional delay or encounter trigger.~~
 2. ~~**Patrol:** moves among house waypoints.~~
 3. ~~**Investigate:** responds to player noise or disturbances and moves toward their source.~~
-4. **Detect:** uses distance and line of sight, with major walls respected as occluders.
+4. ~~**Detect:** uses distance and line of sight, with major walls respected as occluders.~~
 5. ~~**Hunt:** pursues the player with clear state cues.~~
-6. **Search:** checks the last known player position after losing sight.
-7. **Cooldown/return:** threat falls back to a lower-intensity state before the next encounter.
+6. ~~**Search:** checks the last known player position after losing sight.~~
+7. ~~**Cooldown/return:** threat falls back to a lower-intensity state before the next encounter.~~
 
 Planned improvements:
 - More distinctive ghost silhouette, face, robe/body shape, and animation.
@@ -227,7 +227,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 ## 8. Current known status and limitations
 
 - Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard; broader collision and room layouts still need hands-on review.
-- A ghost can manifest, patrol, investigate noise and hunt. It is currently restricted to the interior even when the player enters the yard. Basic collision steering and line-of-sight checks exist, but pathfinding, search/cooldown states, encounter fairness and visual polish are not yet release-ready.
+- A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.
 - A first investigation slice now includes a briefing, three fixed scan locations, a journal, identification, success/failure screens and replay. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
 - A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
 - An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.

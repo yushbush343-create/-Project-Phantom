@@ -40,6 +40,8 @@ jobs:
           node scripts/smoke-test.mjs
           node scripts/mobile-controls-test.mjs
           node scripts/exterior-test.mjs
+          node scripts/ghost-navigation-test.mjs
+          node scripts/ghost-ai-test.mjs
       - name: Capture desktop screenshot
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
       - name: Capture mobile screenshot

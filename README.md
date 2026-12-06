@@ -12,6 +12,7 @@ Mobile-first first-person paranormal horror prototype built with Three.js.
 - Customizable HUD: compact, standard and cinematic presets; size and opacity sliders; visibility toggles; saved locally in the browser
 - Existing low-poly abandoned suburban house, fog, lighting and dust atmosphere
 - A first case: scan three disturbances, compare evidence in the journal, identify the entity and replay
+- Ghost pathfinding, last-seen-position searches, hunt cooldowns and state cues
 - Procedural ambient audio, scan and hunt cues, and a journal mute toggle
 
 Controls: WASD and mouse (desktop) or joystick and drag (touch); F toggles the flashlight, E interacts, Q scans, and J opens the journal. The journal pauses the investigation. This is an early slice, not the complete game. The ghost currently remains inside the house. See `docs/PROJECT-PHANTOM-FULL-GAME-PLAN.md` for the remaining work.

@@ -1,4 +1,11 @@
 import * as THREE from "three";
+import { GridNavigator } from "./GridNavigator.js";
+
+const TUNING = Object.freeze({
+  manifestDelay:18, detectionRange:7.2, investigateRange:6.4, sightRange:8.5,
+  patrolSpeed:.78, investigateSpeed:1.05, huntSpeed:1.9,
+  sightGrace:1.5, searchDuration:6, cooldownDuration:10, replanInterval:.75
+});
 
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7),
@@ -20,6 +27,9 @@ export class GhostAI {
     this.raycaster = new THREE.Raycaster();
     this.direction = new THREE.Vector3();
     this.target = new THREE.Vector3();
+    this.lastKnownPosition = null; this.appearanceTime = 0;
+    this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z));
     this.group = this.createGhost();
     this.game.scene.add(this.group);
     this.group.position.set(-0.8, 0, -3.7);
@@ -42,7 +52,7 @@ export class GhostAI {
       new THREE.SphereGeometry(0.36, 10, 8),
       new THREE.MeshBasicMaterial({ color: 0x1a282d, transparent: true, opacity: .95 })
     );
-    hood.position.y = 1.56; hood.scale.set(1, 1.18, .86); ghost.add(hood);
+    hood.position.y = 1.56; hood.scale.set(.85, 1.18, .86); ghost.add(hood);
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(0.24, 9, 7),
       new THREE.MeshBasicMaterial({ color: 0x728686, transparent: true, opacity: 0.7 })
@@ -51,11 +61,16 @@ export class GhostAI {
     const socketMaterial = new THREE.MeshBasicMaterial({ color: 0x0a161a });
     const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xa9ceca });
     for (const x of [-0.083, 0.083]) {
-      const socket = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 5), socketMaterial);
-      socket.position.set(x, 1.59, -0.313); socket.scale.y = 1.3; ghost.add(socket);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyeMaterial);
+      const socket = new THREE.Mesh(new THREE.SphereGeometry(0.039, 7, 5), socketMaterial);
+      socket.position.set(x, 1.59, -0.313); socket.scale.set(1.1, .55, 1); ghost.add(socket);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 4), eyeMaterial);
       eye.position.set(x, 1.59, -0.36); ghost.add(eye);
     }
+    // A pair of hairline fractures suggest a face without an exaggerated expression.
+    const fracture = new THREE.Mesh(new THREE.BoxGeometry(.1,.009,.012), socketMaterial);
+    fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);
+    const split = new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.012), socketMaterial);
+    split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);
     for (const side of [-1, 1]) {
       const arm = new THREE.Mesh(new THREE.ConeGeometry(.19, 1.15, 6),
         new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .76, depthWrite: false }));
@@ -72,7 +87,7 @@ export class GhostAI {
   }
 
   hear(position, radius = 6) {
-    if (this.state === "hunt" || this.state === "manifest") return;
+    if (["hunt", "manifest", "cooldown"].includes(this.state)) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
@@ -87,18 +102,28 @@ export class GhostAI {
     this.raycaster.set(origin, this.direction.normalize());
     this.raycaster.far = distance;
     const walls = this.game.house.occluders || [];
-    return this.raycaster.intersectObjects(walls, false).length === 0;
+    const door = this.game.house.door;
+    if (door) door.updateMatrixWorld(true);
+    return this.raycaster.intersectObjects(door ? [...walls,door] : walls, true).length === 0;
   }
 
   setState(next) {
     if (this.state === next) return;
+    if (this.state === "manifest" && next === "patrol") this.appearanceTime = 1;
     this.state = next;
     this.stateTime = 0;
+    this.path = []; this.pathTimer = 0; this.pathTarget = null;
+    const indicator = document.querySelector("#hud-status");
+    if (indicator) indicator.dataset.threat = next;
     if (next === "hunt") {
       this.statusCooldown = 0;
       this.setStatus("ENTITY HUNTING");
     } else if (next === "investigate") {
       this.setStatus("UNUSUAL SOUND DETECTED");
+    } else if (next === "search") {
+      this.setStatus("ENTITY SEARCHING");
+    } else if (next === "cooldown") {
+      this.setStatus("PRESENCE FADING");
     } else if (next === "patrol") {
       this.setStatus("AREA QUIET");
     }
@@ -109,79 +134,84 @@ export class GhostAI {
     if (status) status.textContent = message;
   }
 
+  isBlocked(x, z) {
+    const r=.24;
+    if(x < -6.35+r || x > 6.35-r || z < -6.35+r || z > 5.05) return true;
+    if(this.game.controls.colliders.some(([a,b,c,d]) => x+r>a && x-r<b && z+r>c && z-r<d)) return true;
+    const door=this.game.house.door;
+    if(!door) return false;
+    const [a,b,c,d]=door.userData.open ? [-.90,-.66,5.30,6.88] : [-.78,.78,5.26,5.38];
+    return x+r>a && x-r<b && z+r>c && z-r<d;
+  }
+
   moveToward(target, speed, dt) {
-    this.target.copy(target);
-    this.target.y = 0;
-    this.direction.copy(this.target).sub(this.group.position);
-    const distance = this.direction.length();
-    if (distance < 0.12) return true;
-    this.direction.normalize();
-    // Do not pursue through the same solid walls and furniture that block the player.
-    const step = Math.min(distance, speed * dt);
-    const angle = Math.atan2(this.direction.z, this.direction.x);
-    const obstacles = this.game.controls.colliders;
-    for (const turn of [0, .55, -.55, 1.1, -1.1, 1.57, -1.57]) {
-      const x = this.group.position.x + Math.cos(angle + turn) * step;
-      const z = this.group.position.z + Math.sin(angle + turn) * step;
-      const r = .24;
-      const blocked = x < -6.35 + r || x > 6.35 - r || z < -6.35 + r || z > 5.05 ||
-        obstacles.some(([minX, maxX, minZ, maxZ]) => x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ);
-      if (!blocked) {
-        this.group.position.x = x; this.group.position.z = z;
-        this.group.rotation.y = Math.atan2(-Math.cos(angle + turn), -Math.sin(angle + turn));
-        break;
-      }
+    const here={x:this.group.position.x,z:this.group.position.z};
+    const goal={x:target.x,z:target.z};
+    const distance=Math.hypot(goal.x-here.x,goal.z-here.z);
+    if(distance<.28) return true;
+    this.pathTimer-=dt;
+    const doorOpen=!!this.game.house.door?.userData.open;
+    if(this.pathTimer<=0 || !this.pathTarget || Math.hypot(goal.x-this.pathTarget.x,goal.z-this.pathTarget.z)>.65 || this.pathDoorOpen!==doorOpen) {
+      this.path=this.navigator.findPath(here,goal);
+      this.pathTarget=goal;this.pathTimer=TUNING.replanInterval;this.pathDoorOpen=doorOpen;
     }
-    return distance < 0.3;
+    while(this.path.length && Math.hypot(this.path[0].x-here.x,this.path[0].z-here.z)<.08) this.path.shift();
+    if(!this.path.length) return false;
+    const next=this.path[0], dx=next.x-here.x, dz=next.z-here.z, length=Math.hypot(dx,dz);
+    const step=Math.min(length,speed*dt);
+    const destination={x:here.x+dx/length*step,z:here.z+dz/length*step};
+    if(!this.navigator.clearSegment(here,destination)) {this.path=[];this.pathTimer=0;return false;}
+    this.group.position.x=destination.x;this.group.position.z=destination.z;
+    this.group.rotation.y=Math.atan2(-dx,-dz);
+    return distance<.3;
   }
 
   update(dt) {
     this.stateTime += dt;
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     const player = this.game.camera.position;
-    const distance = this.group.position.distanceTo(new THREE.Vector3(player.x, 0, player.z));
-    const visible = distance < 8.5 && this.hasLineOfSight(player);
+    const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
+    // The yard is a temporary safe area; never pursue an unreachable exterior target.
+    const inside = Math.abs(player.x) < 6.7 && player.z < 5.05 && player.z > -6.7;
+    const visible = inside && distance < TUNING.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
-      if (this.stateTime > 18) {
-        this.group.visible = true;
-        this.setState("patrol");
-      }
+      if (this.stateTime > TUNING.manifestDelay) { this.group.visible=true; this.setState("patrol"); }
     } else if (this.state === "patrol") {
-      if (visible && distance < 7.2) {
-        this.setState("hunt");
-      } else {
-        const point = WAYPOINTS[this.waypoint];
-        if (this.moveToward(point, 0.78, dt)) this.waypoint = (this.waypoint + 1) % WAYPOINTS.length;
+      if (visible && distance < TUNING.detectionRange) {
+        this.lastKnownPosition=player.clone(); this.setState("hunt");
+      } else if (this.moveToward(WAYPOINTS[this.waypoint],TUNING.patrolSpeed,dt)) {
+        this.waypoint=(this.waypoint+1)%WAYPOINTS.length;
       }
     } else if (this.state === "investigate") {
-      this.noiseTimer -= dt;
-      if (this.noiseTarget && this.moveToward(this.noiseTarget, 1.05, dt)) this.noiseTimer = Math.min(this.noiseTimer, 0.8);
-      if (visible && distance < 6.4) this.setState("hunt");
-      else if (this.noiseTimer <= 0) {
-        this.noiseTarget = null;
-        this.setState("patrol");
-      }
+      this.noiseTimer-=dt;
+      if(this.noiseTarget && this.moveToward(this.noiseTarget,TUNING.investigateSpeed,dt)) this.noiseTimer=Math.min(this.noiseTimer,.8);
+      if(visible && distance<TUNING.investigateRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
+      else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "hunt") {
-      if (visible) {
-        this.lostSightTime = 0;
-        this.moveToward(player, 1.9, dt);
-        if (distance < 2.1 && this.statusCooldown <= 0) {
-          this.setStatus("ENTITY IS RIGHT BEHIND YOU");
-          this.statusCooldown = 2.2;
-        }
+      if(visible) {
+        this.lastKnownPosition=player.clone();this.lostSightTime=0;
+        this.moveToward(player,TUNING.huntSpeed,dt);
+        if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
-        this.lostSightTime += dt;
-        if (this.lostSightTime > 5 || distance > 15) {
-          this.lostSightTime = 0;
-          this.setState("investigate");
-          this.noiseTarget = player.clone();
-          this.noiseTimer = 3;
-        }
+        this.lostSightTime+=dt;
+        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,TUNING.huntSpeed,dt);
+        if(this.lostSightTime>=TUNING.sightGrace) {this.lostSightTime=0;this.setState("search");}
       }
+    } else if (this.state === "search") {
+      if(visible && distance<TUNING.detectionRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
+      else {
+        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,TUNING.investigateSpeed,dt);
+        if(this.stateTime>=TUNING.searchDuration) this.setState("cooldown");
+      }
+    } else if (this.state === "cooldown") {
+      this.moveToward(WAYPOINTS[this.waypoint],TUNING.patrolSpeed,dt);
+      if(this.stateTime>=TUNING.cooldownDuration) {this.lastKnownPosition=null;this.setState("patrol");}
     }
 
     if (this.group.visible) {
+      this.appearanceTime = Math.max(0, this.appearanceTime - dt);
+      this.group.scale.setScalar(1 - this.appearanceTime * .12);
       const bob = Math.sin(this.stateTime * (this.state === "hunt" ? 7 : 2.2)) * 0.055;
       this.group.position.y = bob;
       const alpha = this.state === "hunt" ? 0.94 : 0.72;
@@ -194,6 +224,8 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
+    this.lastKnownPosition = null; this.appearanceTime = 0; this.group.scale.setScalar(1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
     this.group.position.set(-0.8, 0, -3.7); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }

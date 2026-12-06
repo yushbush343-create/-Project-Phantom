@@ -8,7 +8,6 @@ try {
   desktop.on('pageerror', error => errors.push(error.message));
   await desktop.goto('http://127.0.0.1:5173');
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
-  await desktop.evaluate(() => projectPhantom.stop());
   await desktop.screenshot({ path: '/tmp/project-phantom-home.png' });
   assert.equal(await desktop.locator('#home-screen').isVisible(), true);
   await desktop.locator('#menu-play').click();
@@ -45,7 +44,6 @@ try {
   mobile.on('pageerror', error => mobileErrors.push(error.message));
   await mobile.goto('http://127.0.0.1:5173');
   await mobile.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
-  await mobile.evaluate(() => projectPhantom.stop());
   await mobile.screenshot({ path: '/tmp/project-phantom-mobile-home.png' });
   await mobile.locator('#menu-play').click();
   await mobile.locator('#begin-case').click();

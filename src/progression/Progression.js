@@ -11,7 +11,8 @@ export const TOOL_CATALOG = [
   { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 0, level: 1, starter: true },
   { id: 'video-camera', label: 'Video Camera', category: 'RECORDING', description: 'Records visual anomalies for later review.', price: 0, level: 1, starter: true },
   { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
-  { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 }
+  { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 },
+  { id: 'backpack', label: 'Backpack', category: 'CARRY', description: 'A temporary field pack that expands carried equipment from four slots to eight.', price: null, level: null }
 ];
 
 export const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);
@@ -120,6 +121,7 @@ export class Progression {
     const tool = TOOL_CATALOG.find(item => item.id === toolId);
     if (!tool) return { ok: false, reason: 'missing' };
     if (tool.starter) return { ok: false, reason: 'starter' };
+    if (tool.price === null || tool.price === undefined || tool.level === null || tool.level === undefined) return { ok: false, reason: 'unpriced' };
     if (this.runPurchases.includes(toolId)) return { ok: false, reason: 'purchased' };
     if (this.level < tool.level) return { ok: false, reason: 'level', requiredLevel: tool.level };
     if (this.credits < tool.price) return { ok: false, reason: 'credits', price: tool.price };

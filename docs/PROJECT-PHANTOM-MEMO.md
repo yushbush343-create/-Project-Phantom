@@ -11,7 +11,7 @@ Active branch: `dev/phase-2-environment-refresh`
 - Per investigation, the two hidden-trait events use this distribution: **90% neither occurs, 9% exactly one occurs, 1% both occur**. In the 9% case, choose either hidden trait at random. These are chances for hidden trait behaviors to occur in a game, not ghost spawn chances.
 - Discovered traits are saved persistently and remain readable in the diary on later sessions.
 - Trait statements describe concrete mechanics: strengths, weaknesses, habits, hunt modifiers, counters, and other behavior rules. They must correspond to real implemented gameplay.
-- Keep traits distinct from evidence. Each ghost also has its own five possible evidence types selected from 14 total evidence types; all 30 five-type combinations must be unique. These are not the five highlighted traits.
+- Keep traits distinct from evidence. Each ghost also has its own five possible evidence types selected from 20 total evidence types; all 30 five-type combinations must be unique. These are not the five highlighted traits.
 - Each diary entry includes ghost name, story/lore, physical description, behavior summary, five highlighted traits, and five evidence types.
 - Visual direction: investigator's diary / archival notebook, aged paper, handwriting-inspired details, yellow marker highlights, sealed/unknown treatment for undiscovered traits, polished mobile layout.
 
@@ -21,7 +21,7 @@ The earlier idea of three regular ghosts plus two secret ghost entities is incor
 
 ## Evidence identification note
 
-The current branch still requires all five evidence clues before identification. The future framework expands the evidence vocabulary to 14 types while retaining five possible types per ghost. The desired future behavior is that players can make an educated guess earlier (after one, two, or three clues), with the journal narrowing candidates and Instinct helping interpret clues; wrong guesses should carry consequences. Keep this separate from trait discovery.
+The current branch still requires all five evidence clues before identification. The future framework expands the evidence vocabulary to 20 types while retaining five possible types per ghost. The desired future behavior is that players can make an educated guess earlier (after one, two, or three clues), with the journal narrowing candidates and Instinct helping interpret clues; wrong guesses should carry consequences. Keep this separate from trait discovery.
 
 ## Current repo status
 
@@ -85,14 +85,14 @@ The current branch still requires all five evidence clues before identification.
 
 ## 30-ghost identity bible — research-backed design draft (2026-12-06)
 
-**Evidence vocabulary update (2026-12-06):** expanded from nine to **14 evidence types**. Each of the 30 provisional identities now has exactly five possible evidence types, and the five-type combinations are unique across the roster. Evidence remains behavior-generated and tool-confirmed; the 14 types are not 14 mandatory objectives.
+**Evidence vocabulary update (2026-12-06):** expanded from nine to **20 evidence types**. Each of the 30 provisional identities now has exactly five possible evidence types, and the five-type combinations are unique across the roster. Evidence remains behavior-generated and tool-confirmed; the 20 types are not 14 mandatory objectives.
 
 **Status: framework/design only; not implemented and not final balance.** The 30 entries below are original Project Phantom concepts informed by broad genre patterns, not copies of another game's ghost roster or exact mechanics. The 10 shared visual models remain randomized independently of identity. All names, lore, traits, evidence signatures, and numbers can be revised during playtesting.
 
 ### Shared rules for all 30 identities
 
-- Evidence vocabulary: **14 types** total, listed in the table above. Each ghost has exactly five possible types, and all 30 combinations are unique (there are 2,002 possible five-type combinations).
-- Every identity has exactly **five possible evidence types** drawn from the shared 14-type evidence vocabulary documented below.
+- Evidence vocabulary: **20 types** total, listed in the table above. Each ghost has exactly five possible types, and all 30 combinations are unique (there are 15,504 possible five-type combinations).
+- Every identity has exactly **five possible evidence types** drawn from the shared 20-type evidence vocabulary documented below.
 - Five possible evidence types are a signature pool, not five mandatory pickups. Evidence must be produced by actual ghost behavior and confirmed with the correct tool or observation. The player may identify early from partial evidence and behavior; the journal should narrow candidates after every confirmed clue. Do not require 5/5.
 - Every identity has exactly **five yellow-highlighted diary traits**: three visible from the start and two hidden until the associated behavior is personally experienced. Mark the two hidden traits H1/H2 below. Hidden trait occurrence per investigation follows the already-approved 90% neither / 9% exactly one (randomly select H1 or H2) / 1% both distribution. This roll affects whether those specific behaviors occur, not which ghost spawns.
 - A trait must map to a real, testable gameplay event. A hidden trait cannot unlock merely from reading a page, scanning evidence, or seeing a generic manifestation.
@@ -102,26 +102,32 @@ The current branch still requires all five evidence clues before identification.
 
 ### Roster: 30 provisional identities
 
-Evidence codes (14 total):
+Evidence codes (20 total):
 
 | Code | Evidence | Primary confirmation |
 |---|---|---|
-| C | Cold Spot | Thermometer |
-| I | Residual Imprint | UV flashlight — surface-imprint mode |
+| C | Cold Spot | thermometer |
+| I | Residual Imprint | UV flashlight (surface-imprint mode) |
 | R | Spirit Resonance | EMF reader |
-| D | Displaced Objects | Direct observation / motion sensor |
-| W | Whispering | Spirit box |
-| S | Radio Static | Radio-frequency detector |
-| U | Ultraviolet Trace | UV flashlight — trail mode |
-| A | Automatic Writing | Spirit writing book |
-| E | Spectral Residue | Ectoplasm detector or residue lens |
-| O | Spirit Orb | Video camera |
-| L | Laser Interruption | Laser/DOTS projector |
-| B | Salt Disturbance | Salt line or salt sensor |
-| P | Photographic Anomaly | Photo camera |
-| F | Flame Reaction | Candle/flame observation |
+| D | Displaced Objects | direct observation / motion sensor |
+| W | Whispering | spirit box |
+| S | Radio Static | radio-frequency detector |
+| U | Ultraviolet Trace | UV flashlight (trail mode) |
+| A | Automatic Writing | spirit writing book |
+| E | Spectral Residue | ectoplasm detector or residue lens |
+| O | Spirit Orb | video camera |
+| L | Laser Interruption | laser/DOTS projector |
+| B | Salt Disturbance | salt line or salt sensor |
+| P | Photographic Anomaly | photo camera |
+| F | Flame Reaction | candle/flame observation |
+| Q | Ouija Response | Ouija board |
+| X | Electrical Interference | electrical monitoring kit / circuit panel |
+| K | Kinetic Manifestation | kinetic field detector or controlled object test |
+| T | Water Anomaly | water sensor / prepared water basin |
+| V | Recorded Voice Anomaly | digital voice recorder |
+| M | Mirror Anomaly | mirror observation / mirror camera |
 
-Evidence distinctions: Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
+Evidence distinctions: Ouija Response is confirmed only by a valid planchette response to a controlled question; a board lighting up or moving without a valid response is not enough. Electrical Interference is a repeatable ghost-caused change to powered circuits or equipment (lights flicker/switch, breaker trips, or tools temporarily lose power); Radio Static remains a separate signal captured by a radio-frequency detector. Kinetic Manifestation is controlled levitation, force, or coordinated movement of objects; Displaced Objects remains the observation of ordinary object movement and should not automatically count as kinetic evidence. Water Anomaly is a repeatable abnormal change in prepared water (ripples, level, temperature, or contamination) confirmed with a water sensor. Recorded Voice Anomaly is an anomalous response captured on a digital recorder and reviewed afterward; it is distinct from a live Spirit Box response. Mirror Anomaly is a reflection-only event that does not appear identically to the naked eye or on ordinary video. Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
 
 1. **The Revenant** — Lore: a pursuer said to return to the place of its final struggle. Signature: commits to a detected target and accelerates only after maintaining line of sight. Staging: heavy, deliberate steps that become rapid. Evidence: A, L, B, P, F. Traits: (visible) gains speed after sustained visual contact; pauses briefly after losing sight; produces heavy floor resonance. (H1) investigates the last hiding place used by its target; (H2) breaks pursuit when a powered light is held steadily on its path. Counterplay: break sightlines early and change hiding locations; do not rely on outrunning it in a straight hall.
 2. **The Wraith** — Lore: a presence carried by distant sounds rather than sight. Signature: prioritizes sound sources and can investigate through walls, but does not know the player's exact position. Staging: distant whispers and near-silent movement. Evidence: R, S, U, E, O. Traits: (visible) investigates loud interactions from farther away; leaves faint UV traces after crossing disturbed dust; has reduced footstep volume. (H1) follows a thrown object to its landing point; (H2) loses its investigation target when the player remains still and silent long enough. Counterplay: crouch/stop noisy actions and use deliberate sound lures away from routes.
@@ -166,9 +172,9 @@ Evidence distinctions: Residual Imprint means a localized touch/handprint-like m
 - These concepts are a design backlog, not a request to immediately implement all 30. Build a reusable AI/evidence/trait architecture and validate a small vertical slice first.
 
 
-## Evidence vocabulary — 14 types (approved direction)
+## Evidence vocabulary — 20 types (approved direction)
 
-Evidence codes (14 total):
+Evidence codes (20 total):
 
 | Code | Evidence | Primary confirmation |
 |---|---|---|
@@ -190,3 +196,15 @@ Evidence codes (14 total):
 Evidence distinctions: Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
 
 **Assignment rule:** exactly five possible evidence types per ghost; no duplicate five-type combinations across the 30-ghost roster. Evidence is generated by behavior and confirmed by the corresponding equipment or observation. A failed test is only negative evidence when the test conditions are reliable; otherwise it is inconclusive. Evidence types are separate from the five diary traits.
+
+
+### Added evidence design notes (six new types)
+
+- **Ouija Response (Q):** the board must answer a valid prompt through a measurable planchette movement, letter/number sequence, or deliberate response. Random movement, player-caused movement, and ambient knocks do not count. Include a cost/risk to using it and clear conditions for a valid test.
+- **Electrical Interference (X):** the ghost causes a repeatable electrical event such as light flicker, switching, breaker disruption, or temporary loss of power to powered tools. This is separate from Radio Static (S), which is a radio-frequency signal. Provide a visible tell and prevent ordinary hunt interference from automatically confirming it.
+- **Kinetic Manifestation (K):** the ghost demonstrates force beyond ordinary displacement: lifting, suspending, accelerating, or coordinated manipulation of multiple objects. Displaced Objects (D) is simpler object movement observed by players/sensors; K requires a distinctive controlled force event.
+- **Water Anomaly (T):** prepared water changes abnormally (ripples without contact, rising/altering level, temperature shift, or unnatural contamination). Use a controlled basin or sensor and account for player/object disturbances.
+- **Recorded Voice Anomaly (V):** a digital voice recorder captures a distinct anomalous phrase or response that can be reviewed after recording. Keep it separate from live Spirit Box communication; random noise or ambiguous audio is inconclusive.
+- **Mirror Anomaly (M):** a reflection shows a brief figure, movement, or room state that is not present in direct view. Use designated mirrors and a repeatable observation rule; avoid confusing it with Photographic Anomaly (P), which is a still-camera capture.
+
+All six are proposed evidence classes for the future system, not implemented features. Each requires an unmistakable confirmation rule, suitable tool/interaction, false-positive controls, and accessibility/performance testing.

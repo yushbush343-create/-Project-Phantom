@@ -30,8 +30,8 @@ try {
     for (let index = 0; index < ENTITIES.length; index++) {
       // Force each case in turn so the whole field guide is exercised, not a random subset.
       await page.evaluate(index => {projectPhantom.session.setEntity(index);}, index);
-      await page.locator("#menu-play").click();
-    await page.locator("#begin-case").click();
+      if (index === 0) await page.locator("#menu-play").click();
+      await page.locator("#begin-case").click();
       await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
       await page.locator('#journal-button').click();
       const displayed = await page.locator('.evidence-row.found strong').allTextContents();

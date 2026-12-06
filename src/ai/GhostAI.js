@@ -26,7 +26,7 @@ export class GhostAI {
     this.target = new THREE.Vector3();
     this.lastKnownPosition = null; this.appearanceTime = 0;
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
-    this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z));
+    this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:-7.32, maxZ:5.76, step:.42 });
     this.group = this.createGhost();
     this.game.scene.add(this.group);
     this.setProfile("revenant");

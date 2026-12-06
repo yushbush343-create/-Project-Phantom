@@ -23,7 +23,7 @@ export class Game {
   }
   async init(){
     this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD(this);
+    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -62,13 +62,14 @@ export class Game {
     this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
     this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,this.house.flashlightPickup];this.bindActions();
     this.session=new Session(this);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   bindActions(){
     const toggle=()=>{
       if (this.session && this.session.phase !== "playing") return;
+      if(!this.hasFlashlight){document.querySelector('#runtime-status').textContent='FLASHLIGHT NOT FOUND';return;}
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
       this.flashlightBeam.visible=enabled;
@@ -80,22 +81,46 @@ export class Game {
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
-  emitNoise(position=this.camera.position,radius=6){this.ghostAI?.hear(position,radius);}
+  emitNoise(position=this.camera.position,radius=6){if(!this.isHiding)this.ghostAI?.hear(position,radius);}
+  collectFlashlight(){
+    if(this.hasFlashlight)return;
+    this.hasFlashlight=true;this.house.flashlightPickup.visible=false;
+    document.querySelector("#runtime-status").textContent="FLASHLIGHT ACQUIRED · PRESS F";
+  }
+  enterCloset(){
+    if(this.isHiding)return;
+    this.preHidePosition=this.camera.position.clone();this.preHideYaw=this.controls.yaw;
+    this.isHiding=true;this.house.closet.userData.doors.visible=false;
+    this.camera.position.copy(this.house.closet.userData.hidePosition);
+    this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;this.controls.resetInput();
+    document.querySelector("#runtime-status").textContent="HIDING · STAY QUIET";
+  }
+  exitCloset(){
+    if(!this.isHiding)return;
+    this.isHiding=false;this.camera.position.copy(this.house.closet.userData.exitPosition);
+    this.house.closet.userData.doors.visible=true;this.controls.yaw=this.preHideYaw;
+    this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;
+    document.querySelector("#runtime-status").textContent="YOU LEFT THE CLOSET";
+  }
   interact(){
+    if(this.isHiding){this.exitCloset();return;}
     this.emitNoise(this.camera.position,8);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
     const hits=this.raycaster.intersectObjects(this.interactables,true);
-    const door=this.house.door;
     if(hits.length&&hits[0].distance<3.1){
-      const p=this.camera.position;
-      if (door.userData.open && Math.abs(p.x)<1.15 && Math.abs(p.z-5.32)<.48) {
-        document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE DOOR";
-        return;
+      let target=hits[0].object;
+      while(target&&!target.userData?.interactionType)target=target.parent;
+      const type=target?.userData?.interactionType;
+      if(type==="flashlight"){this.collectFlashlight();return;}
+      if(type==="closet"){this.enterCloset();return;}
+      const door=this.house.door,p=this.camera.position;
+      if(door.userData.open&&Math.abs(p.x)<1.38&&Math.abs(p.z-6.38)<.58){
+        document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE DOOR";return;
       }
       door.userData.open=!door.userData.open;
       door.rotation.y=door.userData.open?-Math.PI/2:0;
       document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";
-    } else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
+    }else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
   }
   onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
@@ -110,7 +135,7 @@ export class Game {
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     // Show the pitched roof only after the investigator leaves the interior.
-    const outside=Math.abs(this.camera.position.x)>7.05||this.camera.position.z>5.7;
+    const outside=Math.abs(this.camera.position.x)>8.46||this.camera.position.z>6.84;
     if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);

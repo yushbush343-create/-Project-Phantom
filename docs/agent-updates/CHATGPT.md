@@ -48,3 +48,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Security boundary:** this is a hidden local developer cheat, not authenticated admin access. Anyone who discovers the gesture can use it on that local profile; it is not suitable for authoritative multiplayer/server currency.
 - **Verification:** test cases are committed, but no local test/build execution or successful CI run has yet been observed for the latest head. Do not mark the feature verified until CI runs and passes.
 - Commits: test-first 33cf04a; progression method 8bebf32; terminal markup 9bf822d; styling 1b4b766; activation/wiring b214756; browser test e554778.
+## Hidden admin password gate — 2026-12-07
+
+- Added a password prompt between the seven-tap PHANTOM wordmark gesture and the hidden Admin Terminal. The supplied passphrase is stored as a SHA-256 digest in the client source; the raw passphrase is not stored in the game source or project memo.
+- Added a five-failure temporary lockout (30 seconds), blank-input protection, Escape/close handling, and a secure-context Web Crypto check. On environments without Web Crypto, authentication fails closed.
+- Updated the browser interaction test to verify that the password gate appears first, five incorrect attempts trigger lockout, and the correct passphrase opens the terminal.
+- **Security boundary:** because this is a client-side local cheat, a determined player with access to the app bundle can inspect or attack the verifier. The hash is not equivalent to server-side authentication; do not use this for multiplayer/admin authority.
+- Commits: test 8707804; password prompt markup 65d2907; verifier and lockout 700946e; styling 35663b1.
+- **Verification:** browser and Android workflows for head 35663b1 are running. No passing result has been observed yet. The raw passphrase is intentionally omitted from this handoff.

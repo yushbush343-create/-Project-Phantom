@@ -397,3 +397,12 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Keep all current ghost-only evidence and tools isolated from future Challenge-only supernatural categories.
 - Approximate planning estimates at the last update: 28% overall, 50% investigation, 35% progression/economy. These are rough scope estimates, not measured test coverage; revise after inspecting completed work.
 - 2026-12-07 04:24 UTC+08:00 (Claude): agent handoffs now live in `docs/agent-updates/CLAUDE.md` and `docs/agent-updates/CHATGPT.md`. `case-files-test` now passes after the `EVIDENCE` page-context fix; the workflow still fails later at `scripts/ghost-profiles-test.mjs:33` (setEntity falls back when tools are not owned). Details and suggested fix are in the Claude handoff file. Browser/screenshot verification is still not green.
+
+
+### Hidden admin progression terminal — implemented, verification pending
+
+- A hidden admin terminal is included in the standard browser/Android game source, not limited to development builds. Activation: tap/click the PHANTOM wordmark seven times quickly while on the main menu.
+- The terminal accepts custom whole-number amounts for levels and credits. Level grants advance the existing XP value to the corresponding real XP threshold; ordinary level gates, shop availability, profile display, and saved progression remain connected.
+- Grants persist in the existing project-phantom-profile-v1 local profile. Maximum clearance is Level 10; profile credits are capped at 1,000,000,000. Negative, fractional, and over-limit inputs are rejected.
+- Tests added to scripts/progression-test.mjs and scripts/progression-ui-test.mjs. CI/local execution has not yet been confirmed for this implementation.
+- This is intentionally a hidden local cheat, not secure authorization. Anyone who discovers the gesture can use it on that device/profile; it does not provide server-authoritative multiplayer admin permissions.

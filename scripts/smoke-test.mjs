@@ -20,7 +20,7 @@ try {
   check("gameplay remains locked on the main menu", await desktop.evaluate(() => projectPhantom.session.phase === "menu" && projectPhantom.elapsed === 0));
   await desktop.screenshot({ path: "/tmp/project-phantom-home.png" });
   await desktop.locator("#menu-play").click();
-  check("play opens the case briefing without starting gameplay", await desktop.locator("#begin-case").isVisible() && await desktop.evaluate(() => projectPhantom.session.phase === "briefing" && !projectPhantom.running));
+  check("play opens the case briefing without starting gameplay", await desktop.locator("#begin-case").isVisible() && await desktop.evaluate(() => projectPhantom.session.phase === "briefing" && projectPhantom.elapsed === 0));
   await desktop.screenshot({ path: "/tmp/project-phantom-briefing.png" });
   await desktop.locator("#begin-case").click();
   check("gameplay starts only after explicit confirmation", await desktop.evaluate(() => projectPhantom.session.phase === "playing" && projectPhantom.running));

@@ -27,3 +27,57 @@ The current branch still requires all five evidence clues before identification.
 
 - Branch tip before this documentation update: `8d41f008f2e27ee54096b9e7596fa92328139df2`.
 - This update records design and progress only; no gameplay implementation or tests are claimed.
+
+
+## Future ghost roster and randomized appearance framework
+
+- Long-term target: **30 distinct ghost identities**. These are behavior/evidence identities, not 30 unique body models.
+- Working name/concept pool (all provisional; refine lore and mechanics during individual design):
+  1. The Revenant — relentless pursuit after a kill.
+  2. The Wraith — reacts strongly to distant sounds.
+  3. The Echo — searches longer around the last known target.
+  4. The Mourner — follows crying or grief-like audio cues.
+  5. The Hollow — goes quiet before sudden manifestations.
+  6. The Widow — becomes more active around isolated players.
+  7. The Bellman — uses repeating chimes to mislead investigators.
+  8. The Drowned — leaves damp traces and favors water-damaged rooms.
+  9. The Ashen — leaves soot-like residue and disrupts lights.
+  10. The Lurker — watches from doorways and retreats when approached.
+  11. The Pilgrim — patrols a repeated route between marked locations.
+  12. The Knocker — communicates through rhythmic wall/door impacts.
+  13. The Pale Child — uses small, distant sounds to draw players away.
+  14. The Seamstress — disturbs fabric, curtains, and hanging objects.
+  15. The Gravedigger — leaves disturbed soil/dust and favors the yard.
+  16. The Usher — manipulates doors and funnels players through rooms.
+  17. The Mimic — imitates familiar environmental sounds.
+  18. The Watcher — tracks exposed players but hesitates behind cover.
+  19. The Rattler — creates object noise while moving between rooms.
+  20. The Hush — suppresses ambient sound before an encounter.
+  21. The Lantern — interferes with nearby lights and illumination tools.
+  22. The Drifter — changes patrol zones frequently.
+  23. The Wailer — emits a distant vocal warning before certain attacks.
+  24. The Collector — gathers or relocates small objects.
+  25. The Marrow — uses abrupt bursts of speed with a recovery period.
+  26. The Bound — is constrained by specific thresholds or room boundaries.
+  27. The Scribe — leaves changing marks or written disturbances.
+  28. The Fever — escalates activity when investigators remain too long nearby.
+  29. The Faceless — manifests briefly and breaks line of sight often.
+  30. The Undertaker — becomes more dangerous around session objectives.
+- These are concept seeds, not finalized mechanics. Each identity must be distinguished by learnable behavior, encounter rules, evidence signature, tells, counters, and diary traits. Avoid relying on speed-only variants.
+- **Ten shared visual models** form a randomized appearance pool for all 30 identities. A ghost identity must not have a fixed exclusive model.
+- Randomly assign one of the ten models to a ghost independently of its identity (ideally per investigation/manifestation, with controlled rerolls to avoid distracting mid-encounter swaps). The same identity may appear using different models across runs, and the same model may represent different identities.
+- Model appearance is cosmetic only: silhouette/model, face, clothing, body proportions, and visual details must not reveal identity, evidence, strengths, weaknesses, or behavior. No ghost-specific model mapping, unique color code, or model-only tell.
+- The ten model slots should be visually distinct enough for variety but share the game's art direction and rig/animation compatibility. Proposed pool:
+  1. Tall, narrow shrouded humanoid.
+  2. Short, child-sized humanoid silhouette.
+  3. Broad-shouldered, heavy humanoid.
+  4. Bent, stooped humanoid.
+  5. Long-limbed, elongated humanoid.
+  6. Veiled figure with obscured face.
+  7. Ragged, layered-clothing figure.
+  8. Thin, floating/footless figure.
+  9. Rigid, formal-clothed figure.
+  10. Distorted, asymmetrical humanoid.
+- Keep the ten models compatible with a shared animation/state interface and low-cost mobile rendering. Randomization must not change collision unfairly: use a consistent gameplay capsule/hitbox, or explicitly normalized collision bounds across models.
+- Investigation UI, journal, evidence, audio, and behavior remain the only reliable ways to identify the ghost. The player should not be able to solve the identity by recognizing its body model.
+- Roster expansion is a future framework item. Do not build all 30 ghosts or all ten models during current Phase 2 environment work.

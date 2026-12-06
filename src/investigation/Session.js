@@ -1,4 +1,5 @@
 import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
+import { Progression } from '../progression/Progression.js';
 
 const CLUE_SITES = [
   { name: 'THE ENTRY', x: 0, z: 3.72 },
@@ -27,11 +28,14 @@ export class Session {
     this.vignette = document.querySelector('#threat-vignette');
     this.phase = 'menu';
     this.found = new Set();
-    this.tools = FIELD_TOOLS;
+    this.progression = new Progression();
+    this.caseId = this.createCaseId();
+    this.tools = FIELD_TOOLS.filter(tool => this.progression.ownsTool(tool.id));
     this.toolIndex = 0;
-    this.activeTool = FIELD_TOOLS[0].id;
+    this.activeTool = this.tools[0]?.id ?? FIELD_TOOLS[0].id;
     this.toolLabel = document.querySelector('#tool-label');
-    this.setEntity(selectEntity());
+    this.setEntity(selectEntity(-1, Math.random, this.progression.ownedTools));
+    this.refreshTools();
     this.feedbackTime = 0;
     this.contactTime = 0;
     this.lastGhostState = "manifest";
@@ -54,9 +58,21 @@ export class Session {
     });
     this.overlay.hidden = true;
   }
+  createCaseId() {
+    return 'case-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+  }
   setEntity(index) {
-    this.entityIndex = index;
-    this.game.ghostAI.setProfile(ENTITIES[index].profile);
+    const owned = this.progression.ownedTools;
+    const candidate = ENTITIES[index];
+    const compatible = candidate && candidate.evidence.every(key => owned.includes(EVIDENCE[key]?.tool));
+    this.entityIndex = compatible ? index : selectEntity(-1, Math.random, owned);
+    this.game.ghostAI.setProfile(ENTITIES[this.entityIndex].profile);
+  }
+  refreshTools() {
+    this.tools = FIELD_TOOLS.filter(tool => this.progression.ownsTool(tool.id));
+    if (!this.tools.length) this.tools = [FIELD_TOOLS[0]];
+    const selected = this.tools.some(tool => tool.id === this.activeTool) ? this.activeTool : this.tools[0].id;
+    this.setTool(selected);
   }
   setTool(toolId, announce = false) {
     const index = this.tools.findIndex(tool => tool.id === toolId);
@@ -167,15 +183,27 @@ export class Session {
     this.vignette.style.opacity = '0';
     if (document.pointerLockElement) document.exitPointerLock();
     const success = result === 'success';
+    const reward = this.progression.awardCase({ caseId: this.caseId, evidenceCount: this.found.size, correct: success });
+    this.lastReward = reward;
+    window.projectPhantom?.refreshProfileUI?.();
     const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
     const entity = ENTITIES[this.entityIndex].name;
     const detail = success ? `The evidence points to ${entity}. Your report is complete, and Blackthorn House can finally be understood.` : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : `The evidence did not support that identification. The signs point to ${entity}.`;
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(CLUE_SITES.length).padStart(2, '0')}</small></strong></div><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    const payout = reward ? `<div class="reward-grid"><div><span>CREDITS EARNED</span><strong>+${reward.credits.toLocaleString()}</strong></div><div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}` : '<p class="journal-hint">This case has already been settled.</p>';
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(CLUE_SITES.length).padStart(2, '0')}</small></strong></div>${payout}<button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
+    this.content.querySelector('#return-base').addEventListener('click', () => {
+      this.phase = 'menu'; this.overlay.hidden = true;
+      document.querySelector('#game-hud').hidden = true;
+      document.querySelector('#home-screen').hidden = false;
+      window.projectPhantom?.refreshProfileUI?.();
+    });
   }
   reset() {
-    this.setEntity(selectEntity(this.entityIndex));
+    this.caseId = this.createCaseId();
+    this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.refreshTools();
     this.setTool('emf-reader');
     this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.flashlightPickup.visible=true;this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);

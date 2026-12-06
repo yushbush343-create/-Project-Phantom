@@ -1,14 +1,14 @@
 // Each entity has a five-part evidence signature assembled from distinct field readings.
 export const EVIDENCE = {
-  cold: { name: 'Cold spot', description: 'A sudden drop in temperature. The air feels impossibly still.' },
-  imprint: { name: 'Residual imprint', description: 'A lingering handprint, where no living hand has been.' },
-  resonance: { name: 'Spirit resonance', description: 'A low frequency pulses through the floorboards.' },
-  displaced: { name: 'Displaced objects', description: 'Objects have shifted against the dust around them.' },
-  whisper: { name: 'Whispering', description: 'A fragment of a voice surfaces beneath the static.' },
-  static: { name: 'Radio static', description: 'A burst of interference repeats even after the receiver is silent.' },
-  ultraviolet: { name: 'Ultraviolet trace', description: 'A pale residue glows under the investigation light.' },
-  writing: { name: 'Automatic writing', description: 'Unfamiliar words appear in a place that was clean moments ago.' },
-  ectoplasm: { name: 'Spectral residue', description: 'A faint, cold film remains where the entity manifested.' }
+  cold: { name: 'Cold spot', description: 'A sudden drop in temperature. The air feels impossibly still.', tool: 'thermometer' },
+  imprint: { name: 'Residual imprint', description: 'A lingering handprint, where no living hand has been.', tool: 'uv-light' },
+  resonance: { name: 'Spirit resonance', description: 'A low frequency pulses through the floorboards.', tool: 'emf-reader' },
+  displaced: { name: 'Displaced objects', description: 'Objects have shifted against the dust around them.', tool: 'motion-sensor' },
+  whisper: { name: 'Whispering', description: 'A fragment of a voice surfaces beneath the static.', tool: 'spirit-box' },
+  static: { name: 'Radio static', description: 'A burst of interference repeats even after the receiver is silent.', tool: 'rf-detector' },
+  ultraviolet: { name: 'Ultraviolet trace', description: 'A pale residue glows under the investigation light.', tool: 'uv-light' },
+  writing: { name: 'Automatic writing', description: 'Unfamiliar words appear in a place that was clean moments ago.', tool: 'writing-book' },
+  ectoplasm: { name: 'Spectral residue', description: 'A faint, cold film remains where the entity manifested.', tool: 'residue-sampler' }
 };
 
 export const ENTITIES = [

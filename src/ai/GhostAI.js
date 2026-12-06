@@ -35,6 +35,8 @@ export class GhostAI {
     this.game.scene.add(this.group);
     this.setProfile("revenant");
     this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE);
+    this.lastActivityPosition.copy(this.group.position);
+    this.lastTrailPosition.copy(this.group.position);
     this.group.visible = false;
   }
 

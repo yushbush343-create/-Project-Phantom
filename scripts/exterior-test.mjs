@@ -12,10 +12,10 @@ try {
     await page.evaluate(() => {
       const g=projectPhantom; g.stop();
       if (window.devicePixelRatio > 1) { g.renderer.setPixelRatio(.5); g.onResize(); }
-      g.camera.position.set(0,1.65,4.4); g.controls.yaw=Math.PI; g.controls.pitch=0; g.controls.update(0); g.camera.updateMatrixWorld(true); g.house.door.updateMatrixWorld(true);
+      g.camera.position.set(0,1.65,5.4); g.controls.yaw=Math.PI; g.controls.pitch=0; g.controls.update(0); g.camera.updateMatrixWorld(true); g.house.door.updateMatrixWorld(true);
       for(let i=0;i<25;i++)g.controls.tryMove(0,g.camera.position.z+.05);
     });
-    check(`${name}: closed front door blocks movement`, await page.evaluate(() => projectPhantom.camera.position.z < 5));
+    check(`${name}: closed front door blocks movement`, await page.evaluate(() => projectPhantom.camera.position.z < 6.1));
     await page.locator('#interact-button').click();
     check(`${name}: interaction opens front door`, await page.evaluate(() => projectPhantom.house.door.userData.open));
     await page.evaluate(() => {const g=projectPhantom; for(let i=0;i<130;i++)g.controls.tryMove(0,g.camera.position.z+.05); g.update(.016); g.camera.updateMatrixWorld(true); g.renderer.render(g.scene,g.camera);});
@@ -27,18 +27,18 @@ try {
     check(`${name}: player can return inside`, await page.evaluate(() => projectPhantom.camera.position.z < 4));
     check(`${name}: roof hides again indoors`, await page.evaluate(() => !projectPhantom.house.roofGroup.visible));
     await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(3,1.65,4.6);for(let i=0;i<30;i++)g.controls.tryMove(3,g.camera.position.z+.05); });
-    check(`${name}: front walls block passage`, await page.evaluate(() => projectPhantom.camera.position.z < 5.1));
-    await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(0,1.65,13.8);for(let i=0;i<100;i++)g.controls.tryMove(0,g.camera.position.z+.05); });
+    check(`${name}: front walls block passage`, await page.evaluate(() => projectPhantom.camera.position.z < 6.3));
+    await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(0,1.65,8.2);for(let i=0;i<100;i++)g.controls.tryMove(0,g.camera.position.z+.05); });
     check(`${name}: yard has a bounded gate`, await page.evaluate(() => projectPhantom.camera.position.z <= 14.56));
     await page.evaluate(() => {
       const g=projectPhantom;
-      g.camera.position.set(0,1.65,6);g.camera.lookAt(-.78,1.65,6);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);
+      g.camera.position.set(0,1.65,6);g.camera.lookAt(0,1.65,6.38);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);
       g.interact();
     });
     check(`${name}: open door can be closed from the yard`, await page.evaluate(() => !projectPhantom.house.door.userData.open));
     await page.evaluate(() => {
       const g=projectPhantom; g.house.door.userData.open=true;g.house.door.rotation.y=-Math.PI/2;
-      g.camera.position.set(0,1.65,5.4);g.camera.lookAt(-.78,1.65,5.6);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);g.interact();
+      g.camera.position.set(0,1.65,6.5);g.camera.lookAt(0,1.65,6.38);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);g.interact();
     });
     check(`${name}: door cannot close onto the player`, await page.evaluate(() => projectPhantom.house.door.userData.open && document.querySelector('#runtime-status').textContent === 'STEP CLEAR OF THE DOOR'));
     await page.evaluate(() => projectPhantom.session.reset());

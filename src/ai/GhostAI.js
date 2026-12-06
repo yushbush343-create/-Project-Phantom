@@ -3,11 +3,12 @@ import { GridNavigator } from "./GridNavigator.js";
 
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
+const HOUSE_SCALE = 1.2;
 const WAYPOINTS = [
-  new THREE.Vector3(-0.8, 0, -3.7),
-  new THREE.Vector3(1.15, 0, -3.45),
-  new THREE.Vector3(1.15, 0, 1.35),
-  new THREE.Vector3(-1.15, 0, 1.35)
+  new THREE.Vector3(-0.8, 0, -3.7).multiplyScalar(HOUSE_SCALE),
+  new THREE.Vector3(1.15, 0, -3.45).multiplyScalar(HOUSE_SCALE),
+  new THREE.Vector3(1.15, 0, 1.35).multiplyScalar(HOUSE_SCALE),
+  new THREE.Vector3(-1.15, 0, 1.35).multiplyScalar(HOUSE_SCALE)
 ];
 
 export class GhostAI {
@@ -29,7 +30,7 @@ export class GhostAI {
     this.group = this.createGhost();
     this.game.scene.add(this.group);
     this.setProfile("revenant");
-    this.group.position.set(-0.8, 0, -3.7);
+    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE);
     this.group.visible = false;
   }
 
@@ -118,6 +119,7 @@ export class GhostAI {
   }
 
   hasLineOfSight(playerPosition) {
+    if (this.game.isHiding) return false;
     const origin = this.group.position.clone().add(new THREE.Vector3(0, 1.35, 0));
     this.direction.copy(playerPosition).sub(origin);
     const distance = this.direction.length();
@@ -159,11 +161,11 @@ export class GhostAI {
 
   isBlocked(x, z) {
     const r=.24;
-    if(x < -6.35+r || x > 6.35-r || z < -6.35+r || z > 5.05) return true;
+    if(x < -6.35*HOUSE_SCALE+r || x > 6.35*HOUSE_SCALE-r || z < -6.35*HOUSE_SCALE+r || z > 5.05*HOUSE_SCALE) return true;
     if(this.game.controls.colliders.some(([a,b,c,d]) => x+r>a && x-r<b && z+r>c && z-r<d)) return true;
     const door=this.game.house.door;
     if(!door) return false;
-    const [a,b,c,d]=door.userData.open ? [-.90,-.66,5.30,6.88] : [-.78,.78,5.26,5.38];
+    const [a,b,c,d]=door.userData.open ? [-.90,-.66,5.30,6.88].map(v=>v*HOUSE_SCALE) : [-.78,.78,5.26,5.38].map(v=>v*HOUSE_SCALE);
     return x+r>a && x-r<b && z+r>c && z-r<d;
   }
 
@@ -195,7 +197,7 @@ export class GhostAI {
     const player = this.game.camera.position;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
-    const inside = Math.abs(player.x) < 6.7 && player.z < 5.05 && player.z > -6.7;
+    const inside = !this.game.isHiding && Math.abs(player.x) < 6.7*HOUSE_SCALE && player.z < 5.05*HOUSE_SCALE && player.z > -6.7*HOUSE_SCALE;
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
@@ -250,7 +252,7 @@ export class GhostAI {
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null; this.appearanceTime = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
-    this.group.position.set(-0.8, 0, -3.7); this.group.visible = false;
+    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }
 

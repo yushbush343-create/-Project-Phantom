@@ -7,7 +7,7 @@ try {
     const page = await browser.newPage(options);
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:5173');
-    await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+    await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
     await page.locator("#menu-play").click();
     await page.locator("#begin-case").click();
     await page.evaluate(() => {

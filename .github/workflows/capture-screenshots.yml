@@ -40,6 +40,7 @@ jobs:
         run: |
           node scripts/smoke-test.mjs
           node scripts/mobile-controls-test.mjs
+          node scripts/graphics-settings-test.mjs
           node scripts/exterior-test.mjs
           node scripts/environment-collision-test.mjs
           node scripts/ghost-navigation-test.mjs
@@ -60,6 +61,7 @@ jobs:
             /tmp/project-phantom-ghost-hunt.png
             /tmp/project-phantom-mobile-flashlight.png
             /tmp/project-phantom-mobile-controls-settings.png
+            /tmp/project-phantom-graphics-settings.png
             /tmp/project-phantom-desktop-yard.png
             /tmp/project-phantom-mobile-yard.png
             /tmp/project-phantom-desktop-case-journal.png

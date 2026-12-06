@@ -76,8 +76,16 @@ try {
       flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
       closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
       closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })(),
-      pickupWorks: (() => { game.collectFlashlight(); const collected = game.hasFlashlight && !game.house.flashlightPickup.visible; game.hasFlashlight=false; game.house.flashlightPickup.visible=true; return collected; })()
+      pickupWorks: false
     };
+  });
+  const flashlightInteraction = await page.evaluate(() => {
+    const game = projectPhantom;
+    game.camera.position.copy(game.house.spawn);
+    game.controls.yaw = 0; game.controls.pitch = 0;
+    game.camera.rotation.order = 'YXZ'; game.camera.rotation.y = 0; game.camera.rotation.x = 0;
+    game.interact();
+    return game.hasFlashlight && !game.house.flashlightPickup.visible;
   });
   for (const [key, label] of Object.entries({
     resized: 'house is enlarged to the planned scale',
@@ -87,6 +95,7 @@ try {
     closetHidesPlayer: 'hiding makes the player undetectable and can be exited',
     pickupWorks: 'interacting with the outdoor pickup grants the flashlight'
   })) check(label, newGameplay[key]);
+  check('outdoor flashlight is collected by aiming and interacting', flashlightInteraction);
   check('no browser runtime errors', errors.length === 0);
   await page.close();
 } finally {

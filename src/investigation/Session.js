@@ -18,7 +18,7 @@ export class Session {
     this.objective = document.querySelector('#case-objective');
     this.progress = document.querySelector('#case-progress');
     this.vignette = document.querySelector('#threat-vignette');
-    this.phase = 'briefing';
+    this.phase = 'menu';
     this.found = new Set();
     this.setEntity(selectEntity());
     this.feedbackTime = 0;
@@ -40,7 +40,7 @@ export class Session {
       if (event.code === 'KeyJ') this.journal();
       if (event.code === 'Escape' && this.phase === 'playing') this.journal();
     });
-    this.briefing();
+    this.overlay.hidden = true;
   }
   setEntity(index) {
     this.entityIndex = index;

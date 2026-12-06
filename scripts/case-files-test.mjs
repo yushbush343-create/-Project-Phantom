@@ -33,6 +33,7 @@ try {
     for (let index = 0; index < ENTITIES.length; index++) {
       await page.evaluate(({ index, toolIds }) => {
         const session = projectPhantom.session;
+        session.progression.runPurchases = toolIds.filter(id => !['emf-reader','uv-light','thermometer','motion-sensor','spirit-box','flashlight','laser-projector','writing-book','video-camera'].includes(id));
         session.inventory.setBackpack(true);
         for (const toolId of toolIds) session.inventory.add(toolId);
         session.refreshTools();

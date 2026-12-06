@@ -91,7 +91,7 @@ export class Session {
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · T TOOL · Q SCAN · J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside. Follow signs of entity activity, test them with the right instrument, and avoid the hunt.'); });
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside. Follow signs of entity activity, test them with the right instrument, and avoid the hunt.'); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }

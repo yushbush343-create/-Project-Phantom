@@ -75,7 +75,7 @@ try {
       outdoorSpawn: game.house.spawn.z > 9,
       flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
       closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
-      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.ghostAI.setState('hunt'); game.session.contactTime=0; game.session.update(2); const safeDuringHunt = game.session.contactTime===0; game.exitCloset(); game.ghostAI.reset(); return hidden && !sight && safeDuringHunt && !game.isHiding; })()
+      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const doorsClosed = game.house.closet.userData.doors.visible; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.ghostAI.setState('hunt'); game.session.contactTime=0; game.session.update(2); const safeDuringHunt = game.session.contactTime===0; game.exitCloset(); game.ghostAI.reset(); return hidden && doorsClosed && !sight && safeDuringHunt && !game.isHiding; })()
     };
   });
   await page.locator('#flashlight-button').click();

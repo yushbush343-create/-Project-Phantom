@@ -1,13 +1,6 @@
 import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
 import { Progression } from '../progression/Progression.js';
-
-const CLUE_SITES = [
-  { name: 'THE ENTRY', x: 0, z: 3.72 },
-  { name: 'THE KITCHEN', x: -4.56, z: -2.4 },
-  { name: 'THE HALL', x: 0.84, z: -5.64 },
-  { name: 'THE BATHROOM', x: -5.55, z: 4.45 },
-  { name: 'THE BEDROOM', x: 4.55, z: -2.8 }
-];
+import { EvidenceActivity } from './EvidenceActivity.js';
 
 const FIELD_TOOLS = [
   { id: 'emf-reader', label: 'EMF' }, { id: 'uv-light', label: 'UV LIGHT' },
@@ -28,6 +21,7 @@ export class Session {
     this.vignette = document.querySelector('#threat-vignette');
     this.phase = 'menu';
     this.found = new Set();
+    this.activity = new EvidenceActivity();
     this.progression = new Progression();
     this.caseId = this.createCaseId();
     this.tools = FIELD_TOOLS.filter(tool => this.progression.ownsTool(tool.id));
@@ -87,10 +81,6 @@ export class Session {
     if (this.phase !== 'playing') return;
     this.setTool(this.tools[(this.toolIndex + 1) % this.tools.length].id, true);
   }
-  requiredToolForSite(index) {
-    const key = ENTITIES[this.entityIndex].evidence[index];
-    return EVIDENCE[key]?.tool ?? null;
-  }
   briefing() {
     this.phase = 'briefing';
     this.panel.scrollTop = 0;
@@ -99,9 +89,9 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Search the rooms for five hidden traces. No clues are marked; choose the right field tool and scan when its readings respond.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · T TOOL · Q SCAN · J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside, then investigate each room with the correct field instrument.'); });
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside. Follow signs of entity activity, test them with the right instrument, and avoid the hunt.'); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
@@ -129,31 +119,34 @@ export class Session {
     oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
     oscillator.start(); oscillator.stop(context.currentTime + duration);
   }
+  emitActivity(reason, position = this.game.ghostAI.group.position) {
+    if (this.phase !== 'playing') return null;
+    return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason);
+  }
   scan() {
     if (this.phase !== 'playing') return;
     const p = this.game.camera.position;
-    let nearest = -1, distance = Infinity;
-    CLUE_SITES.forEach((site, index) => {
-      const d = Math.hypot(p.x - site.x, p.z - site.z);
-      if (!this.found.has(index) && d < distance) { nearest = index; distance = d; }
-    });
     this.game.emitNoise(p, 5);
-    if (nearest < 0) { this.message('ALL READINGS RECORDED', 'Open your journal to identify the entity.'); return; }
-    if (distance > 1.45) { this.message('NO READING', 'Move through the house and test another room with your field tools.'); return; }
-    const evidence = EVIDENCE[ENTITIES[this.entityIndex].evidence[nearest]];
-    if (this.activeTool !== evidence.tool) {
-      const required = this.tools.find(tool => tool.id === evidence.tool)?.label ?? 'a specialist instrument';
-      this.message('WRONG INSTRUMENT', 'This trace requires the ' + required + '. Switch tools with T or the TOOL button.');
+    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8);
+    if (result.status === 'none') {
+      this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
     }
-    this.found.add(nearest);
+    if (result.status === 'wrong-tool') {
+      const required = this.tools.find(tool => tool.id === result.requiredTool)?.label ?? 'a specialist instrument';
+      this.message('WRONG INSTRUMENT', 'This activity requires the ' + required + '. Switch tools with T or the TOOL button.');
+      return;
+    }
+    this.found.add(result.key);
+    const evidence = EVIDENCE[result.key];
     this.cue(520);
-    this.message('EVIDENCE RECORDED / ' + CLUE_SITES[nearest].name, evidence.name + ' — ' + evidence.description);
+    this.message('EVIDENCE CONFIRMED', evidence.name + ' — ' + evidence.description);
     this.updateHUD();
   }
   updateHUD() {
-    this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(CLUE_SITES.length).padStart(2, '0')}`;
-    this.objective.textContent = this.found.size === CLUE_SITES.length ? 'Identify the entity in your journal' : 'Search rooms with field tools';
+    const total = ENTITIES[this.entityIndex].evidence.length;
+    this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+    this.objective.textContent = this.found.size ? 'Review evidence and identify the entity' : 'Observe entity activity and scan its traces';
   }
   message(title, detail) {
     this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
@@ -168,9 +161,20 @@ export class Session {
     this.game.controls.resetInput();
     if (document.pointerLockElement) document.exitPointerLock();
     this.overlay.hidden = false;
-    const evidence = CLUE_SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].name : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name + ' · ' + (this.tools.find(tool => tool.id === EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].tool)?.label ?? 'FIELD TOOL') : 'No reading recorded yet'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
-    const choices = ENTITIES.map((entity, i) => `<button class="entity-choice" data-entity="${i}" ${this.found.size < CLUE_SITES.length ? 'disabled' : ''}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>↗</b></button>`).join('');
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${CLUE_SITES.length} RECORDED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Match the evidence you found to an entity. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / COLLECTED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / IDENTIFY ENTITY</div>${choices}<p class="journal-hint">${this.found.size < CLUE_SITES.length ? `Collect all ${CLUE_SITES.length} signals to unlock identification.` : 'Choose carefully. Your identification ends the case.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    const total = ENTITIES[this.entityIndex].evidence.length;
+    const evidence = this.found.size
+      ? Array.from(this.found).map((key, i) => {
+          const item = EVIDENCE[key];
+          const tool = this.tools.find(entry => entry.id === item.tool)?.label ?? 'SPECIALIST TOOL';
+          return `<div class="evidence-row found"><span class="evidence-index">0${i + 1}</span><div><strong>${item.name}</strong><small>FIELD CONFIRMED · ${tool}</small></div><b>✓</b></div>`;
+        }).join('')
+      : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
+    const choices = ENTITIES.map((entity, i) => {
+      const possible = this.found.size > 0 && this.found.size <= entity.evidence.length && Array.from(this.found).every(key => entity.evidence.includes(key));
+      return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : '—'}</b></button>`;
+    }).join('');
+    const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Evidence is created by the entity's activity, not fixed locations. Confirmed signals narrow the possible identities. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
     this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.finish(Number(button.dataset.entity) === this.entityIndex ? 'success' : 'wrong')));
@@ -190,7 +194,7 @@ export class Session {
     const entity = ENTITIES[this.entityIndex].name;
     const detail = success ? `The evidence points to ${entity}. Your report is complete, and Blackthorn House can finally be understood.` : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : `The evidence did not support that identification. The signs point to ${entity}.`;
     const payout = reward ? `<div class="reward-grid"><div><span>CREDITS EARNED</span><strong>+${reward.credits.toLocaleString()}</strong></div><div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}` : '<p class="journal-hint">This case has already been settled.</p>';
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(CLUE_SITES.length).padStart(2, '0')}</small></strong></div>${payout}<button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(ENTITIES[this.entityIndex].evidence.length).padStart(2, '0')}</small></strong></div>${payout}<button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
     this.content.querySelector('#return-base').addEventListener('click', () => {
       this.phase = 'menu'; this.overlay.hidden = true;
@@ -202,7 +206,7 @@ export class Session {
   reset() {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.refreshTools();
     this.setTool('emf-reader');
     this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.flashlightPickup.visible=true;this.game.house.closet.userData.doors.visible=true;

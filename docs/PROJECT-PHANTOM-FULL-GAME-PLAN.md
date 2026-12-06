@@ -298,7 +298,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 ## 6. Branching and implementation workflow
 
 - Keep the stable `main` branch protected from experimental changes.
-- Use phase-specific development branches (including `dev/phase-2-environment`) for scoped work.
+- All current work happens only on `Mergeable67`; the memo's branch rule takes precedence over any older phase-branch guidance.
 - Inspect the current branch and code before editing.
 - Make focused commits with descriptive messages.
 - Do not mark a roadmap item complete merely because code was written.
@@ -337,7 +337,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 9. Next implementation priority
 
-Continue Phase 2 on `dev/phase-2-environment-refresh`, based on the audited `main` snapshot. Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.
+Continue Phase 2 on `Mergeable67` (the only active work branch). Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.
 
 ## 10. Definition of a finished Project Phantom
 

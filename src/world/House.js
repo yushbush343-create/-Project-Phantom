@@ -290,7 +290,8 @@ export function createHouse(scene) {
   // A purpose-built hiding wardrobe: its doors close around the player during a hunt.
   const closet = new THREE.Group();
   closet.name = "HidingCloset";
-  closet.position.set(6.0, 0, -4.8);
+  closet.position.set(1.55, 0, 1.9);
+  closet.scale.setScalar(0.7);
   box(1.5,2.35,0.14,mat.dark,0,1.175,0.62,closet);
   box(0.14,2.35,1.35,mat.trim,-0.68,1.175,-0.02,closet);
   box(0.14,2.35,1.35,mat.trim,0.68,1.175,-0.02,closet);
@@ -308,8 +309,8 @@ export function createHouse(scene) {
   closet.userData = {
     interactionType: "closet",
     doors: closetDoors,
-    hidePosition: new THREE.Vector3(6.0,1.65,-4.8).multiplyScalar(1.2),
-    exitPosition: new THREE.Vector3(6.0,1.65,-3.55).multiplyScalar(1.2)
+    hidePosition: new THREE.Vector3(1.86,1.65,2.28),
+    exitPosition: new THREE.Vector3(1.86,1.65,3.36)
   };
   group.add(closet);
 

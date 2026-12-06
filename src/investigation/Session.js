@@ -1,12 +1,15 @@
 import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
 import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
+import { Inventory } from './Inventory.js';
 
 const FIELD_TOOLS = [
-  { id: 'emf-reader', label: 'EMF' }, { id: 'uv-light', label: 'UV LIGHT' },
-  { id: 'thermometer', label: 'TEMP' }, { id: 'motion-sensor', label: 'MOTION' },
-  { id: 'spirit-box', label: 'SPIRIT BOX' }, { id: 'rf-detector', label: 'RF' },
-  { id: 'writing-book', label: 'WRITING' }, { id: 'residue-sampler', label: 'SAMPLER' }
+  { id: 'emf-reader', label: 'EMF READER' }, { id: 'uv-light', label: 'UV LIGHT' },
+  { id: 'thermometer', label: 'THERMOMETER' }, { id: 'motion-sensor', label: 'MOTION SENSOR' },
+  { id: 'spirit-box', label: 'SPIRIT BOX' }, { id: 'flashlight', label: 'FLASHLIGHT' },
+  { id: 'laser-projector', label: 'LASER PROJECTOR' }, { id: 'writing-book', label: 'WRITING BOOK' },
+  { id: 'video-camera', label: 'VIDEO CAMERA' }, { id: 'rf-detector', label: 'RF DETECTOR' },
+  { id: 'residue-sampler', label: 'RESIDUE SAMPLER' }
 ];
 
 export class Session {
@@ -24,9 +27,10 @@ export class Session {
     this.activity = new EvidenceActivity();
     this.progression = new Progression();
     this.caseId = this.createCaseId();
-    this.tools = FIELD_TOOLS.filter(tool => this.progression.ownsTool(tool.id));
-    this.toolIndex = 0;
-    this.activeTool = this.tools[0]?.id ?? FIELD_TOOLS[0].id;
+    this.inventory = new Inventory();
+    this.tools = [];
+    this.toolIndex = -1;
+    this.activeTool = null;
     this.toolLabel = document.querySelector('#tool-label');
     this.setEntity(selectEntity(-1, Math.random, this.progression.ownedTools));
     this.refreshTools();
@@ -43,11 +47,22 @@ export class Session {
     document.querySelector('#tool-button').addEventListener('click', () => this.cycleTool());
     document.querySelector('#scan-button').addEventListener('click', () => this.scan());
     document.querySelector('#journal-button').addEventListener('click', () => this.journal());
+    document.querySelectorAll('[data-inventory-slot]').forEach(button => button.addEventListener('click', () => this.selectSlot(Number(button.dataset.inventorySlot))));
+    document.querySelector('#drop-item-button')?.addEventListener('click', () => this.dropSelected());
+    window.addEventListener('wheel', event => {
+      if (this.phase !== 'playing' || event.target.closest?.('.game-hud')) return;
+      if (event.deltaY) this.cycleTool(event.deltaY > 0 ? 1 : -1);
+    }, { passive: true });
     window.addEventListener('keydown', event => {
       if (event.repeat) return;
       if (event.code === 'KeyQ') this.scan();
       if (event.code === 'KeyT') this.cycleTool();
       if (event.code === 'KeyJ') this.journal();
+      if (event.code === 'KeyG' && this.phase === 'playing') this.dropSelected();
+      if (event.code.startsWith('Digit') && this.phase === 'playing') {
+        const slot = Number(event.code.slice(5)) - 1;
+        if (slot >= 0 && slot < 8) this.selectSlot(slot);
+      }
       if (event.code === 'Escape' && this.phase === 'playing') this.journal();
     });
     this.overlay.hidden = true;
@@ -63,10 +78,63 @@ export class Session {
     this.game.ghostAI.setProfile(ENTITIES[this.entityIndex].profile);
   }
   refreshTools() {
-    this.tools = FIELD_TOOLS.filter(tool => this.progression.ownsTool(tool.id));
-    if (!this.tools.length) this.tools = [FIELD_TOOLS[0]];
-    const selected = this.tools.some(tool => tool.id === this.activeTool) ? this.activeTool : this.tools[0].id;
-    this.setTool(selected);
+    this.tools = this.inventory.slots.filter(Boolean).map(id => FIELD_TOOLS.find(tool => tool.id === id)).filter(Boolean);
+    const selected = this.tools.some(tool => tool.id === this.activeTool) ? this.activeTool : this.tools[0]?.id;
+    if (selected) this.setTool(selected);
+    else {
+      this.activeTool = null;
+      this.toolIndex = -1;
+      this.toolLabel.textContent = 'EMPTY';
+    }
+    this.updateInventoryHUD();
+  }
+  addEquipment(itemId) {
+    if (!FIELD_TOOLS.some(tool => tool.id === itemId)) return { ok: false, reason: 'unknown' };
+    const result = this.inventory.add(itemId);
+    if (!result.ok) return result;
+    this.refreshTools();
+    this.setTool(itemId);
+    this.updateInventoryHUD();
+    this.message('EQUIPMENT SECURED', FIELD_TOOLS.find(tool => tool.id === itemId).label + ' added to slot ' + (result.slot + 1) + '.');
+    return result;
+  }
+  selectSlot(slot) {
+    if (!this.inventory.select(slot)) return false;
+    const itemId = this.inventory.activeItem;
+    const selected = this.setTool(itemId, true);
+    this.updateInventoryHUD();
+    if (itemId === 'flashlight') this.game.hasFlashlight = true;
+    return selected;
+  }
+  dropSelected() {
+    if (this.phase !== 'playing' || !this.activeTool) return false;
+    const itemId = this.inventory.drop(this.inventory.selectedSlot);
+    if (!itemId) return false;
+    this.game.dropEquipment(itemId);
+    if (itemId === 'flashlight') {
+      this.game.hasFlashlight = false;
+      this.game.flashlight.visible = false;
+      this.game.flashlightBeam.visible = false;
+      this.game.flashlightBeamMid.visible = false;
+      this.game.flashlightBeamCore.visible = false;
+    }
+    this.refreshTools();
+    this.message('EQUIPMENT DROPPED', itemId.replaceAll('-', ' ').toUpperCase() + ' returned to the floor.');
+    return true;
+  }
+  updateInventoryHUD() {
+    document.querySelectorAll('[data-inventory-slot]').forEach(button => {
+      const slot = Number(button.dataset.inventorySlot);
+      const itemId = this.inventory.slots[slot] ?? null;
+      button.hidden = slot >= this.inventory.capacity;
+      button.disabled = !itemId;
+      button.classList.toggle('is-filled', Boolean(itemId));
+      button.classList.toggle('is-selected', slot === this.inventory.selectedSlot);
+      button.querySelector('[data-slot-number]').textContent = String(slot + 1);
+      button.querySelector('[data-slot-name]').textContent = itemId ? (FIELD_TOOLS.find(tool => tool.id === itemId)?.label ?? itemId).replace(' ', '\n') : 'EMPTY';
+    });
+    const drop = document.querySelector('#drop-item-button');
+    if (drop) drop.disabled = !this.activeTool;
   }
   setTool(toolId, announce = false) {
     const index = this.tools.findIndex(tool => tool.id === toolId);
@@ -89,9 +157,9 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · T TOOL · Q SCAN · J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside. Follow signs of entity activity, test them with the right instrument, and avoid the hunt.'); });
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Collect up to four tools from the field station. Drop and replace equipment when you need a different instrument. A backpack will expand capacity to eight slots.</p></div></div>
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–4 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div>`;
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect equipment from the field station. Four slots are available; drop and replace tools as your investigation develops.'); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
@@ -189,6 +257,7 @@ export class Session {
     const success = result === 'success';
     const reward = this.progression.awardCase({ caseId: this.caseId, evidenceCount: this.found.size, correct: success });
     this.lastReward = reward;
+    this.progression.endInvestigation();
     window.projectPhantom?.refreshProfileUI?.();
     const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
     const entity = ENTITIES[this.entityIndex].name;
@@ -207,9 +276,10 @@ export class Session {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.inventory.reset();
+    for (const toolId of this.progression.runPurchases) this.inventory.add(toolId);
     this.refreshTools();
-    this.setTool('emf-reader');
-    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.flashlightPickup.visible=true;this.game.house.closet.userData.doors.visible=true;
+    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.equipmentPickups.forEach(pickup => { pickup.visible=true; if (pickup.userData.spawnPosition) pickup.position.copy(pickup.userData.spawnPosition); });this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

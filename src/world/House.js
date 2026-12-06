@@ -72,7 +72,7 @@ export function createHouse(scene) {
   box(13.8,0.14,12.7,mat.ceiling,0,3.16,-0.55);
   const roofGroup = new THREE.Group();
   roofGroup.name = "ExteriorRoof";
-  roofGroup.visible = false;
+  roofGroup.visible = true;
   group.add(roofGroup);
 
   // Roof: two pitched slabs, gable ends, ridge cap and a short chimney.
@@ -342,7 +342,7 @@ export function createHouse(scene) {
   // Front porch and steps.
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
-  // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
+  // Exterior yard: a worn concrete approach, broken paving, timber fence and wind-bent trees.\n  const driveway = box(4.8,0.055,6.2,mat.dark,0,-0.015,10.25); driveway.name = "DrivewayApproach";\n  for (let z=8.0;z<13.2;z+=1.35) { const seam=box(4.35,0.012,0.035,mat.stain,0,0.018,z); seam.name="DrivewayExpansionJoint"; }\n  for (const side of [-1,1]) {\n    for (let z=8.5;z<=14.0;z+=1.35) { const post=box(0.18,1.05,0.18,mat.trim,side*9.35,0.5,z); post.name="YardFencePost"; }\n    for (const y of [0.28,0.78]) { const rail=box(0.12,0.13,6.0,mat.faded,side*9.35,y,11.2); rail.name="YardFenceRail"; }\n  }\n  const makeTree=(x,z,height=4.2)=>{\n    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.34,height*0.48,7),mat.trim); trunk.position.set(x,height*0.24,z); trunk.rotation.z=(x<0?-1:1)*0.07; group.add(trunk);\n    for(let layer=0;layer<3;layer++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25-layer*0.17,height*0.34,7),mat.dirtyPlaster);crown.position.set(x,height*0.48+layer*0.72,z);crown.rotation.y=layer*0.6;group.add(crown);}\n  };\n  makeTree(-10.3,8.2,4.7); makeTree(10.2,8.9,4.2); makeTree(-9.8,13.5,3.8); makeTree(9.9,13.6,4.5);\n  // Broken verge stones and sparse dead grass keep the approach from feeling like a flat plane.\n  for(let i=0;i<18;i++){const x=-7.8+(i*1.91)%15.6,z=8.0+(i*1.37)%5.8;if(Math.abs(x)<2.7)continue;const stone=box(.28+(i%3)*.12,.045,.18,i%2?mat.faded:mat.stain,x,.025,z);stone.rotation.y=i*.47;}\n  for(let i=0;i<24;i++){const x=-8.8+(i*1.47)%17.6,z=8.1+(i*1.13)%5.7;if(Math.abs(x)<2.5)continue;const blade=box(.035,.24+(i%3)*.07,.035,mat.chalk,x,.12,z);blade.rotation.z=(i%2?1:-1)*.24;}\n\n  // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
   return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, spawn: new THREE.Vector3(0,1.65,12.4) };

@@ -48,10 +48,12 @@ export class Progression {
     this.storage = storage;
     this.profile = this.load();
     this.runPurchases = this.loadRunPurchases();
-    if (this.storage?.getItem(ACTIVE_RUN_KEY) === 'true') {
+    let interrupted = false;
+    try { interrupted = this.storage?.getItem(ACTIVE_RUN_KEY) === 'true'; } catch {}
+    if (interrupted) {
       this.runPurchases = [];
       this.saveRunPurchases();
-      this.storage.removeItem(ACTIVE_RUN_KEY);
+      try { this.storage?.removeItem(ACTIVE_RUN_KEY); } catch {}
     }
   }
 
@@ -61,7 +63,9 @@ export class Progression {
       const raw = this.storage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
       const profile = safeProfile(parsed);
-      if (parsed && Object.hasOwn(parsed, 'ownedTools')) this.storage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      if (parsed && Object.hasOwn(parsed, 'ownedTools')) {
+        try { this.storage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch {}
+      }
       return profile;
     } catch {
       return safeProfile(null);

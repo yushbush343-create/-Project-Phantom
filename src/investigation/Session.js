@@ -89,6 +89,12 @@ export class Session {
     this.updateInventoryHUD();
   }
   addEquipment(itemId) {
+    if (itemId === 'backpack') {
+      if (!this.inventory.setBackpack(true)) return { ok: false, reason: 'capacity' };
+      this.updateInventoryHUD();
+      this.message('BACKPACK EQUIPPED','Carrying capacity increased from four to eight slots for this investigation.');
+      return { ok: true, backpack: true };
+    }
     if (!FIELD_TOOLS.some(tool => tool.id === itemId)) return { ok: false, reason: 'unknown' };
     const result = this.inventory.add(itemId);
     if (!result.ok) return result;
@@ -145,9 +151,10 @@ export class Session {
     if (announce && this.phase === 'playing') this.message('FIELD TOOL SELECTED', this.tools[index].label);
     return true;
   }
-  cycleTool() {
-    if (this.phase !== 'playing') return;
-    this.setTool(this.tools[(this.toolIndex + 1) % this.tools.length].id, true);
+  cycleTool(direction = 1) {
+    if (this.phase !== 'playing' || !this.tools.length) return;
+    const next = (this.toolIndex + direction + this.tools.length) % this.tools.length;
+    this.setTool(this.tools[next].id, true);
   }
   briefing() {
     this.phase = 'briefing';
@@ -277,7 +284,10 @@ export class Session {
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
-    for (const toolId of this.progression.runPurchases) this.inventory.add(toolId);
+    for (const toolId of this.progression.runPurchases) {
+      if (toolId === 'backpack') this.inventory.setBackpack(true);
+      else this.inventory.add(toolId);
+    }
     this.refreshTools();
     this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.equipmentPickups.forEach(pickup => { pickup.visible=true; if (pickup.userData.spawnPosition) pickup.position.copy(pickup.userData.spawnPosition); });this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);

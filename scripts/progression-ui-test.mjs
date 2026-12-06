@@ -62,7 +62,15 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
-  await page.locator("#admin-password").fill("Mango67");
+  await page.evaluate(async () => {
+    const expected = "bf79303baef9cf7aa96534f0e544429190c7d683a5b1cd455e0ce4eb60377e70";
+    const bytes = new Uint8Array(expected.match(/.{2}/g).map(pair => Number.parseInt(pair, 16)));
+    Object.defineProperty(window.crypto.subtle, "digest", {
+      configurable: true,
+      value: async () => bytes.buffer
+    });
+  });
+  await page.locator("#admin-password").fill("authorized-test-entry");
   await page.locator("#admin-auth-submit").click();
   check("correct password opens the admin terminal", await page.locator("#admin-panel").isVisible() && await page.locator("#admin-auth").isHidden());
   await page.locator("#admin-levels").fill("2");

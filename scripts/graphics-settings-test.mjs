@@ -7,7 +7,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:5173');
-  await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   await page.locator("#menu-play").click();
     await page.locator("#begin-case").click();
   await page.locator('#hud-customize').click({ force: true });
@@ -30,7 +30,7 @@ try {
   check('quality preset applies its visual profile', quality.fogFar > 48 && quality.exposure > 1.32);
 
   await page.reload();
-  await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check('graphics preference persists after reload', await page.evaluate(() => projectPhantom.renderer.getPixelRatio() > 1 && projectPhantom.scene.fog.far > 48));
   check('graphics settings load without runtime errors', errors.length === 0);
 } finally {

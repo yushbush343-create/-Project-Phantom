@@ -36,17 +36,30 @@ export class GhostAI {
     robe.position.y = 0.78;
     robe.rotation.y = 0.3;
     ghost.add(robe);
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.29, 9, 7),
-      new THREE.MeshBasicMaterial({ color: 0x9baeb4, transparent: true, opacity: 0.72 })
+    // A recessed face and torn, asymmetrical shoulders keep the silhouette readable
+    // without relying on expensive skinned meshes or screen-space effects.
+    const hood = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0x1a282d, transparent: true, opacity: .95 })
     );
-    head.position.y = 1.62;
-    ghost.add(head);
-    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xb9d9df });
-    for (const x of [-0.105, 0.105]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), eyeMaterial);
-      eye.position.set(x, 1.66, -0.255);
-      ghost.add(eye);
+    hood.position.y = 1.56; hood.scale.set(1, 1.18, .86); ghost.add(hood);
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 9, 7),
+      new THREE.MeshBasicMaterial({ color: 0x728686, transparent: true, opacity: 0.7 })
+    );
+    head.position.set(0, 1.55, -0.19); head.scale.set(.76, 1.15, .55); ghost.add(head);
+    const socketMaterial = new THREE.MeshBasicMaterial({ color: 0x0a161a });
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xa9ceca });
+    for (const x of [-0.083, 0.083]) {
+      const socket = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 5), socketMaterial);
+      socket.position.set(x, 1.59, -0.313); socket.scale.y = 1.3; ghost.add(socket);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), eyeMaterial);
+      eye.position.set(x, 1.59, -0.36); ghost.add(eye);
+    }
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.ConeGeometry(.19, 1.15, 6),
+        new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .76, depthWrite: false }));
+      arm.position.set(side * .43, .83, 0); arm.rotation.z = side * -.22; ghost.add(arm);
     }
     const aura = new THREE.Mesh(
       new THREE.SphereGeometry(0.72, 8, 6),
@@ -59,19 +72,19 @@ export class GhostAI {
   }
 
   hear(position, radius = 6) {
-    if (this.state === "hunt") return;
-    const player = this.game.camera.position;
-    if (player.distanceTo(position) > radius) return;
+    if (this.state === "hunt" || this.state === "manifest") return;
+    if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
     if (this.state !== "investigate") this.setState("investigate");
   }
 
   hasLineOfSight(playerPosition) {
-    this.direction.copy(playerPosition).sub(this.group.position);
+    const origin = this.group.position.clone().add(new THREE.Vector3(0, 1.35, 0));
+    this.direction.copy(playerPosition).sub(origin);
     const distance = this.direction.length();
     if (distance <= 0.01) return true;
-    this.raycaster.set(this.group.position.clone().add(new THREE.Vector3(0, 1.35, 0)), this.direction.normalize());
+    this.raycaster.set(origin, this.direction.normalize());
     this.raycaster.far = distance;
     const walls = this.game.house.occluders || [];
     return this.raycaster.intersectObjects(walls, false).length === 0;
@@ -103,8 +116,22 @@ export class GhostAI {
     const distance = this.direction.length();
     if (distance < 0.12) return true;
     this.direction.normalize();
-    this.group.position.addScaledVector(this.direction, Math.min(distance, speed * dt));
-    this.group.rotation.y = Math.atan2(this.direction.x, this.direction.z);
+    // Do not pursue through the same solid walls and furniture that block the player.
+    const step = Math.min(distance, speed * dt);
+    const angle = Math.atan2(this.direction.z, this.direction.x);
+    const obstacles = this.game.controls.colliders;
+    for (const turn of [0, .55, -.55, 1.1, -1.1, 1.57, -1.57]) {
+      const x = this.group.position.x + Math.cos(angle + turn) * step;
+      const z = this.group.position.z + Math.sin(angle + turn) * step;
+      const r = .24;
+      const blocked = x < -6.35 + r || x > 6.35 - r || z < -6.35 + r || z > 5.05 ||
+        obstacles.some(([minX, maxX, minZ, maxZ]) => x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ);
+      if (!blocked) {
+        this.group.position.x = x; this.group.position.z = z;
+        this.group.rotation.y = Math.atan2(-Math.cos(angle + turn), -Math.sin(angle + turn));
+        break;
+      }
+    }
     return distance < 0.3;
   }
 
@@ -116,7 +143,7 @@ export class GhostAI {
     const visible = distance < 8.5 && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
-      if (this.stateTime > 3.5) {
+      if (this.stateTime > 18) {
         this.group.visible = true;
         this.setState("patrol");
       }
@@ -162,6 +189,13 @@ export class GhostAI {
       parts.robe.material.opacity = alpha + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.055 + (this.state === "hunt" ? 0.045 : 0) + Math.sin(this.stateTime * 2.8) * 0.012;
     }
+  }
+
+  reset() {
+    this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
+    this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
+    this.group.position.set(-0.8, 0, -3.7); this.group.visible = false;
+    this.setStatus("SYSTEM ONLINE");
   }
 
   dispose() {

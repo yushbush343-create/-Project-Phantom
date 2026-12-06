@@ -7,6 +7,7 @@ import { createAtmosphere } from "../world/Atmosphere.js";
 import { Controls } from "./Controls.js";
 import { HUD } from "./HUD.js";
 import { GhostAI } from "../ai/GhostAI.js";
+import { Session } from "../investigation/Session.js";
 
 export class Game {
   constructor(canvas) {
@@ -57,15 +58,17 @@ export class Game {
       this.camera.add(mesh);
       return mesh;
     };
-    this.flashlightBeam = makeBeam(1.42, 0.24, 0x8dbde3);
-    this.flashlightBeamMid = makeBeam(0.92, 0.19, 0xb8d8f3);
-    this.flashlightBeamCore = makeBeam(0.48, 0.16, 0xe0f1ff);
+    this.flashlightBeam = makeBeam(1.42, 0.012, 0x8dbde3);
+    this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
+    this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
 
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
+    this.session=new Session(this);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   bindActions(){
     const toggle=()=>{
+      if (this.session && this.session.phase !== "playing") return;
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
       this.flashlightBeam.visible=enabled;
@@ -73,7 +76,7 @@ export class Game {
       this.flashlightBeamCore.visible=enabled;
       document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
     };
-    const interact=()=>this.interact();
+    const interact=()=>{ if (!this.session || this.session.phase === "playing") this.interact(); };
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
@@ -93,10 +96,11 @@ export class Game {
     const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);this.update(dt);this.renderer.render(this.scene,this.camera);
   }
   update(dt){
+    if (this.session.phase !== "playing" || document.hidden) return;
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
-    this.ghostAI?.update(dt);
+    this.ghostAI?.update(dt);this.session.update(dt);
     // Show the pitched roof only after the investigator leaves the interior.
     const outside=Math.abs(this.camera.position.x)>7.8||this.camera.position.z>7.6||this.camera.position.z< -7.6;
     if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
@@ -104,7 +108,7 @@ export class Game {
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
     if(this.flashlightBeamCore?.visible){
-      this.flashlightBeamCore.material.opacity = 0.16 + Math.sin(this.elapsed * 3.2) * 0.012;
+      this.flashlightBeamCore.material.opacity = 0.006 + Math.sin(this.elapsed * 3.2) * 0.002;
     }
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }

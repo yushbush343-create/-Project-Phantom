@@ -17,6 +17,7 @@ export class Controls {
   bind(){
     window.addEventListener("keydown",e=>{this.keys.add(e.code); if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();});
     window.addEventListener("keyup",e=>this.keys.delete(e.code));
+    window.addEventListener("blur",()=>{ this.keys.clear(); this.move={x:0,y:0}; });
     const canvas=this.game.canvas;
     canvas.addEventListener("click",()=>{if(!this.isTouch() && document.pointerLockElement!==canvas) canvas.requestPointerLock?.();});
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){this.yaw-=e.movementX*0.0022;this.pitch-=e.movementY*0.0022;this.clampPitch();}});
@@ -37,7 +38,7 @@ export class Controls {
   update(dt){
     const forward=(this.keys.has("KeyW")||this.keys.has("ArrowUp")?1:0)-(this.keys.has("KeyS")||this.keys.has("ArrowDown")?1:0)-this.move.y;
     const side=(this.keys.has("KeyD")||this.keys.has("ArrowRight")?1:0)-(this.keys.has("KeyA")||this.keys.has("ArrowLeft")?1:0)+this.move.x;
-    const len=Math.hypot(forward,side)||1, f=forward/len, s=side/len;
+    const len=Math.max(1,Math.hypot(forward,side)), f=forward/len, s=side/len;
     const dx=(Math.sin(this.yaw)*f+Math.cos(this.yaw)*s)*this.speed*dt;
     const dz=(-Math.cos(this.yaw)*f+Math.sin(this.yaw)*s)*this.speed*dt;
     const p=this.game.camera.position;

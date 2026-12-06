@@ -5,10 +5,34 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const occluders = [];
+  // Restrained, repeatable surface variation adds age without extra meshes or image downloads.
+  function surfaceTexture(kind) {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#e7e5dd"; ctx.fillRect(0, 0, 512, 512);
+    let seed = kind === "wall" ? 173 : 941;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < (kind === "wall" ? 750 : 380); i++) {
+      const x = random() * 512, y = random() * 512;
+      ctx.fillStyle = `rgba(42,36,29,${random() * (kind === "wall" ? .045 : .07)})`;
+      ctx.fillRect(x, y, kind === "wall" ? 1 + random() * 26 : 10 + random() * 90, kind === "wall" ? 2 + random() * 22 : 1 + random() * 2);
+    }
+    if (kind === "wall") {
+      for (let i = 0; i < 24; i++) {
+        const x = random() * 512, y = random() * 512;
+        const stain = ctx.createRadialGradient(x, y, 0, x, y, 10 + random() * 36);
+        stain.addColorStop(0, "rgba(74,65,48,.10)"); stain.addColorStop(1, "rgba(74,65,48,0)");
+        ctx.fillStyle = stain; ctx.fillRect(x - 50, y - 50, 100, 100);
+      }
+    }
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+  const wallTexture = surfaceTexture("wall"), woodTexture = surfaceTexture("wood");
   const mat = {
-    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, roughness: 0.96 }),
-    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, roughness: 1 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, roughness: 1 }),
+    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, map: wallTexture, roughness: 0.96 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, map: wallTexture, roughness: 1 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, map: woodTexture, roughness: 1 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
     glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),

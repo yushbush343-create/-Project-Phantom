@@ -1,7 +1,7 @@
 import { chromium, devices } from "playwright";
 
 const base = "http://127.0.0.1:5173";
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {}) });
 const results = [];
 const check = (name, condition) => {
   if (!condition) throw new Error("FAIL: " + name);
@@ -14,11 +14,21 @@ try {
   desktop.on("pageerror", error => errors.push(error.message));
   await desktop.goto(base);
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) await desktop.evaluate(() => { projectPhantom.renderer.setPixelRatio(.5); projectPhantom.onResize(); });
   check("desktop renderer starts without page errors", errors.length === 0);
+  check("case briefing is visible", await desktop.locator("#begin-case").isVisible());
+  await desktop.screenshot({ path: "/tmp/project-phantom-briefing.png" });
+  await desktop.locator("#begin-case").click();
+  await desktop.locator("#scan-button").click();
+  check("nearby disturbance records evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 1));
+  await desktop.locator("#journal-button").click();
+  check("journal shows collected evidence", await desktop.getByText("Cold spot", {exact:true}).isVisible());
+  check("identification is locked until all evidence is found", await desktop.locator('[data-entity="0"]').isDisabled());
+  await desktop.locator("#close-journal").click();
 
   const beforeZ = await desktop.evaluate(() => window.projectPhantom.camera.position.z);
   await desktop.keyboard.down("KeyW");
-  await desktop.waitForTimeout(350);
+  await desktop.waitForTimeout(1500);
   await desktop.keyboard.up("KeyW");
   const afterZ = await desktop.evaluate(() => window.projectPhantom.camera.position.z);
   check("W key moves the player forward", afterZ < beforeZ);
@@ -30,7 +40,7 @@ try {
   check("flashlight beam geometry points forward", await desktop.evaluate(() => { const g=window.projectPhantom.flashlightBeam.geometry; g.computeBoundingBox(); return g.boundingBox.min.z < -7.9 && Math.abs(g.boundingBox.max.z) < 0.01; }));
   await desktop.screenshot({ path: "/tmp/project-phantom-desktop-flashlight.png" });
 
-  await desktop.evaluate(() => window.projectPhantom.ghostAI.update(4));
+  await desktop.evaluate(() => window.projectPhantom.ghostAI.update(19));
   check("ghost manifests after its arrival delay", await desktop.evaluate(() => window.projectPhantom.ghostAI.group.visible));
   await desktop.evaluate(() => {
     const game = window.projectPhantom;
@@ -66,13 +76,19 @@ try {
   await desktop.reload();
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
   check("HUD preferences persist after reload", await desktop.locator("#crosshair").evaluate(el => el.hidden));
+  await desktop.locator("#begin-case").click();
+  await desktop.locator("#scan-button").click();
 
+  await desktop.evaluate(() => projectPhantom.stop());
   const mobile = await browser.newPage({ ...devices["iPhone 13"] });
   const mobileErrors = [];
   mobile.on("pageerror", error => mobileErrors.push(error.message));
   await mobile.goto(base);
   await mobile.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  if (process.env.CHROMIUM_EXECUTABLE_PATH) await mobile.evaluate(() => { projectPhantom.renderer.setPixelRatio(.5); projectPhantom.onResize(); });
   check("mobile touch viewport starts without page errors", mobileErrors.length === 0);
+  await mobile.screenshot({ path: "/tmp/project-phantom-mobile-briefing.png" });
+  await mobile.locator("#begin-case").click();
   check("mobile joystick is visible", await mobile.locator("#move-stick").isVisible());
 
   const mobileStart = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
@@ -81,7 +97,7 @@ try {
   await mobile.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await mobile.mouse.down();
   await mobile.mouse.move(rect.x + rect.width / 2, rect.y + rect.height * 0.22, { steps: 5 });
-  await mobile.waitForTimeout(350);
+  await mobile.waitForTimeout(1500);
   await mobile.mouse.up();
   const mobileEnd = await mobile.evaluate(() => window.projectPhantom.camera.position.z);
   check("mobile joystick drag moves the player", mobileEnd < mobileStart);
@@ -101,6 +117,45 @@ try {
   check("mobile flashlight toggles on", await mobile.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
   await mobile.screenshot({ path: "/tmp/project-phantom-mobile-flashlight.png" });
   check("no mobile runtime errors", mobileErrors.length === 0);
+  await mobile.locator("#scan-button").click();
+  await mobile.locator("#journal-button").click();
+  check("mobile journal opens", await mobile.locator("#close-journal").isVisible());
+  await mobile.screenshot({ path: "/tmp/project-phantom-mobile-journal.png" });
+  await mobile.locator("#close-journal").click();
+
+  await mobile.close();
+  await desktop.bringToFront();
+  // Exercise the complete investigation and replay without reloading.
+  await desktop.evaluate(() => {
+    const g = window.projectPhantom;
+    g.ghostAI.reset();
+    g.camera.position.set(-3.8, 1.65, -2); g.session.scan();
+    g.camera.position.set(.7, 1.65, -4.7); g.session.scan();
+  });
+  check("all three disturbances can be recorded", await desktop.evaluate(() => window.projectPhantom.session.found.size === 3));
+  await desktop.locator("#journal-button").click();
+  await desktop.locator('[data-entity="0"]').click();
+  check("correct identification completes the case", await desktop.getByText("INVESTIGATION COMPLETE").isVisible());
+  await desktop.locator("#replay-case").click();
+  check("replay resets evidence and returns to briefing", await desktop.evaluate(() => window.projectPhantom.session.found.size === 0 && window.projectPhantom.session.phase === "briefing"));
+  await desktop.locator("#begin-case").click();
+  await desktop.evaluate(() => {
+    const g = window.projectPhantom;
+    for (const [x,z] of [[0,3.1],[-3.8,-2],[.7,-4.7]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
+  });
+  await desktop.locator("#journal-button").click();
+  await desktop.locator("#toggle-audio").click();
+  check("journal audio toggle persists", await desktop.evaluate(() => localStorage.getItem("phantom-muted") === "true"));
+  await desktop.locator('[data-entity="1"]').click();
+  check("wrong identification ends the case", await desktop.getByText("The wrong").isVisible());
+  await desktop.locator("#replay-case").click();
+  await desktop.locator("#begin-case").click();
+  await desktop.evaluate(() => {
+    const g = window.projectPhantom; g.ghostAI.group.visible = true; g.ghostAI.state = "hunt";
+    g.ghostAI.group.position.set(g.camera.position.x, 0, g.camera.position.z);
+    g.session.update(1.5);
+  });
+  check("entity contact ends the case", await desktop.getByText("You were").isVisible());
 
   console.log(results.join("\n"));
 } finally {

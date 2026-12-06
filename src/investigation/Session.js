@@ -1,0 +1,167 @@
+import * as THREE from 'three';
+
+const SITES = [
+  { name: 'THE ENTRY', evidence: 'Cold spot', description: 'A sudden drop in temperature. The air feels impossibly still.', x: 0, z: 3.1 },
+  { name: 'THE KITCHEN', evidence: 'Residual imprint', description: 'A lingering handprint, where no living hand has been.', x: -3.8, z: -2.0 },
+  { name: 'THE HALL', evidence: 'Spirit resonance', description: 'A low frequency pulses through the floorboards.', x: 0.7, z: -4.7 }
+];
+const ENTITIES = [
+  { name: 'The Revenant', detail: 'Cold spot · Residual imprint · Spirit resonance', correct: true },
+  { name: 'The Wraith', detail: 'Cold spot · Displaced objects · Whispering', correct: false },
+  { name: 'The Echo', detail: 'Spirit resonance · Whispering · Displaced objects', correct: false }
+];
+
+export class Session {
+  constructor(game) {
+    this.game = game;
+    this.overlay = document.querySelector('#session-overlay');
+    this.content = document.querySelector('#session-content');
+    this.feedback = document.querySelector('#scan-feedback');
+    this.objective = document.querySelector('#case-objective');
+    this.progress = document.querySelector('#case-progress');
+    this.vignette = document.querySelector('#threat-vignette');
+    this.phase = 'briefing';
+    this.found = new Set();
+    this.feedbackTime = 0;
+    this.contactTime = 0;
+    this.lastGhostState = "manifest";
+    this.audio = null;
+    try { this.muted = localStorage.getItem('phantom-muted') === 'true'; } catch { this.muted = false; }
+    document.addEventListener('visibilitychange', () => {
+      if (!this.audio) return;
+      if (document.hidden) this.audio.context.suspend().catch(() => {});
+      else this.audio.context.resume().catch(() => {});
+    });
+    this.markers = SITES.map(site => this.createMarker(site));
+    document.querySelector('#scan-button').addEventListener('click', () => this.scan());
+    document.querySelector('#journal-button').addEventListener('click', () => this.journal());
+    window.addEventListener('keydown', event => {
+      if (event.repeat) return;
+      if (event.code === 'KeyQ') this.scan();
+      if (event.code === 'KeyJ') this.journal();
+      if (event.code === 'Escape' && this.phase === 'playing') this.journal();
+    });
+    this.briefing();
+  }
+  createMarker(site) {
+    const group = new THREE.Group();
+    group.position.set(site.x, .05, site.z);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.24, .27, 32), new THREE.MeshBasicMaterial({color: 0x91c7c0, transparent: true, opacity: .65, side: THREE.DoubleSide, depthWrite: false}));
+    ring.rotation.x = -Math.PI / 2;
+    group.add(ring);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(.09), new THREE.MeshBasicMaterial({color: 0xb6eee1, transparent: true, opacity: .78}));
+    core.position.y = .38;
+    group.add(core);
+    group.userData = { ring, core };
+    this.game.scene.add(group);
+    return group;
+  }
+  briefing() {
+    this.phase = 'briefing';
+    this.overlay.hidden = false;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
+      <h1 id="session-title">The house<br><em>remembers.</em></h1>
+      <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate three luminous disturbances. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Movement and interaction can attract the entity. If it reaches you, the investigation ends.</p></div></div>
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>Q SCAN &nbsp; · &nbsp; J JOURNAL</span></div>`;
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Find the three glowing disturbances.'); });
+  }
+  startAudio() {
+    if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const context = new AudioContext();
+      const gain = context.createGain(); gain.gain.value = .022;
+      const master = context.createGain(); master.gain.value = this.muted ? 0 : 1; gain.connect(master); master.connect(context.destination);
+      const tone = context.createOscillator(); tone.type = 'sine'; tone.frequency.value = 55; tone.connect(gain); tone.start();
+      const lfo = context.createOscillator(); const modulation = context.createGain(); lfo.frequency.value = .12; modulation.gain.value = .009; lfo.connect(modulation); modulation.connect(gain.gain); lfo.start();
+      this.audio = { context, gain, master, tone, lfo, modulation };
+    } catch { /* The investigation remains playable without audio. */ }
+  }
+  cue(frequency, duration = .35) {
+    if (!this.audio || this.muted) return;
+    const { context, master } = this.audio;
+    const oscillator = context.createOscillator(), envelope = context.createGain();
+    oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(frequency * .65, context.currentTime + duration);
+    envelope.gain.setValueAtTime(.0001, context.currentTime);
+    envelope.gain.exponentialRampToValueAtTime(.06, context.currentTime + .03);
+    envelope.gain.exponentialRampToValueAtTime(.0001, context.currentTime + duration);
+    oscillator.connect(envelope); envelope.connect(master);
+    oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+    oscillator.start(); oscillator.stop(context.currentTime + duration);
+  }
+  scan() {
+    if (this.phase !== 'playing') return;
+    const p = this.game.camera.position;
+    let nearest = -1, distance = Infinity;
+    SITES.forEach((site, index) => { const d = Math.hypot(p.x - site.x, p.z - site.z); if (!this.found.has(index) && d < distance) { nearest = index; distance = d; } });
+    this.game.emitNoise(p, 5);
+    if (nearest < 0) { this.message('ALL SIGNALS RECORDED', 'Open your journal to identify the entity.'); return; }
+    if (distance > 1.45) { this.message('NO SIGNAL IN RANGE', 'Find a glowing marker and move closer.'); return; }
+    this.found.add(nearest);
+    this.cue(520);
+    this.markers[nearest].visible = false;
+    const site = SITES[nearest];
+    this.message('EVIDENCE RECORDED / ' + site.name, site.evidence + ' — ' + site.description);
+    this.updateHUD();
+  }
+  updateHUD() {
+    this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / 03`;
+    this.objective.textContent = this.found.size === 3 ? 'Identify the entity in your journal' : 'Locate the disturbances';
+  }
+  message(title, detail) {
+    this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
+    this.feedback.classList.add('is-visible');
+    this.feedbackTime = 4;
+  }
+  journal() {
+    if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; return; }
+    if (this.phase !== 'playing') return;
+    this.phase = 'journal';
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.overlay.hidden = false;
+    const evidence = SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? site.evidence : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name : 'Find a glowing marker and scan nearby'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
+    const choices = ENTITIES.map((entity, i) => `<button class="entity-choice" data-entity="${i}" ${this.found.size < 3 ? 'disabled' : ''}><span><strong>${entity.name}</strong><small>${entity.detail}</small></span><b>↗</b></button>`).join('');
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / 3 RECORDED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Match the evidence you found to an entity. The house is quiet while this journal is open.</p><div class="journal-columns"><div><div class="section-label">01 / COLLECTED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / IDENTIFY ENTITY</div>${choices}<p class="journal-hint">${this.found.size < 3 ? 'Collect all three signals to unlock identification.' : 'Choose carefully. Your identification ends the case.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
+    this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
+    this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.finish(ENTITIES[Number(button.dataset.entity)].correct ? 'success' : 'wrong')));
+  }
+  finish(result) {
+    this.phase = 'result';
+    this.overlay.hidden = false;
+    this.vignette.style.opacity = '0';
+    if (document.pointerLockElement) document.exitPointerLock();
+    const success = result === 'success';
+    const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
+    const detail = success ? 'The evidence points to the Revenant. Your report is complete, and Blackthorn House can finally be understood.' : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : 'The evidence did not support that identification. The Revenant remains at Blackthorn House.';
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>0${this.found.size} <small>/ 03</small></strong></div><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
+  }
+  reset() {
+    this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.markers.forEach(marker => { marker.visible = true; });
+    this.game.camera.position.copy(this.game.house.spawn);
+    this.game.controls.yaw = 0; this.game.controls.pitch = 0; this.game.controls.keys.clear(); this.game.controls.move = {x:0,y:0};
+    this.game.ghostAI.reset(); this.lastGhostState = 'manifest';
+    this.game.flashlight.visible = false; this.game.flashlightBeam.visible = false; this.game.flashlightBeamMid.visible = false; this.game.flashlightBeamCore.visible = false;
+    this.game.lastFootstepPosition.copy(this.game.camera.position); this.game.footstepDistance = 0;
+    this.updateHUD(); this.briefing();
+  }
+  update(dt) {
+    this.feedbackTime -= dt;
+    if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
+    this.markers.forEach((marker, i) => { if (marker.visible) { marker.userData.core.position.y = .38 + Math.sin(this.game.elapsed * 2 + i) * .1; marker.userData.core.rotation.y += dt; marker.userData.ring.material.opacity = .45 + .2 * Math.sin(this.game.elapsed * 2 + i); } });
+    const ghost = this.game.ghostAI;
+    if (ghost.state === 'hunt' && this.lastGhostState !== 'hunt') this.cue(120, 1.2);
+    this.lastGhostState = ghost.state;
+    const p = this.game.camera.position;
+    const distance = ghost.group.visible ? Math.hypot(p.x - ghost.group.position.x, p.z - ghost.group.position.z) : 99;
+    const threat = ghost.state === 'hunt' ? Math.max(0, 1 - distance / 5) : 0;
+    this.vignette.style.opacity = String(threat * .85);
+    if (ghost.state === 'hunt' && distance < .7) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
+    if (this.contactTime > 1.4) this.finish('caught');
+  }
+}

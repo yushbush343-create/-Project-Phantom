@@ -6,6 +6,7 @@ import { createHouse } from "../world/House.js";
 import { createAtmosphere } from "../world/Atmosphere.js";
 import { Controls } from "./Controls.js";
 import { HUD } from "./HUD.js";
+import { GhostAI } from "../ai/GhostAI.js";
 
 export class Game {
   constructor(canvas) {
@@ -22,6 +23,7 @@ export class Game {
   async init(){
     createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
+    this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
     this.flashlight=new THREE.SpotLight(0xe5f1ff,38,22,Math.PI/7,0.62,1.35);
@@ -75,7 +77,9 @@ export class Game {
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
+  emitNoise(position=this.camera.position,radius=6){this.ghostAI?.hear(position,radius);}
   interact(){
+    this.emitNoise(this.camera.position,8);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
     const hits=this.raycaster.intersectObjects(this.interactables,true);
     const door=this.house.door;
@@ -90,6 +94,9 @@ export class Game {
   }
   update(dt){
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
+    const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
+    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
+    this.ghostAI?.update(dt);
     // Show the pitched roof only after the investigator leaves the interior.
     const outside=Math.abs(this.camera.position.x)>7.8||this.camera.position.z>7.6||this.camera.position.z< -7.6;
     if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
@@ -102,5 +109,5 @@ export class Game {
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
-  dispose(){this.stop();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+  dispose(){this.stop();this.ghostAI?.dispose();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

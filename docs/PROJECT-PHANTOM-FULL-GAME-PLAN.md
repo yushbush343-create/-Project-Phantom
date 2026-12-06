@@ -61,7 +61,8 @@ The loop should be understandable to a new player. Equipment must have clear pur
 
 Planned/established foundation:
 - ~~Vite project and Three.js renderer.~~
-- ~~Scene, camera, resize handling, and animation loop.~~\n- Cleanup lifecycle for all scene, session, audio, and event resources (partially implemented; full disposal coverage remains open).
+- ~~Scene, camera, resize handling, and animation loop.~~
+- Cleanup lifecycle for all scene, session, audio, and event resources (partially implemented; full disposal coverage remains open).
 - ~~Initial environment and house scene entry point.~~
 - ~~Core player input and interaction hooks.~~
 - ~~HUD and runtime status feedback.~~
@@ -234,6 +235,10 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 - Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
 - Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
 
-## 9. Next implementation priority\n\nContinue Phase 2 on `dev/phase-2-environment-refresh`, based on the audited `main` snapshot. Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.\n\n## 10. Definition of a finished Project Phantom
+## 9. Next implementation priority
+
+Continue Phase 2 on `dev/phase-2-environment-refresh`, based on the audited `main` snapshot. Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.
+
+## 10. Definition of a finished Project Phantom
 
 The project is ready for its first complete release when a player can install or open the game, start an investigation, navigate the house comfortably, use equipment, gather and interpret evidence, experience a reactive ghost encounter, complete or fail the session, review results, and replay—with stable performance and a coherent visual/audio experience on desktop and the target Android class of device.

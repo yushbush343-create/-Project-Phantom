@@ -11,7 +11,7 @@ Mobile-first first-person paranormal horror prototype built with Three.js.
 - Door interaction (E / on-screen control) when centered and within reach; open the front door to explore the yard
 - Customizable HUD: compact, standard and cinematic presets; size and opacity sliders; visibility toggles; saved locally in the browser
 - Existing low-poly abandoned suburban house, fog, lighting and dust atmosphere
-- A first case: scan three disturbances, compare evidence in the journal, identify the entity and replay
+- A first case: scan three disturbances, compare evidence against three entity profiles in the journal, identify the entity and replay with a different profile
 - Ghost pathfinding, last-seen-position searches, hunt cooldowns and state cues
 - Procedural ambient audio, scan and hunt cues, and a journal mute toggle
 

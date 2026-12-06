@@ -42,6 +42,7 @@ jobs:
           node scripts/exterior-test.mjs
           node scripts/ghost-navigation-test.mjs
           node scripts/ghost-ai-test.mjs
+          node scripts/case-files-test.mjs
       - name: Capture desktop screenshot
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
       - name: Capture mobile screenshot
@@ -58,4 +59,6 @@ jobs:
             /tmp/project-phantom-mobile-controls-settings.png
             /tmp/project-phantom-desktop-yard.png
             /tmp/project-phantom-mobile-yard.png
+            /tmp/project-phantom-desktop-case-journal.png
+            /tmp/project-phantom-mobile-case-journal.png
           if-no-files-found: error

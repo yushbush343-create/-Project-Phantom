@@ -22,7 +22,7 @@ try {
   await desktop.locator("#scan-button").click();
   check("nearby disturbance records evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 1));
   await desktop.locator("#journal-button").click();
-  check("journal shows collected evidence", await desktop.getByText("Cold spot", {exact:true}).isVisible());
+  check("journal shows collected evidence", await desktop.locator(".evidence-row.found").count() === 1);
   check("identification is locked until all evidence is found", await desktop.locator('[data-entity="0"]').isDisabled());
   await desktop.locator("#close-journal").click();
 
@@ -134,7 +134,8 @@ try {
   });
   check("all three disturbances can be recorded", await desktop.evaluate(() => window.projectPhantom.session.found.size === 3));
   await desktop.locator("#journal-button").click();
-  await desktop.locator('[data-entity="0"]').click();
+  const correct = await desktop.evaluate(() => projectPhantom.session.entityIndex);
+  await desktop.locator(`[data-entity="${correct}"]`).click();
   check("correct identification completes the case", await desktop.getByText("INVESTIGATION COMPLETE").isVisible());
   await desktop.locator("#replay-case").click();
   check("replay resets evidence and returns to briefing", await desktop.evaluate(() => window.projectPhantom.session.found.size === 0 && window.projectPhantom.session.phase === "briefing"));
@@ -146,7 +147,8 @@ try {
   await desktop.locator("#journal-button").click();
   await desktop.locator("#toggle-audio").click();
   check("journal audio toggle persists", await desktop.evaluate(() => localStorage.getItem("phantom-muted") === "true"));
-  await desktop.locator('[data-entity="1"]').click();
+  const wrong = await desktop.evaluate(() => (projectPhantom.session.entityIndex + 1) % 3);
+  await desktop.locator(`[data-entity="${wrong}"]`).click();
   check("wrong identification ends the case", await desktop.getByText("The wrong").isVisible());
   await desktop.locator("#replay-case").click();
   await desktop.locator("#begin-case").click();

@@ -10,9 +10,9 @@ try {
  await page.evaluate(()=>{const g=projectPhantom;g.stop();g.ghostAI.setProfile("revenant");g.house.group.updateMatrixWorld(true);});
  const occlusion=await page.evaluate(()=>{
    const g=projectPhantom, a=g.ghostAI;
-   a.group.position.set(-1,0,-4.6);g.camera.position.set(-4,1.65,-4.6);
+   a.group.position.set(-1.2,0,-5.52);g.camera.position.set(-4.8,1.65,-5.52);
    const wall=a.hasLineOfSight(g.camera.position);
-   a.group.position.set(0,0,4);g.camera.position.set(0,1.65,6.8);g.house.door.userData.open=false;g.house.door.rotation.y=0;
+   a.group.position.set(0,0,4.8);g.camera.position.set(0,1.65,8.16);g.house.door.userData.open=false;g.house.door.rotation.y=0;
    const closed=a.hasLineOfSight(g.camera.position);
    g.house.door.userData.open=true;g.house.door.rotation.y=-Math.PI/2;
    const open=a.hasLineOfSight(g.camera.position);
@@ -21,8 +21,8 @@ try {
  check('walls and a closed door block sight; an open doorway permits sight',!occlusion.wall && !occlusion.closed && occlusion.open);
  const travel=await page.evaluate(()=>{
    const g=projectPhantom,a=g.ghostAI;
-   a.reset(); a.group.position.set(1.1,0,-3.5);let blocked=false;
-   const target={x:1.1,y:0,z:1.35};
+   a.reset(); a.group.position.set(1.32,0,-4.2);let blocked=false;
+   const target={x:1.32,y:0,z:1.62};
    for(let i=0;i<900;i++){a.moveToward(target,.78,.05);if(a.isBlocked(a.group.position.x,a.group.position.z))blocked=true;}
    return {blocked,distance:Math.hypot(a.group.position.x-target.x,a.group.position.z-target.z)};
  });

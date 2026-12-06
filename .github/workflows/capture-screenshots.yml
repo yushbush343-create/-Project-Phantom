@@ -55,6 +55,8 @@ jobs:
         with:
           name: project-phantom-live-screenshots
           path: |
+            /tmp/project-phantom-home.png
+            /tmp/project-phantom-mobile-home.png
             /tmp/project-phantom-desktop.png
             /tmp/project-phantom-mobile.png
             /tmp/project-phantom-desktop-flashlight.png

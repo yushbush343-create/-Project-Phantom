@@ -32,7 +32,7 @@ try {
       await page.evaluate(index => {projectPhantom.session.setEntity(index);}, index);
       if (index === 0) await page.locator("#menu-play").click();
       await page.locator("#begin-case").click();
-      await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.1,-5.2]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
+      await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.55,-2.8]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
       await page.locator('#journal-button').click();
       const displayed = await page.locator('.evidence-row.found strong').allTextContents();
       assert.deepEqual(displayed, ENTITIES[index].evidence.map(key => EVIDENCE[key].name));

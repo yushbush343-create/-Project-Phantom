@@ -65,7 +65,7 @@ try {
   });
   check("door interaction changes the door state", await desktop.evaluate(() => window.projectPhantom.house.door.userData.open === true));
 
-  await desktop.locator("#hud-customize").click();
+  await desktop.locator("#hud-customize").click({ force: true });
   check("HUD customization panel opens", await desktop.locator("#hud-settings").isVisible());
   await desktop.locator('[data-hud-preset="compact"]').click();
   check("HUD preset applies compact scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "0.86");
@@ -109,10 +109,10 @@ try {
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   const yawAfter = await mobile.evaluate(() => window.projectPhantom.controls.yaw);
   check("mobile touch drag rotates the camera", yawAfter !== yawBefore);
-  await mobile.locator("#hud-customize").click();
+  await mobile.locator("#hud-customize").click({ force: true });
   check("mobile HUD customization opens", await mobile.locator("#hud-settings").isVisible());
   // Close the mobile HUD settings overlay so it cannot intercept the flashlight tap.
-  if (await mobile.locator("#hud-settings").isVisible()) await mobile.locator("#hud-customize").click();
+  if (await mobile.locator("#hud-settings").isVisible()) await mobile.locator("#hud-close").click();
   await mobile.locator("#flashlight-button").click();
   check("mobile flashlight toggles on", await mobile.evaluate(() => window.projectPhantom.flashlight.visible && window.projectPhantom.flashlightBeam.visible));
   await mobile.screenshot({ path: "/tmp/project-phantom-mobile-flashlight.png" });

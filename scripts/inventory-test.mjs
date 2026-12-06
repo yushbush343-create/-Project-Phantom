@@ -5,6 +5,7 @@ const inventory = new Inventory();
 assert.equal(inventory.capacity, 4, 'standard inventory has four slots');
 assert.equal(inventory.add('emf-reader').slot, 0, 'pickup fills the first free slot');
 assert.equal(inventory.add('uv-light').slot, 1, 'next pickup fills the next free slot');
+assert.equal(inventory.add('uv-light').reason, 'duplicate', 'the same tool cannot occupy two slots');
 assert.equal(inventory.add('thermometer').slot, 2);
 assert.equal(inventory.add('motion-sensor').slot, 3);
 assert.equal(inventory.add('spirit-box').reason, 'full', 'fifth pickup is rejected at base capacity');
@@ -20,6 +21,7 @@ for (const id of ['emf-reader','uv-light','thermometer','motion-sensor','spirit-
   assert.equal(backpack.add(id).ok, true, id + ' fits in backpack inventory');
 }
 assert.equal(backpack.add('video-camera').reason, 'full', 'ninth item is rejected at backpack capacity');
+assert.equal(backpack.setBackpack(false), false, 'backpack cannot be removed while its extra slots are occupied');
 backpack.reset();
 assert.equal(backpack.capacity, 4, 'reset removes temporary backpack capacity');
 assert.equal(backpack.count, 0, 'reset clears the investigation loadout');

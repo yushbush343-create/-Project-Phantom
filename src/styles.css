@@ -47,7 +47,7 @@
 @media(max-width:600px){.case-panel{padding:24px}.case-kicker{margin-top:23px}.case-lead{font-size:.82rem;margin:14px 0 18px}.brief-grid,.journal-columns{grid-template-columns:1fr;gap:16px}.brief-grid p{margin:5px 0}.case-divider{margin:18px 0}.case-primary,.case-secondary{margin-top:20px}.case-footer{font-size:.48rem}.journal-columns{gap:20px}.evidence-row{min-height:52px}.entity-choice{min-height:52px}}
 @media(max-height:650px){.session-overlay{place-items:start center}.case-panel{max-height:none}.case-kicker{margin-top:18px}.case-panel h1{font-size:2.6rem}.brief-grid{grid-template-columns:1fr 1fr}.case-lead{margin:10px 0}.case-divider{margin:14px 0}}
 .journal-actions{display:flex;gap:10px}.journal-actions .case-secondary:first-child{flex:1}.journal-actions .audio-toggle{width:auto;white-space:nowrap;text-align:center}
-@media(pointer:coarse){.scan-feedback{top:32%;width:min(320px,calc(100vw - 40px));min-width:0}}
+@media(pointer:coarse){.scan-feedback{top:17%;width:min(320px,calc(100vw - 40px));min-width:0;z-index:4}}
 /* Sized touch targets and a dead-zone-aware joystick; avoid browser gesture capture. */
 @media(pointer:coarse){.move-stick{width:var(--stick-size,118px);height:var(--stick-size,118px);touch-action:none;user-select:none;-webkit-user-select:none}.move-knob{pointer-events:none}.hud-button{touch-action:manipulation}}
 /* Threat state remains readable without covering the playable view. */

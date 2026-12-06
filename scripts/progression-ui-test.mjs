@@ -46,6 +46,13 @@ try {
   check("slot tap selects the matching equipment", await page.evaluate(() => projectPhantom.session.activeTool) === "uv-light");
   await page.locator("#drop-item-button").click();
   check("dropping selected equipment frees its slot", await page.evaluate(() => projectPhantom.session.inventory.count) === 3);
+  const backpackSlots = await page.evaluate(() => {
+    const session = projectPhantom.session;
+    session.addEquipment("backpack");
+    return { capacity: session.inventory.capacity, visible: [...document.querySelectorAll("[data-inventory-slot]")].filter(button => !button.hidden).length };
+  });
+  check("temporary backpack expands the HUD to eight visible slots", backpackSlots.capacity === 8 && backpackSlots.visible === 8);
+  await page.evaluate(() => { projectPhantom.session.inventory.reset(); projectPhantom.session.refreshTools(); });
   await page.evaluate(() => {
     const session = window.projectPhantom.session;
     session.found = new Set([0, 1, 2, 3, 4]);

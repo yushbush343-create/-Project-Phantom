@@ -8,6 +8,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:5173');
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+  await page.locator('#begin-case').click();
   await page.locator('#hud-customize').click();
 
   check('graphics quality controls are available in settings', await page.locator('#graphics-quality').isVisible());

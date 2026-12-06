@@ -31,7 +31,8 @@ export class Controls {
       [-6.45,-3.75,-4.25,-3.35], [3.45,5.65,-4.35,-1.15],[-1.7,1.7,-1.9,-1.0],
       [-6.1,-4.1,1.0,2.0], [6.3,7.0,-0.2,1.4], [-6.8,-4.6,3.7,5.2],
       // Remaining large props: coffee table, overturned chair, bathroom sink and bedside cabinet.
-      [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05]
+      [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05],
+      [5.25,6.75,-5.55,-4.05], [-0.2,0.5,8.0,8.7]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;
     this.colliders = this.colliders.map(([minX,maxX,minZ,maxZ]) => [minX*houseScale,maxX*houseScale,minZ*houseScale,maxZ*houseScale]);

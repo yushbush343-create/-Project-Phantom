@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - dev/phase-1-foundation
-      - arena/9f0152f9-project-phantom\n      - dev/phase-2-environment-refresh
+      - arena/9f0152f9-project-phantom
+      - dev/phase-2-environment-refresh
   workflow_dispatch:
 
 permissions:
@@ -39,7 +40,8 @@ jobs:
         run: |
           node scripts/smoke-test.mjs
           node scripts/mobile-controls-test.mjs
-          node scripts/exterior-test.mjs\n          node scripts/environment-collision-test.mjs
+          node scripts/exterior-test.mjs
+          node scripts/environment-collision-test.mjs
           node scripts/ghost-navigation-test.mjs
           node scripts/ghost-ai-test.mjs
           node scripts/case-files-test.mjs

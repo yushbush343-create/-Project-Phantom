@@ -1,6 +1,6 @@
 # Project Phantom — Working Memo
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 Active branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or delete other branches. Keep `main` untouched.
 
 ## Ghost diary requirements (clarified)
@@ -11,7 +11,7 @@ Active branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or 
 - Per investigation, the two hidden-trait events use this distribution: **90% neither occurs, 9% exactly one occurs, 1% both occur**. In the 9% case, choose either hidden trait at random. These are chances for hidden trait behaviors to occur in a game, not ghost spawn chances.
 - Discovered traits are saved persistently and remain readable in the diary on later sessions.
 - Trait statements describe concrete mechanics: strengths, weaknesses, habits, hunt modifiers, counters, and other behavior rules. They must correspond to real implemented gameplay.
-- Keep traits distinct from evidence. Each ghost also has its own five possible evidence types selected from 20 total evidence types; all 30 five-type combinations must be unique. These are not the five highlighted traits.
+- Keep traits distinct from evidence. Each ghost has its own five possible evidence types selected from the 21-type evidence vocabulary; all 30 five-type combinations must be unique. These are not the five highlighted traits.
 - Each diary entry includes ghost name, story/lore, physical description, behavior summary, five highlighted traits, and five evidence types.
 - Visual direction: investigator's diary / archival notebook, aged paper, handwriting-inspired details, yellow marker highlights, sealed/unknown treatment for undiscovered traits, polished mobile layout.
 
@@ -29,7 +29,7 @@ The player must be able to make an educated identification from partial evidence
 - Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, Android 13). Desktop/mobile emulation does not replace real-device performance and touch testing.
 - Current playable baseline includes the main menu, case briefing, Blackthorn House, desktop/touch controls, HUD customization, graphics presets, flashlight pickup, door/closet interactions, ghost AI, journal, field tools, evidence recording, identification, case results, replay, and persistent progression.
 - Only three ghost profiles are implemented in the current roster: Revenant, Wraith, and Echo. The 30-identity bible and ten shared visual models below are design targets, not completed content.
-- Current code defines nine evidence types: Cold Spot, Residual Imprint, Spirit Resonance, Displaced Objects, Whispering, Radio Static, Ultraviolet Trace, Automatic Writing, and Spectral Residue. The complete 20-type vocabulary and 30 unique signatures below remain the approved long-term design.
+- Current code defines nine evidence types: Cold Spot, Residual Imprint, Spirit Resonance, Displaced Objects, Whispering, Radio Static, Ultraviolet Trace, Automatic Writing, and Spectral Residue. The 21-type vocabulary and 30 unique signatures below remain the approved long-term design; Environmental Decay is a newly added design candidate and is not yet assigned to individual ghost signatures.
 - Activity-driven evidence has replaced fixed clue sites: GhostAI emits activity records on state transitions and meaningful movement; Session records activity at the ghost position and confirms nearby records with the matching tool. Continue refining event-to-evidence mapping so every evidence type is tied to a distinct observable behavior, not merely generic activity.
 - Wrong tools must not record evidence. The journal supports partial identification and candidate narrowing; do not require 5/5 clues.
 - Progression is implemented under localStorage key `project-phantom-profile-v1`; starter equipment and specialist prices/level gates are documented below. Classes, Perks, Skills, and Maps remain SOON placeholders.
@@ -97,14 +97,14 @@ The player must be able to make an educated identification from partial evidence
 
 ## 30-ghost identity bible — research-backed design draft (2026-12-06)
 
-**Evidence vocabulary update (2026-12-06):** expanded from 14 to **20 evidence types**. Each of the 30 provisional identities now has exactly five possible evidence types, and the five-type combinations are unique across the roster. Evidence remains behavior-generated and tool-confirmed; the 20 types are not 14 mandatory objectives.
+**Evidence vocabulary update (2026-12-07):** expanded from 20 to **21 evidence types** by adding the original Project Phantom concept **Environmental Decay**. Each of the 30 provisional identities retains exactly five possible evidence types, and the five-type combinations must remain unique. Environmental Decay is added to the shared vocabulary but still needs to be assigned during a signature audit. Evidence remains behavior-generated and tool-confirmed; the 21 types are not mandatory objectives.
 
 **Status: framework/design only; not implemented and not final balance.** The 30 entries below are original Project Phantom concepts informed by broad genre patterns, not copies of another game's ghost roster or exact mechanics. The 10 shared visual models remain randomized independently of identity. All names, lore, traits, evidence signatures, and numbers can be revised during playtesting.
 
 ### Shared rules for all 30 identities
 
-- Evidence vocabulary: **20 types** total, listed in the table above. Each ghost has exactly five possible types, and all 30 combinations are unique (there are 15,504 possible five-type combinations).
-- Every identity has exactly **five possible evidence types** drawn from the shared 20-type evidence vocabulary documented below.
+- Evidence vocabulary: **21 types** total, listed in the table above. Each ghost has exactly five possible types, and all 30 combinations are unique (there are 15,504 possible five-type combinations).
+- Every identity has exactly **five possible evidence types** drawn from the shared 21-type evidence vocabulary documented below.
 - Five possible evidence types are a signature pool, not five mandatory pickups. Evidence must be produced by actual ghost behavior and confirmed with the correct tool or observation. The player may identify early from partial evidence and behavior; the journal should narrow candidates after every confirmed clue. Do not require 5/5.
 - Every identity has exactly **five yellow-highlighted diary traits**: three visible from the start and two hidden until the associated behavior is personally experienced. Mark the two hidden traits H1/H2 below. Hidden trait occurrence per investigation follows the already-approved 90% neither / 9% exactly one (randomly select H1 or H2) / 1% both distribution. This roll affects whether those specific behaviors occur, not which ghost spawns.
 - A trait must map to a real, testable gameplay event. A hidden trait cannot unlock merely from reading a page, scanning evidence, or seeing a generic manifestation.
@@ -114,7 +114,7 @@ The player must be able to make an educated identification from partial evidence
 
 ### Roster: 30 provisional identities
 
-Evidence codes (20 total):
+Evidence codes (21 total):
 
 | Code | Evidence | Primary confirmation |
 |---|---|---|
@@ -138,6 +138,7 @@ Evidence codes (20 total):
 | T | Water Anomaly | water sensor / prepared water basin |
 | V | Recorded Voice Anomaly | digital voice recorder |
 | M | Mirror Anomaly | designated mirror / mirror camera |
+| Y | Environmental Decay | Decay Detector (multi-material anomaly scan) |
 
 Evidence distinctions: Ouija Response is confirmed only by a valid planchette response to a controlled question; a board lighting up or moving without a valid response is not enough. Electrical Interference is a repeatable ghost-caused change to powered circuits or equipment (lights flicker/switch, breaker trips, or tools temporarily lose power); Radio Static remains a separate signal captured by a radio-frequency detector. Kinetic Manifestation is controlled levitation, force, or coordinated movement of objects; Displaced Objects remains the observation of ordinary object movement and should not automatically count as kinetic evidence. Water Anomaly is a repeatable abnormal change in prepared water (ripples, level, temperature, or contamination) confirmed with a water sensor. Recorded Voice Anomaly is an anomalous response captured on a digital recorder and reviewed afterward; it is distinct from a live Spirit Box response. Mirror Anomaly is a reflection-only event that does not appear identically to the naked eye or on ordinary video. Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
 
@@ -184,9 +185,9 @@ Evidence distinctions: Ouija Response is confirmed only by a valid planchette re
 - These concepts are a design backlog, not a request to immediately implement all 30. Build a reusable AI/evidence/trait architecture and validate a small vertical slice first.
 
 
-## Evidence vocabulary — 20 types (approved direction)
+## Evidence vocabulary — 21 types (approved direction)
 
-Evidence codes (20 total):
+Evidence codes (21 total):
 
 | Code | Evidence | Primary confirmation |
 |---|---|---|
@@ -209,22 +210,24 @@ Evidence codes (20 total):
 | T | Water Anomaly | water sensor / prepared water basin |
 | V | Recorded Voice Anomaly | digital voice recorder |
 | M | Mirror Anomaly | designated mirror / mirror camera |
+| Y | Environmental Decay | Decay Detector (multi-material anomaly scan) |
 
-Evidence distinctions: Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
+Evidence distinctions: Environmental Decay is a spatially coherent, entity-driven acceleration of deterioration across multiple nearby material classes: living plants lose color and vitality, flowers wilt and shed petals, wood develops fresh rot/mold, and exposed metal forms new corrosion. Confirmation requires a Decay Detector to register an anomalous multi-material decay signature that intensifies near the active source and is distinguishable from pre-existing damage, ordinary weathering, water damage, and Spectral Residue. A single wilted plant, rusty prop, or mold patch is never enough. This is an original Project Phantom evidence system, not a Flower Pot interaction copied from another game. Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
 
 **Assignment rule:** exactly five possible evidence types per ghost; no duplicate five-type combinations across the 30-ghost roster. Evidence is generated by behavior and confirmed by the corresponding equipment or observation. A failed test is only negative evidence when the test conditions are reliable; otherwise it is inconclusive. Evidence types are separate from the five diary traits.
 
 
-### Added evidence design notes (six new types)
+### Added evidence design notes (seven new types)
 
 - **Ouija Response (Q):** the board must answer a valid prompt through a measurable planchette movement, letter/number sequence, or deliberate response. Random movement, player-caused movement, and ambient knocks do not count. Include a cost/risk to using it and clear conditions for a valid test.
 - **Electrical Interference (X):** the ghost causes a repeatable electrical event such as light flicker, switching, breaker disruption, or temporary loss of power to powered tools. This is separate from Radio Static (S), which is a radio-frequency signal. Provide a visible tell and prevent ordinary hunt interference from automatically confirming it.
 - **Kinetic Manifestation (K):** the ghost demonstrates force beyond ordinary displacement: lifting, suspending, accelerating, or coordinated manipulation of multiple objects. Displaced Objects (D) is simpler object movement observed by players/sensors; K requires a distinctive controlled force event.
 - **Water Anomaly (T):** prepared water changes abnormally (ripples without contact, rising/altering level, temperature shift, or unnatural contamination). Use a controlled basin or sensor and account for player/object disturbances.
 - **Recorded Voice Anomaly (V):** a digital voice recorder captures a distinct anomalous phrase or response that can be reviewed after recording. Keep it separate from live Spirit Box communication; random noise or ambiguous audio is inconclusive.
+- **Environmental Decay (Y):** a unique, multi-material deterioration phenomenon. Nearby living plants visibly lose vitality and color, flowers wilt and shed petals, wood develops fresh rot/mold, and exposed metal forms new corrosion. The changes build gradually and form a spatial gradient around the entity's active area; they are not instant prop swaps or ordinary set dressing. A dedicated **Decay Detector** confirms an anomalous multi-material signature and helps localize its source. One damaged object alone is inconclusive. Controls must reject pre-existing wear, weathering, water damage, and Spectral Residue. This is an original Project Phantom system, not a Flower Pot copy.
 - **Mirror Anomaly (M):** a reflection shows a brief figure, movement, or room state that is not present in direct view. Use designated mirrors and a repeatable observation rule; avoid confusing it with Photographic Anomaly (P), which is a still-camera capture.
 
-All six are proposed evidence classes for the future system, not implemented features. Each requires an unmistakable confirmation rule, suitable tool/interaction, false-positive controls, and accessibility/performance testing.
+All seven additions are proposed evidence classes for the future system, not implemented features. Environmental Decay is now part of the 21-type vocabulary, but its five-identity assignments must be audited so all 30 signatures remain unique. Each requires an unmistakable confirmation rule, suitable tool/interaction, false-positive controls, and accessibility/performance testing.
 
 
 ## Investigation journal — manual evidence marking and ghost elimination (approved direction)
@@ -232,7 +235,7 @@ All six are proposed evidence classes for the future system, not implemented fea
 The in-game journal must support the tactile deduction workflow inspired by Demonology. This is a planned feature for Project Phantom; it is not yet implemented.
 
 ### Evidence marking
-- Show all 20 evidence types in a clear, scrollable evidence page with a distinct icon, short name, and relevant tool hint.
+- Show all 21 evidence types in a clear, scrollable evidence page with a distinct icon, short name, and relevant tool hint.
 - Each evidence row is manually cycle-markable through three states: **unknown** (default), **confirmed** (circled/highlighted), and **ruled out** (crossed out/struck through). A further tap returns it to unknown. Provide a visible state legend and accessible labels so color is never the only signal.
 - Confirmed means the player has personally observed a valid positive test. Ruled out means the player completed a reliable negative test under valid conditions. Inconclusive or interrupted tests remain unknown and must never auto-cross out evidence.
 - Marking is a player notebook action; it must not silently claim the game has verified an event. Where the game itself has a reliable confirmed test result, it may offer a one-tap “Mark confirmed” action, but the player retains control.

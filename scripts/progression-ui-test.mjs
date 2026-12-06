@@ -32,7 +32,7 @@ try {
       hiddenSpecialists: pickups.filter(pickup => pickup.userData.specialist && !pickup.visible).length
     };
   });
-  check("all nine starter pickups appear while unpaid specialists stay hidden", starterPickups.starter === 9 && starterPickups.hiddenSpecialists === 2);
+  check("nine starter pickups appear while both specialists and the backpack stay hidden", starterPickups.starter === 9 && starterPickups.hiddenSpecialists === 3);
   await page.locator("#begin-case").click();
   const inventoryResult = await page.evaluate(() => {
     const session = window.projectPhantom.session;

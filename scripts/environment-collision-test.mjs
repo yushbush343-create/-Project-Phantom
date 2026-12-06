@@ -36,6 +36,24 @@ try {
   });
   check('nearby room passage remains open beside the living-room table', passage);
 
+  const roomDetails = await page.evaluate(() => {
+    const game = projectPhantom;
+    return {
+      bathroomMirror: !!game.house.group.getObjectByName('BathroomMirror'),
+      bathroomTowel: !!game.house.group.getObjectByName('BathroomHangingTowel'),
+      kitchenBacksplash: !!game.house.group.getObjectByName('KitchenBacksplash'),
+      bedroomWardrobe: !!game.house.group.getObjectByName('BedroomWardrobe'),
+      bathroomLight: !!game.lighting.bathroom && game.lighting.bathroom.intensity > 0
+    };
+  });
+  for (const [key, label] of Object.entries({
+    bathroomMirror: 'bathroom has a mirror detail',
+    bathroomTowel: 'bathroom has hanging towel dressing',
+    kitchenBacksplash: 'kitchen has a distinct backsplash',
+    bedroomWardrobe: 'bedroom has wardrobe dressing',
+    bathroomLight: 'bathroom has its own cool practical light'
+  })) check(label, roomDetails[key]);
+
   const portals = [
     ['kitchen doorway', { x: -3.2, z: -3.3 }, { x: -2.0, z: -3.3 }],
     ['bedroom doorway', { x: 3.05, z: -1.2 }, { x: 3.05, z: -2.4 }],

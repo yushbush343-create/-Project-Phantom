@@ -6,6 +6,7 @@ class MemoryStorage {
   constructor(seed = null) { this.data = new Map(seed ? [['project-phantom-profile-v1', JSON.stringify(seed)]] : []); }
   getItem(key) { return this.data.get(key) ?? null; }
   setItem(key, value) { this.data.set(key, value); }
+  removeItem(key) { this.data.delete(key); }
 }
 
 const storage = new MemoryStorage();

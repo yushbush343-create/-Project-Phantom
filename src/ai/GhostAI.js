@@ -26,6 +26,8 @@ export class GhostAI {
     this.target = new THREE.Vector3();
     this.lastKnownPosition = null; this.appearanceTime = 0;
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.activityCooldown = 0;
+    this.lastActivityPosition = new THREE.Vector3();
     this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:-7.32, maxZ:5.76, step:.42 });
     this.group = this.createGhost();
     this.game.scene.add(this.group);
@@ -137,6 +139,7 @@ export class GhostAI {
     if (this.state === "manifest" && next === "patrol") this.appearanceTime = 1;
     this.state = next;
     this.stateTime = 0;
+    this.game.session?.emitActivity?.('state:' + next, this.group.position);
     this.path = []; this.pathTimer = 0; this.pathTarget = null;
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;
@@ -193,6 +196,7 @@ export class GhostAI {
 
   update(dt) {
     this.stateTime += dt;
+    this.activityCooldown = Math.max(0, this.activityCooldown - dt);
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     const player = this.game.camera.position;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
@@ -235,6 +239,12 @@ export class GhostAI {
     }
 
     if (this.group.visible) {
+      const activityDistance = Math.hypot(this.group.position.x - this.lastActivityPosition.x, this.group.position.z - this.lastActivityPosition.z);
+      if (activityDistance >= 1.15 && this.activityCooldown <= 0) {
+        this.game.session?.emitActivity?.('movement', this.group.position);
+        this.lastActivityPosition.copy(this.group.position);
+        this.activityCooldown = 2.5;
+      }
       this.appearanceTime = Math.max(0, this.appearanceTime - dt);
       const reveal = 1 - this.appearanceTime * .12;
       this.group.scale.set(this.appearance.width * reveal, reveal, reveal);
@@ -250,7 +260,7 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.lastActivityPosition.copy(this.group.position); this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
     this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");

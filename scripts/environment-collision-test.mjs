@@ -21,7 +21,10 @@ try {
     ['bedroom wardrobe', 7.94, -3.72],
     ['foyer console table', -2.64, 6.18],
     ['kitchen dining table', -6.66, -2.34],
-    ['east-hall study desk', 7.74, 3.72]
+    ['east-hall study desk', 7.74, 3.72],
+    ['living-room piano', -0.24, -7.0],
+    ['living-room armchair', -2.4, 0.36],
+    ['living-room floor lamp', 2.4, -1.56]
   ];
   for (const [name, x, z] of props) {
     const blocked = await page.evaluate(({ x, z }) => {
@@ -51,7 +54,8 @@ try {
       bathroomLight: !!game.lighting.bathroom && game.lighting.bathroom.intensity > 0,
       foyerDressing: !!game.house.group.getObjectByName('FoyerDressing'),
       kitchenDining: !!game.house.group.getObjectByName('KitchenDining'),
-      eastHallStudy: !!game.house.group.getObjectByName('EastHallStudy')
+      eastHallStudy: !!game.house.group.getObjectByName('EastHallStudy'),
+      livingRoom: !!game.house.group.getObjectByName('LivingRoomDressing')
     };
   });
   for (const [key, label] of Object.entries({
@@ -62,7 +66,8 @@ try {
     bathroomLight: 'bathroom has its own cool practical light',
     foyerDressing: 'foyer has an arrival console and coat rail',
     kitchenDining: 'kitchen has a dining table set for an unfinished meal',
-    eastHallStudy: 'east hall has a study corner'
+    eastHallStudy: 'east hall has a study corner',
+    livingRoom: 'living room has a piano focal point, armchair and floor lamp'
   })) check(label, roomDetails[key]);
 
   const clueReach = await page.evaluate(() => {

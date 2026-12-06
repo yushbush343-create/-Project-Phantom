@@ -419,7 +419,17 @@ Improvised on the user's "now improvise" go-ahead; scope kept to Phase 2 room id
 - **NOT verified:** no build, no browser tests, no screenshots (installs blocked in this session). Visual placement (prop scale, nothing floating or clipping) must be confirmed from the CI screenshots or in-browser.
 - **Open design question:** the clue at THE BEDROOM (world 4.55, -2.8) lies inside the bed collider. It is reachable from the side, but the clue could be moved off the bed; awaiting your decision.
 
+### 2026-12-06 — Living room identity and focal sightline
+- **Piano and stool** (`LivingRoomDressing`): a silent upright piano against the north wall closes the long sightline from the front door down the foyer and hall, with a stool and a leaning sheet of music. The wall clock and family portrait stay clear above it.
+- **Armchair** turned toward the coffee table completes the conversation group with the sofa; a **dead floor lamp** stands at the sofa's east end.
+- **Colliders** (local units, scaled 1.2) in `src/core/Controls.js`: piano and stool `[-1.05,0.65,-6.9,-5.45]`, armchair `[-2.45,-1.55,-0.1,0.7]`, floor lamp `[1.8,2.2,-1.5,-1.1]`.
+- **Tests** in `scripts/environment-collision-test.mjs`: three prop-blocking checks and a dressing-presence check.
+- **Verified (static only):** `node --check` passes; new colliders block their test points; the existing coffee-table passage stays open; all four ghost patrol waypoints are free and both patrol legs are unobstructed; all five clue sites remain reachable. Armchair-to-coffee-table gap is 0.76 m versus the 0.68 m player diameter, so it is tight but passable.
+- **NOT verified:** no build, browser test or screenshot (installs blocked). Prop scale and placement need visual confirmation from CI screenshots.
+- **Decision:** the bedroom clue (world 4.55, -2.8) stays inside the bed collider. Three test files teleport the camera to that exact coordinate, so moving the clue would break them. It is reachable from the side. Revisit only if you want the clue relocated and the tests updated together.
+- **Test-data note:** several tests use bathroom clue coordinates (-6.3, 3.55) that differ from `CLUE_SITES` (-5.55, 4.45); both fall within scan range of each other, so tests pass, but the two should be unified in a later cleanup.
+
 ### Phase 2 still open
-- Sightlines pass (living room, hallway) and identity for the living room itself; the foyer, kitchen and east hall now have a first pass.
+- Hallway sightlines and lighting mood pass; every room now has a first dressing pass (foyer, living room, kitchen, east hall, bedroom wardrobe).
 - Desktop/mobile screenshot review and performance check on the target Android class.
 - CI run on Mergeable67 to confirm build and regression suite.

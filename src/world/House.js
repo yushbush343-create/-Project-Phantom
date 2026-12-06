@@ -313,6 +313,25 @@ export function createHouse(scene) {
   const chairBack = box(0.06,0.55,0.46,mat.trim,-4.43,0.75,-1.95,dining); chairBack.rotation.z = -0.18;
   for (const [x,z] of [[-4.85,-2.15],[-4.85,-1.75],[-4.45,-2.15],[-4.45,-1.75]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,dining);
 
+  // Living room: a silent upright piano closes the long sightline from the front door,
+  // an armchair completes the conversation group around the table, and a dead floor lamp stands by the sofa.
+  const livingRoom = new THREE.Group(); livingRoom.name = "LivingRoomDressing"; group.add(livingRoom);
+  box(1.6,1.2,0.6,mat.dark,-0.2,0.6,-6.55,livingRoom);
+  box(1.66,0.05,0.64,mat.trim,-0.2,1.22,-6.55,livingRoom);
+  box(1.5,0.08,0.35,mat.dark,-0.2,0.74,-6.1,livingRoom);
+  box(1.4,0.03,0.28,mat.chalk,-0.2,0.8,-6.1,livingRoom);
+  box(1.4,0.03,0.1,mat.dark,-0.2,0.82,-6.18,livingRoom);
+  for (const x of [-0.9,0.5]) box(0.1,0.7,0.1,mat.trim,x,0.35,-6.05,livingRoom);
+  box(0.45,0.35,0.02,mat.paper,-0.2,1.42,-6.82,livingRoom).rotation.z = 0.06;
+  box(0.5,0.06,0.4,mat.faded,-0.2,0.5,-5.7,livingRoom).rotation.y = 0.3;
+  box(0.08,0.45,0.08,mat.trim,-0.2,0.25,-5.7,livingRoom);
+  box(0.8,0.4,0.8,mat.fabric,-2.0,0.3,0.3,livingRoom);
+  box(0.16,0.85,0.8,mat.fabric,-2.38,0.72,0.3,livingRoom);
+  for (const z of [-0.04,0.64]) box(0.8,0.55,0.14,mat.fabric,-2.0,0.5,z,livingRoom);
+  box(0.3,0.04,0.3,mat.metal,2.0,0.02,-1.3,livingRoom);
+  box(0.04,1.55,0.04,mat.metal,2.0,0.8,-1.3,livingRoom);
+  box(0.36,0.3,0.36,mat.paper,2.0,1.65,-1.3,livingRoom).rotation.z = 0.08;
+
   // East hall study: rug, desk, chair, scattered papers and a pinned-up wall chart.
   const study = new THREE.Group(); study.name = "EastHallStudy"; group.add(study);
   box(2.0,0.016,1.5,mat.dark,4.2,0.013,3.2,study);

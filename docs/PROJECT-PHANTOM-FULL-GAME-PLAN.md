@@ -61,7 +61,7 @@ The loop should be understandable to a new player. Equipment must have clear pur
 
 Planned/established foundation:
 - ~~Vite project and Three.js renderer.~~
-- ~~Scene, camera, resize handling, animation loop, and cleanup lifecycle.~~
+- ~~Scene, camera, resize handling, and animation loop.~~\n- Cleanup lifecycle for all scene, session, audio, and event resources (partially implemented; full disposal coverage remains open).
 - ~~Initial environment and house scene entry point.~~
 - ~~Core player input and interaction hooks.~~
 - ~~HUD and runtime status feedback.~~
@@ -226,7 +226,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 8. Current known status and limitations
 
-- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard. The Phase 1 scene lifecycle and browser smoke-test workflow are implemented; the latest merged game-test and Android debug-build workflows both passed on commit `4383ad2`. This is CI/emulated validation, not a real-device test. Interior room layout, connected-room readability, and full collision coverage remain open.
+- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard. The Phase 1 scene lifecycle and browser smoke-test workflow are implemented; the latest merged game-test and Android debug-build workflows both passed on commit `4383ad2`. This is CI/emulated validation, not a real-device test. Interior room layout and connected-room readability remain open. Additional missing prop colliders and a focused regression test have been added on this branch; CI verification is still pending.
 - A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.
 - A first investigation slice now includes a briefing, three fixed scan locations, a journal, three distinct evidence profiles, identification, success/failure screens and replay that changes the entity profile. Session flow, evidence signatures, identification, survival consequences and replay have browser test coverage. The three profiles use distinct silhouettes and bounded behavior tuning: Revenant hunts faster, Wraith hears farther and Echo searches longer. Further animation, balance, equipment and device playtesting remain open. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
 - A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.

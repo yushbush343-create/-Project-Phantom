@@ -168,7 +168,7 @@ export class Session {
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Collect up to four tools from the field station. Drop and replace equipment when you need a different instrument. A backpack will expand capacity to eight slots.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–4 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div>`;
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect equipment from the field station. Four slots are available; drop and replace tools as your investigation develops.'); });
   }
   startAudio() {
@@ -287,9 +287,6 @@ export class Session {
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
-    for (const toolId of this.progression.runPurchases) {
-      if (toolId === 'backpack') this.inventory.setBackpack(true);
-    }
     this.refreshTools();
     this.game.isHiding=false;this.game.hasFlashlight=false;this.game.equipmentPickups.forEach(pickup => {
       pickup.visible = !pickup.userData.specialist || this.progression.runPurchases.includes(pickup.userData.itemId);

@@ -147,6 +147,8 @@ export class Session {
     this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.markers.forEach(marker => { marker.visible = true; });
     this.game.camera.position.copy(this.game.house.spawn);
+    this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
+    this.game.house.roofGroup.visible = false;
     this.game.controls.yaw = 0; this.game.controls.pitch = 0; this.game.controls.resetInput();
     this.game.ghostAI.reset(); this.lastGhostState = 'manifest';
     this.game.flashlight.visible = false; this.game.flashlightBeam.visible = false; this.game.flashlightBeamMid.visible = false; this.game.flashlightBeamCore.visible = false;

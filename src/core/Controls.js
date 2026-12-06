@@ -19,7 +19,9 @@ export class Controls {
     this.knob = document.querySelector("#move-knob");
     this.listeners = new AbortController();
     this.colliders = [
-      [-7,7,-7.0,-6.72],[-7,7,5.48,5.72],[-7.0,-6.72,-6.7,5.5],[6.72,7,-6.7,5.5],
+      [-7,7,-7.0,-6.72],[-7,-.84,5.39,5.72],[.84,7,5.39,5.72],[-7.0,-6.72,-6.7,5.5],[6.72,7,-6.7,5.5],
+      [-1.84,-1.65,6.72,6.92],[1.65,1.84,6.72,6.92],
+      [-4.62,-3.78,12.72,13.28],
       [-2.78,-2.52,-5.2,-1.0], [2.08,2.32,2.2,5.3], [2.55,6.95,-2.05,-1.78],
       [-1.55,1.55,-2.0,-1.48],[-1.55,1.55,-0.1,0.12],
       [-6.45,-3.75,-4.25,-3.35], [3.45,5.65,-4.35,-1.15],[-1.7,1.7,-1.9,-1.0],
@@ -121,8 +123,14 @@ export class Controls {
   }
   tryMove(x, z) {
     const p = this.game.camera.position, r = this.radius;
-    if (x < -6.35+r || x > 6.35-r || z < -6.35+r || z > 5.05) return;
+    if (x < -9.3+r || x > 9.3-r || z < -6.35+r || z > 14.9-r) return;
     for (const [minX, maxX, minZ, maxZ] of this.colliders) if (x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ) return;
+    const door = this.game.house?.door;
+    if (door) {
+      // Closed leaf spans the threshold; the open leaf rests along the left jamb.
+      const bounds = door.userData.open ? [-.90, -.66, 5.30, 6.88] : [-.78, .78, 5.26, 5.38];
+      if (x+r > bounds[0] && x-r < bounds[1] && z+r > bounds[2] && z-r < bounds[3]) return;
+    }
     p.x = x; p.z = z;
   }
   dispose() { this.resetInput(); this.listeners.abort(); }

@@ -107,9 +107,17 @@ export function createHouse(scene) {
   box(0.12,2.55,0.18,mat.trim,-0.83,1.28,5.36);
   box(0.12,2.55,0.18,mat.trim,0.83,1.28,5.36);
   box(1.78,0.12,0.18,mat.trim,0,2.55,5.36);
-  const door = new THREE.Group(); door.position.set(-0.78,0,5.32); door.rotation.y=-0.42;
-  box(0.82,2.32,0.12,mat.faded,0.41,1.16,0,door);
-  box(0.06,0.06,0.035,mat.metal,0.72,1.05,-0.08,door);
+  const door = new THREE.Group(); door.position.set(-0.78,0,5.32);
+  door.userData.open = false;
+  box(1.56,2.32,0.12,mat.faded,0.78,1.16,0,door);
+  // Recessed panels and ironwork are visible from either side of the entrance.
+  for (const z of [-.07, .07]) {
+    for (const y of [.55, 1.62]) {
+      box(1.22,.78,.025,mat.board,.78,y,z,door);
+      box(1.08,.65,.02,mat.faded,.78,y,z + Math.sign(z)*.015,door);
+    }
+    box(.1,.1,.05,mat.metal,1.38,1.05,z + Math.sign(z)*.03,door);
+  }
   group.add(door);
   for (const x of [-1.75,1.75]) {
     box(0.18,2.55,0.18,mat.trim,x,1.25,6.82);
@@ -117,6 +125,30 @@ export function createHouse(scene) {
   }
   box(4.1,0.18,2.1,mat.roof,0,2.72,6.35);
   box(4.25,0.12,0.18,mat.trim,0,2.62,7.38);
+
+  // Exterior frontage: weatherboards, boarded windows and an old porch lantern.
+  for (const side of [-1, 1]) {
+    for (let y=.3; y<3; y+=.31) box(5.75,.018,.025,mat.trim,side*4.1,y,5.625);
+    const x = side*4.45;
+    box(2.15,1.5,.06,mat.trim,x,1.85,5.65);
+    box(1.94,1.31,.04,mat.glass,x,1.85,5.69);
+    box(.08,1.35,.06,mat.trim,x,1.85,5.73);
+    box(2.08,.08,.08,mat.trim,x,1.85,5.73);
+    box(2.25,.1,.18,mat.faded,x,1.08,5.71);
+    const board = box(2.08,.13,.07,mat.board,x,1.76,5.76);
+    board.rotation.z = side*.15;
+  }
+  box(.32,.42,.13,mat.metal,1.05,2.13,5.72);
+  const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.08), new THREE.MeshBasicMaterial({color:0xd9b687}));
+  porchLamp.position.set(1.05,2.13,5.81); group.add(porchLamp);
+  // House number, worn and slightly crooked.
+  const signCanvas=document.createElement("canvas"); signCanvas.width=256; signCanvas.height=128;
+  const signCtx=signCanvas.getContext("2d"); signCtx.fillStyle="#252c29"; signCtx.fillRect(0,0,256,128);
+  signCtx.strokeStyle="#829389"; signCtx.lineWidth=4; signCtx.strokeRect(7,7,242,114);
+  signCtx.fillStyle="#b4c2b2"; signCtx.font="bold 55px Georgia"; signCtx.textAlign="center"; signCtx.fillText("13",128,82);
+  const signTexture=new THREE.CanvasTexture(signCanvas); signTexture.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.42,.21),new THREE.MeshBasicMaterial({map:signTexture}));
+  sign.position.set(-1.28,2.15,5.64); sign.rotation.z=.04; group.add(sign);
 
   // Window recesses, dirty glass and uneven boarding.
   for (const x of [-5.0,5.0]) {

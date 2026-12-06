@@ -81,7 +81,7 @@ Planned/established foundation:
 Environment tasks:
 - Finalize a readable house floor plan and connected rooms.
 - Establish entrance, foyer, living room, kitchen/dining area, hallway, bedroom/side room, and optional utility/storage space as supported by the existing layout.
-- Build a bounded exterior approach and yard that frames the house.
+- ~~Build a bounded exterior approach and yard that frames the house.~~
 - Align collision boundaries with visible walls, floors, doors, and furniture.
 - Give rooms distinct visual identities and deliberate sightlines.
 - Add purposeful furniture and props that tell a story without blocking navigation.
@@ -226,8 +226,8 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 8. Current known status and limitations
 
-- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The yard is modeled but is not yet explorable; collision and room layouts need further review.
-- A ghost can manifest, patrol, investigate noise and hunt. Basic collision steering and line-of-sight checks exist, but pathfinding, search/cooldown states, encounter fairness and visual polish are not yet release-ready.
+- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard; broader collision and room layouts still need hands-on review.
+- A ghost can manifest, patrol, investigate noise and hunt. It is currently restricted to the interior even when the player enters the yard. Basic collision steering and line-of-sight checks exist, but pathfinding, search/cooldown states, encounter fairness and visual polish are not yet release-ready.
 - A first investigation slice now includes a briefing, three fixed scan locations, a journal, identification, success/failure screens and replay. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
 - A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
 - An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.

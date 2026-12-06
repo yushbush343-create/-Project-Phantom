@@ -22,7 +22,7 @@ export class Game {
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
-    createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
+    this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
@@ -86,8 +86,16 @@ export class Game {
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
     const hits=this.raycaster.intersectObjects(this.interactables,true);
     const door=this.house.door;
-    if(hits.length&&hits[0].distance<3.1){door.userData.open=!door.userData.open;door.rotation.y=door.userData.open?-.42-Math.PI/2:-.42;document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";}
-    else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
+    if(hits.length&&hits[0].distance<3.1){
+      const p=this.camera.position;
+      if (door.userData.open && Math.abs(p.x)<1.15 && Math.abs(p.z-5.32)<.48) {
+        document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE DOOR";
+        return;
+      }
+      door.userData.open=!door.userData.open;
+      door.rotation.y=door.userData.open?-Math.PI/2:0;
+      document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";
+    } else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
   }
   onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
@@ -97,12 +105,12 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     // Show the pitched roof only after the investigator leaves the interior.
-    const outside=Math.abs(this.camera.position.x)>7.8||this.camera.position.z>7.6||this.camera.position.z< -7.6;
+    const outside=Math.abs(this.camera.position.x)>7.05||this.camera.position.z>5.7;
     if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);
@@ -113,5 +121,5 @@ export class Game {
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
-  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

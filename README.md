@@ -8,13 +8,13 @@ Mobile-first first-person paranormal horror prototype built with Three.js.
 - Adjustable joystick size and touch-look sensitivity in HUD settings
 - Basic interior boundary and furniture collision
 - Toggleable camera-mounted flashlight (F / on-screen control)
-- Door interaction (E / on-screen control) when centered and within reach
+- Door interaction (E / on-screen control) when centered and within reach; open the front door to explore the yard
 - Customizable HUD: compact, standard and cinematic presets; size and opacity sliders; visibility toggles; saved locally in the browser
 - Existing low-poly abandoned suburban house, fog, lighting and dust atmosphere
 - A first case: scan three disturbances, compare evidence in the journal, identify the entity and replay
 - Procedural ambient audio, scan and hunt cues, and a journal mute toggle
 
-Controls: WASD and mouse (desktop) or joystick and drag (touch); F toggles the flashlight, E interacts, Q scans, and J opens the journal. The journal pauses the investigation. This is an early slice, not the complete game. See `docs/PROJECT-PHANTOM-FULL-GAME-PLAN.md` for the remaining work.
+Controls: WASD and mouse (desktop) or joystick and drag (touch); F toggles the flashlight, E interacts, Q scans, and J opens the journal. The journal pauses the investigation. This is an early slice, not the complete game. The ghost currently remains inside the house. See `docs/PROJECT-PHANTOM-FULL-GAME-PLAN.md` for the remaining work.
 
 ## Run locally
 

@@ -83,7 +83,7 @@ try {
   await desktop.locator("#hud-scale").evaluate(el => { el.value = "1.15"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   check("HUD size slider updates scale", (await desktop.locator("#game-hud").evaluate(el => el.style.getPropertyValue("--hud-scale"))) === "1.15");
   await desktop.reload();
-  await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
+  await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check("HUD preferences persist after reload", await desktop.locator("#crosshair").evaluate(el => el.hidden));
   await desktop.locator("#begin-case").click();
   await desktop.evaluate(() => projectPhantom.camera.position.set(0,1.65,3.72));

@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   push:
     branches:
-      - arena/9f0152f9-project-phantom
+      - Mergeable67
   workflow_dispatch:
 
 permissions:

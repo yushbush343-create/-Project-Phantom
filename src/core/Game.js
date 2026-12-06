@@ -71,6 +71,8 @@ export class Game {
     const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6];
     const flashlight=this.house.flashlightPickup;
     flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
+    const flashlightTarget=flashlight.children.find(child=>child.geometry?.parameters?.radius===0.9);
+    if(flashlightTarget){flashlightTarget.position.y=1.1;flashlightTarget.scale.setScalar(.48);}
     const pickups=ids.map((itemId,index)=>{
       const pickup=new THREE.Group();
       pickup.name="EquipmentPickup-"+itemId;
@@ -92,8 +94,8 @@ export class Game {
         const body=new THREE.Mesh(new THREE.BoxGeometry(.4,.26,.28),accent);body.position.y=.48;pickup.add(body);
         const light=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x9fe6b1}));light.position.set(0,.64,-.12);pickup.add(light);
       }
-      const target=new THREE.Mesh(new THREE.SphereGeometry(.72,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-      target.position.y=.48;pickup.add(target);
+      const target=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+      target.position.y=1.1;pickup.add(target);
       pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone(),specialist:["rf-detector","residue-sampler"].includes(itemId)};
       if(pickup.userData.specialist)pickup.visible=false;
       this.house.group.add(pickup);

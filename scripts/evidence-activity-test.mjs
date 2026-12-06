@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict';
 import { EvidenceActivity } from '../src/investigation/EvidenceActivity.js';
+import { EVIDENCE } from '../src/investigation/CaseFiles.js';
 
-const catalog = {
-  cold: { name: 'Cold Spot', tool: 'thermometer', trigger: 'state:patrol' },
-  imprint: { name: 'Residual Imprint', tool: 'uv-light', trigger: 'state:manifest' },
-  resonance: { name: 'Spirit Resonance', tool: 'emf-reader', trigger: 'state:hunt' },
-  displaced: { name: 'Displaced Objects', tool: 'motion-sensor', trigger: 'movement' },
-  whisper: { name: 'Whispering', tool: 'spirit-box', trigger: 'state:investigate' },
-  static: { name: 'Radio Static', tool: 'rf-detector', trigger: 'state:search' },
-  ultraviolet: { name: 'Ultraviolet Trace', tool: 'uv-light', trigger: 'movement:trail' },
-  writing: { name: 'Automatic Writing', tool: 'writing-book', trigger: 'writing-disturbance' },
-  ectoplasm: { name: 'Spectral Residue', tool: 'residue-sampler', trigger: 'state:cooldown' }
-};
+const catalog = EVIDENCE;
 
 const activity = new EvidenceActivity();
 const signature = ['cold', 'resonance', 'displaced', 'whisper'];

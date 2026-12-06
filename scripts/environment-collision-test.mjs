@@ -75,8 +75,7 @@ try {
       outdoorSpawn: game.house.spawn.z > 9,
       flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
       closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
-      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })(),
-      pickupWorks: false
+      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })()
     };
   });
   const flashlightInteraction = await page.evaluate(() => {
@@ -92,8 +91,7 @@ try {
     outdoorSpawn: 'investigation begins outside the house',
     flashlightStartsUncollected: 'flashlight must be picked up before use',
     closetExists: 'a designed hiding closet is present',
-    closetHidesPlayer: 'hiding makes the player undetectable and can be exited',
-    pickupWorks: 'interacting with the outdoor pickup grants the flashlight'
+    closetHidesPlayer: 'hiding makes the player undetectable and can be exited'
   })) check(label, newGameplay[key]);
   check('outdoor flashlight is collected by aiming and interacting', flashlightInteraction);
   check('no browser runtime errors', errors.length === 0);

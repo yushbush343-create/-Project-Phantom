@@ -24,3 +24,9 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **CI:** latest screenshot/smoke run `47662468647` and Android build `47662468750` were still running at this update. An earlier smoke run failed because its fixture still called the removed arbitrary event path; both smoke and case-file fixtures have since been updated. Do not mark CI green until the latest runs finish.
 - **Commit at update:** `d63b8576496763cbca2cd83b677c7b47ba7aeea4` on `Mergeable67`. Claude's files and all other branches were left untouched.
 - **Remaining:** verify latest CI; add deeper runtime checks for the GhostAI event cadence; automatic writing now has a search-state trigger, while its in-world presentation/tool interaction still needs a later polish pass.
+
+## Investigation startup safeguard — 2026-12-06 22:45:12 UTC+08:00
+
+- Reset GhostAI when the player begins a case. This prevents the initial manifestation timer from expiring on the menu/briefing screen, where Session correctly ignores evidence events, and ensures the opening manifestation clues can occur during active play.
+- **Current branch head:** `91abc8e0cc9fdd081969703e26f4f9239d5d7b39` on `Mergeable67`.
+- **CI at this timestamp:** screenshot/smoke run `47662611522` and Android build `47662611526` were still in progress. The prior Android build on `d63b857` passed; browser verification has not yet completed.

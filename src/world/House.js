@@ -316,7 +316,7 @@ export function createHouse(scene) {
   // The investigator's first flashlight waits outside on a battered equipment crate.
   const flashlightPickup = new THREE.Group();
   flashlightPickup.name = "FlashlightPickup";
-  flashlightPickup.position.set(-1.45,0,8.35);
+  flashlightPickup.position.set(0.15,0,8.35);
   box(0.72,0.34,0.58,mat.dark,0,0.17,0,flashlightPickup);
   box(0.76,0.045,0.62,mat.rust,0,0.36,0,flashlightPickup);
   const pickupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.62,8),mat.metal);

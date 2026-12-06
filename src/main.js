@@ -45,22 +45,22 @@ async function start() {
       storeItems.innerHTML = TOOL_CATALOG.map(tool => {
         const starter = Boolean(tool.starter);
         const purchased = progression.runPurchases.includes(tool.id);
-        const locked = progression.level < tool.level;
-        const poor = progression.credits < tool.price;
-        const state = starter ? "ISSUED EACH INVESTIGATION" : purchased ? "PURCHASED FOR THIS RUN" : locked ? "LEVEL " + tool.level + " REQUIRED" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS · ONE RUN";
-        const action = starter ? "STARTER" : purchased ? "PURCHASED" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
+        const unpriced = tool.price === null || tool.level === null;
+        const locked = !unpriced && progression.level < tool.level;
+        const poor = !unpriced && progression.credits < tool.price;
+        const state = starter ? "ISSUED EACH INVESTIGATION" : purchased ? "PURCHASED FOR THIS RUN" : unpriced ? "PRICE / UNLOCK NOT SET" : locked ? "LEVEL " + tool.level + " REQUIRED" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS · ONE RUN";
+        const action = starter ? "STARTER" : purchased ? "PURCHASED" : unpriced ? "COMING SOON" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
         return `<article class="supply-card ${starter || purchased ? "is-owned" : locked ? "is-locked" : ""}">
           <div class="supply-card-top"><span>${tool.category}</span><b>${starter ? "ISSUED" : purchased ? "✓ RUN ONLY" : "FIELD UNIT"}</b></div>
           <div class="supply-glyph" aria-hidden="true">${tool.id === "emf-reader" ? "ϟ" : tool.id === "uv-light" ? "◉" : tool.id === "thermometer" ? "♨" : tool.id === "motion-sensor" ? "⌁" : tool.id === "spirit-box" ? "∿" : tool.id === "rf-detector" ? "⌇" : tool.id === "writing-book" ? "▤" : "◇"}</div>
           <h3>${tool.label}</h3><p>${tool.description}</p>
-          <div class="supply-card-foot"><span>${state}</span><button type="button" data-buy-tool="${tool.id}" ${starter || purchased || locked || poor ? "disabled" : ""}>${action}</button></div>
+          <div class="supply-card-foot"><span>${state}</span><button type="button" data-buy-tool="${tool.id}" ${starter || purchased || unpriced || locked || poor ? "disabled" : ""}>${action}</button></div>
         </article>`;
       }).join("");
       storeItems.querySelectorAll("[data-buy-tool]").forEach(button => {
         button.addEventListener("click", () => {
           const result = progression.buyTool(button.dataset.buyTool);
           if (result.ok) {
-            game.session.refreshTools();
             renderStore();
           } else {
             button.textContent = result.reason === "level" ? "LEVEL LOCKED" : result.reason === "credits" ? "NEED CREDITS" : "UNAVAILABLE";

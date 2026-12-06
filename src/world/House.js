@@ -421,7 +421,7 @@ export function createHouse(scene) {
     }
     const target = new THREE.Mesh(new THREE.SphereGeometry(0.72,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
     target.position.y=0.48; pickup.add(target);
-    pickup.userData = { interactionType:"equipment", itemId };
+    pickup.userData = { interactionType:"equipment", itemId, spawnPosition: pickup.position.clone() };
     group.add(pickup);
     return pickup;
   });

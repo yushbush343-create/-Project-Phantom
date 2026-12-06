@@ -18,6 +18,8 @@ const signature = ['cold', 'resonance', 'displaced', 'whisper'];
 
 const cold = activity.emit({ x: 1, z: 2 }, signature, 'state:patrol', catalog);
 assert.equal(cold.key, 'cold', 'patrol transition can only create its matching evidence');
+assert.equal(activity.emit({ x: 1, z: 2 }, signature, 'state:patrol', catalog), null,
+  'repeated state notifications cannot duplicate a pending clue');
 assert.equal(activity.emit({ x: 1, z: 2 }, signature, 'state:hunt', catalog).key, 'resonance');
 assert.equal(activity.emit({ x: 2, z: 2 }, signature, 'movement', catalog).key, 'displaced');
 assert.equal(activity.emit({ x: 3, z: 2 }, signature, 'state:investigate', catalog).key, 'whisper');
@@ -40,7 +42,9 @@ assert.equal(confirmed.key, 'cold');
 assert.equal(activity.confirmedKeys.has('cold'), true);
 
 const duplicate = activity.scan({ x: 1, z: 2 }, 'thermometer', catalog, 2);
-assert.equal(duplicate.status, 'none', 'confirmed activity cannot be recorded twice');
+assert.equal(duplicate.status, 'wrong-tool', 'the consumed clue is gone; a distinct nearby clue still needs its own tool');
+assert.equal(activity.emit({ x: 1, z: 2 }, signature, 'state:patrol', catalog), null,
+  'confirmed evidence cannot be emitted again');
 
 activity.clear();
 assert.equal(activity.pendingCount, 0);

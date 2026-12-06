@@ -9,10 +9,10 @@ const CLUE_SITES = [
 ];
 
 const FIELD_TOOLS = [
-  { id: 'emf-reader', label: 'EMF READER' }, { id: 'uv-light', label: 'UV LIGHT' },
-  { id: 'thermometer', label: 'THERMOMETER' }, { id: 'motion-sensor', label: 'MOTION SENSOR' },
-  { id: 'spirit-box', label: 'SPIRIT BOX' }, { id: 'rf-detector', label: 'RF DETECTOR' },
-  { id: 'writing-book', label: 'WRITING BOOK' }, { id: 'residue-sampler', label: 'RESIDUE SAMPLER' }
+  { id: 'emf-reader', label: 'EMF' }, { id: 'uv-light', label: 'UV LIGHT' },
+  { id: 'thermometer', label: 'TEMP' }, { id: 'motion-sensor', label: 'MOTION' },
+  { id: 'spirit-box', label: 'SPIRIT BOX' }, { id: 'rf-detector', label: 'RF' },
+  { id: 'writing-book', label: 'WRITING' }, { id: 'residue-sampler', label: 'SAMPLER' }
 ];
 
 export class Session {
@@ -137,7 +137,7 @@ export class Session {
   }
   updateHUD() {
     this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(CLUE_SITES.length).padStart(2, '0')}`;
-    this.objective.textContent = this.found.size === CLUE_SITES.length ? 'Identify the entity in your journal' : 'Locate the disturbances';
+    this.objective.textContent = this.found.size === CLUE_SITES.length ? 'Identify the entity in your journal' : 'Search rooms with field tools';
   }
   message(title, detail) {
     this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;

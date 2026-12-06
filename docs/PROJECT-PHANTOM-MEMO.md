@@ -413,3 +413,4 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Browser test coverage checks the prompt, incorrect-password lockout, successful authentication, and then the existing level/credit grant flow.
 - This remains a client-side local cheat, not secure server-side authorization. A determined user with access to the client bundle can inspect or attack the verifier; it must not grant multiplayer authority.
 - CI for the current Mergeable67 head is pending; do not mark verified until both browser and Android workflows complete successfully.
+- 2026-12-07 04:51 UTC+08:00 (Claude): Phase 2 lighting mood added without new lights: per-room tints on the existing lights and three unlit moonlight floor patches under the windows (`MoonlightPatches`). Static checks only; brightness needs screenshot review. Light budget stays at nine (hemisphere, directional, six point lights, flashlight spot), enforced by `environment-collision-test`.

@@ -55,7 +55,9 @@ try {
       foyerDressing: !!game.house.group.getObjectByName('FoyerDressing'),
       kitchenDining: !!game.house.group.getObjectByName('KitchenDining'),
       eastHallStudy: !!game.house.group.getObjectByName('EastHallStudy'),
-      livingRoom: !!game.house.group.getObjectByName('LivingRoomDressing')
+      livingRoom: !!game.house.group.getObjectByName('LivingRoomDressing'),
+      moonlight: game.house.group.getObjectByName('MoonlightPatches')?.children.length === 3,
+      lightBudget: (() => { let n = 0; game.scene.traverse(o => { if (o.isLight) n++; }); return n <= 9; })()
     };
   });
   for (const [key, label] of Object.entries({
@@ -67,7 +69,9 @@ try {
     foyerDressing: 'foyer has an arrival console and coat rail',
     kitchenDining: 'kitchen has a dining table set for an unfinished meal',
     eastHallStudy: 'east hall has a study corner',
-    livingRoom: 'living room has a piano focal point, armchair and floor lamp'
+    livingRoom: 'living room has a piano focal point, armchair and floor lamp',
+    moonlight: 'three window moonlight patches are present',
+    lightBudget: 'scene stays within the nine-light mobile budget (mood uses unlit meshes, not extra lights)'
   })) check(label, roomDetails[key]);
 
   const portals = [

@@ -189,6 +189,22 @@ export function createHouse(scene) {
   box(2.1,0.1,0.16,mat.board,-6.82,2.42,1.0);
   box(1.0,0.1,0.16,mat.board,-6.82,1.38,1.0);
 
+  // Moonlight patches: unlit additive planes that fake light falling through the windows (cheaper than another light).
+  const moonlight = new THREE.Group(); moonlight.name = "MoonlightPatches"; group.add(moonlight);
+  const patchCanvas = document.createElement("canvas"); patchCanvas.width = 64; patchCanvas.height = 64;
+  const patchCtx = patchCanvas.getContext("2d");
+  patchCtx.fillStyle = "#000"; patchCtx.fillRect(0,0,64,64);
+  const fade = patchCtx.createLinearGradient(0,0,0,64); fade.addColorStop(0,"#fff"); fade.addColorStop(1,"#000");
+  patchCtx.fillStyle = fade; patchCtx.fillRect(4,0,56,64);
+  patchCtx.fillStyle = "#000"; patchCtx.fillRect(30,0,4,64); patchCtx.fillRect(0,26,64,4); // window mullions cast dark bars
+  const patchMaterial = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(patchCanvas), color: 0x7fa6c8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  // [x, z, width, depth, yaw]: the bright edge sits against the window wall and fades into the room.
+  for (const [x,z,w,d,yaw] of [[-4.7,-5.6,2.0,2.4,0.14],[5.3,-5.6,2.0,2.4,-0.14],[-5.6,1.0,2.4,2.2,Math.PI/2]]) {
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(w,d), patchMaterial);
+    patch.rotation.order = "YXZ"; patch.rotation.set(-Math.PI/2, yaw, 0);
+    patch.position.set(x,0.034,z); patch.renderOrder = 1; moonlight.add(patch);
+  }
+
   // Living room: sofa, coffee table, rug and a crooked family portrait.
   box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2);
   box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68);

@@ -6,7 +6,8 @@ try {
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:5173');
  await page.waitForFunction(()=>window.projectPhantom);
- await page.locator('#begin-case').click();
+ await page.locator("#menu-play").click();
+    await page.locator("#begin-case").click();
  await page.evaluate(()=>{const g=projectPhantom;g.stop();g.ghostAI.setProfile("revenant");g.house.group.updateMatrixWorld(true);});
  const occlusion=await page.evaluate(()=>{
    const g=projectPhantom, a=g.ghostAI;

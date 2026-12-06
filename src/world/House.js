@@ -44,7 +44,11 @@ export function createHouse(scene) {
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
     chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0x555b54, roughness: 1 })
+    ceiling: new THREE.MeshStandardMaterial({ color: 0x555b54, roughness: 1 }),
+    tile: new THREE.MeshStandardMaterial({ color: 0x777f7b, roughness: 0.82 }),
+    mirror: new THREE.MeshStandardMaterial({ color: 0x9aaeb0, metalness: 0.62, roughness: 0.2 }),
+    linen: new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 }),
+    rust: new THREE.MeshStandardMaterial({ color: 0x684c3c, roughness: 0.94 })
   };
   const box = (w,h,d, material, x,y,z, target=group) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
@@ -208,6 +212,10 @@ export function createHouse(scene) {
   box(0.78,0.24,0.52,mat.fabric,4.55,0.72,-3.75);
   box(0.55,0.9,0.55,mat.trim,5.85,0.45,-5.4);
   box(0.62,0.06,0.62,mat.faded,5.85,0.92,-5.4);
+  box(2.18,0.12,3.08,mat.trim,4.55,0.18,-2.8).name = "BedroomBedFrame";
+  box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25).name = "BedroomFoldedBlanket";
+  box(0.82,1.9,0.18,mat.dark,6.72,1.08,-3.1).name = "BedroomWardrobe";
+  for (let y=0.55;y<1.9;y+=0.42) box(0.04,0.025,0.12,mat.metal,6.61,y,-3.1);
 
   // Environmental storytelling: an overturned chair, abandoned notes and a stopped clock.
   const chair = new THREE.Group();
@@ -249,10 +257,26 @@ export function createHouse(scene) {
   box(0.62,0.06,0.56,mat.trim,-6.35,0.78,4.0);
   box(0.5,0.9,0.5,mat.dirtyPlaster,-4.1,0.45,4.2);
   box(0.58,0.06,0.58,mat.faded,-4.1,0.92,4.2);
+  // Bathroom identity: cold tile, tarnished mirror, towel rail and a stained utility shelf.
+  for (let x=-6.55;x<=-4.65;x+=0.38) box(0.018,1.35,0.025,mat.tile,x,1.12,5.36);
+  box(0.92,0.78,0.055,mat.trim,-5.55,1.82,5.34).name = "BathroomMirrorFrame";
+  box(0.78,0.64,0.025,mat.mirror,-5.55,1.82,5.30).name = "BathroomMirror";
+  box(0.9,0.055,0.07,mat.rust,-5.55,0.82,5.28).name = "BathroomTowelRail";
+  box(0.34,0.42,0.025,mat.linen,-5.25,0.59,5.22).name = "BathroomHangingTowel";
+  box(1.35,0.06,0.32,mat.faded,-5.7,2.48,5.18).name = "BathroomUtilityShelf";
+  for (let i=0;i<3;i++) box(0.12,0.22,0.12,mat.metal,-6.1+i*0.38,2.62,5.16);
+
   // Kitchen island counter.
   box(1.8,0.08,0.9,mat.faded,-5.1,0.93,1.5);
   box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
   box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
+  box(2.35,0.72,0.045,mat.tile,-5.1,1.78,-6.58).name = "KitchenBacksplash";
+  for (let x=-6.0;x<=-4.2;x+=0.55) box(0.025,0.62,0.025,mat.trim,x,1.78,-6.54);
+  for (let i=0;i<2;i++) {
+    const pan = new THREE.Mesh(new THREE.TorusGeometry(0.19,0.035,6,16),mat.metal);
+    pan.position.set(-5.65+i*0.8,2.45,-6.48); group.add(pan);
+    box(0.055,0.32,0.055,mat.trim,-5.65+i*0.8,2.22,-6.48);
+  }
   // Bookshelf against the right wall.
   box(0.28,2.3,1.3,mat.trim,6.55,1.25,0.6);
   for (let i=0;i<4;i++) box(0.24,0.04,1.15,mat.faded,6.55,0.35+i*0.52,0.6);

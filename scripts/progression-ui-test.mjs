@@ -89,7 +89,7 @@ try {
   await page.locator("#menu-open-store").click();
   check("pending backpack purchase survives reload before the case starts", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "PURCHASED"));
   check("pending RF detector purchase survives reload before the case starts", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
-  check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
+  check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 430));
   check("no browser runtime errors occurred", errors.length === 0);
 
   await page.locator("#store-close").click();

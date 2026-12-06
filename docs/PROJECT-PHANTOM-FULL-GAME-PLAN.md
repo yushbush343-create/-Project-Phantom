@@ -1,0 +1,239 @@
+# PROJECT PHANTOM — FULL GAME PLAN
+
+> Living master plan for the complete Project Phantom game.
+> Copied from `dev/phase-2-environment`; status below tracks the current working branch.
+> ~~Struck-through tasks~~ have an implemented baseline verified by the checks noted below. A phase or release is not complete until its acceptance checks also pass.
+> This document records the overall vision, agreed systems, development phases, technical direction, and quality gates. It is a roadmap, not a claim that every listed feature is already implemented.
+
+## 1. Game vision
+
+Project Phantom is a first-person paranormal investigation horror game inspired by the investigation, atmosphere, and ghost-hunting tension of Demonology-style games. The goal is to create a complete, polished experience that runs in a browser first and is later packaged as an Android APK.
+
+The player explores an abandoned suburban house, investigates paranormal activity, uses equipment and environmental clues to identify or understand an entity, and must survive encounters. Horror should come from atmosphere, uncertainty, sound, pacing, and intelligent entity behavior—not only jumpscares.
+
+### Core pillars
+- **Atmosphere:** unsettling spaces, strong environmental storytelling, restrained lighting, fog, and layered sound.
+- **Investigation:** tools, interactions, evidence gathering, a journal, and a meaningful identification loop.
+- **Threat:** a ghost that manifests, patrols, investigates disturbances, hunts, searches, and cools down.
+- **Game feel:** responsive first-person controls, readable feedback, fair interactions, and clear objectives.
+- **Presentation:** cohesive low-poly horror art direction with polished menus and a customizable HUD.
+- **Accessibility and mobile usability:** touch-first support where needed, safe-area-aware UI, adjustable HUD, and performance options.
+
+## 2. Target platforms and technical foundation
+
+- **First release target:** browser-playable game.
+- **Later target:** Android APK using Capacitor after browser gameplay is stable.
+- **Code:** HTML, CSS, JavaScript, Vite.
+- **3D:** Three.js / WebGL.
+- **Audio:** Web Audio API and game audio assets.
+- **UI:** custom HTML/CSS HUD and menus, guided by the installed UI UX Pro Max skill.
+- **Mobile baseline:** Tecno Spark 10 Pro class hardware (Helio G88, Mali-G52 class GPU, Android 13).
+
+### Performance rules
+- Prefer low-poly geometry and shared/reused materials.
+- Cap renderer pixel ratio on mobile.
+- Avoid expensive real-time shadows and excessive dynamic lights.
+- Keep transparent effects and full-screen post-processing limited.
+- Use efficient object grouping/culling where useful.
+- Dispose of geometries, materials, audio nodes, and listeners correctly.
+- Provide scalable quality settings rather than assuming flagship hardware.
+- Browser mobile emulation is useful for regression checks, but does not replace testing on a real Android device.
+
+## 3. Product scope and planned gameplay loop
+
+The intended full session loop:
+
+1. Enter a location and receive an investigation objective.
+2. Explore the property and learn its layout.
+3. Notice environmental signs and paranormal disturbances.
+4. Use investigation equipment and interactions to gather evidence.
+5. Interpret evidence and narrow down the entity type or objective.
+6. Manage the risk of attracting or encountering the entity.
+7. Survive, complete the objective, and finish the investigation.
+8. Review results and replay.
+
+The loop should be understandable to a new player. Equipment must have clear purposes, evidence must matter, and the ghost should respond consistently enough for players to learn its behavior.
+
+## 4. Full development roadmap
+
+### Phase 1 — Foundation
+**Goal:** establish a stable browser game structure.
+
+Planned/established foundation:
+- ~~Vite project and Three.js renderer.~~
+- Scene, camera, resize handling, animation loop, and cleanup lifecycle.
+- ~~Initial environment and house scene entry point.~~
+- ~~Core player input and interaction hooks.~~
+- ~~HUD and runtime status feedback.~~
+- ~~HUD customization: presets, visibility, scale, opacity, and local persistence.~~
+- Desktop/mobile browser smoke tests and screenshot workflow.
+- ~~UI UX Pro Max skill installed with Project Phantom-specific guidance.~~
+
+**Acceptance checks**
+- Game boots without runtime errors.
+- Renderer resizes correctly.
+- HUD customization works and persists.
+- Desktop and mobile interaction checks remain green.
+
+### Phase 2 — Haunted house environment
+**Goal:** build a coherent, explorable abandoned suburban property.
+
+Environment tasks:
+- Finalize a readable house floor plan and connected rooms.
+- Establish entrance, foyer, living room, kitchen/dining area, hallway, bedroom/side room, and optional utility/storage space as supported by the existing layout.
+- ~~Build a bounded exterior approach and yard that frames the house.~~
+- Align collision boundaries with visible walls, floors, doors, and furniture.
+- Give rooms distinct visual identities and deliberate sightlines.
+- Add purposeful furniture and props that tell a story without blocking navigation.
+- Use aged wood, dirty plaster, muted paint, dark metal, and weathered exterior materials consistently.
+- Add selective wear, grime, clutter, and abandonment details without excessive geometry.
+- Tune ambient light, practical lights, exposure, and fog for readable darkness.
+- Keep the flashlight useful; its beam refinement is a separate polish item and should not block environment work.
+- Check desktop and narrow mobile framing, HUD safe areas, and performance.
+
+**Acceptance checks**
+- Player can navigate the intended spaces without falling through or getting trapped.
+- Interior and exterior read as one coherent property.
+- Rooms have purposeful composition and readable identities.
+- Nearby navigation remains visible in low light.
+- Desktop/mobile screenshots show the intended environment.
+- Production build and smoke tests pass.
+- Scene complexity remains suitable for the target Android device.
+
+### Phase 3 — First-person gameplay and interaction
+**Goal:** make controls responsive, consistent, and comfortable.
+
+Planned systems:
+- ~~Desktop keyboard/mouse movement, camera look, and interaction.~~
+- ~~Mobile movement joystick/pad and touch-look controls.~~
+- Sensitivity and control-size settings; inversion/dead-zone options where useful.
+- Reliable interaction targeting, range checks, and feedback.
+- Input handling that does not conflict with HUD controls or browser gestures.
+- Pause, focus-loss, resume, and settings behavior.
+- ~~Frame-rate-independent movement and camera behavior.~~
+
+**Acceptance checks**
+- Controls behave consistently at different frame rates.
+- Touch controls work at common phone aspect ratios and safe areas.
+- Interaction is predictable and provides clear feedback.
+- Settings persist and can be reset.
+- Desktop/mobile regression tests pass.
+
+### Phase 4 — Ghost AI and encounter behavior
+**Goal:** create a reactive paranormal entity that is frightening but fair.
+
+Planned AI states:
+1. ~~**Manifest:** entity appears after an intentional delay or encounter trigger.~~
+2. ~~**Patrol:** moves among house waypoints.~~
+3. ~~**Investigate:** responds to player noise or disturbances and moves toward their source.~~
+4. ~~**Detect:** uses distance and line of sight, with major walls respected as occluders.~~
+5. ~~**Hunt:** pursues the player with clear state cues.~~
+6. ~~**Search:** checks the last known player position after losing sight.~~
+7. ~~**Cooldown/return:** threat falls back to a lower-intensity state before the next encounter.~~
+
+Planned improvements:
+- More distinctive ghost silhouette, face, robe/body shape, and animation.
+- Subtle bobbing, flicker, aura, and manifestation effects.
+- Audio/visual tells for state changes.
+- Better obstacle-aware navigation and collision handling.
+- Tunable hunt speed, detection range, investigation radius, cooldowns, and difficulty.
+- Separate AI logic from presentation and encounter tuning.
+- Proper cleanup and reset behavior.
+
+**Acceptance checks**
+- State transitions are deterministic and testable.
+- Walls block line of sight as intended.
+- Footsteps/interactions can trigger investigation.
+- Hunting does not teleport or unfairly bypass level geometry.
+- Ghost is visually readable at desktop and mobile quality levels.
+- Reset/disposal does not leak resources.
+
+### Phase 5 — Investigation, evidence, and horror systems
+**Goal:** deliver a complete, replayable investigation session.
+
+Planned systems:
+- Session start, briefing/objectives, completion, and results flow.
+- Equipment framework with clear interaction behavior.
+- Evidence types, evidence collection, and entity identification logic.
+- ~~Journal/evidence log and objective feedback.~~
+- Paranormal events and environmental disturbances.
+- Audio layers: ambience, room tone, distant events, footsteps, ghost cues, and directional audio where supported.
+- Scare director with cooldowns and pacing to prevent repetitive or constant events.
+- Optional fear/sanity/tension model only if it adds meaningful decisions; avoid arbitrary punishment.
+- ~~Survival/encounter consequences and a clear session end state.~~
+- ~~Replay/reset flow without requiring a page reload.~~
+
+**Acceptance checks**
+- A player can start, investigate, gather evidence, identify or survive an encounter, and finish a session.
+- Evidence is understandable and mechanically meaningful.
+- Scares are varied and paced.
+- Audio has volume controls and sensible fallbacks.
+- Investigation UI works on mobile.
+- Sessions can be replayed reliably.
+
+### Phase 6 — Android packaging, optimization, and release
+**Goal:** deliver a stable installable Android build.
+
+Planned tasks:
+- Add Capacitor after browser gameplay is stable.
+- Configure Android app identity, icons, splash screen, orientation, and only necessary permissions.
+- Handle immersive display/system bars, Android back navigation, pause/resume, and audio focus.
+- Validate touch controls, HUD safe areas, and screen scaling on real devices.
+- Add quality/performance settings for pixel ratio and visual effects.
+- Profile memory, startup time, frame pacing, thermal behavior, and battery use.
+- Create repeatable debug and release build instructions.
+- Produce and test the APK on the target Android version.
+
+**Acceptance checks**
+- APK installs and launches on the target Android version.
+- No critical browser-only dependency breaks in the WebView.
+- Touch, pause/resume, and audio behave correctly.
+- A representative play session runs reliably.
+- Build/release steps are documented and reproducible.
+
+## 5. UI/UX and presentation requirements
+
+Use the installed UI UX Pro Max skill as a design reference, adapted to a first-person horror game:
+- Clear hierarchy and restrained visual noise.
+- Readable typography and high-contrast critical information.
+- Touch-safe controls and Android safe-area handling.
+- Customizable HUD layout, scale, opacity, and visibility.
+- Consistent menus, settings, inventory/equipment, journal, evidence, and results screens.
+- Subtle motion and feedback; avoid distracting animation during active play.
+- Horror mood through restrained color, texture, sound, and transitions.
+- Preserve a playable view: HUD must not cover important scene information.
+
+## 6. Branching and implementation workflow
+
+- Keep the stable `main` branch protected from experimental changes.
+- Use phase-specific development branches (including `dev/phase-2-environment`) for scoped work.
+- Inspect the current branch and code before editing.
+- Make focused commits with descriptive messages.
+- Do not mark a roadmap item complete merely because code was written.
+- Merge phases only after their acceptance checks pass.
+- Keep this roadmap updated when scope or implementation status changes.
+
+## 7. Required quality gate for every meaningful change
+
+1. Inspect existing code and dependencies.
+2. State the implementation plan and affected files/systems.
+3. Make the smallest coherent change.
+4. Run the production build.
+5. Run desktop and mobile smoke tests.
+6. Capture real screenshots for visual changes.
+7. Inspect screenshots and logs; fix and rerun failures.
+8. Record the commit, test result, and any remaining limitations.
+
+## 8. Current known status and limitations
+
+- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard; broader collision and room layouts still need hands-on review.
+- A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.
+- A first investigation slice now includes a briefing, three fixed scan locations, a journal, three distinct evidence profiles, identification, success/failure screens and replay that changes the entity profile. The three profiles now use distinct silhouettes and bounded behavior tuning: Revenant hunts faster, Wraith hears farther and Echo searches longer. Further animation, balance, equipment and device playtesting remain open. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
+- A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
+- An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.
+- Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
+- Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
+
+## 9. Definition of a finished Project Phantom
+
+The project is ready for its first complete release when a player can install or open the game, start an investigation, navigate the house comfortably, use equipment, gather and interpret evidence, experience a reactive ghost encounter, complete or fail the session, review results, and replay—with stable performance and a coherent visual/audio experience on desktop and the target Android class of device.

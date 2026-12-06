@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - dev/phase-1-foundation
+      - arena/9f0152f9-project-phantom
   workflow_dispatch:
 
 permissions:
@@ -35,7 +36,14 @@ jobs:
           cat /tmp/phantom-vite.log
           exit 1
       - name: Run desktop and mobile interaction tests
-        run: node scripts/smoke-test.mjs
+        run: |
+          node scripts/smoke-test.mjs
+          node scripts/mobile-controls-test.mjs
+          node scripts/exterior-test.mjs
+          node scripts/ghost-navigation-test.mjs
+          node scripts/ghost-ai-test.mjs
+          node scripts/case-files-test.mjs
+          node scripts/ghost-profiles-test.mjs
       - name: Capture desktop screenshot
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
       - name: Capture mobile screenshot
@@ -49,4 +57,15 @@ jobs:
             /tmp/project-phantom-desktop-flashlight.png
             /tmp/project-phantom-ghost-hunt.png
             /tmp/project-phantom-mobile-flashlight.png
+            /tmp/project-phantom-mobile-controls-settings.png
+            /tmp/project-phantom-desktop-yard.png
+            /tmp/project-phantom-mobile-yard.png
+            /tmp/project-phantom-desktop-case-journal.png
+            /tmp/project-phantom-mobile-case-journal.png
+            /tmp/project-phantom-desktop-revenant.png
+            /tmp/project-phantom-desktop-wraith.png
+            /tmp/project-phantom-desktop-echo.png
+            /tmp/project-phantom-mobile-revenant.png
+            /tmp/project-phantom-mobile-wraith.png
+            /tmp/project-phantom-mobile-echo.png
           if-no-files-found: error

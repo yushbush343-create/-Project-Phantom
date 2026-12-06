@@ -5,10 +5,34 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const occluders = [];
+  // Restrained, repeatable surface variation adds age without extra meshes or image downloads.
+  function surfaceTexture(kind) {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#e7e5dd"; ctx.fillRect(0, 0, 512, 512);
+    let seed = kind === "wall" ? 173 : 941;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < (kind === "wall" ? 750 : 380); i++) {
+      const x = random() * 512, y = random() * 512;
+      ctx.fillStyle = `rgba(42,36,29,${random() * (kind === "wall" ? .045 : .07)})`;
+      ctx.fillRect(x, y, kind === "wall" ? 1 + random() * 26 : 10 + random() * 90, kind === "wall" ? 2 + random() * 22 : 1 + random() * 2);
+    }
+    if (kind === "wall") {
+      for (let i = 0; i < 24; i++) {
+        const x = random() * 512, y = random() * 512;
+        const stain = ctx.createRadialGradient(x, y, 0, x, y, 10 + random() * 36);
+        stain.addColorStop(0, "rgba(74,65,48,.10)"); stain.addColorStop(1, "rgba(74,65,48,0)");
+        ctx.fillStyle = stain; ctx.fillRect(x - 50, y - 50, 100, 100);
+      }
+    }
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+  const wallTexture = surfaceTexture("wall"), woodTexture = surfaceTexture("wood");
   const mat = {
-    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, roughness: 0.96 }),
-    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, roughness: 1 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, roughness: 1 }),
+    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, map: wallTexture, roughness: 0.96 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, map: wallTexture, roughness: 1 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, map: woodTexture, roughness: 1 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
     glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),
@@ -83,9 +107,17 @@ export function createHouse(scene) {
   box(0.12,2.55,0.18,mat.trim,-0.83,1.28,5.36);
   box(0.12,2.55,0.18,mat.trim,0.83,1.28,5.36);
   box(1.78,0.12,0.18,mat.trim,0,2.55,5.36);
-  const door = new THREE.Group(); door.position.set(-0.78,0,5.32); door.rotation.y=-0.42;
-  box(0.82,2.32,0.12,mat.faded,0.41,1.16,0,door);
-  box(0.06,0.06,0.035,mat.metal,0.72,1.05,-0.08,door);
+  const door = new THREE.Group(); door.position.set(-0.78,0,5.32);
+  door.userData.open = false;
+  box(1.56,2.32,0.12,mat.faded,0.78,1.16,0,door);
+  // Recessed panels and ironwork are visible from either side of the entrance.
+  for (const z of [-.07, .07]) {
+    for (const y of [.55, 1.62]) {
+      box(1.22,.78,.025,mat.board,.78,y,z,door);
+      box(1.08,.65,.02,mat.faded,.78,y,z + Math.sign(z)*.015,door);
+    }
+    box(.1,.1,.05,mat.metal,1.38,1.05,z + Math.sign(z)*.03,door);
+  }
   group.add(door);
   for (const x of [-1.75,1.75]) {
     box(0.18,2.55,0.18,mat.trim,x,1.25,6.82);
@@ -93,6 +125,30 @@ export function createHouse(scene) {
   }
   box(4.1,0.18,2.1,mat.roof,0,2.72,6.35);
   box(4.25,0.12,0.18,mat.trim,0,2.62,7.38);
+
+  // Exterior frontage: weatherboards, boarded windows and an old porch lantern.
+  for (const side of [-1, 1]) {
+    for (let y=.3; y<3; y+=.31) box(5.75,.018,.025,mat.trim,side*4.1,y,5.625);
+    const x = side*4.45;
+    box(2.15,1.5,.06,mat.trim,x,1.85,5.65);
+    box(1.94,1.31,.04,mat.glass,x,1.85,5.69);
+    box(.08,1.35,.06,mat.trim,x,1.85,5.73);
+    box(2.08,.08,.08,mat.trim,x,1.85,5.73);
+    box(2.25,.1,.18,mat.faded,x,1.08,5.71);
+    const board = box(2.08,.13,.07,mat.board,x,1.76,5.76);
+    board.rotation.z = side*.15;
+  }
+  box(.32,.42,.13,mat.metal,1.05,2.13,5.72);
+  const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.08), new THREE.MeshBasicMaterial({color:0xd9b687}));
+  porchLamp.position.set(1.05,2.13,5.81); group.add(porchLamp);
+  // House number, worn and slightly crooked.
+  const signCanvas=document.createElement("canvas"); signCanvas.width=256; signCanvas.height=128;
+  const signCtx=signCanvas.getContext("2d"); signCtx.fillStyle="#252c29"; signCtx.fillRect(0,0,256,128);
+  signCtx.strokeStyle="#829389"; signCtx.lineWidth=4; signCtx.strokeRect(7,7,242,114);
+  signCtx.fillStyle="#b4c2b2"; signCtx.font="bold 55px Georgia"; signCtx.textAlign="center"; signCtx.fillText("13",128,82);
+  const signTexture=new THREE.CanvasTexture(signCanvas); signTexture.colorSpace=THREE.SRGBColorSpace;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.42,.21),new THREE.MeshBasicMaterial({map:signTexture}));
+  sign.position.set(-1.28,2.15,5.64); sign.rotation.z=.04; group.add(sign);
 
   // Window recesses, dirty glass and uneven boarding.
   for (const x of [-5.0,5.0]) {
@@ -160,6 +216,28 @@ export function createHouse(scene) {
     const x=-6.1+(i*1.73)%12.2, z=-5.8+(i*2.37)%10.8;
     const shard=box(0.16+(i%3)*0.08,0.035,0.12,i%2?mat.trim:mat.faded,x,0.035,z);
     shard.rotation.y=(i*0.73)%Math.PI;
+  }
+
+  // Phase 2 expansion: extra room furniture and utility fixtures.
+  // Bathroom nook in the front-left corner.
+  box(1.7,0.55,0.85,mat.metal,-5.6,0.28,4.6);
+  box(1.9,0.25,0.95,mat.trim,-5.6,0.08,4.6);
+  box(0.55,0.72,0.5,mat.faded,-6.35,0.4,4.0);
+  box(0.62,0.06,0.56,mat.trim,-6.35,0.78,4.0);
+  box(0.5,0.9,0.5,mat.dirtyPlaster,-4.1,0.45,4.2);
+  box(0.58,0.06,0.58,mat.faded,-4.1,0.92,4.2);
+  // Kitchen island counter.
+  box(1.8,0.08,0.9,mat.faded,-5.1,0.93,1.5);
+  box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
+  box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
+  // Bookshelf against the right wall.
+  box(0.28,2.3,1.3,mat.trim,6.55,1.25,0.6);
+  for (let i=0;i<4;i++) box(0.24,0.04,1.15,mat.faded,6.55,0.35+i*0.52,0.6);
+  // Extra floor debris for the expanded house.
+  for (let i=0;i<12;i++) {
+    const x=-6.0+(i*1.61)%11.4, z=-6.0+(i*2.11)%11.0;
+    const shard=box(0.12+(i%2)*0.08,0.03,0.1,i%3?mat.trim:mat.paper,x,0.03,z);
+    shard.rotation.y=(i*0.61)%Math.PI;
   }
 
   // Front porch and steps.

@@ -47,6 +47,7 @@ jobs:
           node scripts/ghost-ai-test.mjs
           node scripts/case-files-test.mjs
           node scripts/progression-test.mjs
+          node scripts/progression-ui-test.mjs
           node scripts/ghost-profiles-test.mjs
       - name: Capture desktop screenshot
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
@@ -56,6 +57,7 @@ jobs:
         with:
           name: project-phantom-live-screenshots
           path: |
+            /tmp/project-phantom-field-supply.png
             /tmp/project-phantom-home.png
             /tmp/project-phantom-mobile-home.png
             /tmp/project-phantom-desktop.png

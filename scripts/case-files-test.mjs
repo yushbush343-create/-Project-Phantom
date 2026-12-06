@@ -24,6 +24,7 @@ try {
   for (const [label, options] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['mobile', devices['iPhone 13']]]) {
     const page = await browser.newPage(options), errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => localStorage.setItem('project-phantom-profile-v1', JSON.stringify({ xp: 700, credits: 10000, ownedTools: ['emf-reader', 'uv-light', 'thermometer', 'motion-sensor', 'spirit-box', 'rf-detector', 'writing-book', 'residue-sampler'], rewardedCases: [] })));
     await page.goto('http://127.0.0.1:5173');
     await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
     await page.evaluate(() => projectPhantom.stop());

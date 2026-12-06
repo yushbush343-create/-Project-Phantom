@@ -6,6 +6,7 @@ on:
       - dev/phase-1-foundation
       - arena/9f0152f9-project-phantom
       - dev/phase-2-environment-refresh
+      - Mergeable67
   workflow_dispatch:
 
 permissions:
@@ -46,6 +47,7 @@ jobs:
           node scripts/ghost-navigation-test.mjs
           node scripts/ghost-ai-test.mjs
           node scripts/case-files-test.mjs
+          node scripts/evidence-activity-test.mjs
           node scripts/progression-test.mjs
           node scripts/progression-ui-test.mjs
           node scripts/ghost-profiles-test.mjs

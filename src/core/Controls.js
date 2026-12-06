@@ -33,6 +33,8 @@ export class Controls {
       // Remaining large props: coffee table, overturned chair, bathroom sink and bedside cabinet.
       [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05]
     ];
+    const houseScale = this.game.house?.group.scale.x || 1.2;
+    this.colliders = this.colliders.map(([minX,maxX,minZ,maxZ]) => [minX*houseScale,maxX*houseScale,minZ*houseScale,maxZ*houseScale]);
     this.bind();
   }
   inputEnabled() {
@@ -117,6 +119,7 @@ export class Controls {
   }
   clampPitch() { this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35); }
   update(dt) {
+    if (this.game.isHiding) return;
     const forward = (this.keys.has("KeyW") || this.keys.has("ArrowUp") ? 1 : 0) - (this.keys.has("KeyS") || this.keys.has("ArrowDown") ? 1 : 0) - this.move.y;
     const side = (this.keys.has("KeyD") || this.keys.has("ArrowRight") ? 1 : 0) - (this.keys.has("KeyA") || this.keys.has("ArrowLeft") ? 1 : 0) + this.move.x;
     const len = Math.max(1, Math.hypot(forward, side)), f = forward / len, s = side / len;
@@ -129,12 +132,12 @@ export class Controls {
   }
   tryMove(x, z) {
     const p = this.game.camera.position, r = this.radius;
-    if (x < -9.3+r || x > 9.3-r || z < -6.35+r || z > 14.9-r) return;
+    if (x < -9.3+r || x > 9.3-r || z < -7.95+r || z > 14.9-r) return;
     for (const [minX, maxX, minZ, maxZ] of this.colliders) if (x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ) return;
     const door = this.game.house?.door;
     if (door) {
       // Closed leaf spans the threshold; the open leaf rests along the left jamb.
-      const bounds = door.userData.open ? [-.90, -.66, 5.30, 6.88] : [-.78, .78, 5.26, 5.38];
+      const bounds = door.userData.open ? [-.90, -.66, 5.30, 6.88].map(v=>v*1.2) : [-.78, .78, 5.26, 5.38].map(v=>v*1.2);
       if (x+r > bounds[0] && x-r < bounds[1] && z+r > bounds[2] && z-r < bounds[3]) return;
     }
     p.x = x; p.z = z;

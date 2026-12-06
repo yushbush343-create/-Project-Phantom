@@ -4,20 +4,21 @@ export const BASE_TUNING = Object.freeze({
   manifestDelay: 18, detectionRange: 7.2, investigateRange: 6.4, sightRange: 8.5,
   patrolSpeed: .78, investigateSpeed: 1.05, huntSpeed: 1.9,
   sightGrace: 1.5, searchDuration: 6, cooldownDuration: 10, replanInterval: .75,
-  hearingMultiplier: 1
+  hearingMultiplier: 1, huntAcceleration: 0, huntAccelerationTime: 1.2, huntAccelerationDecay: 1.8,
+  investigateLinger: .35, searchSweepRadius: 0, searchSweepDelay: 1.8
 });
 
 export const GHOST_PROFILES = Object.freeze({
   revenant: {
-    tuning: { huntSpeed: 2.1 },
+    tuning: { huntSpeed: 2.1, huntAcceleration: .9, huntAccelerationTime: 1.15 },
     appearance: { width: 1.13, hoodWidth: 1.08, armLength: .93, robe: 0x302725, hood: 0x302927, arm: 0x382c2a, face: 0x96867b, aura: 0x94776f, eyes: 0xdec0a1, halo: false }
   },
   wraith: {
-    tuning: { hearingMultiplier: 1.35, investigateSpeed: 1.2 },
+    tuning: { hearingMultiplier: 1.35, investigateSpeed: 1.2, investigateLinger: 2.2 },
     appearance: { width: .83, hoodWidth: .92, armLength: 1.13, robe: 0x172d32, hood: 0x20383e, arm: 0x223b40, face: 0x87a9a8, aura: 0x76aeb4, eyes: 0xc8edec, halo: false }
   },
   echo: {
-    tuning: { sightGrace: 2.1, searchDuration: 9 },
+    tuning: { sightGrace: 2.1, searchDuration: 9, searchSweepRadius: 1.25, searchSweepDelay: 1.6 },
     appearance: { width: 1, hoodWidth: 1, armLength: 1, robe: 0x252831, hood: 0x30343e, arm: 0x333741, face: 0xa2a5b2, aura: 0x8d94b1, eyes: 0xd8deef, halo: true }
   }
 });

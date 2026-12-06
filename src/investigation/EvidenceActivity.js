@@ -38,24 +38,29 @@ export class EvidenceActivity {
   }
 
   scan(position, toolId, catalog, radius = 2.6) {
-    let nearest = null;
-    let nearestDistance = radius;
+    let nearest = null, nearestDistance = radius;
+    let matching = null, matchingDistance = radius;
     for (const record of this.records) {
       if (record.consumed) continue;
       const distance = Math.hypot(position.x - record.x, position.z - record.z);
-      if (distance <= nearestDistance) {
+      if (distance > radius) continue;
+      if (distance < nearestDistance) {
         nearest = record;
         nearestDistance = distance;
       }
+      if (catalog[record.key]?.tool === toolId && distance < matchingDistance) {
+        matching = record;
+        matchingDistance = distance;
+      }
+    }
+    if (matching) {
+      matching.consumed = true;
+      this.confirmedKeys.add(matching.key);
+      return { status: 'found', key: matching.key, reason: matching.reason };
     }
     if (!nearest) return { status: 'none' };
     const evidence = catalog[nearest.key];
-    if (!evidence || evidence.tool !== toolId) {
-      return { status: 'wrong-tool', key: nearest.key, requiredTool: evidence?.tool ?? null };
-    }
-    nearest.consumed = true;
-    this.confirmedKeys.add(nearest.key);
-    return { status: 'found', key: nearest.key, reason: nearest.reason };
+    return { status: 'wrong-tool', key: nearest.key, requiredTool: evidence?.tool ?? null };
   }
 
   clear() {

@@ -96,3 +96,10 @@
 .inventory-slot:focus-visible,.inventory-drop:focus-visible{outline:2px solid #d1e4d4;outline-offset:3px}
 @media(pointer:coarse){.inventory-bar{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 150px);gap:3px}.inventory-slot{width:clamp(39px,10vw,58px);height:48px;padding:5px}.inventory-slot span{font-size:.37rem;letter-spacing:0}.inventory-drop{min-width:38px;padding:0 4px;font-size:.42rem}}
 @media(max-width:560px){.inventory-bar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));max-width:calc(100vw - 128px)}.inventory-slot{width:clamp(35px,9vw,48px)}.inventory-slot span{font-size:.34rem}.inventory-drop{min-width:32px}}
+
+@media(pointer:coarse){
+  .inventory-bar{bottom:max(132px,calc(env(safe-area-inset-bottom) + 112px));max-width:calc(100vw - 140px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+  .inventory-bar::-webkit-scrollbar{display:none}
+  .inventory-slot{flex:0 0 44px;width:44px;min-width:44px;height:48px}
+  .inventory-drop{flex:0 0 44px;min-width:44px;height:48px}
+}

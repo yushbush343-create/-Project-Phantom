@@ -8,6 +8,7 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXEC
 try {
  for (const [label,options] of [['desktop',{viewport:{width:1280,height:800}}],['mobile',devices['iPhone 13']]]) {
   const page=await browser.newPage(options), errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('project-phantom-profile-v1', JSON.stringify({ownedTools:['emf-reader','uv-light','thermometer','motion-sensor','spirit-box','rf-detector','writing-book','residue-sampler'],xp:1000,credits:0})));
   await page.goto('http://127.0.0.1:5173');await page.waitForFunction(()=>window.projectPhantom);
   await page.locator("#menu-play").click();
     await page.locator("#begin-case").click();await page.evaluate(()=>{projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();});
@@ -45,6 +46,32 @@ try {
    },index);
    await page.screenshot({path:`/tmp/project-phantom-${label}-${key}.png`});
   }
+  const personality = await page.evaluate(() => {
+    const g=projectPhantom,a=g.ghostAI;
+    a.setProfile('revenant');a.reset();a.group.visible=true;a.setState('hunt');
+    a.group.position.set(0,0,0);g.camera.position.set(0,1.65,5.8);a.hasLineOfSight=()=>true;
+    const first=a.group.position.clone();for(let i=0;i<10;i++)a.update(.05);
+    const early=a.group.position.distanceTo(first);
+    for(let i=0;i<30;i++)a.update(.05);
+    const second=a.group.position.clone();for(let i=0;i<10;i++)a.update(.05);
+    const late=a.group.position.distanceTo(second);
+    const lingerFor=key=>{
+      a.setProfile(key);a.reset();a.group.visible=true;a.group.position.set(0,0,0);
+      a.hasLineOfSight=()=>false;a.setState('investigate');a.noiseTarget=a.group.position.clone();a.noiseTimer=.5;
+      a.update(.05);for(let i=0;i<20;i++)a.update(.05);return a.state;
+    };
+    const wraithLinger=lingerFor('wraith')==='investigate';
+    const ordinaryLinger=lingerFor('revenant')==='investigate';
+    a.setProfile('echo');a.reset();a.group.visible=true;a.group.position.set(0,0,0);
+    a.lastKnownPosition=a.group.position.clone();a.hasLineOfSight=()=>false;g.camera.position.set(10,1.65,10);a.setState('search');
+    for(let i=0;i<70;i++)a.update(.05);
+    const echoSweep=a.searchSweepStarted===true && a.group.position.distanceTo(a.lastKnownPosition)>.5;
+    a.reset();return {early,late,wraithLinger,ordinaryLinger,echoSweep};
+  });
+  assert.ok(personality.late > personality.early + .05, 'Revenant accelerates after maintaining visual pursuit');
+  assert.equal(personality.wraithLinger,true,'Wraith lingers at a sound source');
+  assert.equal(personality.ordinaryLinger,false,'other ghosts do not share Wraith sound fixation');
+  assert.equal(personality.echoSweep,true,'Echo sweeps around the last-known position');
   assert.ok(results[0].displacement > results[1].displacement + .05, 'Revenant closes distance faster than Wraith');
   const connection = await page.evaluate(() => {
     const s=projectPhantom.session, a=projectPhantom.ghostAI;

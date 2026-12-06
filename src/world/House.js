@@ -95,10 +95,33 @@ export function createHouse(scene) {
     fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
   }
 
-  // Interior partitions define three readable spaces.
-  wall(0.14,2.75,4.1,-2.65,1.38,-3.05,mat.plaster);
-  wall(4.4,2.75,0.14,4.75,1.38,-1.9,mat.plaster);
+  // Interior partitions use deliberate door gaps so the rooms read as one connected floor plan.
+  // Kitchen opens into the living area through a centered 1.1m passage.
+  wall(0.14,2.75,1.25,-2.65,1.38,-4.475,mat.plaster);
+  wall(0.14,2.75,1.75,-2.65,1.38,-1.875,mat.plaster);
+  // Bedroom opens from the central living/hall area through a 0.9m doorway.
+  wall(0.1,2.75,0.14,2.6,1.38,-1.9,mat.plaster);
+  wall(3.4,2.75,0.14,5.25,1.38,-1.9,mat.plaster);
   wall(0.14,2.75,3.4,2.2,1.38,3.9,mat.plaster);
+  // Bathroom privacy wall: its south end is the entry passage from the foyer.
+  wall(0.14,2.55,2.3,-3.55,1.275,4.35,mat.plaster);
+
+  // Simple, low-poly door casings make each opening legible without adding moving doors.
+  for (const z of [-3.85,-2.75]) {
+    box(0.12,2.42,0.12,mat.trim,-2.65,1.21,z);
+  }
+  box(0.12,0.12,1.22,mat.trim,-2.65,2.43,-3.3);
+  for (const x of [2.65,3.55]) box(0.12,2.42,0.12,mat.trim,x,1.21,-1.9);
+  box(1.02,0.12,0.12,mat.trim,3.1,2.43,-1.9);
+  for (const z of [3.2,5.5]) box(0.12,2.35,0.12,mat.trim,-3.55,1.175,z);
+  box(0.12,0.12,2.42,mat.trim,-3.55,2.35,4.35);
+
+  // Floor inlays establish a foyer runner and distinct room zones with almost no geometry cost.
+  box(2.8,0.018,1.35,mat.dark,0,0.012,4.55);
+  box(1.35,0.018,3.35,mat.faded,0,0.014,2.95);
+  box(2.35,0.018,2.65,mat.dark,-5.05,0.014,-3.0);
+  box(2.15,0.018,2.65,mat.faded,4.75,0.014,-3.05);
+  box(2.5,0.018,2.1,mat.metal,-5.55,0.014,4.45);
   box(13.8,0.16,2.6,mat.dark,0,3.02,-5.55);
   box(2.6,0.16,7.4,mat.dark,-5.55,3.02,-1.2);
   box(2.6,0.16,7.4,mat.dark,5.55,3.02,-1.2);

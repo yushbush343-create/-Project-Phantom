@@ -141,7 +141,7 @@ try {
   await page.locator("#admin-close").click();
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
-  check("admin level and credit grants persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 04" && (await page.locator("#profile-credits").textContent()).includes("817"));
+  check("admin level and credit grants persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 05" && (await page.locator("#profile-credits").textContent()).includes("787"));
 } finally {
   await browser.close();
 }

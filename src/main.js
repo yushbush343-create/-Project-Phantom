@@ -52,7 +52,7 @@ async function start() {
         const action = starter ? "STARTER" : purchased ? "PURCHASED" : unpriced ? "COMING SOON" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
         return `<article class="supply-card ${starter || purchased ? "is-owned" : locked ? "is-locked" : ""}">
           <div class="supply-card-top"><span>${tool.category}</span><b>${starter ? "ISSUED" : purchased ? "✓ RUN ONLY" : "FIELD UNIT"}</b></div>
-          <div class="supply-glyph" aria-hidden="true">${tool.id === "emf-reader" ? "ϟ" : tool.id === "uv-light" ? "◉" : tool.id === "thermometer" ? "♨" : tool.id === "motion-sensor" ? "⌁" : tool.id === "spirit-box" ? "∿" : tool.id === "rf-detector" ? "⌇" : tool.id === "writing-book" ? "▤" : "◇"}</div>
+          <div class="supply-glyph" aria-hidden="true">${tool.id === "emf-reader" ? "ϟ" : tool.id === "uv-light" ? "◉" : tool.id === "thermometer" ? "♨" : tool.id === "motion-sensor" ? "⌁" : tool.id === "spirit-box" ? "∿" : tool.id === "rf-detector" ? "⌇" : tool.id === "writing-book" ? "▤" : tool.id === "backpack" ? "▣" : "◇"}</div>
           <h3>${tool.label}</h3><p>${tool.description}</p>
           <div class="supply-card-foot"><span>${state}</span><button type="button" data-buy-tool="${tool.id}" ${starter || purchased || unpriced || locked || poor ? "disabled" : ""}>${action}</button></div>
         </article>`;

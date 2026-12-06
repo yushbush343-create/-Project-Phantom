@@ -45,7 +45,7 @@ assert.equal(restored.credits, remainingCredits, 'credits persist after reload')
 assert.equal(restored.level, progression.level, 'level persists after reload');
 assert.equal(restored.ownsTool('rf-detector'), true, 'pending run purchases survive reload before the investigation starts');
 assert.equal(restored.ownsTool('residue-sampler'), true);
-assert.deepEqual(restored.ownedTools, STARTER_TOOLS);
+assert.deepEqual(restored.ownedTools, [...STARTER_TOOLS, 'rf-detector', 'residue-sampler']);
 
 assert.deepEqual(progression.endInvestigation().sort(), ['residue-sampler','rf-detector']);
 assert.equal(progression.ownsTool('rf-detector'), false, 'run-end clears temporary equipment');

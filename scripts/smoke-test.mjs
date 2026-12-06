@@ -17,7 +17,7 @@ try {
   if (process.env.CHROMIUM_EXECUTABLE_PATH) await desktop.evaluate(() => { projectPhantom.renderer.setPixelRatio(.5); projectPhantom.onResize(); });
   check("desktop renderer starts without page errors", errors.length === 0);
   check("main menu appears before the investigation", await desktop.locator("#home-screen").isVisible());
-  check("gameplay remains locked on the main menu", await desktop.evaluate(() => projectPhantom.session.phase === "menu" && !projectPhantom.running));
+  check("gameplay remains locked on the main menu", await desktop.evaluate(() => projectPhantom.session.phase === "menu" && projectPhantom.elapsed === 0));
   await desktop.screenshot({ path: "/tmp/project-phantom-home.png" });
   await desktop.locator("#menu-play").click();
   check("play opens the case briefing without starting gameplay", await desktop.locator("#begin-case").isVisible() && await desktop.evaluate(() => projectPhantom.session.phase === "briefing" && !projectPhantom.running));

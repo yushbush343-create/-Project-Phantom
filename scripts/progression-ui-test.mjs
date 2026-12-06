@@ -49,6 +49,21 @@ try {
   check("purchased RF detector remains owned after reload", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
   check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
   check("no browser runtime errors occurred", errors.length === 0);
+
+  await page.locator("#store-close").click();
+  check("hidden admin terminal is absent before secret activation", await page.locator("#admin-panel").isHidden());
+  for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
+  check("seven quick logo taps reveal the hidden admin terminal", await page.locator("#admin-panel").isVisible());
+  await page.locator("#admin-levels").fill("2");
+  await page.locator("#admin-credits").fill("777");
+  await page.locator("#admin-grant").click();
+  check("admin terminal grants levels through the normal progression thresholds", (await page.locator("#profile-level").textContent()).trim() === "LVL 04");
+  check("admin terminal grants credits to the normal profile", (await page.locator("#profile-credits").textContent()).includes("817"));
+  check("admin terminal confirms the saved override", await page.locator("#admin-feedback").textContent().then(text => text.includes("Override saved")));
+  await page.locator("#admin-close").click();
+  await page.reload();
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  check("admin level and credit grants persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 04" && (await page.locator("#profile-credits").textContent()).includes("817"));
 } finally {
   await browser.close();
 }

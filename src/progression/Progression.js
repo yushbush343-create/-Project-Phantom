@@ -1,0 +1,108 @@
+export const XP_LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900];
+
+export const TOOL_CATALOG = [
+  { id: 'emf-reader', label: 'EMF Reader', category: 'SIGNAL', description: 'Detects electromagnetic disturbances around active manifestations.', price: 0, level: 1, starter: true },
+  { id: 'uv-light', label: 'UV Light', category: 'TRACE', description: 'Reveals residual imprints and ultraviolet trails.', price: 0, level: 1, starter: true },
+  { id: 'thermometer', label: 'Thermometer', category: 'ENVIRONMENT', description: 'Measures unnatural temperature drops and cold spots.', price: 0, level: 1, starter: true },
+  { id: 'motion-sensor', label: 'Motion Sensor', category: 'MOVEMENT', description: 'Tracks displaced objects and unexplained movement.', price: 0, level: 1, starter: true },
+  { id: 'spirit-box', label: 'Spirit Box', category: 'AUDIO', description: 'Searches for direct voice fragments beneath radio noise.', price: 0, level: 1, starter: true },
+  { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
+  { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 280, level: 3 },
+  { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 }
+];
+
+const STORAGE_KEY = 'project-phantom-profile-v1';
+const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);
+
+function levelForXP(xp) {
+  let level = 1;
+  for (let index = 1; index < XP_LEVELS.length; index += 1) {
+    if (xp < XP_LEVELS[index]) break;
+    level = index + 1;
+  }
+  return level;
+}
+
+function safeProfile(raw) {
+  const validTools = new Set(TOOL_CATALOG.map(tool => tool.id));
+  const ownedTools = Array.isArray(raw?.ownedTools)
+    ? [...new Set(raw.ownedTools.filter(id => validTools.has(id)))]
+    : [...STARTER_TOOLS];
+  for (const id of STARTER_TOOLS) if (!ownedTools.includes(id)) ownedTools.push(id);
+  const xp = Number.isFinite(raw?.xp) && raw.xp >= 0 ? Math.floor(raw.xp) : 0;
+  const credits = Number.isFinite(raw?.credits) && raw.credits >= 0 ? Math.floor(raw.credits) : 0;
+  return {
+    xp,
+    credits,
+    level: levelForXP(xp),
+    ownedTools,
+    rewardedCases: Array.isArray(raw?.rewardedCases) ? raw.rewardedCases.filter(id => typeof id === 'string').slice(-250) : []
+  };
+}
+
+export class Progression {
+  constructor(storage) {
+    if (storage === undefined) {
+      try { storage = globalThis.localStorage; } catch { storage = null; }
+    }
+    this.storage = storage;
+    this.profile = this.load();
+  }
+
+  load() {
+    if (!this.storage) return safeProfile(null);
+    try {
+      const raw = this.storage.getItem(STORAGE_KEY);
+      return safeProfile(raw ? JSON.parse(raw) : null);
+    } catch {
+      return safeProfile(null);
+    }
+  }
+
+  save() {
+    try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.profile)); } catch { /* Play remains available if storage is blocked. */ }
+  }
+
+  get level() { return this.profile.level; }
+  get xp() { return this.profile.xp; }
+  get credits() { return this.profile.credits; }
+  get ownedTools() { return [...this.profile.ownedTools]; }
+  ownsTool(toolId) { return this.profile.ownedTools.includes(toolId); }
+
+  get nextLevelXP() {
+    return XP_LEVELS[this.level] ?? null;
+  }
+
+  get levelProgress() {
+    const next = this.nextLevelXP;
+    if (next === null) return 100;
+    const previous = XP_LEVELS[this.level - 1];
+    return Math.max(0, Math.min(100, ((this.xp - previous) / (next - previous)) * 100));
+  }
+
+  awardCase({ caseId, evidenceCount = 0, correct = false } = {}) {
+    if (typeof caseId !== 'string' || !caseId || this.profile.rewardedCases.includes(caseId)) return null;
+    const evidence = Math.max(0, Math.min(5, Math.floor(Number(evidenceCount) || 0)));
+    const xp = evidence * 15 + (correct ? 60 : 15);
+    const credits = evidence * 20 + (correct ? 120 : 30);
+    const previousLevel = this.level;
+    this.profile.xp += xp;
+    this.profile.credits += credits;
+    this.profile.rewardedCases.push(caseId);
+    this.profile.level = levelForXP(this.profile.xp);
+    this.save();
+    return { xp, credits, previousLevel, level: this.level, leveledUp: this.level > previousLevel };
+  }
+
+  buyTool(toolId) {
+    const tool = TOOL_CATALOG.find(item => item.id === toolId);
+    if (!tool) return { ok: false, reason: 'missing' };
+    if (this.ownsTool(toolId)) return { ok: false, reason: 'owned' };
+    if (this.level < tool.level) return { ok: false, reason: 'level', requiredLevel: tool.level };
+    if (this.credits < tool.price) return { ok: false, reason: 'credits', price: tool.price };
+    this.profile.credits -= tool.price;
+    this.profile.ownedTools.push(toolId);
+    this.save();
+    return { ok: true, tool };
+  }
+}

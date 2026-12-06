@@ -260,9 +260,9 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.lastActivityPosition.copy(this.group.position); this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
-    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.group.visible = false;
+    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }
 

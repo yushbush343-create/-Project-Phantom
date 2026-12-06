@@ -7,7 +7,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:5173');
-  await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   await page.locator("#menu-play").click();
     await page.locator("#begin-case").click();
   await page.evaluate(() => { const g = window.projectPhantom; g.stop(); g.controls.colliders = []; });
@@ -65,7 +65,7 @@ try {
   await page.locator('#stick-size').evaluate(el => { el.value = '140'; el.dispatchEvent(new Event('input', { bubbles:true })); });
   check('touch settings update controls', await page.evaluate(() => projectPhantom.controls.touchSensitivity === 1.5 && Math.round(document.querySelector('#move-stick').getBoundingClientRect().width) === 140));
   await page.reload();
-  await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check('touch settings persist across reload', await page.evaluate(() => projectPhantom.controls.touchSensitivity === 1.5 && Math.round(document.querySelector('#move-stick').getBoundingClientRect().width) === 140));
   check('no mobile runtime errors', errors.length === 0);
 } finally { await browser.close(); }

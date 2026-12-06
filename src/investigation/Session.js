@@ -68,8 +68,8 @@ export class Session {
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate three luminous disturbances. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate before entering. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>Q SCAN &nbsp; · &nbsp; J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Find the three glowing disturbances.'); });
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · Q SCAN · J JOURNAL</span></div>`;
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside, then enter and find the three disturbances.'); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }

@@ -55,6 +55,7 @@ const legacyStorage = new MemoryStorage({
   xp: 250, credits: 75, ownedTools: ['emf-reader','rf-detector','residue-sampler'], rewardedCases: ['old-case']
 });
 const migrated = new Progression(legacyStorage);
+migrated.save();
 assert.equal(migrated.level, 3, 'legacy profile level is reconstructed from saved XP');
 assert.equal(migrated.credits, 75, 'legacy credits are preserved');
 assert.equal(migrated.ownsTool('rf-detector'), false, 'legacy permanent specialist ownership is not migrated');

@@ -34,15 +34,19 @@ try {
       await page.evaluate(index => projectPhantom.session.setEntity(index), index);
       await page.locator('#begin-case').click();
       // page.evaluate runs in the browser, so the Node-side EVIDENCE import must be passed in.
-      const firstKey = await page.evaluate(tools => {
+      const firstKey = await page.evaluate(({ tools, triggers, signature }) => {
         const game = projectPhantom, session = game.session;
-        session.activity.random = () => 0;
-        const record = session.emitActivity('test-manifestation', game.camera.position);
+        const key = signature[0];
+        const record = session.emitActivity(triggers[key], game.camera.position);
         session.setTool(tools[record.key]);
         session.scan();
         session.journal();
         return record.key;
-      }, Object.fromEntries(Object.entries(EVIDENCE).map(([key, item]) => [key, item.tool])));
+      }, {
+        tools: Object.fromEntries(Object.entries(EVIDENCE).map(([key, item]) => [key, item.tool])),
+        triggers: Object.fromEntries(Object.entries(EVIDENCE).map(([key, item]) => [key, item.trigger])),
+        signature: ENTITIES[index].evidence
+      });
       assert.ok(ENTITIES[index].evidence.includes(firstKey), 'activity evidence belongs to the active identity signature');
       assert.equal(await page.locator('.evidence-row.found').count(), 1, 'a single activity can produce one confirmed clue');
       assert.equal(await page.locator(`[data-entity="${index}"]`).isEnabled(), true, 'partial evidence permits an early identification');

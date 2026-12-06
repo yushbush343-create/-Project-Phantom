@@ -18,13 +18,26 @@ try {
 
   await page.locator("#menu-open-store").click();
   check("field supply shop opens", await page.locator("#menu-store").isVisible());
-  check("all eleven starter and specialist tools are listed", await page.locator(".supply-card").count() === 12);
+  check("nine starter tools, two specialists, and backpack are listed", await page.locator(".supply-card").count() === 12);
+  check("backpack price remains explicitly unset rather than invented", await page.locator('[data-buy-tool="backpack"]').isDisabled());
   check("specialist RF detector is level locked at level one", await page.locator('[data-buy-tool="rf-detector"]').isDisabled());
   await page.screenshot({ path: "/tmp/project-phantom-field-supply.png" });
   await page.locator("#store-close").click();
 
   await page.locator("#menu-play").click();
   await page.locator("#begin-case").click();
+  const inventoryResult = await page.evaluate(() => {
+    const session = window.projectPhantom.session;
+    for (const id of ["emf-reader","uv-light","thermometer","motion-sensor"]) session.addEquipment(id);
+    const fifth = session.addEquipment("spirit-box");
+    return { count: session.inventory.count, capacity: session.inventory.capacity, fifth: fifth.reason };
+  });
+  check("four equipment slots fill and reject a fifth pickup", inventoryResult.count === 4 && inventoryResult.capacity === 4 && inventoryResult.fifth === "full");
+  check("four slot controls are visible", await page.locator("[data-inventory-slot]:visible").count() === 4);
+  await page.locator('[data-inventory-slot="1"]').click();
+  check("slot tap selects the matching equipment", await page.evaluate(() => projectPhantom.session.activeTool) === "uv-light");
+  await page.locator("#drop-item-button").click();
+  check("dropping selected equipment frees its slot", await page.evaluate(() => projectPhantom.session.inventory.count) === 3);
   await page.evaluate(() => {
     const session = window.projectPhantom.session;
     session.found = new Set([0, 1, 2, 3, 4]);

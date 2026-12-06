@@ -8,8 +8,9 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXEC
 try {
  for (const [label,options] of [['desktop',{viewport:{width:1280,height:800}}],['mobile',devices['iPhone 13']]]) {
   const page=await browser.newPage(options), errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(() => localStorage.setItem('project-phantom-profile-v1', JSON.stringify({ownedTools:['emf-reader','uv-light','thermometer','motion-sensor','spirit-box','rf-detector','writing-book','residue-sampler'],xp:1000,credits:0})));
-  await page.goto('http://127.0.0.1:5173');await page.waitForFunction(()=>window.projectPhantom);
+  await page.goto('http://127.0.0.1:5173');
+  await page.evaluate(() => localStorage.setItem('project-phantom-profile-v1', JSON.stringify({ownedTools:['emf-reader','uv-light','thermometer','motion-sensor','spirit-box','rf-detector','writing-book','residue-sampler'],xp:1000,credits:0})));
+  await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   await page.locator("#menu-play").click();
     await page.locator("#begin-case").click();await page.evaluate(()=>{projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();});
   const results = [];

@@ -70,6 +70,7 @@ export class Game {
     const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera","rf-detector","residue-sampler"];
     const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6];
     const flashlight=this.house.flashlightPickup;
+    flashlight.position.x=0;
     flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
     const flashlightTarget=flashlight.children.find(child=>child.geometry?.parameters?.radius===0.9);
     if(flashlightTarget){flashlightTarget.position.y=1.1;flashlightTarget.scale.setScalar(.48);}

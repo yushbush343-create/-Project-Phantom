@@ -47,4 +47,19 @@ const poor = new Progression(new MemoryStorage());
 assert.equal(poor.buyTool('rf-detector').reason, 'level', 'level gate is checked before purchase');
 assert.ok(XP_LEVELS.length >= 4, 'progression defines multiple level thresholds');
 assert.equal(TOOL_CATALOG.length, 8, 'all current field tools appear in the supply catalog');
+
+const adminStorage = new MemoryStorage();
+const adminProfile = new Progression(adminStorage);
+assert.deepEqual(adminProfile.grantAdminRewards({ levels: 3, credits: 500 }), {
+  ok: true, previousLevel: 1, level: 4, levelsGranted: 3, creditsGranted: 500
+}, 'admin rewards grant levels and credits together');
+assert.equal(adminProfile.xp, XP_LEVELS[3], 'admin level grants use real XP thresholds');
+assert.equal(adminProfile.credits, 500, 'admin credits update the normal profile balance');
+assert.equal(new Progression(adminStorage).level, 4, 'admin level rewards persist after reload');
+assert.equal(new Progression(adminStorage).credits, 500, 'admin credits persist after reload');
+assert.equal(adminProfile.grantAdminRewards({ levels: -1, credits: 0 }).reason, 'invalid', 'negative admin rewards are rejected');
+assert.equal(adminProfile.grantAdminRewards({ levels: 1.5, credits: 0 }).reason, 'invalid', 'fractional admin levels are rejected');
+assert.equal(adminProfile.grantAdminRewards({ levels: 0, credits: 1000000001 }).reason, 'limit', 'admin credit grants have a safe upper bound');
+assert.equal(adminProfile.grantAdminRewards({ levels: 99, credits: 0 }).reason, 'limit', 'admin levels cannot exceed maximum clearance');
+
 console.log('PASS: progression economy, rewards, unlocks, purchases, compatible cases, duplicate protection, and persistence');

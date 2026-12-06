@@ -51,9 +51,20 @@ try {
   check("no browser runtime errors occurred", errors.length === 0);
 
   await page.locator("#store-close").click();
-  check("hidden admin terminal is absent before secret activation", await page.locator("#admin-panel").isHidden());
+  check("admin terminal and password gate are hidden before secret activation", await page.locator("#admin-panel").isHidden() && await page.locator("#admin-auth").isHidden());
   for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
-  check("seven quick logo taps reveal the hidden admin terminal", await page.locator("#admin-panel").isVisible());
+  check("seven quick logo taps reveal only the password gate", await page.locator("#admin-auth").isVisible() && await page.locator("#admin-panel").isHidden());
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.locator("#admin-password").fill("incorrect-password");
+    await page.locator("#admin-auth-submit").click();
+  }
+  check("five incorrect passwords trigger a temporary lockout", await page.locator("#admin-auth-feedback").textContent().then(text => text.includes("locked")));
+  await page.reload();
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
+  await page.locator("#admin-password").fill("Mango67");
+  await page.locator("#admin-auth-submit").click();
+  check("correct password opens the admin terminal", await page.locator("#admin-panel").isVisible() && await page.locator("#admin-auth").isHidden());
   await page.locator("#admin-levels").fill("2");
   await page.locator("#admin-credits").fill("777");
   await page.locator("#admin-grant").click();

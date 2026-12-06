@@ -231,6 +231,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 - A first investigation slice now includes a briefing, three fixed scan locations, a journal, identification, success/failure screens and replay. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
 - A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
 - An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.
+- Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
 - Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
 
 ## 9. Definition of a finished Project Phantom

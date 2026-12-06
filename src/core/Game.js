@@ -23,7 +23,7 @@ export class Game {
   }
   async init(){
     createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
+    this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -96,7 +96,7 @@ export class Game {
     const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);this.update(dt);this.renderer.render(this.scene,this.camera);
   }
   update(dt){
-    if (this.session.phase !== "playing" || document.hidden) return;
+    if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
     this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
@@ -113,5 +113,5 @@ export class Game {
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
-  dispose(){this.stop();this.ghostAI?.dispose();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

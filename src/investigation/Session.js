@@ -58,6 +58,7 @@ export class Session {
   }
   briefing() {
     this.phase = 'briefing';
+    this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
@@ -120,6 +121,7 @@ export class Session {
     if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; return; }
     if (this.phase !== 'playing') return;
     this.phase = 'journal';
+    this.game.controls.resetInput();
     if (document.pointerLockElement) document.exitPointerLock();
     this.overlay.hidden = false;
     const evidence = SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? site.evidence : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name : 'Find a glowing marker and scan nearby'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
@@ -131,6 +133,7 @@ export class Session {
   }
   finish(result) {
     this.phase = 'result';
+    this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.vignette.style.opacity = '0';
     if (document.pointerLockElement) document.exitPointerLock();
@@ -144,7 +147,7 @@ export class Session {
     this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.markers.forEach(marker => { marker.visible = true; });
     this.game.camera.position.copy(this.game.house.spawn);
-    this.game.controls.yaw = 0; this.game.controls.pitch = 0; this.game.controls.keys.clear(); this.game.controls.move = {x:0,y:0};
+    this.game.controls.yaw = 0; this.game.controls.pitch = 0; this.game.controls.resetInput();
     this.game.ghostAI.reset(); this.lastGhostState = 'manifest';
     this.game.flashlight.visible = false; this.game.flashlightBeam.visible = false; this.game.flashlightBeamMid.visible = false; this.game.flashlightBeamCore.visible = false;
     this.game.lastFootstepPosition.copy(this.game.camera.position); this.game.footstepDistance = 0;

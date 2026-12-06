@@ -4,7 +4,8 @@ Mobile-first first-person paranormal horror prototype built with Three.js.
 
 ## Current milestone — investigation prototype
 
-- Desktop WASD movement and mouse look; mobile virtual joystick and touch look
+- Desktop WASD movement and mouse look; mobile virtual joystick and simultaneous touch look
+- Adjustable joystick size and touch-look sensitivity in HUD settings
 - Basic interior boundary and furniture collision
 - Toggleable camera-mounted flashlight (F / on-screen control)
 - Door interaction (E / on-screen control) when centered and within reach

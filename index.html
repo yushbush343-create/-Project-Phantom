@@ -7,13 +7,15 @@
 <div class="hud-top"><div class="hud-brand" id="hud-brand">PHANTOM <span>FIELD TEST 0.2</span></div><div class="hud-status" id="hud-status"><i></i><span id="runtime-status">SYSTEM ONLINE</span></div></div>
 <div class="hud-center" id="crosshair">+</div><div class="case-strip" id="case-strip"><span class="case-label">CASE 01 / BLACKTHORN HOUSE</span><strong id="case-objective">Locate the disturbances</strong><span id="case-progress">EVIDENCE 00 / 03</span></div><div id="scan-feedback" class="scan-feedback" aria-live="polite"></div><div id="threat-vignette" class="threat-vignette"></div>
 <div class="hud-actions"><button id="flashlight-button" class="hud-button">◉ <span>FLASHLIGHT</span></button><button id="interact-button" class="hud-button">E <span>INTERACT</span></button><button id="scan-button" class="hud-button">⌁ <span>SCAN</span></button><button id="journal-button" class="hud-button">▤ <span>JOURNAL</span></button><button id="hud-customize" class="hud-button customize-button">☷ <span>HUD</span></button></div>
-<div class="touch-controls"><div id="move-stick" class="move-stick"><div id="move-knob" class="move-knob"></div></div><div class="look-hint">DRAG TO LOOK</div></div>
+<div class="touch-controls"><div id="move-stick" class="move-stick" aria-label="Movement joystick"><div id="move-knob" class="move-knob"></div></div><div class="look-hint">DRAG TO LOOK</div></div>
 </div>
 <aside id="hud-settings" class="hud-settings" hidden aria-label="HUD customization">
 <div class="settings-head"><div><small>FIELD INTERFACE</small><h2>HUD CUSTOMIZATION</h2></div><button id="hud-close" aria-label="Close">×</button></div>
 <div class="preset-row"><button data-hud-preset="compact">COMPACT</button><button data-hud-preset="standard">STANDARD</button><button data-hud-preset="cinematic">CINEMATIC</button></div>
 <label>HUD SIZE <input id="hud-scale" type="range" min=".75" max="1.25" step=".05"/></label>
 <label>HUD OPACITY <input id="hud-opacity" type="range" min=".25" max="1" step=".05"/></label>
+<label>LOOK SENSITIVITY <input id="look-sensitivity" type="range" min=".5" max="2" step=".1" aria-label="Touch look sensitivity"/></label>
+<label>JOYSTICK SIZE <input id="stick-size" type="range" min="90" max="150" step="5" aria-label="Joystick size"/></label>
 <label class="toggle-row"><span>Brand label</span><input type="checkbox" data-hud-toggle="brand"/></label>
 <label class="toggle-row"><span>Status display</span><input type="checkbox" data-hud-toggle="status"/></label>
 <label class="toggle-row"><span>Center crosshair</span><input type="checkbox" data-hud-toggle="crosshair"/></label>

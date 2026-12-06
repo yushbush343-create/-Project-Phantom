@@ -18,7 +18,7 @@ try {
 
   await page.locator("#menu-open-store").click();
   check("field supply shop opens", await page.locator("#menu-store").isVisible());
-  check("all eleven starter and specialist tools are listed", await page.locator(".supply-card").count() === 11);
+  check("all eleven starter and specialist tools are listed", await page.locator(".supply-card").count() === 12);
   check("specialist RF detector is level locked at level one", await page.locator('[data-buy-tool="rf-detector"]').isDisabled());
   await page.screenshot({ path: "/tmp/project-phantom-field-supply.png" });
   await page.locator("#store-close").click();

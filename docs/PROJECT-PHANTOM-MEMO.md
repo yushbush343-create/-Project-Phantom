@@ -120,6 +120,12 @@ Evidence codes (20 total):
 | B | Salt Disturbance | salt line or salt sensor |
 | P | Photographic Anomaly | photo camera |
 | F | Flame Reaction | candle/flame observation |
+| Q | Ouija Response | Ouija board (valid planchette answer) |
+| X | Electrical Interference | electrical monitor / circuit panel |
+| K | Kinetic Manifestation | kinetic detector / controlled object test |
+| T | Water Anomaly | water sensor / prepared water basin |
+| V | Recorded Voice Anomaly | digital voice recorder |
+| M | Mirror Anomaly | designated mirror / mirror camera |
 | Q | Ouija Response | Ouija board |
 | X | Electrical Interference | electrical monitoring kit / circuit panel |
 | K | Kinetic Manifestation | kinetic field detector or controlled object test |
@@ -208,3 +214,48 @@ Evidence distinctions: Residual Imprint means a localized touch/handprint-like m
 - **Mirror Anomaly (M):** a reflection shows a brief figure, movement, or room state that is not present in direct view. Use designated mirrors and a repeatable observation rule; avoid confusing it with Photographic Anomaly (P), which is a still-camera capture.
 
 All six are proposed evidence classes for the future system, not implemented features. Each requires an unmistakable confirmation rule, suitable tool/interaction, false-positive controls, and accessibility/performance testing.
+
+
+## Investigation journal — manual evidence marking and ghost elimination (approved direction)
+
+The in-game journal must support the tactile deduction workflow inspired by Demonology. This is a planned feature for Project Phantom; it is not yet implemented.
+
+### Evidence marking
+- Show all 20 evidence types in a clear, scrollable evidence page with a distinct icon, short name, and relevant tool hint.
+- Each evidence row is manually cycle-markable through three states: **unknown** (default), **confirmed** (circled/highlighted), and **ruled out** (crossed out/struck through). A further tap returns it to unknown. Provide a visible state legend and accessible labels so color is never the only signal.
+- Confirmed means the player has personally observed a valid positive test. Ruled out means the player completed a reliable negative test under valid conditions. Inconclusive or interrupted tests remain unknown and must never auto-cross out evidence.
+- Marking is a player notebook action; it must not silently claim the game has verified an event. Where the game itself has a reliable confirmed test result, it may offer a one-tap “Mark confirmed” action, but the player retains control.
+- Prevent the same evidence from being both confirmed and ruled out. Changing its state replaces the prior state.
+
+### Ghost candidate elimination
+- Display the ghost roster alongside or in a dedicated journal page. Candidates incompatible with confirmed or ruled-out evidence are automatically dimmed/struck through and clearly labeled **ruled out by evidence**; never silently hide them.
+- Players may also manually cross out a ghost based on observed behavior or a deduction. Manual eliminations are tracked separately from evidence-derived eliminations and can be undone.
+- A ghost manually crossed out remains excluded from the player's shortlist until restored, but its row can still be opened to review its traits and behavior notes.
+- Show the number of remaining candidates and explain why a candidate is excluded (for example, a confirmed evidence mismatch, a reliable ruled-out evidence match, or the player's manual mark).
+- If the player changes an evidence mark and a previously excluded ghost becomes compatible again, automatically restore its evidence-derived candidate status. Do not erase a separate manual cross-out.
+- Allow the player to select one final ghost as their identification guess. Selection is distinct from crossing out; show a clear selected state and permit changing the guess before submitting the investigation.
+- If the selected ghost conflicts with the current evidence, warn the player and explain the conflict rather than silently changing the selection.
+
+### Candidate filtering rules
+- Every ghost has exactly five possible evidence types in its signature, selected from the shared pool of 20.
+- A confirmed evidence type must belong to a candidate's five-type signature. A reliably ruled-out evidence type must not belong to that signature. Unknown evidence does not affect filtering.
+- Keep the evidence state separate from the ghost's diary traits, behavior observations, and the player's final guess.
+- The journal is a deduction aid, not a mandatory five-clue checklist. Candidate filtering begins after the first mark and supports early identification from partial evidence and behavior.
+- The system must preserve uncertainty: a failed test with invalid conditions cannot rule out evidence, and a ghost must not be eliminated solely because a hidden/rare diary trait did not occur.
+
+### Interaction and presentation
+- Design for both mouse/keyboard and touch: click/tap to cycle evidence states; click/tap the ghost's elimination control to cross it out or restore it; use a separate action to select a final guess.
+- Use clear notebook visuals: pencil circles for confirmed evidence, hand-drawn strike-through for ruled-out evidence and eliminated ghosts, subdued ink for unavailable candidates, and a distinct marker for the selected guess.
+- Add undo/reset controls for evidence annotations and manual ghost eliminations, with a confirmation prompt before clearing all marks.
+- In co-op, evidence and manual annotations should be player-specific by default; shared team evidence/notes can be considered as an explicit multiplayer setting later.
+
+### Acceptance tests
+- Evidence cycles unknown → confirmed → ruled out → unknown without overlapping states.
+- Confirmed and ruled-out marks correctly filter all 30 signatures.
+- Inconclusive tests never change evidence or candidate states.
+- Changing or clearing a mark recalculates evidence-derived candidates without deleting manual ghost eliminations.
+- Manual ghost elimination can be undone and never changes the underlying ghost signature.
+- Final ghost selection is separate from elimination and can be changed before submission.
+- Candidate count and exclusion reasons remain correct after every state change.
+
+**Status:** approved design framework only. Do not claim the journal UI, marking interactions, candidate filtering, persistence, or multiplayer sharing are implemented until built and tested.

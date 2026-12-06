@@ -323,6 +323,8 @@ export function createHouse(scene) {
   pickupBody.rotation.x=Math.PI/2; pickupBody.rotation.z=-0.12; pickupBody.position.set(0,0.52,0); flashlightPickup.add(pickupBody);
   const pickupLens = new THREE.Mesh(new THREE.CircleGeometry(0.068,12),new THREE.MeshBasicMaterial({color:0xb9e4ff}));
   pickupLens.position.set(0,0.52,-0.315); pickupLens.rotation.x=0; flashlightPickup.add(pickupLens);
+  const pickupTarget = new THREE.Mesh(new THREE.SphereGeometry(0.62,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  pickupTarget.position.set(0,0.85,0); flashlightPickup.add(pickupTarget);
   flashlightPickup.userData.interactionType="flashlight";
   group.add(flashlightPickup);
 

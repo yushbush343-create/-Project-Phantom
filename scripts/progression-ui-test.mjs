@@ -25,6 +25,14 @@ try {
   await page.locator("#store-close").click();
 
   await page.locator("#menu-play").click();
+  const starterPickups = await page.evaluate(() => {
+    const pickups = projectPhantom.equipmentPickups;
+    return {
+      starter: pickups.filter(pickup => !pickup.userData.specialist && pickup.visible).length,
+      hiddenSpecialists: pickups.filter(pickup => pickup.userData.specialist && !pickup.visible).length
+    };
+  });
+  check("all nine starter pickups appear while unpaid specialists stay hidden", starterPickups.starter === 9 && starterPickups.hiddenSpecialists === 2);
   await page.locator("#begin-case").click();
   const inventoryResult = await page.evaluate(() => {
     const session = window.projectPhantom.session;
@@ -65,6 +73,8 @@ try {
 
   await page.locator("#store-close").click();
   await page.locator("#menu-play").click();
+  const purchasedPickup = await page.evaluate(() => projectPhantom.equipmentPickups.find(pickup => pickup.userData.itemId === "rf-detector")?.visible);
+  check("purchased specialist equipment appears as a world pickup", purchasedPickup === true);
   await page.locator("#begin-case").click();
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);

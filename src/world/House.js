@@ -287,9 +287,59 @@ export function createHouse(scene) {
     shard.rotation.y=(i*0.61)%Math.PI;
   }
 
+  // A purpose-built hiding wardrobe: its doors close around the player during a hunt.
+  const closet = new THREE.Group();
+  closet.name = "HidingCloset";
+  closet.position.set(6.0, 0, -4.8);
+  box(1.5,2.35,0.14,mat.dark,0,1.175,0.62,closet);
+  box(0.14,2.35,1.35,mat.trim,-0.68,1.175,-0.02,closet);
+  box(0.14,2.35,1.35,mat.trim,0.68,1.175,-0.02,closet);
+  box(1.5,0.14,1.35,mat.trim,0,2.28,-0.02,closet);
+  box(1.5,0.12,1.35,mat.dark,0,0.12,-0.02,closet);
+  const closetDoors = new THREE.Group();
+  closetDoors.name = "HidingClosetDoors";
+  for (const side of [-1,1]) {
+    const panel = box(0.69,2.12,0.07,mat.faded,side*0.35,1.18,-0.09,closetDoors);
+    panel.userData.interactionType = "closet";
+    box(0.48,1.78,0.025,mat.board,side*0.35,1.18,-0.135,closetDoors);
+    box(0.035,0.22,0.045,mat.metal,side*0.35-side*0.22,1.18,-0.18,closetDoors);
+  }
+  closet.add(closetDoors);
+  closet.userData = {
+    doors: closetDoors,
+    hidePosition: new THREE.Vector3(6.0,1.65,-4.8).multiplyScalar(1.2),
+    exitPosition: new THREE.Vector3(6.0,1.65,-3.55).multiplyScalar(1.2)
+  };
+  group.add(closet);
+
+  // The investigator's first flashlight waits outside on a battered equipment crate.
+  const flashlightPickup = new THREE.Group();
+  flashlightPickup.name = "FlashlightPickup";
+  flashlightPickup.position.set(-1.45,0,8.35);
+  box(0.72,0.34,0.58,mat.dark,0,0.17,0,flashlightPickup);
+  box(0.76,0.045,0.62,mat.rust,0,0.36,0,flashlightPickup);
+  const pickupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.62,8),mat.metal);
+  pickupBody.rotation.x=Math.PI/2; pickupBody.rotation.z=-0.12; pickupBody.position.set(0,0.52,0); flashlightPickup.add(pickupBody);
+  const pickupLens = new THREE.Mesh(new THREE.CircleGeometry(0.068,12),new THREE.MeshBasicMaterial({color:0xb9e4ff}));
+  pickupLens.position.set(0,0.52,-0.315); pickupLens.rotation.x=0; flashlightPickup.add(pickupLens);
+  flashlightPickup.userData.interactionType="flashlight";
+  group.add(flashlightPickup);
+
+  // Small environmental clues: water damage, a fallen family photograph and scattered keepsakes.
+  for (const [x,z,w,h] of [[-6.82,-1.6,0.22,0.8],[-6.82,0.1,0.16,0.52],[6.82,1.8,0.2,0.9]]) {
+    const stain = box(0.025,h,w,mat.stain,x,1.45,z);
+    stain.rotation.y=(x<0?0.08:-0.06);
+  }
+  const fallenPhoto = box(0.42,0.035,0.3,mat.faded,1.9,0.035,1.7);
+  fallenPhoto.rotation.y=0.24;
+  const keepsake = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),mat.rust);
+  keepsake.position.set(2.25,0.12,1.85); group.add(keepsake);
+
   // Front porch and steps.
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
+  // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
+  group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, spawn: new THREE.Vector3(0,1.65,3.8) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

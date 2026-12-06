@@ -27,9 +27,13 @@ export function createLighting(scene) {
   bedroom.position.set(4.8, 2.25, -3.2);
   scene.add(bedroom);
 
+  const bathroom = new THREE.PointLight(0xa7cbd6, 1.25, 7, 1.9);
+  bathroom.position.set(-5.55, 2.55, 4.55);
+  scene.add(bathroom);
+
   const entryGlow = new THREE.PointLight(0xb5d7e5, 1.5, 13, 1.65);
   entryGlow.position.set(0, 2.4, 5.0);
   scene.add(entryGlow);
 
-  return { ambient, moon, practical, hallway, kitchen, bedroom, entryGlow };
+  return { ambient, moon, practical, hallway, kitchen, bedroom, bathroom, entryGlow };
 }

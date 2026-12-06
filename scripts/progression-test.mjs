@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { Progression, TOOL_CATALOG, XP_LEVELS } from '../src/progression/Progression.js';
+import { Progression, TOOL_CATALOG, STARTER_TOOLS, XP_LEVELS } from '../src/progression/Progression.js';
 import { selectEntity } from '../src/investigation/CaseFiles.js';
 
 class MemoryStorage {
-  constructor() { this.data = new Map(); }
+  constructor(seed = null) { this.data = new Map(seed ? [['project-phantom-profile-v1', JSON.stringify(seed)]] : []); }
   getItem(key) { return this.data.get(key) ?? null; }
   setItem(key, value) { this.data.set(key, value); }
 }
@@ -12,54 +12,72 @@ const storage = new MemoryStorage();
 const progression = new Progression(storage);
 assert.equal(progression.level, 1, 'new profiles start at level one');
 assert.equal(progression.credits, 0, 'new profiles start with no credits');
-assert.deepEqual(progression.ownedTools, ['emf-reader', 'uv-light', 'thermometer', 'motion-sensor', 'spirit-box'], 'starter kit contains five essential tools');
+assert.deepEqual(progression.ownedTools, STARTER_TOOLS, 'nine starter tools are available every investigation');
+assert.equal(STARTER_TOOLS.length, 9);
+assert.equal(progression.ownsTool('flashlight'), true);
+assert.equal(progression.ownsTool('video-camera'), true);
 
 const reward = progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true });
-assert.deepEqual({ credits: reward.credits, xp: reward.xp, level: reward.level }, { credits: 220, xp: 135, level: 2 }, 'successful research awards evidence and identification rewards');
-assert.equal(progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true }), null, 'a case cannot pay rewards twice');
-assert.equal(progression.level, 2, 'earned XP advances the profile level');
-assert.equal(selectEntity(-1, () => 0, progression.ownedTools), 0, 'starter equipment only generates cases it can fully investigate');
+assert.deepEqual({ credits: reward.credits, xp: reward.xp, level: reward.level }, { credits: 220, xp: 135, level: 2 });
+assert.equal(progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true }), null);
+assert.equal(progression.level, 2);
+assert.equal(selectEntity(-1, () => 0, progression.ownedTools), 0);
 
-assert.equal(progression.buyTool('rf-detector').ok, true, 'eligible tool can be purchased');
-assert.ok(progression.ownsTool('rf-detector'), 'purchased tool becomes owned');
-assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1, 'purchasing RF equipment makes compatible case profiles available');
-assert.equal(progression.buyTool('rf-detector').reason, 'owned', 'owned tools cannot be purchased twice');
-assert.equal(progression.buyTool('writing-book').reason, 'level', 'level-locked tool cannot be bought early');
+assert.equal(progression.buyTool('rf-detector').ok, true, 'eligible specialist tool can be bought for this run');
+assert.ok(progression.ownsTool('rf-detector'), 'run purchase is available during this investigation');
+assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1);
+assert.equal(progression.buyTool('rf-detector').reason, 'purchased', 'duplicate run purchase is rejected');
+assert.equal(progression.buyTool('writing-book').reason, 'starter', 'starter equipment is never sold');
+assert.equal(progression.credits, 40, 'specialist purchase deducts credits once');
 
 progression.awardCase({ caseId: 'case-002', evidenceCount: 5, correct: true });
-assert.equal(progression.level, 3, 'second successful case advances to level three');
-assert.equal(progression.buyTool('writing-book').ok, true, 'tool unlocks at its required level');
-assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1, 'incomplete specialist kits never generate impossible cases');
-
+assert.equal(progression.level, 3);
+assert.equal(progression.buyTool('residue-sampler').reason, 'level', 'level-locked tool cannot be bought early');
 progression.awardCase({ caseId: 'case-003', evidenceCount: 5, correct: true });
 progression.awardCase({ caseId: 'case-004', evidenceCount: 5, correct: true });
-assert.equal(progression.level, 4, 'later research unlocks the fourth clearance level');
-assert.equal(progression.buyTool('residue-sampler').ok, true, 'level-four specialist tool can be purchased');
-assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 2, 'fully owned specialist kit unlocks the Echo case profile');
+assert.equal(progression.level, 4);
+assert.equal(progression.buyTool('residue-sampler').ok, true);
+assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 2);
 
+const remainingCredits = progression.credits;
 const restored = new Progression(storage);
-assert.equal(restored.credits, progression.credits, 'credits persist after reload');
+assert.equal(restored.credits, remainingCredits, 'credits persist after reload');
 assert.equal(restored.level, progression.level, 'level persists after reload');
-assert.ok(restored.ownsTool('writing-book'), 'purchases persist after reload');
-assert.ok(restored.ownsTool('residue-sampler'), 'later purchases persist after reload');
+assert.equal(restored.ownsTool('rf-detector'), false, 'specialist purchases do not persist after reload');
+assert.equal(restored.ownsTool('residue-sampler'), false);
+assert.deepEqual(restored.ownedTools, STARTER_TOOLS);
+
+assert.deepEqual(progression.endInvestigation().sort(), ['residue-sampler','rf-detector']);
+assert.equal(progression.ownsTool('rf-detector'), false, 'run-end clears temporary equipment');
+assert.equal(progression.credits, remainingCredits, 'ending a run does not remove remaining credits');
+
+const legacyStorage = new MemoryStorage({
+  xp: 250, credits: 75, ownedTools: ['emf-reader','rf-detector','residue-sampler'], rewardedCases: ['old-case']
+});
+const migrated = new Progression(legacyStorage);
+assert.equal(migrated.level, 3, 'legacy profile level is reconstructed from saved XP');
+assert.equal(migrated.credits, 75, 'legacy credits are preserved');
+assert.equal(migrated.ownsTool('rf-detector'), false, 'legacy permanent specialist ownership is not migrated');
+assert.deepEqual(migrated.profile.rewardedCases, ['old-case'], 'duplicate reward protection survives migration');
+assert.equal(JSON.parse(legacyStorage.getItem('project-phantom-profile-v1')).ownedTools, undefined, 'saved profile no longer persists tool ownership');
 
 const poor = new Progression(new MemoryStorage());
 assert.equal(poor.buyTool('rf-detector').reason, 'level', 'level gate is checked before purchase');
-assert.ok(XP_LEVELS.length >= 4, 'progression defines multiple level thresholds');
-assert.equal(TOOL_CATALOG.length, 8, 'all current field tools appear in the supply catalog');
+assert.ok(XP_LEVELS.length >= 4);
+assert.equal(TOOL_CATALOG.length, 11, 'all nine starter and two specialist tools appear in catalog');
 
 const adminStorage = new MemoryStorage();
 const adminProfile = new Progression(adminStorage);
 assert.deepEqual(adminProfile.grantAdminRewards({ levels: 3, credits: 500 }), {
   ok: true, previousLevel: 1, level: 4, levelsGranted: 3, creditsGranted: 500
-}, 'admin rewards grant levels and credits together');
-assert.equal(adminProfile.xp, XP_LEVELS[3], 'admin level grants use real XP thresholds');
-assert.equal(adminProfile.credits, 500, 'admin credits update the normal profile balance');
-assert.equal(new Progression(adminStorage).level, 4, 'admin level rewards persist after reload');
-assert.equal(new Progression(adminStorage).credits, 500, 'admin credits persist after reload');
-assert.equal(adminProfile.grantAdminRewards({ levels: -1, credits: 0 }).reason, 'invalid', 'negative admin rewards are rejected');
-assert.equal(adminProfile.grantAdminRewards({ levels: 1.5, credits: 0 }).reason, 'invalid', 'fractional admin levels are rejected');
-assert.equal(adminProfile.grantAdminRewards({ levels: 0, credits: 1000000001 }).reason, 'limit', 'admin credit grants have a safe upper bound');
-assert.equal(adminProfile.grantAdminRewards({ levels: 99, credits: 0 }).reason, 'limit', 'admin levels cannot exceed maximum clearance');
+});
+assert.equal(adminProfile.xp, XP_LEVELS[3]);
+assert.equal(adminProfile.credits, 500);
+assert.equal(new Progression(adminStorage).level, 4);
+assert.equal(new Progression(adminStorage).credits, 500);
+assert.equal(adminProfile.grantAdminRewards({ levels: -1, credits: 0 }).reason, 'invalid');
+assert.equal(adminProfile.grantAdminRewards({ levels: 1.5, credits: 0 }).reason, 'invalid');
+assert.equal(adminProfile.grantAdminRewards({ levels: 0, credits: 1000000001 }).reason, 'limit');
+assert.equal(adminProfile.grantAdminRewards({ levels: 99, credits: 0 }).reason, 'limit');
 
-console.log('PASS: progression economy, rewards, unlocks, purchases, compatible cases, duplicate protection, and persistence');
+console.log('PASS: progression rewards, nine starter tools, temporary purchases, migration, admin rewards, and persistence');

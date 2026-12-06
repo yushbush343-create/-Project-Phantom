@@ -96,6 +96,7 @@ try {
   await mobile.locator("#begin-case").click();
   await mobile.evaluate(() => { const g=projectPhantom;g.camera.position.copy(g.house.spawn);g.controls.yaw=0;g.controls.pitch=0;g.camera.rotation.order="YXZ";g.camera.rotation.y=0;g.camera.rotation.x=0;g.interact(); });
   check("mobile outdoor flashlight pickup works", await mobile.evaluate(() => projectPhantom.hasFlashlight));
+  check("mobile feedback toast stays near the top edge", await mobile.locator("#scan-feedback").evaluate(el => el.getBoundingClientRect().top < window.innerHeight * 0.25));
   check("mobile joystick is visible", await mobile.locator("#move-stick").isVisible());
 
   const mobileStart = await mobile.evaluate(() => window.projectPhantom.camera.position.z);

@@ -1,8 +1,8 @@
 # PROJECT PHANTOM — FULL GAME PLAN
 
-> Living master plan for the complete Project Phantom game.
-> Audited against `main` at `8fef2ec`; status below tracks `dev/phase-2-environment-refresh`.
-> ~~Struck-through tasks~~ have an implemented baseline verified by the checks noted below. A phase or release is not complete until its acceptance checks also pass.
+> Living roadmap for the complete Project Phantom game.
+> Current implementation status is tracked only against `Mergeable67` and the concise `docs/PROJECT-PHANTOM-MEMO.md`.
+> Historical branch labels and status notes elsewhere in this roadmap may be stale; do not use them to select a work branch or infer current implementation.
 > This document records the overall vision, agreed systems, development phases, technical direction, and quality gates. It is a roadmap, not a claim that every listed feature is already implemented.
 
 ## 1. Game vision

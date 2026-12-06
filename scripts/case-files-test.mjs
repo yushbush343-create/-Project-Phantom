@@ -31,7 +31,13 @@ try {
     await page.locator('#menu-play').click();
 
     for (let index = 0; index < ENTITIES.length; index++) {
-      await page.evaluate(index => projectPhantom.session.setEntity(index), index);
+      await page.evaluate(({ index, toolIds }) => {
+        const session = projectPhantom.session;
+        session.inventory.setBackpack(true);
+        for (const toolId of toolIds) session.inventory.add(toolId);
+        session.refreshTools();
+        session.setEntity(index);
+      }, { index, toolIds: [...new Set(ENTITIES[index].evidence.map(key => EVIDENCE[key].tool))] });
       await page.locator('#begin-case').click();
       // page.evaluate runs in the browser, so the Node-side EVIDENCE import must be passed in.
       const firstKey = await page.evaluate(({ tools, triggers, signature }) => {

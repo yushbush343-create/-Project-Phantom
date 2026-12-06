@@ -198,6 +198,12 @@ Evidence codes (20 total):
 | B | Salt Disturbance | salt line or salt sensor |
 | P | Photographic Anomaly | photo camera |
 | F | Flame Reaction | candle/flame observation |
+| Q | Ouija Response | Ouija board (valid planchette answer) |
+| X | Electrical Interference | electrical monitor / circuit panel |
+| K | Kinetic Manifestation | kinetic detector / controlled object test |
+| T | Water Anomaly | water sensor / prepared water basin |
+| V | Recorded Voice Anomaly | digital voice recorder |
+| M | Mirror Anomaly | designated mirror / mirror camera |
 
 Evidence distinctions: Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
 

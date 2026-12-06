@@ -259,6 +259,19 @@ Difficulty should be driven by a centralized, testable configuration rather than
 - Add roster documentation covering behavior, evidence/signatures, strengths, weaknesses, encounter tells, and counterplay.
 - New ghosts must have behavior/evidence tests and be visually reviewed at desktop and mobile quality settings.
 
+
+### G. Thirty ghost identities and ten randomized visual models
+
+- Long-term roster target: **30 ghost identities**, with each identity defined primarily by its behavior and investigation mechanics.
+- A provisional concept list is recorded in the working memo. Treat those names as idea seeds, not locked canon; each ghost needs a distinct behavior loop, evidence signature, manifestation/encounter tells, strengths, weaknesses, counters, and diary traits.
+- Build a shared pool of **10 visual ghost models**. Randomly assign a model independently of ghost identity for each investigation/appearance. Do not bind any identity to one exclusive model.
+- The same ghost identity can use different models in different runs; the same model can represent different ghost identities. Appearance is deliberately non-diagnostic.
+- **Core design rule: players identify ghosts through behavior, evidence, and investigation—not visual appearance.** No model-specific identity clues, fixed model-to-ghost mapping, or cosmetic color coding that gives away the answer.
+- Make the ten models distinct in silhouette and clothing while keeping compatible rigs/animation hooks and a shared gameplay hitbox/capsule so random models do not create unfair collision or reach differences.
+- Keep visual complexity scalable for Android. Prefer shared materials, reusable rigs/animations, pooled effects, and LOD/quality fallbacks where appropriate.
+- Randomize at investigation start or first manifestation and keep the chosen model stable for that encounter; avoid swapping a model mid-hunt unless a deliberate, clearly signaled mechanic is later designed.
+- Expand and validate the roster incrementally. Do not implement all 30 identities or ten models during the current Phase 2 environment work.
+
 ### Suggested implementation order (after the current core game is stable)
 1. Finalize the single-player equipment/evidence contracts and ghost behavior interfaces.
 2. Add difficulty configuration and test its effects across existing encounters.

@@ -12,7 +12,7 @@ export const TOOL_CATALOG = [
   { id: 'video-camera', label: 'Video Camera', category: 'RECORDING', description: 'Records visual anomalies for later review.', price: 0, level: 1, starter: true },
   { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
   { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 },
-  { id: 'backpack', label: 'Backpack', category: 'CARRY', description: 'A temporary field pack that expands carried equipment from four slots to eight.', price: null, level: null }
+  { id: 'backpack', label: 'Backpack', category: 'CARRY', description: 'A temporary field pack that expands carried equipment from four slots to eight.', price: 250, level: 2 }
 ];
 
 export const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);

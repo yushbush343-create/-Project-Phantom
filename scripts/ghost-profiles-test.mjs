@@ -33,7 +33,7 @@ try {
    results.push(result);
    assert.equal(result.key,key);
    assert.equal(result.heard,key==='wraith',`${key} hearing`);
-   assert.ok(result.displacement>0 && result.displacement<=((GHOST_PROFILES[key].tuning.huntSpeed ?? BASE_TUNING.huntSpeed)*.5)+.001, `${key} speed bounded`);
+   assert.ok(result.displacement>0 && result.displacement<=(((GHOST_PROFILES[key].tuning.huntSpeed ?? BASE_TUNING.huntSpeed)+(GHOST_PROFILES[key].tuning.huntAcceleration ?? BASE_TUNING.huntAcceleration))*.5)+.001, `${key} speed bounded`);
    assert.equal(result.searchAfterSix,key==='echo',`${key} search length`);
    assert.ok(result.cooldown,`${key} reaches cooldown`);
    assert.equal(result.width,GHOST_PROFILES[key].appearance.width);

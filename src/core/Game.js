@@ -67,8 +67,8 @@ export class Game {
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   createEquipmentPickups(){
-    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera","rf-detector","residue-sampler"];
-    const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6];
+    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera","rf-detector","residue-sampler","backpack"];
+    const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6,5.4];
     const flashlight=this.house.flashlightPickup;
     flashlight.position.x=0;
     flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
@@ -83,7 +83,12 @@ export class Game {
       const rim=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,.55),new THREE.MeshStandardMaterial({color:0x69483a,metalness:.55,roughness:.68}));
       rim.position.y=.28;pickup.add(rim);
       const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa,0x6f9b9b,0x927f9d][index],roughness:.55,metalness:.35,emissive:0x101b20});
-      if(itemId==="writing-book"){
+      if(itemId==="backpack"){
+        const bag=new THREE.Mesh(new THREE.BoxGeometry(.38,.48,.24),accent);bag.position.y=.52;pickup.add(bag);
+        const pocket=new THREE.Mesh(new THREE.BoxGeometry(.27,.19,.045),new THREE.MeshStandardMaterial({color:0x273a39,roughness:.88}));pocket.position.set(0,.43,-.145);pickup.add(pocket);
+        const flap=new THREE.Mesh(new THREE.BoxGeometry(.31,.07,.055),new THREE.MeshStandardMaterial({color:0x7d6549,roughness:.9}));flap.position.set(0,.64,-.15);pickup.add(flap);
+        for(const x of [-.16,.16]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.055,.38,.06),new THREE.MeshStandardMaterial({color:0x4d5148,roughness:.95}));strap.position.set(x,.51,.13);pickup.add(strap);}
+      }else if(itemId==="writing-book"){
         const book=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.46),accent);book.position.y=.48;pickup.add(book);
       }else if(itemId==="video-camera"){
         const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.3),accent);body.position.y=.48;pickup.add(body);
@@ -97,7 +102,7 @@ export class Game {
       }
       const target=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
       target.position.y=1.1;pickup.add(target);
-      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone(),specialist:["rf-detector","residue-sampler"].includes(itemId)};
+      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone(),specialist:["rf-detector","residue-sampler","backpack"].includes(itemId)};
       if(pickup.userData.specialist)pickup.visible=false;
       this.house.group.add(pickup);
       return pickup;

@@ -47,5 +47,6 @@ jobs:
             /tmp/project-phantom-desktop.png
             /tmp/project-phantom-mobile.png
             /tmp/project-phantom-desktop-flashlight.png
+            /tmp/project-phantom-ghost-hunt.png
             /tmp/project-phantom-mobile-flashlight.png
           if-no-files-found: error

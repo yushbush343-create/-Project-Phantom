@@ -37,3 +37,11 @@ Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, 8 GB RAM). Rendering
 4. Ghost AI
 5. Horror, audio and investigation systems
 6. Android packaging and device optimization
+
+## Android debug APK
+
+The Android app bundles the web build and runs it offline in Android WebView (Android 8.0 or later, WebGL 2 required). Install Node dependencies with `npm install`, then open the `android` directory in Android Studio with Android SDK 35 and Gradle 8.9, and build the **debug** variant. The build runs `npm run build` automatically. The resulting APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+Debug APKs are signed with a debug key and are intended for testing, not Play Store release. Android WebView must be up to date. Performance and touch controls require testing on the target device.
+
+The **Build Android APK** GitHub Actions workflow also builds a debug APK and publishes it as the `project-phantom-debug-apk` workflow artifact. GitHub may require you to sign in to download artifacts. Debug builds produced on different machines can have different signing keys; uninstall the previous build before installing a differently signed one.

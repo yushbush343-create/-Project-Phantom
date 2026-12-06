@@ -162,6 +162,28 @@ export function createHouse(scene) {
     shard.rotation.y=(i*0.73)%Math.PI;
   }
 
+  // Phase 2 expansion: extra room furniture and utility fixtures.
+  // Bathroom nook in the front-left corner.
+  box(1.7,0.55,0.85,mat.metal,-5.6,0.28,4.6);
+  box(1.9,0.25,0.95,mat.trim,-5.6,0.08,4.6);
+  box(0.55,0.72,0.5,mat.faded,-6.35,0.4,4.0);
+  box(0.62,0.06,0.56,mat.trim,-6.35,0.78,4.0);
+  box(0.5,0.9,0.5,mat.dirtyPlaster,-4.1,0.45,4.2);
+  box(0.58,0.06,0.58,mat.faded,-4.1,0.92,4.2);
+  // Kitchen island counter.
+  box(1.8,0.08,0.9,mat.faded,-5.1,0.93,1.5);
+  box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
+  box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
+  // Bookshelf against the right wall.
+  box(0.28,2.3,1.3,mat.trim,6.55,1.25,0.6);
+  for (let i=0;i<4;i++) box(0.24,0.04,1.15,mat.faded,6.55,0.35+i*0.52,0.6);
+  // Extra floor debris for the expanded house.
+  for (let i=0;i<12;i++) {
+    const x=-6.0+(i*1.61)%11.4, z=-6.0+(i*2.11)%11.0;
+    const shard=box(0.12+(i%2)*0.08,0.03,0.1,i%3?mat.trim:mat.paper,x,0.03,z);
+    shard.rotation.y=(i*0.61)%Math.PI;
+  }
+
   // Front porch and steps.
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);

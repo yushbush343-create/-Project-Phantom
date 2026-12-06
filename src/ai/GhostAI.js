@@ -7,7 +7,7 @@ const HOUSE_SCALE = 1.2;
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7).multiplyScalar(HOUSE_SCALE),
   new THREE.Vector3(1.15, 0, -3.45).multiplyScalar(HOUSE_SCALE),
-  new THREE.Vector3(1.15, 0, 1.35).multiplyScalar(HOUSE_SCALE),
+  new THREE.Vector3(0.6, 0, 1.35).multiplyScalar(HOUSE_SCALE),
   new THREE.Vector3(-1.15, 0, 1.35).multiplyScalar(HOUSE_SCALE)
 ];
 

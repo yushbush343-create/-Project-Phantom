@@ -39,14 +39,14 @@ try {
   await page.locator("#menu-open-store").click();
   check("RF detector unlocks after reaching level two", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
   await page.locator('[data-buy-tool="rf-detector"]').click();
-  check("purchased equipment moves into owned inventory", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
+  check("RF detector is marked as purchased for this run", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
   check("purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === "40");
 
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check("level persists while temporary equipment resets after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
   await page.locator("#menu-open-store").click();
-  check("RF detector can be purchased again after reload", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
+  check("RF detector can be purchased again after reload", await page.locator(`[data-buy-tool="rf-detector"]`).isEnabled());
   check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
   check("no browser runtime errors occurred", errors.length === 0);
 

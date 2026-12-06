@@ -1,7 +1,6 @@
-// Evidence is created by entity activity, never by predefined room coordinates.
+// Evidence is created by a matching entity activity event, never by fixed room coordinates.
 export class EvidenceActivity {
-  constructor({ random = Math.random } = {}) {
-    this.random = random;
+  constructor() {
     this.records = [];
     this.confirmedKeys = new Set();
     this.nextId = 1;
@@ -11,15 +10,14 @@ export class EvidenceActivity {
     return this.records.filter(record => !record.consumed).length;
   }
 
-  emit(position, signature, reason = 'activity') {
-    if (!position || !Array.isArray(signature) || signature.length === 0) return null;
-    const counts = new Map(signature.map(key => [key, this.confirmedKeys.has(key) ? 1 : 0]));
-    for (const record of this.records) {
-      if (!record.consumed && counts.has(record.key)) counts.set(record.key, counts.get(record.key) + 1);
-    }
-    const minimum = Math.min(...counts.values());
-    const choices = signature.filter(key => counts.get(key) === minimum);
-    const key = choices[Math.min(choices.length - 1, Math.floor(this.random() * choices.length))];
+  emit(position, signature, reason, catalog) {
+    if (!position || !Array.isArray(signature) || !signature.length || !reason || !catalog) return null;
+
+    // A behavior can only produce evidence explicitly associated with that behavior.
+    // This prevents unrelated state changes from randomly fabricating clues.
+    const key = signature.find(candidate => catalog[candidate]?.trigger === reason);
+    if (!key || this.confirmedKeys.has(key) || this.records.some(record => !record.consumed && record.key === key)) return null;
+
     const record = {
       id: this.nextId++,
       key,
@@ -29,6 +27,7 @@ export class EvidenceActivity {
       consumed: false
     };
     this.records.push(record);
+
     if (this.records.length > 24) {
       const oldest = this.records.findIndex(item => item.consumed);
       if (oldest >= 0) this.records.splice(oldest, 1);

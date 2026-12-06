@@ -102,3 +102,14 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Phase 1 implementation is still pending approval. Repository review found that current progression still persists `ownedTools`, current tests expect five starter tools and permanent purchases, Session builds tools from persistent ownership, and the flashlight is a separate outdoor pickup. These are the main migration/integration points.
 - Documentation only. No gameplay code or tests changed. Memo commit: `fdfe5f4bbb1596ccff9081bdb065bdc411d1d74e`.
 - Only `Mergeable67` was updated; Claude's handoff file and all other branches remain untouched.
+
+
+## Phase 1 — Inventory and temporary equipment implementation — 2026-12-07
+
+- User approved Phase 1. Implemented the four-slot base inventory and eight-slot backpack-capacity core in `src/investigation/Inventory.js`, including first-free-slot pickup, full/duplicate rejection, selection, dropping, and reset.
+- Added nine starter tools to the progression catalog and created functional world pickup placeholders in `Game.js` near spawn. Added slot HUD controls for desktop/mobile, number-key and mouse-wheel selection, drop action, flashlight inventory integration, and specialist pickup staging.
+- Reworked progression so persistent profile data stores XP, credits, levels, and rewarded-case IDs—not permanent tool ownership. Legacy `ownedTools` data is sanitized. RF Detector and Residue Sampler are one-run purchases; pending purchases survive reload before the investigation starts, but active-run interruption or case completion expires them without refunding credits.
+- Added Backpack to the Equipment catalog and connected its temporary 4→8 capacity behavior. Its shop entry remains disabled because price and unlock level are not yet decided.
+- Added `scripts/inventory-test.mjs` and `test:inventory`; updated progression, UI, case-file, and ghost-profile tests. Added the inventory test to the desktop/mobile CI workflow.
+- **Verification:** GitHub Actions desktop/mobile smoke-test workflow and Android APK build are running on the latest code. No passing result is claimed yet. No real-device test was performed; Android performance, touch usability, pickup visuals, and the equipment-wall replacement still need verification.
+- **Ownership:** only `Mergeable67` was changed. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` are unchanged in the final source.

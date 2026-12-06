@@ -78,6 +78,9 @@ try {
       closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.ghostAI.setState('hunt'); game.session.contactTime=0; game.session.update(2); const safeDuringHunt = game.session.contactTime===0; game.exitCloset(); game.ghostAI.reset(); return hidden && !sight && safeDuringHunt && !game.isHiding; })()
     };
   });
+  await page.locator('#flashlight-button').click();
+  const flashlightLocked = await page.evaluate(() => !projectPhantom.flashlight.visible && document.querySelector('#runtime-status').textContent === 'FLASHLIGHT NOT FOUND');
+  check('flashlight cannot be used before pickup', flashlightLocked);
   const flashlightInteraction = await page.evaluate(() => {
     const game = projectPhantom;
     game.camera.position.copy(game.house.spawn);

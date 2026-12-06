@@ -94,6 +94,30 @@ export class Progression {
     return { xp, credits, previousLevel, level: this.level, leveledUp: this.level > previousLevel };
   }
 
+  grantAdminRewards({ levels = 0, credits = 0 } = {}) {
+    if (!Number.isSafeInteger(levels) || !Number.isSafeInteger(credits) || levels < 0 || credits < 0) {
+      return { ok: false, reason: 'invalid' };
+    }
+    if (levels > XP_LEVELS.length - this.level || credits > 1000000000 - this.credits) {
+      return { ok: false, reason: 'limit' };
+    }
+    const previousLevel = this.level;
+    if (levels > 0) {
+      const targetLevel = this.level + levels;
+      this.profile.xp = Math.max(this.profile.xp, XP_LEVELS[targetLevel - 1]);
+      this.profile.level = levelForXP(this.profile.xp);
+    }
+    this.profile.credits += credits;
+    this.save();
+    return {
+      ok: true,
+      previousLevel,
+      level: this.level,
+      levelsGranted: this.level - previousLevel,
+      creditsGranted: credits
+    };
+  }
+
   buyTool(toolId) {
     const tool = TOOL_CATALOG.find(item => item.id === toolId);
     if (!tool) return { ok: false, reason: 'missing' };

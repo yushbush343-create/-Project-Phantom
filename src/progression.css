@@ -81,3 +81,18 @@
 .admin-password-label input{width:100%;padding:15px 13px;border:1px solid #bd8a7855;border-radius:0;background:#090d0d;color:#f2e7e2;font:600 1rem ui-monospace,monospace;letter-spacing:.12em;outline:none}
 .admin-password-label input:focus{border-color:#e0a18c;box-shadow:0 0 0 2px #d88c7628}
 .admin-auth .admin-footer button:disabled{opacity:.55;cursor:wait}
+
+/* Investigation inventory — compact field-kit controls shared by desktop and touch. */
+.inventory-bar{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;gap:5px;max-width:calc(100vw - 300px);pointer-events:auto}
+.inventory-slot{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:72px;height:54px;padding:6px 7px;border:1px solid #a9c0c044;border-radius:3px;background:linear-gradient(145deg,#101b1dcc,#070d10e8);color:#9aadb0;text-align:left;backdrop-filter:blur(8px);cursor:pointer}
+.inventory-slot kbd{font:700 .5rem ui-monospace,monospace;color:#82979a}
+.inventory-slot span{max-width:100%;overflow:hidden;color:#819194;font-size:.43rem;font-weight:800;letter-spacing:.07em;text-overflow:ellipsis;white-space:nowrap}
+.inventory-slot.is-filled{border-color:#8fb8a277;color:#d9e9dc}
+.inventory-slot.is-filled span{color:#c4d7c8}
+.inventory-slot.is-selected{border-color:#c4d8c5;background:linear-gradient(145deg,#253b32ee,#0c1712f2);box-shadow:inset 0 0 0 1px #c3d7c533,0 0 16px #8eb99a22}
+.inventory-slot:disabled{cursor:default;opacity:.62}
+.inventory-drop{min-width:48px;padding:0 8px;border:1px solid #9c756b66;border-radius:3px;background:#211411d9;color:#d9b6a8;font-size:.48rem;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.inventory-drop:disabled{opacity:.38;cursor:default}
+.inventory-slot:focus-visible,.inventory-drop:focus-visible{outline:2px solid #d1e4d4;outline-offset:3px}
+@media(pointer:coarse){.inventory-bar{bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100vw - 150px);gap:3px}.inventory-slot{width:clamp(39px,10vw,58px);height:48px;padding:5px}.inventory-slot span{font-size:.37rem;letter-spacing:0}.inventory-drop{min-width:38px;padding:0 4px;font-size:.42rem}}
+@media(max-width:560px){.inventory-bar{left:50%;bottom:max(16px,env(safe-area-inset-bottom));max-width:calc(100vw - 128px)}.inventory-slot{width:clamp(35px,9vw,48px)}.inventory-slot span{font-size:.34rem}.inventory-drop{min-width:32px}}

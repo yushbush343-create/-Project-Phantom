@@ -292,7 +292,7 @@ export function createHouse(scene) {
   closet.name = "HidingCloset";
   closet.position.set(1.55, 0, 1.9);
   closet.scale.setScalar(0.7);
-  box(1.5,2.35,0.14,mat.dark,0,1.175,0.62,closet);
+  box(1.5,2.35,0.14,mat.dark,0,1.175,-0.62,closet);
   box(0.14,2.35,1.35,mat.trim,-0.68,1.175,-0.02,closet);
   box(0.14,2.35,1.35,mat.trim,0.68,1.175,-0.02,closet);
   box(1.5,0.14,1.35,mat.trim,0,2.28,-0.02,closet);
@@ -300,10 +300,10 @@ export function createHouse(scene) {
   const closetDoors = new THREE.Group();
   closetDoors.name = "HidingClosetDoors";
   for (const side of [-1,1]) {
-    const panel = box(0.75,2.12,0.07,mat.faded,side*0.35,1.18,0.09,closetDoors);
+    const panel = box(0.75,2.12,0.07,mat.faded,side*0.35,1.18,0.62,closetDoors);
     panel.userData.interactionType = "closet";
-    box(0.48,1.78,0.025,mat.board,side*0.35,1.18,0.135,closetDoors);
-    box(0.035,0.22,0.045,mat.metal,side*0.35-side*0.22,1.18,0.18,closetDoors);
+    box(0.48,1.78,0.025,mat.board,side*0.35,1.18,0.665,closetDoors);
+    box(0.035,0.22,0.045,mat.metal,side*0.35-side*0.22,1.18,0.71,closetDoors);
   }
   closet.add(closetDoors);
   closet.userData = {

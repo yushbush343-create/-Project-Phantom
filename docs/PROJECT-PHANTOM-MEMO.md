@@ -414,3 +414,12 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - This remains a client-side local cheat, not secure server-side authorization. A determined user with access to the client bundle can inspect or attack the verifier; it must not grant multiplayer authority.
 - CI for the current Mergeable67 head is pending; do not mark verified until both browser and Android workflows complete successfully.
 - 2026-12-07 04:51 UTC+08:00 (Claude): Phase 2 lighting mood added without new lights: per-room tints on the existing lights and three unlit moonlight floor patches under the windows (`MoonlightPatches`). Static checks only; brightness needs screenshot review. Light budget stays at nine (hemisphere, directional, six point lights, flashlight spot), enforced by `environment-collision-test`.
+
+
+## Existing ghost behavior pass — 2026-12-07
+
+- The active roster remains exactly three ghosts: Revenant, Wraith, and Echo. No new identities or evidence signatures were added.
+- First behavior slice implemented: Revenant gains up to +0.9 hunt speed after maintaining visual pursuit for 1.15 seconds, with momentum decaying after line of sight is lost; Wraith holds an investigated sound source for 2.2 seconds after reaching it; Echo makes a 1.25-unit secondary sweep around the last-known position after reaching it during search.
+- Shared safeguards remain: wall/door line of sight, closet hiding, indoor boundary, grid navigation, bounded movement, search/cooldown states, and reset behavior.
+- Browser regression coverage now seeds the complete tool inventory so profile selection tests exercise the requested identity instead of Session's compatibility fallback, and checks the three distinct behaviors.
+- **Verification status:** GitHub Actions runs for the behavior changes are still in progress; do not mark the pass verified until desktop/mobile tests and Android build complete successfully. No real-device performance test has been performed.

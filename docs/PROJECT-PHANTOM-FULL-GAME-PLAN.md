@@ -388,3 +388,21 @@ The evidence pool is now **20 types**. Each of the 30 ghosts has exactly five po
 Design distinctions: Ouija Response requires a valid board answer; Electrical Interference is a physical power/circuit/tool disruption and is not Radio Static; Kinetic Manifestation is controlled lifting/levitation/force and is not ordinary Displaced Objects; Water Anomaly requires a controlled water test; Recorded Voice Anomaly is reviewed from a recorder and is not a live Spirit Box response; Mirror Anomaly is reflection-only and is distinct from a still-photo Photographic Anomaly. Every evidence type needs a clear confirmation rule and false-positive controls.
 
 **Documentation-only:** this expands the future evidence framework. It does not implement the new equipment, evidence detectors, journal UI, or gameplay behavior.
+
+
+## Investigation journal deduction controls — approved direction
+
+Add a Demonology-inspired notebook workflow for marking evidence and crossing out ghost candidates. This is a future design requirement, not a claim that the current journal UI has these controls.
+
+- **Evidence state cycle:** each of the 20 evidence entries starts as Unknown. Player taps/clicks cycle it through Confirmed (circled/highlighted), Ruled Out (crossed out), and back to Unknown. Only one state can be active at a time.
+- **Meaning of marks:** Confirmed requires a valid positive observation. Ruled Out requires a reliable negative test performed under valid conditions. Inconclusive or interrupted tests stay Unknown. The player controls their notes; the game may offer a suggested mark after a reliable event but must not silently falsify the player's notebook.
+- **Ghost list:** all candidates remain inspectable. Evidence-incompatible candidates are visibly struck through/dimmed with an explanation. Players can separately manually cross out a ghost based on behavior deductions and undo that mark.
+- **Filtering:** a ghost remains a candidate only if its five-evidence signature contains every Confirmed type and contains none of the reliably Ruled Out types. Unknown types do not affect filtering. Manual eliminations are an additional player-controlled exclusion and must not be erased when evidence changes.
+- **Candidate feedback:** show remaining candidate count and the reason each ghost is excluded (evidence mismatch, reliable negative evidence, or manual elimination). Recalculate immediately when evidence marks change; restore evidence-derived candidates when the contradiction is removed.
+- **Final guess:** selecting a ghost is separate from crossing it out. Allow one selected guess, changeable before submission. Warn if the selected guess conflicts with current evidence; do not silently auto-select a ghost.
+- **Controls and visual language:** mouse/touch support; pencil circle for confirmed evidence; hand-drawn strike-through for ruled-out evidence and eliminated ghosts; distinct marker for selected guess; readable state labels so color is not the sole indicator. Add undo/reset and a confirm step before clearing all annotations.
+- **Multiplayer:** default annotations to each player's own journal. Shared team notes can be an explicit later option rather than an implicit source of disagreement.
+
+**Acceptance checks:** test the Unknown → Confirmed → Ruled Out → Unknown cycle; all 30 signatures filter correctly; inconclusive tests never eliminate evidence; manual eliminations survive evidence recalculation and can be undone; candidate counts/reasons stay accurate; and final selection remains separate from elimination.
+
+**Scope note:** this is documentation/framework work only. The existing three-ghost journal and evidence runtime are not modified by this entry.

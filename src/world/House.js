@@ -4,6 +4,7 @@ import * as THREE from "three";
 export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
+  const occluders = [];
   const mat = {
     plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, roughness: 0.96 }),
     dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, roughness: 1 }),
@@ -27,7 +28,7 @@ export function createHouse(scene) {
     target.add(mesh);
     return mesh;
   };
-  const wall = (w,h,d,x,y,z, material=mat.plaster) => box(w,h,d,material,x,y,z);
+  const wall = (w,h,d,x,y,z, material=mat.plaster) => { const mesh=box(w,h,d,material,x,y,z); occluders.push(mesh); return mesh; };
   box(14,0.22,13,mat.floor,0,-0.11,-0.5).name = "InteriorFloor";
 
   // Floor seams and the outer shell.
@@ -165,5 +166,5 @@ export function createHouse(scene) {
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, spawn: new THREE.Vector3(0,1.65,3.8) };
+  return { group, roofGroup, materials: mat, door, occluders, spawn: new THREE.Vector3(0,1.65,3.8) };
 }

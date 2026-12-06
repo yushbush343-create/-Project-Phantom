@@ -43,16 +43,17 @@ async function start() {
     function renderStore() {
       refreshProfileUI();
       storeItems.innerHTML = TOOL_CATALOG.map(tool => {
-        const owned = progression.ownsTool(tool.id);
+        const starter = Boolean(tool.starter);
+        const purchased = progression.runPurchases.includes(tool.id);
         const locked = progression.level < tool.level;
         const poor = progression.credits < tool.price;
-        const state = owned ? "IN INVENTORY" : locked ? "LEVEL " + tool.level + " REQUIRED" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS";
-        const action = owned ? "OWNED" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
-        return `<article class="supply-card ${owned ? "is-owned" : locked ? "is-locked" : ""}">
-          <div class="supply-card-top"><span>${tool.category}</span><b>${owned ? "✓" : "FIELD UNIT"}</b></div>
+        const state = starter ? "ISSUED EACH INVESTIGATION" : purchased ? "PURCHASED FOR THIS RUN" : locked ? "LEVEL " + tool.level + " REQUIRED" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS · ONE RUN";
+        const action = starter ? "STARTER" : purchased ? "PURCHASED" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
+        return `<article class="supply-card ${starter || purchased ? "is-owned" : locked ? "is-locked" : ""}">
+          <div class="supply-card-top"><span>${tool.category}</span><b>${starter ? "ISSUED" : purchased ? "✓ RUN ONLY" : "FIELD UNIT"}</b></div>
           <div class="supply-glyph" aria-hidden="true">${tool.id === "emf-reader" ? "ϟ" : tool.id === "uv-light" ? "◉" : tool.id === "thermometer" ? "♨" : tool.id === "motion-sensor" ? "⌁" : tool.id === "spirit-box" ? "∿" : tool.id === "rf-detector" ? "⌇" : tool.id === "writing-book" ? "▤" : "◇"}</div>
           <h3>${tool.label}</h3><p>${tool.description}</p>
-          <div class="supply-card-foot"><span>${state}</span><button type="button" data-buy-tool="${tool.id}" ${owned || locked || poor ? "disabled" : ""}>${action}</button></div>
+          <div class="supply-card-foot"><span>${state}</span><button type="button" data-buy-tool="${tool.id}" ${starter || purchased || locked || poor ? "disabled" : ""}>${action}</button></div>
         </article>`;
       }).join("");
       storeItems.querySelectorAll("[data-buy-tool]").forEach(button => {
@@ -229,7 +230,7 @@ async function start() {
     document.querySelector("#menu-howto").addEventListener("click", () => {
       help.hidden = false;
       help.querySelector("[data-menu-help-title]").textContent = "FIELD MANUAL";
-      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues a five-tool starter kit. Complete investigations to earn research XP and credits, then visit Field Supply to buy specialist instruments as your clearance level rises. Find the flashlight outside, search the house for hidden traces, and use the closet when the hunt begins.";
+      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues nine free starter tools every investigation. Carry four at a time, select them from the inventory slots, and drop tools to make room for others. RF Detector and Residue Sampler are temporary specialist purchases; credits, XP, and clearance persist, but purchased equipment expires when the case ends.";
     });
     document.querySelector("#menu-credits").addEventListener("click", () => {
       help.hidden = false;

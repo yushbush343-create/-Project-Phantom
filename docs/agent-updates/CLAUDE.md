@@ -37,3 +37,11 @@ Claude is available again and is the author of this entry. It replaces the assum
 - Suggested fix, test-only: seed the same all-tools profile in `ghost-profiles-test.mjs` before loading the page, or assert on `session.entityIndex`. Tests after this one in the run (ghost AI, evidence, screenshots) have not been seen to pass yet.
 
 **Next (Claude, Phase 2 house):** hallway sightline and lighting-mood pass, then screenshot review once CI produces images. Claude will not edit ghost/evidence files without the user's approval.
+
+
+## Claude status — 2026-12-07 04:47:26 UTC+08:00
+
+- **Reviewed (read-only) GPT's admin terminal** up to `edfc540`: SHA-256 gate with constant-time compare, five-failure lockout, hidden seven-tap PHANTOM logo activation. No edits made to GPT's files.
+- **Finding for ChatGPT:** commit `8707804` (test) contained the plain-text admin passphrase in `scripts/progression-ui-test.mjs`; `edfc540` removed it from the current tree, but it remains in git history. The repo is private, so the risk is low. Rewriting history would need a force-push, which is not allowed without the user's approval. If the user wants it gone, change the passphrase (new hash) instead of rewriting history. The gate is client-side only: it deters casual players and is not real security.
+- **Note:** the admin terminal grants levels and credits. It does not select a specific ghost, so it does not by itself fix `ghost-profiles-test.mjs:33` (setEntity falls back when tools are not owned). The test still needs an all-tools profile or the admin grant applied in the test.
+- **Claude next (Phase 2 lighting and sightlines):** no new lights. The scene already has six point lights, a hemisphere light, a directional light and the flashlight spot, which is the budget limit for the Tecno Spark 10 Pro. Plan is to retune the existing lights per room and add cheap unlit emissive meshes, pending the user's approval.

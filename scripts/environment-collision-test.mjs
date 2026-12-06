@@ -13,10 +13,10 @@ try {
   await page.evaluate(() => projectPhantom.stop());
 
   const props = [
-    ['living-room coffee table', 0, 0.45],
-    ['overturned chair', -4.45, 0.5],
-    ['bathroom sink', -4.1, 4.2],
-    ['bedside cabinet', 5.85, -5.4]
+    ['living-room coffee table', 0, 0.54],
+    ['overturned chair', -5.34, 0.6],
+    ['bathroom sink', -4.92, 5.04],
+    ['bedside cabinet', 7.02, -6.48]
   ];
   for (const [name, x, z] of props) {
     const blocked = await page.evaluate(({ x, z }) => {
@@ -30,9 +30,9 @@ try {
 
   const passage = await page.evaluate(() => {
     const game = projectPhantom;
-    game.camera.position.set(2.8, 1.65, 0.5);
-    game.controls.tryMove(2.7, 0.5);
-    return Math.abs(game.camera.position.x - 2.7) < 0.001;
+    game.camera.position.set(3.36, 1.65, 0.6);
+    game.controls.tryMove(3.24, 0.6);
+    return Math.abs(game.camera.position.x - 3.24) < 0.001;
   });
   check('nearby room passage remains open beside the living-room table', passage);
 
@@ -55,9 +55,9 @@ try {
   })) check(label, roomDetails[key]);
 
   const portals = [
-    ['kitchen doorway', { x: -3.2, z: -3.3 }, { x: -2.0, z: -3.3 }],
-    ['bedroom doorway', { x: 3.05, z: -1.2 }, { x: 3.05, z: -2.4 }],
-    ['bathroom doorway', { x: -2.8, z: 2.7 }, { x: -4.2, z: 2.7 }]
+    ['kitchen doorway', { x: -3.84, z: -3.96 }, { x: -2.4, z: -3.96 }],
+    ['bedroom doorway', { x: 3.66, z: -1.44 }, { x: 3.66, z: -2.88 }],
+    ['bathroom doorway', { x: -3.36, z: 3.24 }, { x: -5.04, z: 3.24 }]
   ];
   for (const [name, from, to] of portals) {
     const open = await page.evaluate(({ from, to }) => {
@@ -75,7 +75,8 @@ try {
       outdoorSpawn: game.house.spawn.z > 9,
       flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
       closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
-      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })()
+      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })(),
+      pickupWorks: (() => { game.collectFlashlight(); const collected = game.hasFlashlight && !game.house.flashlightPickup.visible; game.hasFlashlight=false; game.house.flashlightPickup.visible=true; return collected; })()
     };
   });
   for (const [key, label] of Object.entries({
@@ -83,7 +84,8 @@ try {
     outdoorSpawn: 'investigation begins outside the house',
     flashlightStartsUncollected: 'flashlight must be picked up before use',
     closetExists: 'a designed hiding closet is present',
-    closetHidesPlayer: 'hiding makes the player undetectable and can be exited'
+    closetHidesPlayer: 'hiding makes the player undetectable and can be exited',
+    pickupWorks: 'interacting with the outdoor pickup grants the flashlight'
   })) check(label, newGameplay[key]);
   check('no browser runtime errors', errors.length === 0);
   await page.close();

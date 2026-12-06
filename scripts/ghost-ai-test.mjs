@@ -7,7 +7,7 @@ try {
  await page.goto('http://127.0.0.1:5173');
  await page.waitForFunction(()=>window.projectPhantom);
  await page.locator('#begin-case').click();
- await page.evaluate(()=>{const g=projectPhantom;g.stop();g.house.group.updateMatrixWorld(true);});
+ await page.evaluate(()=>{const g=projectPhantom;g.stop();g.ghostAI.setProfile("revenant");g.house.group.updateMatrixWorld(true);});
  const occlusion=await page.evaluate(()=>{
    const g=projectPhantom, a=g.ghostAI;
    a.group.position.set(-1,0,-3);g.camera.position.set(-4,1.65,-3);

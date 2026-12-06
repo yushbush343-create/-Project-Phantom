@@ -1,11 +1,7 @@
 import * as THREE from "three";
 import { GridNavigator } from "./GridNavigator.js";
 
-const TUNING = Object.freeze({
-  manifestDelay:18, detectionRange:7.2, investigateRange:6.4, sightRange:8.5,
-  patrolSpeed:.78, investigateSpeed:1.05, huntSpeed:1.9,
-  sightGrace:1.5, searchDuration:6, cooldownDuration:10, replanInterval:.75
-});
+import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7),
@@ -32,6 +28,7 @@ export class GhostAI {
     this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z));
     this.group = this.createGhost();
     this.game.scene.add(this.group);
+    this.setProfile("revenant");
     this.group.position.set(-0.8, 0, -3.7);
     this.group.visible = false;
   }
@@ -71,10 +68,11 @@ export class GhostAI {
     fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);
     const split = new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.012), socketMaterial);
     split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);
+    const arms = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Mesh(new THREE.ConeGeometry(.19, 1.15, 6),
         new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .76, depthWrite: false }));
-      arm.position.set(side * .43, .83, 0); arm.rotation.z = side * -.22; ghost.add(arm);
+      arm.position.set(side * .43, .83, 0); arm.rotation.z = side * -.22; ghost.add(arm); arms.push(arm);
     }
     const aura = new THREE.Mesh(
       new THREE.SphereGeometry(0.72, 8, 6),
@@ -82,13 +80,38 @@ export class GhostAI {
     );
     aura.position.y = 0.95;
     ghost.add(aura);
-    ghost.userData.parts = { robe, head, aura };
+    // Echo's broken halo reads as a silhouette, not a costly screen-space glow.
+    const halo = new THREE.Group();
+    for (const [start, length] of [[.18,1.65],[2.2,1.3],[3.8,1.75]]) {
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(.47, .012, 4, 18, length),
+        new THREE.MeshBasicMaterial({color: 0xaab5ce, transparent: true, opacity: .65, depthWrite: false}));
+      arc.rotation.z = start; halo.add(arc);
+    }
+    halo.position.set(0,1.57,.1); ghost.add(halo);
+    ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial };
     return ghost;
+  }
+
+  setProfile(key) {
+    const profile = GHOST_PROFILES[key];
+    if (!profile) throw new Error(`Unknown ghost profile: ${key}`);
+    this.profileKey = key;
+    this.tuning = { ...BASE_TUNING, ...profile.tuning };
+    this.appearance = profile.appearance;
+    const { robe, hood, head, arms, aura, halo, eyeMaterial } = this.group.userData.parts;
+    const style = this.appearance;
+    robe.material.color.setHex(style.robe); hood.material.color.setHex(style.hood);
+    head.material.color.setHex(style.face); aura.material.color.setHex(style.aura);
+    eyeMaterial.color.setHex(style.eyes);
+    hood.scale.x = .85 * style.hoodWidth;
+    arms.forEach(arm => { arm.material.color.setHex(style.arm); arm.scale.y = style.armLength; });
+    halo.visible = style.halo;
+    this.group.scale.set(style.width, 1, 1);
   }
 
   hear(position, radius = 6) {
     if (["hunt", "manifest", "cooldown"].includes(this.state)) return;
-    if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius) return;
+    if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
     if (this.state !== "investigate") this.setState("investigate");
@@ -153,7 +176,7 @@ export class GhostAI {
     const doorOpen=!!this.game.house.door?.userData.open;
     if(this.pathTimer<=0 || !this.pathTarget || Math.hypot(goal.x-this.pathTarget.x,goal.z-this.pathTarget.z)>.65 || this.pathDoorOpen!==doorOpen) {
       this.path=this.navigator.findPath(here,goal);
-      this.pathTarget=goal;this.pathTimer=TUNING.replanInterval;this.pathDoorOpen=doorOpen;
+      this.pathTarget=goal;this.pathTimer=this.tuning.replanInterval;this.pathDoorOpen=doorOpen;
     }
     while(this.path.length && Math.hypot(this.path[0].x-here.x,this.path[0].z-here.z)<.08) this.path.shift();
     if(!this.path.length) return false;
@@ -173,45 +196,46 @@ export class GhostAI {
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
     const inside = Math.abs(player.x) < 6.7 && player.z < 5.05 && player.z > -6.7;
-    const visible = inside && distance < TUNING.sightRange && this.hasLineOfSight(player);
+    const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
-      if (this.stateTime > TUNING.manifestDelay) { this.group.visible=true; this.setState("patrol"); }
+      if (this.stateTime > this.tuning.manifestDelay) { this.group.visible=true; this.setState("patrol"); }
     } else if (this.state === "patrol") {
-      if (visible && distance < TUNING.detectionRange) {
+      if (visible && distance < this.tuning.detectionRange) {
         this.lastKnownPosition=player.clone(); this.setState("hunt");
-      } else if (this.moveToward(WAYPOINTS[this.waypoint],TUNING.patrolSpeed,dt)) {
+      } else if (this.moveToward(WAYPOINTS[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%WAYPOINTS.length;
       }
     } else if (this.state === "investigate") {
       this.noiseTimer-=dt;
-      if(this.noiseTarget && this.moveToward(this.noiseTarget,TUNING.investigateSpeed,dt)) this.noiseTimer=Math.min(this.noiseTimer,.8);
-      if(visible && distance<TUNING.investigateRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
+      if(this.noiseTarget && this.moveToward(this.noiseTarget,this.tuning.investigateSpeed,dt)) this.noiseTimer=Math.min(this.noiseTimer,.8);
+      if(visible && distance<this.tuning.investigateRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "hunt") {
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
-        this.moveToward(player,TUNING.huntSpeed,dt);
+        this.moveToward(player,this.tuning.huntSpeed,dt);
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
         this.lostSightTime+=dt;
-        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,TUNING.huntSpeed,dt);
-        if(this.lostSightTime>=TUNING.sightGrace) {this.lostSightTime=0;this.setState("search");}
+        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed,dt);
+        if(this.lostSightTime>=this.tuning.sightGrace) {this.lostSightTime=0;this.setState("search");}
       }
     } else if (this.state === "search") {
-      if(visible && distance<TUNING.detectionRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
+      if(visible && distance<this.tuning.detectionRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
       else {
-        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,TUNING.investigateSpeed,dt);
-        if(this.stateTime>=TUNING.searchDuration) this.setState("cooldown");
+        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.investigateSpeed,dt);
+        if(this.stateTime>=this.tuning.searchDuration) this.setState("cooldown");
       }
     } else if (this.state === "cooldown") {
-      this.moveToward(WAYPOINTS[this.waypoint],TUNING.patrolSpeed,dt);
-      if(this.stateTime>=TUNING.cooldownDuration) {this.lastKnownPosition=null;this.setState("patrol");}
+      this.moveToward(WAYPOINTS[this.waypoint],this.tuning.patrolSpeed,dt);
+      if(this.stateTime>=this.tuning.cooldownDuration) {this.lastKnownPosition=null;this.setState("patrol");}
     }
 
     if (this.group.visible) {
       this.appearanceTime = Math.max(0, this.appearanceTime - dt);
-      this.group.scale.setScalar(1 - this.appearanceTime * .12);
+      const reveal = 1 - this.appearanceTime * .12;
+      this.group.scale.set(this.appearance.width * reveal, reveal, reveal);
       const bob = Math.sin(this.stateTime * (this.state === "hunt" ? 7 : 2.2)) * 0.055;
       this.group.position.y = bob;
       const alpha = this.state === "hunt" ? 0.94 : 0.72;
@@ -224,7 +248,7 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0; this.group.scale.setScalar(1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.lastKnownPosition = null; this.appearanceTime = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
     this.group.position.set(-0.8, 0, -3.7); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");

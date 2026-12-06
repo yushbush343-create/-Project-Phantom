@@ -26,15 +26,16 @@ try {
     await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
     if (process.env.CHROMIUM_EXECUTABLE_PATH) await page.evaluate(() => { projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize(); });
     await page.evaluate(() => projectPhantom.stop());
+    assert.equal(await page.evaluate(() => projectPhantom.ghostAI.profileKey), ENTITIES[await page.evaluate(() => projectPhantom.session.entityIndex)].profile, 'initial case configures the entity');
     for (let index = 0; index < ENTITIES.length; index++) {
       // Force each case in turn so the whole field guide is exercised, not a random subset.
-      await page.evaluate(index => {projectPhantom.session.entityIndex=index;}, index);
+      await page.evaluate(index => {projectPhantom.session.setEntity(index);}, index);
       await page.locator('#begin-case').click();
       await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.1],[-3.8,-2],[.7,-4.7]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
       await page.locator('#journal-button').click();
       const displayed = await page.locator('.evidence-row.found strong').allTextContents();
       assert.deepEqual(displayed, ENTITIES[index].evidence.map(key => EVIDENCE[key].name));
-      const profiles = await page.locator('.entity-choice small').allTextContents();
+      const profiles = await page.locator('.entity-choice small:not(.entity-tell)').allTextContents();
       assert.deepEqual(profiles, ENTITIES.map(e => e.evidence.map(key => EVIDENCE[key].name).join(' · ')));
       if (index === 1) await page.screenshot({path:`/tmp/project-phantom-${label}-case-journal.png`});
       await page.locator(`[data-entity="${index}"]`).click();

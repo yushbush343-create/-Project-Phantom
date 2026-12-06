@@ -8,9 +8,9 @@ export const EVIDENCE = {
 };
 
 export const ENTITIES = [
-  { name: 'The Revenant', evidence: ['cold', 'imprint', 'resonance'] },
-  { name: 'The Wraith', evidence: ['cold', 'displaced', 'whisper'] },
-  { name: 'The Echo', evidence: ['resonance', 'whisper', 'displaced'] }
+  { name: 'The Revenant', profile: 'revenant', tell: 'Broad and relentless; it closes distance quickly during a hunt.', evidence: ['cold', 'imprint', 'resonance'] },
+  { name: 'The Wraith', profile: 'wraith', tell: 'A narrow silhouette; it is unusually sensitive to distant sounds.', evidence: ['cold', 'displaced', 'whisper'] },
+  { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced'] }
 ];
 
 // A fresh case never repeats the previous profile immediately. Random is injectable for tests.

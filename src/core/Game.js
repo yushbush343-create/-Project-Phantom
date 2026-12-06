@@ -67,8 +67,8 @@ export class Game {
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   createEquipmentPickups(){
-    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera"];
-    const positions=[-3.35,-2.5,-1.65,-0.8,1.45,2.3,3.15,4.0];
+    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera","rf-detector","residue-sampler"];
+    const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6];
     const flashlight=this.house.flashlightPickup;
     flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
     const pickups=ids.map((itemId,index)=>{
@@ -79,7 +79,7 @@ export class Game {
       base.position.y=.13;pickup.add(base);
       const rim=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,.55),new THREE.MeshStandardMaterial({color:0x69483a,metalness:.55,roughness:.68}));
       rim.position.y=.28;pickup.add(rim);
-      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa][index],roughness:.55,metalness:.35,emissive:0x101b20});
+      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa,0x6f9b9b,0x927f9d][index],roughness:.55,metalness:.35,emissive:0x101b20});
       if(itemId==="writing-book"){
         const book=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.46),accent);book.position.y=.48;pickup.add(book);
       }else if(itemId==="video-camera"){
@@ -94,7 +94,8 @@ export class Game {
       }
       const target=new THREE.Mesh(new THREE.SphereGeometry(.72,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
       target.position.y=.48;pickup.add(target);
-      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone()};
+      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone(),specialist:["rf-detector","residue-sampler"].includes(itemId)};
+      if(pickup.userData.specialist)pickup.visible=false;
       this.house.group.add(pickup);
       return pickup;
     });

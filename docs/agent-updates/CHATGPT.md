@@ -74,3 +74,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Recorded the approved 3D equipment/investigator presentation scope and explicitly marked all of it pending implementation and verification.
 - Documentation-only change. No gameplay code, tests, or runtime behavior changed. Only `Mergeable67` was updated; Claude's handoff file and all other branches were left untouched.
 - Memo commit: `f16c1ee28120862b8d1601e1138c448cb84ea659`.
+
+
+## Nine-item starter set and temporary investigation equipment — 2026-12-07
+
+- Updated the shared memo on `Mergeable67`: Project Phantom now has nine free starter items available every investigation — EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera.
+- Crossed out the superseded five-tool starter-kit entry, permanent purchased-equipment persistence wording, and old specialist catalog entry that treated Spirit Writing Book as a paid unlock. Spirit Writing Book is now part of the free starter set; RF Detector and Residue Sampler remain one-run purchases at their documented prices/level gates.
+- Recorded the physical equipment-wall flow near map spawn: tools are physical pickups, automatically fill the next free inventory slot, and are selected by slot. Base capacity is 4; backpack capacity is 8 (+4). Full inventory blocks pickup; dropping frees a slot.
+- Buyable equipment is purchased for one investigation only, appears at that run's equipment walls, and is cleared when the investigation ends. XP, level, and credits persist. Backpack lifecycle (temporary vs persistent) remains explicitly undecided.
+- Kept the randomized 2–4 map-world-item system separate from the equipment walls. No gameplay code changed; no tests/build/runtime checks were run.
+- Only the authorized `Mergeable67` branch is being updated. Claude's handoff file and all other branches remain untouched.

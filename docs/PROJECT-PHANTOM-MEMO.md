@@ -362,13 +362,14 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 ### Shared player progression and economy — implemented baseline
 
 - Player progression is shared across investigations and the Field Supply screen. The persistent profile uses localStorage key `project-phantom-profile-v1`.
-- New profiles start at Level 1 with 0 credits and a free starter equipment kit: EMF Reader, UV Light, Thermometer, Motion Sensor, and Spirit Box.
+~~New profiles start at Level 1 with 0 credits and a free starter equipment kit: EMF Reader, UV Light, Thermometer, Motion Sensor, and Spirit Box.~~
+- **Updated starter loadout (approved 2026-12-07):** new profiles start at Level 1 with 0 credits and receive nine free starter items every investigation: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. All nine are available at the map's equipment walls; the player's carry capacity still limits how many can be held at once.
 - Research XP thresholds currently defined in code: `[0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900]`.
 - Successful case rewards: 15 XP per evidence clue plus 60 XP completion bonus; 20 credits per clue plus 120 credits completion bonus. A five-clue correct case currently awards 135 XP and 220 credits.
 - Incorrect/unsuccessful cases still award partial participation/evidence rewards (15 XP and 30 credits base bonus, plus evidence-based rewards according to the progression implementation).
-- Case IDs prevent duplicate payouts. Profile progress and purchased equipment persist across reloads.
-- Purchase validation checks ownership, player level, and available credits.
-- Specialist equipment catalog currently includes RF Detector (180 credits, Level 2), Spirit Writing Book (240 credits, Level 3), and Residue Sampler (400 credits, Level 4). The starter kit remains free.
+- Case IDs prevent duplicate payouts. ~~Profile progress and purchased equipment persist across reloads.~~ Persistent profile progression (XP, level, and credits) remains saved across reloads; purchased field equipment is temporary and lasts for one investigation only.
+- ~~Purchase validation checks ownership, player level, and available credits.~~ One-run purchase validation must check player level and available credits; buying a tool adds it to the current investigation only and must not grant permanent equipment ownership.
+- ~~Specialist equipment catalog currently includes RF Detector (180 credits, Level 2), Spirit Writing Book (240 credits, Level 3), and Residue Sampler (400 credits, Level 4). The starter kit remains free.~~ Updated catalog direction: Spirit Writing Book is moved into the free nine-item starter set. RF Detector (180 credits, Level 2) and Residue Sampler (400 credits, Level 4) remain purchasable specialist tools for one investigation; credits persist, purchased tools do not.
 - Current implementation filters ghost case selection against the player's owned tools so the selected evidence signature is investigable with available equipment. The current three implemented ghost profiles are Revenant, Wraith, and Echo; do not imply the full 30-ghost framework is already playable.
 - The Field Supply UI has an Equipment category. Classes, Perks, Skills, and Maps tabs are placeholders marked “SOON”; their actual catalogs, unlocks, and purchase/equip systems remain future work.
 - Main implementation files: `src/progression/Progression.js`, `src/progression.css`, `src/investigation/Session.js`, `src/investigation/CaseFiles.js`, and `src/main.js`.
@@ -426,9 +427,21 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 
 ## Equipment and graphics decisions — 2026-12-07
 
-- **Backpacks are approved as equipment/tool items.** Add backpacks to the Equipment catalog alongside investigation tools; do not classify them as cosmetic-only clothing or character accessories. Their exact gameplay function (for example, capacity, extra slots, carried supplies, or other utility), pricing, unlock rules, and balance are not decided yet. Do not invent those mechanics; define them before implementation.
+- **Backpacks are approved as equipment/tool items.** Add backpacks to the Equipment catalog alongside investigation tools; do not classify them as cosmetic-only clothing or character accessories. ~~Their exact gameplay function (for example, capacity, extra slots, carried supplies, or other utility), pricing, unlock rules, and balance are not decided yet.~~ Approved capacity: base inventory holds 4 items; carrying a backpack increases capacity to 8 items (+4). Backpack price, unlock rules, and whether the backpack itself is temporary or persistent remain undecided.
 - **Graphics tiers updated:** the previous three-choice set ~~Performance / Balanced / Quality~~ is superseded by the requested five choices: **Low, Medium, High, Max, and Custom**. Do not retain the old three labels as selectable quality tiers.
 - Low through Max should scale actual visual workload, not only render resolution: model/detail budgets, lighting and shadows, fog, particles, and visual effects should have tier-appropriate limits for mobile. Max targets the best supported presentation; Low prioritizes stable play on the target Android device.
 - Custom should expose individual controls for render resolution, lighting/shadows, fog, particles, and visual effects, with validated limits and saved settings. Keep the default safe for mid-range Android hardware.
 - The approved 3D presentation upgrade includes distinct 3D models for investigation equipment, functional screens/indicators/animations where appropriate, first-person investigator hands/holding poses, and later full investigator models. Preserve gameplay/evidence logic while upgrading presentation.
 - **Status:** these are approved design requirements, not claims of implementation. Backpacks, the five-tier/custom graphics system, equipment 3D models, investigator hands, and full investigator models remain pending implementation and verification.
+
+
+## Equipment walls, nine-item starter set, and one-run loadout — 2026-12-07
+
+- **Nine free starter items every investigation:** EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. This is Project Phantom's approved nine-item starter roster, adapted to its own evidence/tool design. It is not a claim that every tool has already been implemented.
+- **Physical equipment walls:** place two item-display walls close to the map's player spawn. Mount the starter tools on visible holders/shelves. Purchased tools for the current investigation also appear on these walls. Keep this station separate from the approved randomized 2–4 world-item spawn system.
+- **Physical pickup flow:** players walk up to a tool and pick it up; it automatically occupies the next free inventory slot. It is not a menu-based loadout assignment. Each carried item occupies one slot and can be selected individually. If all slots are full, the pickup is rejected until the player frees a slot.
+- **Inventory capacity:** 4 carried items without a backpack; 8 with a backpack (+4). Dropping an item frees its slot. Desktop number-key/scroll selection and mobile slot controls should select the corresponding carried item.
+- **One-investigation purchases:** buyable tools are purchased for the current investigation only. They are available at that run's equipment walls and are removed from the carried/available loadout when the investigation ends. Players must purchase them again for a later investigation. Do not persist purchased-tool ownership.
+- **Persistent economy:** player credits, XP, and level remain persistent. Deduct the purchase cost once when a one-run tool is bought; do not erase earned credits when the run ends.
+- **Backpack lifecycle is still undecided:** the backpack is an equipment item and grants +4 slots, but whether it must also be repurchased each investigation or can be retained permanently needs a separate decision. Do not assume either lifecycle.
+- **Implementation status:** design approved; physical walls, automatic slot pickup, 4/8-slot inventory, temporary purchases, and backpack capacity behavior are not yet implemented or verified.

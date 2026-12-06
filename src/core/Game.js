@@ -82,7 +82,7 @@ export class Game {
       base.position.y=.13;pickup.add(base);
       const rim=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,.55),new THREE.MeshStandardMaterial({color:0x69483a,metalness:.55,roughness:.68}));
       rim.position.y=.28;pickup.add(rim);
-      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa,0x6f9b9b,0x927f9d][index],roughness:.55,metalness:.35,emissive:0x101b20});
+      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa,0x6f9b9b,0x927f9d,0x8b735d][index],roughness:.55,metalness:.35,emissive:0x101b20});
       if(itemId==="backpack"){
         const bag=new THREE.Mesh(new THREE.BoxGeometry(.38,.48,.24),accent);bag.position.y=.52;pickup.add(bag);
         const pocket=new THREE.Mesh(new THREE.BoxGeometry(.27,.19,.045),new THREE.MeshStandardMaterial({color:0x273a39,roughness:.88}));pocket.position.set(0,.43,-.145);pickup.add(pocket);

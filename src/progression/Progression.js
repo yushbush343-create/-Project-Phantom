@@ -6,13 +6,16 @@ export const TOOL_CATALOG = [
   { id: 'thermometer', label: 'Thermometer', category: 'ENVIRONMENT', description: 'Measures unnatural temperature drops and cold spots.', price: 0, level: 1, starter: true },
   { id: 'motion-sensor', label: 'Motion Sensor', category: 'MOVEMENT', description: 'Tracks displaced objects and unexplained movement.', price: 0, level: 1, starter: true },
   { id: 'spirit-box', label: 'Spirit Box', category: 'AUDIO', description: 'Searches for direct voice fragments beneath radio noise.', price: 0, level: 1, starter: true },
+  { id: 'flashlight', label: 'Flashlight', category: 'ILLUMINATION', description: 'A portable beam for navigating unlit rooms.', price: 0, level: 1, starter: true },
+  { id: 'laser-projector', label: 'Laser Projector', category: 'OPTICAL', description: 'Projects a fine detection grid to reveal interruptions.', price: 0, level: 1, starter: true },
+  { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 0, level: 1, starter: true },
+  { id: 'video-camera', label: 'Video Camera', category: 'RECORDING', description: 'Records visual anomalies for later review.', price: 0, level: 1, starter: true },
   { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
-  { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 240, level: 3 },
   { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 }
 ];
 
+export const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);
 const STORAGE_KEY = 'project-phantom-profile-v1';
-const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);
 
 function levelForXP(xp) {
   let level = 1;
@@ -24,18 +27,12 @@ function levelForXP(xp) {
 }
 
 function safeProfile(raw) {
-  const validTools = new Set(TOOL_CATALOG.map(tool => tool.id));
-  const ownedTools = Array.isArray(raw?.ownedTools)
-    ? [...new Set(raw.ownedTools.filter(id => validTools.has(id)))]
-    : [...STARTER_TOOLS];
-  for (const id of STARTER_TOOLS) if (!ownedTools.includes(id)) ownedTools.push(id);
   const xp = Number.isFinite(raw?.xp) && raw.xp >= 0 ? Math.floor(raw.xp) : 0;
   const credits = Number.isFinite(raw?.credits) && raw.credits >= 0 ? Math.floor(raw.credits) : 0;
   return {
     xp,
     credits,
     level: levelForXP(xp),
-    ownedTools,
     rewardedCases: Array.isArray(raw?.rewardedCases) ? raw.rewardedCases.filter(id => typeof id === 'string').slice(-250) : []
   };
 }
@@ -47,6 +44,7 @@ export class Progression {
     }
     this.storage = storage;
     this.profile = this.load();
+    this.runPurchases = [];
   }
 
   load() {
@@ -66,8 +64,8 @@ export class Progression {
   get level() { return this.profile.level; }
   get xp() { return this.profile.xp; }
   get credits() { return this.profile.credits; }
-  get ownedTools() { return [...this.profile.ownedTools]; }
-  ownsTool(toolId) { return this.profile.ownedTools.includes(toolId); }
+  get ownedTools() { return [...STARTER_TOOLS, ...this.runPurchases]; }
+  ownsTool(toolId) { return STARTER_TOOLS.includes(toolId) || this.runPurchases.includes(toolId); }
 
   get nextLevelXP() {
     return XP_LEVELS[this.level] ?? null;
@@ -121,12 +119,19 @@ export class Progression {
   buyTool(toolId) {
     const tool = TOOL_CATALOG.find(item => item.id === toolId);
     if (!tool) return { ok: false, reason: 'missing' };
-    if (this.ownsTool(toolId)) return { ok: false, reason: 'owned' };
+    if (tool.starter) return { ok: false, reason: 'starter' };
+    if (this.runPurchases.includes(toolId)) return { ok: false, reason: 'purchased' };
     if (this.level < tool.level) return { ok: false, reason: 'level', requiredLevel: tool.level };
     if (this.credits < tool.price) return { ok: false, reason: 'credits', price: tool.price };
     this.profile.credits -= tool.price;
-    this.profile.ownedTools.push(toolId);
+    this.runPurchases.push(toolId);
     this.save();
-    return { ok: true, tool };
+    return { ok: true, tool, temporary: true };
+  }
+
+  endInvestigation() {
+    const expired = [...this.runPurchases];
+    this.runPurchases = [];
+    return expired;
   }
 }

@@ -75,3 +75,9 @@
 .admin-footer button b{margin-left:12px}
 .admin-footer button:focus-visible,.admin-close:focus-visible{outline:2px solid #f0c4b3;outline-offset:3px}
 @media(max-width:560px){.admin-fields{grid-template-columns:1fr}.admin-current{font-size:.48rem}.admin-footer{align-items:stretch;flex-direction:column}.admin-footer button{width:100%}.admin-warning{font-size:.5rem}.admin-warning span:last-child{font-size:.43rem}}
+
+.admin-auth-shell{width:min(520px,100%)}
+.admin-password-label{display:grid;gap:10px;color:#c6b8b1;font-size:.58rem;font-weight:850;letter-spacing:.13em}
+.admin-password-label input{width:100%;padding:15px 13px;border:1px solid #bd8a7855;border-radius:0;background:#090d0d;color:#f2e7e2;font:600 1rem ui-monospace,monospace;letter-spacing:.12em;outline:none}
+.admin-password-label input:focus{border-color:#e0a18c;box-shadow:0 0 0 2px #d88c7628}
+.admin-auth .admin-footer button:disabled{opacity:.55;cursor:wait}

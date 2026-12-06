@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
 
 const SITES = [
-  { name: 'THE ENTRY', x: 0, z: 3.1 },
-  { name: 'THE KITCHEN', x: -3.8, z: -2.0 },
-  { name: 'THE HALL', x: 0.7, z: -4.7 }
+  { name: 'THE ENTRY', x: 0, z: 3.72 },
+  { name: 'THE KITCHEN', x: -4.56, z: -2.4 },
+  { name: 'THE HALL', x: 0.84, z: -5.64 }
 ];
 
 export class Session {
@@ -67,7 +67,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate three luminous disturbances. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Movement and interaction can attract the entity. If it reaches you, the investigation ends.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate three luminous disturbances. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate before entering. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>Q SCAN &nbsp; · &nbsp; J JOURNAL</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Find the three glowing disturbances.'); });
   }
@@ -155,6 +155,7 @@ export class Session {
     this.setEntity(selectEntity(this.entityIndex));
     this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.markers.forEach(marker => { marker.visible = true; });
+    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.flashlightPickup.visible=true;this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;
@@ -176,7 +177,7 @@ export class Session {
     const distance = ghost.group.visible ? Math.hypot(p.x - ghost.group.position.x, p.z - ghost.group.position.z) : 99;
     const threat = ghost.state === 'hunt' ? Math.max(0, 1 - distance / 5) : 0;
     this.vignette.style.opacity = String(threat * .85);
-    if (ghost.state === 'hunt' && distance < .7 && ghost.hasLineOfSight(p)) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
+    if (!this.game.isHiding && ghost.state === 'hunt' && distance < .7 && ghost.hasLineOfSight(p)) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
     if (this.contactTime > 1.4) this.finish('caught');
   }
 }

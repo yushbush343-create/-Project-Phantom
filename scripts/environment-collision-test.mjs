@@ -18,7 +18,10 @@ try {
     ['overturned chair', -5.34, 0.6],
     ['bathroom sink', -4.92, 5.04],
     ['bedside cabinet', 7.02, -6.48],
-    ['bedroom wardrobe', 7.94, -3.72]
+    ['bedroom wardrobe', 7.94, -3.72],
+    ['foyer console table', -2.64, 6.18],
+    ['kitchen dining table', -6.66, -2.34],
+    ['east-hall study desk', 7.74, 3.72]
   ];
   for (const [name, x, z] of props) {
     const blocked = await page.evaluate(({ x, z }) => {
@@ -45,7 +48,10 @@ try {
       bathroomTowel: !!game.house.group.getObjectByName('BathroomHangingTowel'),
       kitchenBacksplash: !!game.house.group.getObjectByName('KitchenBacksplash'),
       bedroomWardrobe: !!game.house.group.getObjectByName('BedroomWardrobe'),
-      bathroomLight: !!game.lighting.bathroom && game.lighting.bathroom.intensity > 0
+      bathroomLight: !!game.lighting.bathroom && game.lighting.bathroom.intensity > 0,
+      foyerDressing: !!game.house.group.getObjectByName('FoyerDressing'),
+      kitchenDining: !!game.house.group.getObjectByName('KitchenDining'),
+      eastHallStudy: !!game.house.group.getObjectByName('EastHallStudy')
     };
   });
   for (const [key, label] of Object.entries({
@@ -53,8 +59,22 @@ try {
     bathroomTowel: 'bathroom has hanging towel dressing',
     kitchenBacksplash: 'kitchen has a distinct backsplash',
     bedroomWardrobe: 'bedroom has wardrobe dressing',
-    bathroomLight: 'bathroom has its own cool practical light'
+    bathroomLight: 'bathroom has its own cool practical light',
+    foyerDressing: 'foyer has an arrival console and coat rail',
+    kitchenDining: 'kitchen has a dining table set for an unfinished meal',
+    eastHallStudy: 'east hall has a study corner'
   })) check(label, roomDetails[key]);
+
+  const clueReach = await page.evaluate(() => {
+    const game = projectPhantom, sites = [[0,3.72],[-4.56,-2.4],[0.84,-5.64],[-5.55,4.45],[4.55,-2.8]];
+    return sites.map(([x,z]) => { let ok = false;
+      for (let a = 0; a < 24 && !ok; a++) for (const d of [0.4,0.8,1.2]) {
+        const px = x + Math.cos(a/24*Math.PI*2)*d, pz = z + Math.sin(a/24*Math.PI*2)*d;
+        game.camera.position.set(px - 0.01, 1.65, pz); const bx = game.camera.position.x;
+        game.controls.tryMove(px, pz); if (Math.abs(game.camera.position.x - px) < 0.001) { ok = true; break; } game.camera.position.x = bx; }
+      return ok; });
+  });
+  check('every scan clue site has a standable position within scan range', clueReach.every(Boolean));
 
   const portals = [
     ['kitchen doorway', { x: -3.84, z: -3.96 }, { x: -2.4, z: -3.96 }],

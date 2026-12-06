@@ -32,6 +32,8 @@ export class Controls {
       [-6.1,-4.1,1.0,2.0], [6.3,7.0,-0.2,1.4], [-6.8,-4.6,3.7,5.2],
       // Remaining large props: coffee table, overturned chair, bathroom sink and bedside cabinet.
       [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05], [6.3,6.95,-3.7,-2.5],
+      // Room identity props: foyer console, kitchen dining table and chair, east-hall study desk and chair.
+      [-2.8,-1.6,4.9,5.4], [-6.25,-4.4,-2.45,-1.45], [5.3,6.9,2.4,3.8],
       [0.98,2.12,1.35,2.45], [0.33,0.83,8.0,8.7]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;

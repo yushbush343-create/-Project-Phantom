@@ -408,7 +408,18 @@ Rule from the user: stay on `Mergeable67`; every update is committed to git and 
 - **Audit result for other props:** sofa, coffee table, kitchen counter and island, bed, nightstand, bookshelf, bathroom tub/toilet/sink, closet and the flashlight crate all have matching colliders. The yard fence and trees sit outside the walkable bounds, so they need none.
 - **Cleanup note:** `src/player/Controls.js` is not imported anywhere (only `src/core/Controls.js` is used) and carries an outdated collider list. Left untouched; candidate for removal after your approval.
 
+### 2026-12-06 — Room identity pass: foyer, kitchen dining, east-hall study
+Improvised on the user's "now improvise" go-ahead; scope kept to Phase 2 room identity with cheap low-poly boxes, shared materials, no new lights and no new draw-heavy effects.
+- **Foyer (arrival):** console table with a dead plant, a wall-mounted coat rail with two hanging coats, and muddy boots by the door (`FoyerDressing`). Wall-mounted items have no floor footprint.
+- **Kitchen (unfinished meal):** dining table with two plates, a bowl and a tilted-back chair (`KitchenDining`).
+- **East hall (previously empty):** study corner with a rug, desk, chair, scattered papers and a pinned wall chart (`EastHallStudy`).
+- **Colliders added** in `src/core/Controls.js` (local units, scaled by 1.2): foyer console `[-2.8,-1.6,4.9,5.4]`, kitchen table and chair `[-6.25,-4.4,-2.45,-1.45]`, study desk and chair `[5.3,6.9,2.4,3.8]`.
+- **Tests added** in `scripts/environment-collision-test.mjs`: three prop-blocking checks, three room-dressing existence checks, and a check that every one of the five scan clue sites still has a standable position within scan range.
+- **Verified (static only):** `node --check` passes. Numeric check: all three new colliders block their test points; all five clue sites remain reachable; the foyer centre line from the front door is clear; the study desk leaves 1.20 m to the bookshelf and 3.58 m to the closet wall. The kitchen table sits clear of the kitchen doorway.
+- **NOT verified:** no build, no browser tests, no screenshots (installs blocked in this session). Visual placement (prop scale, nothing floating or clipping) must be confirmed from the CI screenshots or in-browser.
+- **Open design question:** the clue at THE BEDROOM (world 4.55, -2.8) lies inside the bed collider. It is reachable from the side, but the clue could be moved off the bed; awaiting your decision.
+
 ### Phase 2 still open
-- Room identities and sightlines pass (living room, kitchen, hallway, foyer).
+- Sightlines pass (living room, hallway) and identity for the living room itself; the foyer, kitchen and east hall now have a first pass.
 - Desktop/mobile screenshot review and performance check on the target Android class.
 - CI run on Mergeable67 to confirm build and regression suite.

@@ -289,6 +289,44 @@ export function createHouse(scene) {
     shard.rotation.y=(i*0.61)%Math.PI;
   }
 
+  // Room identity pass (Mergeable67): foyer arrival, kitchen dining and east-hall study.
+  // Foyer: console table, dead plant, and a coat rail on the wall with muddy boots below.
+  const foyer = new THREE.Group(); foyer.name = "FoyerDressing"; group.add(foyer);
+  box(1.2,0.06,0.4,mat.faded,-2.2,0.78,5.15,foyer);
+  box(1.1,0.2,0.34,mat.trim,-2.2,0.65,5.15,foyer);
+  for (const x of [-2.72,-1.68]) box(0.06,0.75,0.06,mat.trim,x,0.38,5.15,foyer);
+  box(0.2,0.22,0.2,mat.rust,-2.55,0.92,5.15,foyer);
+  for (const [dx,tilt] of [[-0.04,-0.35],[0.03,0.2],[0.08,0.5]]) { const stem=box(0.018,0.38,0.018,mat.stain,-2.55+dx,1.22,5.15,foyer); stem.rotation.z=tilt; }
+  box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
+  for (const x of [1.15,1.45,1.75]) box(0.05,0.1,0.07,mat.metal,x,1.72,5.3,foyer);
+  box(0.4,0.85,0.08,mat.fabric,1.15,1.3,5.28,foyer);
+  box(0.34,0.6,0.07,mat.stain,1.75,1.42,5.28,foyer);
+  for (const [x,r] of [[1.25,0.3],[1.55,-0.5]]) box(0.14,0.1,0.3,mat.dark,x,0.05,5.1,foyer).rotation.y=r;
+
+  // Kitchen: a table still set for a meal nobody finished, with one chair pushed back.
+  const dining = new THREE.Group(); dining.name = "KitchenDining"; group.add(dining);
+  box(1.3,0.07,0.8,mat.faded,-5.55,0.75,-1.95,dining);
+  for (const [x,z] of [[-6.1,-2.3],[-5.0,-2.3],[-6.1,-1.6],[-5.0,-1.6]]) box(0.07,0.72,0.07,mat.trim,x,0.36,z,dining);
+  for (const x of [-5.85,-5.25]) box(0.3,0.02,0.3,mat.chalk,x,0.8,-1.95,dining);
+  box(0.12,0.12,0.12,mat.rust,-5.55,0.85,-1.95,dining);
+  box(0.46,0.06,0.46,mat.faded,-4.65,0.45,-1.95,dining);
+  const chairBack = box(0.06,0.55,0.46,mat.trim,-4.43,0.75,-1.95,dining); chairBack.rotation.z = -0.18;
+  for (const [x,z] of [[-4.85,-2.15],[-4.85,-1.75],[-4.45,-2.15],[-4.45,-1.75]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,dining);
+
+  // East hall study: rug, desk, chair, scattered papers and a pinned-up wall chart.
+  const study = new THREE.Group(); study.name = "EastHallStudy"; group.add(study);
+  box(2.0,0.016,1.5,mat.dark,4.2,0.013,3.2,study);
+  box(0.7,0.07,1.4,mat.faded,6.45,0.75,3.1,study);
+  for (const z of [2.55,3.65]) box(0.6,0.68,0.4,mat.trim,6.45,0.34,z,study);
+  box(0.3,0.012,0.22,mat.paper,6.4,0.79,2.9,study).rotation.y = 0.35;
+  box(0.26,0.012,0.2,mat.paper,6.5,0.79,3.4,study).rotation.y = -0.2;
+  box(0.46,0.06,0.46,mat.fabric,5.65,0.45,3.1,study);
+  const studyBack = box(0.06,0.55,0.46,mat.trim,5.43,0.75,3.1,study); studyBack.rotation.z = 0.12;
+  for (const [x,z] of [[5.85,2.9],[5.85,3.3],[5.45,2.9],[5.45,3.3]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,study);
+  box(0.04,0.8,1.1,mat.board,6.84,1.7,3.1,study);
+  box(0.02,0.66,0.96,mat.paper,6.81,1.7,3.1,study);
+  for (const [y,z] of [[1.9,2.8],[1.55,3.3]]) box(0.03,0.04,0.04,mat.rust,6.79,y,z,study);
+
   // A purpose-built hiding wardrobe: its doors close around the player during a hunt.
   const closet = new THREE.Group();
   closet.name = "HidingCloset";

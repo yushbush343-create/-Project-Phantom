@@ -95,3 +95,11 @@ Challenge setup has nine independent category toggles (Ghosts plus the eight cat
 - Before behavior changes, add a focused failing test, implement the smallest safe change, then run focused tests, full available tests, and build. Be explicit about tests that could not be run.
 - Keep this memo as the concise source of truth. The full game plan is a broader roadmap; check this memo and actual code before treating roadmap statuses as current.
 - Report approximate overall and subsystem progress in each project update. Progress estimates are planning estimates, not test coverage.
+
+## Phase 2 environment log (Mergeable67)
+
+- Bedroom wardrobe rebuilt flush to the east wall with a collider (it was built sideways and clipped through the wall).
+- Room dressing added with low-poly boxes and colliders, no new lights: foyer (console, coat rail, boots), kitchen (dining table set for an unfinished meal), east hall (study corner), living room (upright piano as the front-door sightline focal point, armchair, floor lamp). Colliders live in `src/core/Controls.js`; blocking and presence checks live in `scripts/environment-collision-test.mjs`.
+- Verified statically only (`node --check`, collider geometry calculations: patrol waypoints and routes clear, armchair-to-table gap 0.76 m vs 0.68 m player diameter). Not built, not browser-tested, no screenshots: package installs were blocked in the working session. Prop scale and placement need CI screenshot review.
+- Fixed clue-site check removed from the collision test now that `CLUE_SITES` no longer exists.
+- Still open: hallway sightline and lighting-mood pass; screenshot review; confirm the test workflow passes on this branch.

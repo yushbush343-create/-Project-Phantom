@@ -70,17 +70,6 @@ try {
     livingRoom: 'living room has a piano focal point, armchair and floor lamp'
   })) check(label, roomDetails[key]);
 
-  const clueReach = await page.evaluate(() => {
-    const game = projectPhantom, sites = [[0,3.72],[-4.56,-2.4],[0.84,-5.64],[-5.55,4.45],[4.55,-2.8]];
-    return sites.map(([x,z]) => { let ok = false;
-      for (let a = 0; a < 24 && !ok; a++) for (const d of [0.4,0.8,1.2]) {
-        const px = x + Math.cos(a/24*Math.PI*2)*d, pz = z + Math.sin(a/24*Math.PI*2)*d;
-        game.camera.position.set(px - 0.01, 1.65, pz); const bx = game.camera.position.x;
-        game.controls.tryMove(px, pz); if (Math.abs(game.camera.position.x - px) < 0.001) { ok = true; break; } game.camera.position.x = bx; }
-      return ok; });
-  });
-  check('every scan clue site has a standable position within scan range', clueReach.every(Boolean));
-
   const portals = [
     ['kitchen doorway', { x: -3.84, z: -3.96 }, { x: -2.4, z: -3.96 }],
     ['bedroom doorway', { x: 3.66, z: -1.44 }, { x: 3.66, z: -2.88 }],

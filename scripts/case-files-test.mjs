@@ -7,6 +7,10 @@ for (const entity of ENTITIES) {
   assert.equal(new Set(entity.evidence).size, 5, 'each entity requires five distinct evidence types');
   for (const key of entity.evidence) assert.ok(EVIDENCE[key]?.name && EVIDENCE[key]?.description);
 }
+const fieldTools = new Set(['thermometer', 'uv-light', 'emf-reader', 'motion-sensor', 'spirit-box', 'rf-detector', 'writing-book', 'residue-sampler']);
+for (const [key, evidence] of Object.entries(EVIDENCE)) {
+  assert.ok(fieldTools.has(evidence.tool), `${key} must require a real investigation tool`);
+}
 for (let previous = -1; previous < ENTITIES.length; previous++) {
   const possible = new Set();
   for (let i = 0; i < 100; i++) {

@@ -22,7 +22,7 @@ export class Game {
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
-    this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
+    this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentPickups=this.createEquipmentPickups();this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.preHidePitch=0;this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
@@ -62,9 +62,43 @@ export class Game {
     this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
     this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.house.equipmentPickups];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.equipmentPickups];this.bindActions();
     this.session=new Session(this);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
+  }
+  createEquipmentPickups(){
+    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera"];
+    const positions=[-3.35,-2.5,-1.65,-0.8,1.45,2.3,3.15,4.0];
+    const flashlight=this.house.flashlightPickup;
+    flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
+    const pickups=ids.map((itemId,index)=>{
+      const pickup=new THREE.Group();
+      pickup.name="EquipmentPickup-"+itemId;
+      pickup.position.set(positions[index],0,8.35);
+      const base=new THREE.Mesh(new THREE.BoxGeometry(.52,.26,.52),new THREE.MeshStandardMaterial({color:0x202927,roughness:.92}));
+      base.position.y=.13;pickup.add(base);
+      const rim=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,.55),new THREE.MeshStandardMaterial({color:0x69483a,metalness:.55,roughness:.68}));
+      rim.position.y=.28;pickup.add(rim);
+      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa][index],roughness:.55,metalness:.35,emissive:0x101b20});
+      if(itemId==="writing-book"){
+        const book=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.46),accent);book.position.y=.48;pickup.add(book);
+      }else if(itemId==="video-camera"){
+        const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.3),accent);body.position.y=.48;pickup.add(body);
+        const lens=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.12,10),new THREE.MeshStandardMaterial({color:0x9fb5bd,metalness:.8}));lens.rotation.x=Math.PI/2;lens.position.set(0,.5,-.2);pickup.add(lens);
+      }else if(itemId==="thermometer"||itemId==="emf-reader"){
+        const body=new THREE.Mesh(new THREE.BoxGeometry(.25,.48,.12),accent);body.position.y=.5;pickup.add(body);
+        const screen=new THREE.Mesh(new THREE.BoxGeometry(.17,.13,.015),new THREE.MeshBasicMaterial({color:itemId==="emf-reader"?0x75e6a0:0x9bd5e8}));screen.position.set(0,.56,-.068);pickup.add(screen);
+      }else{
+        const body=new THREE.Mesh(new THREE.BoxGeometry(.4,.26,.28),accent);body.position.y=.48;pickup.add(body);
+        const light=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x9fe6b1}));light.position.set(0,.64,-.12);pickup.add(light);
+      }
+      const target=new THREE.Mesh(new THREE.SphereGeometry(.72,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+      target.position.y=.48;pickup.add(target);
+      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone()};
+      this.house.group.add(pickup);
+      return pickup;
+    });
+    return [...pickups,flashlight];
   }
   bindActions(){
     const toggle=()=>{
@@ -101,7 +135,7 @@ export class Game {
     return this.collectEquipment("flashlight",this.house.flashlightPickup);
   }
   dropEquipment(itemId){
-    const pickup=this.house.equipmentPickups.find(item=>item.userData.itemId===itemId);
+    const pickup=this.equipmentPickups.find(item=>item.userData.itemId===itemId);
     if(!pickup)return;
     const scale=this.house.group.scale.x||1.2;
     pickup.position.set(this.camera.position.x/scale,0,this.camera.position.z/scale);

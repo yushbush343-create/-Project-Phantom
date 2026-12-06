@@ -85,7 +85,7 @@ try {
 
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
-  check("level persists while temporary equipment resets after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
+  check("level persists while temporary equipment remains pending after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 03");
   await page.locator("#menu-open-store").click();
   check("pending backpack purchase survives reload before the case starts", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "PURCHASED"));
   check("pending RF detector purchase survives reload before the case starts", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));

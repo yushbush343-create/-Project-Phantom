@@ -41,10 +41,11 @@ try {
   await desktop.keyboard.down('KeyW'); await desktop.waitForTimeout(700); await desktop.keyboard.up('KeyW');
   assert.ok((await desktop.evaluate(() => projectPhantom.camera.position.z)) < startZ, 'desktop keyboard moves the investigator');
 
+  await desktop.close();
   const mobile = await browser.newPage({ ...devices['iPhone 13'] });
   const mobileErrors = [];
   mobile.on('pageerror', error => mobileErrors.push(error.message));
-  await mobile.goto('http://127.0.0.1:5173');
+  await mobile.goto('http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
   await mobile.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
   await mobile.screenshot({ path: '/tmp/project-phantom-mobile-home.png' });
   await mobile.locator('#menu-play').click();

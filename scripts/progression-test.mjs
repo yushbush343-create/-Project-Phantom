@@ -43,13 +43,22 @@ const remainingCredits = progression.credits;
 const restored = new Progression(storage);
 assert.equal(restored.credits, remainingCredits, 'credits persist after reload');
 assert.equal(restored.level, progression.level, 'level persists after reload');
-assert.equal(restored.ownsTool('rf-detector'), false, 'specialist purchases do not persist after reload');
-assert.equal(restored.ownsTool('residue-sampler'), false);
+assert.equal(restored.ownsTool('rf-detector'), true, 'pending run purchases survive reload before the investigation starts');
+assert.equal(restored.ownsTool('residue-sampler'), true);
 assert.deepEqual(restored.ownedTools, STARTER_TOOLS);
 
 assert.deepEqual(progression.endInvestigation().sort(), ['residue-sampler','rf-detector']);
 assert.equal(progression.ownsTool('rf-detector'), false, 'run-end clears temporary equipment');
 assert.equal(progression.credits, remainingCredits, 'ending a run does not remove remaining credits');
+assert.equal(new Progression(storage).ownsTool('rf-detector'), false, 'expired specialist tools are not restored in a later session');
+
+const interruptedStorage = new MemoryStorage({ xp: 100, credits: 500 });
+const interruptedBuyer = new Progression(interruptedStorage);
+assert.equal(interruptedBuyer.buyTool('rf-detector').ok, true);
+interruptedBuyer.beginInvestigation();
+const interruptedReload = new Progression(interruptedStorage);
+assert.equal(interruptedReload.ownsTool('rf-detector'), false, 'a reload during an active investigation expires its temporary purchases');
+assert.equal(interruptedReload.credits, 320, 'interrupted runs do not refund already-spent credits');
 
 const legacyStorage = new MemoryStorage({
   xp: 250, credits: 75, ownedTools: ['emf-reader','rf-detector','residue-sampler'], rewardedCases: ['old-case']

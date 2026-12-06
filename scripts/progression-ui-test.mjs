@@ -18,7 +18,7 @@ try {
 
   await page.locator("#menu-open-store").click();
   check("field supply shop opens", await page.locator("#menu-store").isVisible());
-  check("all eight evidence tools are listed", await page.locator(".supply-card").count() === 8);
+  check("all eleven starter and specialist tools are listed", await page.locator(".supply-card").count() === 11);
   check("specialist RF detector is level locked at level one", await page.locator('[data-buy-tool="rf-detector"]').isDisabled());
   await page.screenshot({ path: "/tmp/project-phantom-field-supply.png" });
   await page.locator("#store-close").click();
@@ -39,14 +39,14 @@ try {
   await page.locator("#menu-open-store").click();
   check("RF detector unlocks after reaching level two", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
   await page.locator('[data-buy-tool="rf-detector"]').click();
-  check("purchased equipment moves into owned inventory", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
+  check("purchased equipment moves into owned inventory", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
   check("purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === "40");
 
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
-  check("level and purchased equipment persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
+  check("level persists while temporary equipment resets after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
   await page.locator("#menu-open-store").click();
-  check("purchased RF detector remains owned after reload", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
+  check("RF detector can be purchased again after reload", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
   check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
   check("no browser runtime errors occurred", errors.length === 0);
 

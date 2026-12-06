@@ -12,6 +12,7 @@ try {
 
   check('graphics quality controls are available in settings', await page.locator('#graphics-quality').isVisible());
   check('balanced graphics is the safe default', await page.locator('[data-graphics-preset="balanced"]').getAttribute('aria-pressed') === 'true');
+  await page.screenshot({ path: '/tmp/project-phantom-graphics-settings.png' });
 
   await page.locator('[data-graphics-preset="performance"]').click();
   check('performance preset reduces render resolution', await page.evaluate(() => projectPhantom.renderer.getPixelRatio() <= 1));

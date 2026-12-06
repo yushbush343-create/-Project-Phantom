@@ -30,6 +30,17 @@ try {
   check("flashlight beam geometry points forward", await desktop.evaluate(() => { const g=window.projectPhantom.flashlightBeam.geometry; g.computeBoundingBox(); return g.boundingBox.min.z < -7.9 && Math.abs(g.boundingBox.max.z) < 0.01; }));
   await desktop.screenshot({ path: "/tmp/project-phantom-desktop-flashlight.png" });
 
+  await desktop.waitForTimeout(3800);
+  check("ghost manifests after its arrival delay", await desktop.evaluate(() => window.projectPhantom.ghostAI.group.visible));
+  await desktop.evaluate(() => {
+    const game = window.projectPhantom;
+    const ghost = game.ghostAI.group.position;
+    game.camera.position.set(ghost.x, 1.65, ghost.z + 1.1);
+    game.camera.updateMatrixWorld(true);
+  });
+  await desktop.waitForTimeout(150);
+  check("ghost enters hunting state when it sees the player", await desktop.evaluate(() => window.projectPhantom.ghostAI.state === "hunt"));
+
   await desktop.evaluate(() => {
     const game = window.projectPhantom;
     game.camera.position.set(-0.4, 1.65, 2.5);

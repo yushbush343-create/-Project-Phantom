@@ -406,3 +406,10 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Grants persist in the existing project-phantom-profile-v1 local profile. Maximum clearance is Level 10; profile credits are capped at 1,000,000,000. Negative, fractional, and over-limit inputs are rejected.
 - Tests added to scripts/progression-test.mjs and scripts/progression-ui-test.mjs. CI/local execution has not yet been confirmed for this implementation.
 - This is intentionally a hidden local cheat, not secure authorization. Anyone who discovers the gesture can use it on that device/profile; it does not provide server-authoritative multiplayer admin permissions.
+### Hidden admin password gate — added, CI pending
+
+- The seven-tap PHANTOM logo gesture now opens a password prompt first; the admin controls remain hidden until authentication succeeds.
+- Password verification uses a SHA-256 digest, with the raw passphrase omitted from source and project documentation. Five failed attempts trigger a 30-second temporary lockout. Environments without Web Crypto fail closed.
+- Browser test coverage checks the prompt, incorrect-password lockout, successful authentication, and then the existing level/credit grant flow.
+- This remains a client-side local cheat, not secure server-side authorization. A determined user with access to the client bundle can inspect or attack the verifier; it must not grant multiplayer authority.
+- CI for the current Mergeable67 head is pending; do not mark verified until both browser and Android workflows complete successfully.

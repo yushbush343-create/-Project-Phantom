@@ -121,7 +121,7 @@ export class Session {
   }
   emitActivity(reason, position = this.game.ghostAI.group.position) {
     if (this.phase !== 'playing') return null;
-    return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason);
+    return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason, EVIDENCE);
   }
   scan() {
     if (this.phase !== 'playing') return;

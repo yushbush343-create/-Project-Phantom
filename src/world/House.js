@@ -1,0 +1,170 @@
+import * as THREE from "three";
+
+// Shared materials and low-poly primitives keep this environment practical on mobile.
+export function createHouse(scene) {
+  const group = new THREE.Group();
+  group.name = "AbandonedSuburbanHouse";
+  const occluders = [];
+  const mat = {
+    plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, roughness: 0.96 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, roughness: 1 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, roughness: 1 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
+    glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x56615e, roughness: 1 }),
+    faded: new THREE.MeshStandardMaterial({ color: 0x87785f, roughness: 1 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x424b4c, roughness: 0.72, metalness: 0.28 }),
+    board: new THREE.MeshStandardMaterial({ color: 0x454037, roughness: 1 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0x2b3332, roughness: 1 }),
+    stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
+    chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0x555b54, roughness: 1 })
+  };
+  const box = (w,h,d, material, x,y,z, target=group) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+    mesh.position.set(x,y,z);
+    target.add(mesh);
+    return mesh;
+  };
+  const wall = (w,h,d,x,y,z, material=mat.plaster) => { const mesh=box(w,h,d,material,x,y,z); occluders.push(mesh); return mesh; };
+  box(14,0.22,13,mat.floor,0,-0.11,-0.5).name = "InteriorFloor";
+
+  // Floor seams and the outer shell.
+  for (let z=-6.35; z<=5.4; z+=0.72) box(13.7,0.012,0.018,mat.dark,0,0.006,z);
+  wall(0.22,3.1,13,-7,1.55,-0.5,mat.dirtyPlaster);
+  wall(0.22,3.1,13,7,1.55,-0.5,mat.dirtyPlaster);
+  wall(14,3.1,0.22,0,1.55,-7,mat.dirtyPlaster);
+  wall(5.8,3.1,0.22,-4.1,1.55,5.5,mat.dirtyPlaster);
+  wall(5.8,3.1,0.22,4.1,1.55,5.5,mat.dirtyPlaster);
+  wall(2.4,0.45,0.22,0,2.88,5.5,mat.dirtyPlaster);
+
+  // The interior ceiling hides exterior roof undersides while the roof remains visible outside.
+  box(13.8,0.14,12.7,mat.ceiling,0,3.16,-0.55);
+  const roofGroup = new THREE.Group();
+  roofGroup.name = "ExteriorRoof";
+  roofGroup.visible = false;
+  group.add(roofGroup);
+
+  // Roof: two pitched slabs, gable ends, ridge cap and a short chimney.
+  const roofLength = 14.1;
+  const roofWidth = Math.sqrt(7.25*7.25 + 1.85*1.85);
+  const roofAngle = Math.atan2(1.85,7.25);
+  const leftRoof = box(roofWidth,0.24,roofLength,mat.roof,-3.62,4.02,-0.75,roofGroup);
+  leftRoof.rotation.z = roofAngle;
+  const rightRoof = box(roofWidth,0.24,roofLength,mat.roof,3.62,4.02,-0.75,roofGroup);
+  rightRoof.rotation.z = -roofAngle;
+  box(0.34,0.3,14.25,mat.trim,0,4.94,-0.75,roofGroup);
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(-7,0); gableShape.lineTo(0,1.85); gableShape.lineTo(7,0); gableShape.closePath();
+  const gableGeometry = new THREE.ShapeGeometry(gableShape);
+  for (const z of [-7.08,5.58]) {
+    const gable = new THREE.Mesh(gableGeometry,mat.dirtyPlaster);
+    gable.position.set(0,3.05,z);
+    roofGroup.add(gable);
+  }
+  box(0.82,1.8,0.9,mat.trim,4.8,5.35,-5.1,roofGroup);
+  box(1.02,0.16,1.08,mat.roof,4.8,6.28,-5.1,roofGroup);
+  for (const side of [-1,1]) {
+    const fascia = box(0.16,0.22,14.25,mat.trim,side*7.05,3.13,-0.75,roofGroup);
+    fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
+  }
+
+  // Interior partitions define three readable spaces.
+  wall(0.14,2.75,4.1,-2.65,1.38,-3.05,mat.plaster);
+  wall(4.4,2.75,0.14,4.75,1.38,-1.9,mat.plaster);
+  wall(0.14,2.75,3.4,2.2,1.38,3.9,mat.plaster);
+  box(13.8,0.16,2.6,mat.dark,0,3.02,-5.55);
+  box(2.6,0.16,7.4,mat.dark,-5.55,3.02,-1.2);
+  box(2.6,0.16,7.4,mat.dark,5.55,3.02,-1.2);
+
+  // Entry frame, battered door and porch supports.
+  box(0.12,2.55,0.18,mat.trim,-0.83,1.28,5.36);
+  box(0.12,2.55,0.18,mat.trim,0.83,1.28,5.36);
+  box(1.78,0.12,0.18,mat.trim,0,2.55,5.36);
+  const door = new THREE.Group(); door.position.set(-0.78,0,5.32); door.rotation.y=-0.42;
+  box(0.82,2.32,0.12,mat.faded,0.41,1.16,0,door);
+  box(0.06,0.06,0.035,mat.metal,0.72,1.05,-0.08,door);
+  group.add(door);
+  for (const x of [-1.75,1.75]) {
+    box(0.18,2.55,0.18,mat.trim,x,1.25,6.82);
+    box(0.2,0.16,0.2,mat.faded,x,2.55,6.82);
+  }
+  box(4.1,0.18,2.1,mat.roof,0,2.72,6.35);
+  box(4.25,0.12,0.18,mat.trim,0,2.62,7.38);
+
+  // Window recesses, dirty glass and uneven boarding.
+  for (const x of [-5.0,5.0]) {
+    box(0.06,1.25,2.0,mat.trim,x,1.9,-6.86);
+    box(0.035,1.08,1.82,mat.glass,x,1.9,-6.82);
+    box(0.08,0.06,2.05,mat.trim,x,1.9,-6.72);
+    box(0.07,0.06,2.0,mat.trim,x,1.28,-6.72);
+  }
+  box(2.15,1.18,0.045,mat.glass,-6.86,1.88,1.0);
+  box(0.12,1.32,0.12,mat.trim,-6.78,1.88,1.0);
+  box(2.1,0.1,0.16,mat.board,-6.82,2.42,1.0);
+  box(1.0,0.1,0.16,mat.board,-6.82,1.38,1.0);
+
+  // Living room: sofa, coffee table, rug and a crooked family portrait.
+  box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2);
+  box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68);
+  for (const x of [-1.2,1.2]) box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2);
+  box(1.7,0.08,1.0,mat.faded,0,0.48,0.45);
+  for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
+  box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55);
+  box(0.9,0.08,0.06,mat.trim,-1.5,2.15,-6.84);
+  box(0.82,0.62,0.05,mat.faded,-1.5,2.48,-6.82);
+  box(0.52,0.38,0.025,mat.dark,-1.5,2.48,-6.78);
+
+  // Kitchen cabinets and a sink.
+  box(2.5,0.22,0.72,mat.faded,-5.1,0.95,-3.8);
+  box(2.5,0.78,0.68,mat.dirtyPlaster,-5.1,0.48,-3.8);
+  for (let x=-6.0;x<=-4.2;x+=0.9) box(0.78,0.72,0.12,mat.trim,x,2.1,-6.72);
+  box(0.8,0.08,0.55,mat.metal,-4.3,1.12,-3.8);
+
+  // Side-room bed and nightstand.
+  box(2.1,0.32,3.0,mat.dark,4.55,0.35,-2.8);
+  box(2.0,0.18,2.9,mat.faded,4.55,0.56,-2.8);
+  box(0.78,0.24,0.52,mat.fabric,4.55,0.72,-3.75);
+  box(0.55,0.9,0.55,mat.trim,5.85,0.45,-5.4);
+  box(0.62,0.06,0.62,mat.faded,5.85,0.92,-5.4);
+
+  // Environmental storytelling: an overturned chair, abandoned notes and a stopped clock.
+  const chair = new THREE.Group();
+  chair.position.set(-4.45,0.08,0.5);
+  chair.rotation.set(0.12,0.35,1.05);
+  box(0.72,0.12,0.72,mat.faded,0,0,0,chair);
+  box(0.72,0.72,0.12,mat.trim,0,0.38,-0.3,chair);
+  for (const x of [-0.28,0.28]) for (const z of [-0.28,0.28]) box(0.08,0.7,0.08,mat.trim,x,-0.32,z,chair);
+  group.add(chair);
+  box(0.5,0.025,0.34,mat.paper,-4.6,0.035,-2.5).rotation.y=0.2;
+  box(0.5,0.025,0.34,mat.paper,-4.0,0.04,-2.35).rotation.y=-0.3;
+  box(0.42,0.55,0.07,mat.trim,1.8,2.1,-6.78);
+  const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.17,16),mat.paper);
+  clockFace.position.set(1.8,2.1,-6.70); group.add(clockFace);
+  const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.18,0.018,5,20),mat.metal);
+  clockRim.position.set(1.8,2.1,-6.685); group.add(clockRim);
+  box(0.018,0.105,0.018,mat.dark,1.8,2.125,-6.66);
+  box(0.085,0.018,0.018,mat.dark,1.76,2.1,-6.655);
+  box(1.5,0.012,0.8,mat.stain,-5.1,0.012,-5.4);
+  box(0.7,0.012,0.42,mat.stain,4.8,0.012,-5.0);
+  for (let i=0;i<3;i++) {
+    const mark=box(0.035,0.012,0.7,mat.chalk,4.1+i*0.16,0.018,0.4);
+    mark.rotation.y=(i-1)*0.18;
+  }
+
+  // Scattered debris. The interior ceiling is intentionally kept clear:
+  // the old exposed cross-room beams obscured the player's view and flashlight cone.
+  for (let i=0;i<16;i++) {
+    const x=-6.1+(i*1.73)%12.2, z=-5.8+(i*2.37)%10.8;
+    const shard=box(0.16+(i%3)*0.08,0.035,0.12,i%2?mat.trim:mat.faded,x,0.035,z);
+    shard.rotation.y=(i*0.73)%Math.PI;
+  }
+
+  // Front porch and steps.
+  box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
+  box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
+  scene.add(group);
+  return { group, roofGroup, materials: mat, door, occluders, spawn: new THREE.Vector3(0,1.65,3.8) };
+}

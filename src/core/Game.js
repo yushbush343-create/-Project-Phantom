@@ -1,0 +1,113 @@
+import * as THREE from "three";
+import { SETTINGS } from "./Settings.js";
+import { createEnvironment } from "../world/Environment.js";
+import { createLighting } from "../world/Lighting.js";
+import { createHouse } from "../world/House.js";
+import { createAtmosphere } from "../world/Atmosphere.js";
+import { Controls } from "./Controls.js";
+import { HUD } from "./HUD.js";
+import { GhostAI } from "../ai/GhostAI.js";
+
+export class Game {
+  constructor(canvas) {
+    if (!canvas) throw new Error("Game canvas was not found.");
+    this.canvas=canvas;this.clock=new THREE.Clock();this.running=false;this.frameId=0;this.elapsed=0;
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
+    this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
+    // Add the camera to the scene so camera-attached flashlight beam meshes are rendered.
+    this.scene.add(this.camera);
+    this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
+    this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
+  }
+  async init(){
+    createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
+    this.camera.position.copy(this.house.spawn);this.controls=new Controls(this);this.hud=new HUD();
+    this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
+
+    // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
+    this.flashlight=new THREE.SpotLight(0xe5f1ff,38,22,Math.PI/7,0.62,1.35);
+    this.flashlight.position.copy(this.camera.position);
+    this.flashlightTarget=new THREE.Object3D();
+    this.flashlightTarget.position.copy(this.camera.position).add(new THREE.Vector3(0,0,-8));
+    this.scene.add(this.flashlight,this.flashlightTarget);
+    this.flashlight.target=this.flashlightTarget;
+    this.flashlight.visible=false;
+
+    // Layered camera-local cone shells create a readable flashlight shaft.
+    // Basic materials are deliberately used here: the earlier custom shader passed
+    // tests but produced no clearly visible cone in real desktop/mobile captures.
+    const makeBeam = (radius, opacity, color) => {
+      const geometry = new THREE.ConeGeometry(radius, 8, 32, 1, true);
+      geometry.translate(0, -4, 0);
+      geometry.rotateX(Math.PI / 2);
+      const material = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.NormalBlending,
+        toneMapped: false
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(0, -0.06, -0.18);
+      mesh.renderOrder = 2;
+      mesh.visible = false;
+      this.camera.add(mesh);
+      return mesh;
+    };
+    this.flashlightBeam = makeBeam(1.42, 0.24, 0x8dbde3);
+    this.flashlightBeamMid = makeBeam(0.92, 0.19, 0xb8d8f3);
+    this.flashlightBeamCore = makeBeam(0.48, 0.16, 0xe0f1ff);
+
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door];this.bindActions();
+    this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
+  }
+  bindActions(){
+    const toggle=()=>{
+      const enabled=!this.flashlight.visible;
+      this.flashlight.visible=enabled;
+      this.flashlightBeam.visible=enabled;
+      this.flashlightBeamMid.visible=enabled;
+      this.flashlightBeamCore.visible=enabled;
+      document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
+    };
+    const interact=()=>this.interact();
+    document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
+    window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
+  }
+  emitNoise(position=this.camera.position,radius=6){this.ghostAI?.hear(position,radius);}
+  interact(){
+    this.emitNoise(this.camera.position,8);
+    this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
+    const hits=this.raycaster.intersectObjects(this.interactables,true);
+    const door=this.house.door;
+    if(hits.length&&hits[0].distance<3.1){door.userData.open=!door.userData.open;door.rotation.y=door.userData.open?-.42-Math.PI/2:-.42;document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";}
+    else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
+  }
+  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
+  start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
+  tick(){
+    if(!this.running)return;this.frameId=window.requestAnimationFrame(this.tick);
+    const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);this.update(dt);this.renderer.render(this.scene,this.camera);
+  }
+  update(dt){
+    this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);
+    const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
+    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
+    this.ghostAI?.update(dt);
+    // Show the pitched roof only after the investigator leaves the interior.
+    const outside=Math.abs(this.camera.position.x)>7.8||this.camera.position.z>7.6||this.camera.position.z< -7.6;
+    if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
+    const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
+    this.flashlight.position.copy(p);
+    this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
+    if(this.flashlightBeamCore?.visible){
+      this.flashlightBeamCore.material.opacity = 0.16 + Math.sin(this.elapsed * 3.2) * 0.012;
+    }
+    if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
+  }
+  stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
+  dispose(){this.stop();this.ghostAI?.dispose();this.atmosphere?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+}

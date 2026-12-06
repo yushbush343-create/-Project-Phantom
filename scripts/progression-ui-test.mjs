@@ -1,0 +1,54 @@
+import { chromium } from "playwright";
+
+const base = "http://127.0.0.1:5173";
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH, args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } : {}) });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+const check = (name, condition) => {
+  if (!condition) throw new Error("FAIL: " + name);
+  process.stdout.write("PASS: " + name + "\n");
+};
+
+try {
+  await page.goto(base);
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  check("progression menu loads without browser errors", errors.length === 0);
+  check("new profile starts at level one", (await page.locator("#profile-level").textContent()).trim() === "LVL 01");
+
+  await page.locator("#menu-open-store").click();
+  check("field supply shop opens", await page.locator("#menu-store").isVisible());
+  check("all eight evidence tools are listed", await page.locator(".supply-card").count() === 8);
+  check("specialist RF detector is level locked at level one", await page.locator('[data-buy-tool="rf-detector"]').isDisabled());
+  await page.screenshot({ path: "/tmp/project-phantom-field-supply.png" });
+  await page.locator("#store-close").click();
+
+  await page.locator("#menu-play").click();
+  await page.locator("#begin-case").click();
+  await page.evaluate(() => {
+    const session = window.projectPhantom.session;
+    session.found = new Set([0, 1, 2, 3, 4]);
+    session.finish("success");
+  });
+  check("completed research displays credit and XP rewards", await page.locator(".reward-grid").isVisible());
+  check("level-up notification is shown after first successful case", await page.locator(".level-up-note").textContent().then(text => text.includes("LEVEL 2")));
+  await page.locator("#return-base").click();
+  check("home profile updates to level two", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
+  check("earned credits appear in the home profile", (await page.locator("#profile-credits").textContent()).includes("220"));
+
+  await page.locator("#menu-open-store").click();
+  check("RF detector unlocks after reaching level two", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
+  await page.locator('[data-buy-tool="rf-detector"]').click();
+  check("purchased equipment moves into owned inventory", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
+  check("purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === "40");
+
+  await page.reload();
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  check("level and purchased equipment persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
+  await page.locator("#menu-open-store").click();
+  check("purchased RF detector remains owned after reload", await page.locator('[data-buy-tool="rf-detector"]').textContent().then(text => text === "OWNED"));
+  check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
+  check("no browser runtime errors occurred", errors.length === 0);
+} finally {
+  await browser.close();
+}

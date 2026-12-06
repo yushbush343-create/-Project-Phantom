@@ -76,7 +76,7 @@ async function start() {
       hud.hidden = false;
       game.session.reset();
     });
-    document.querySelector("#menu-store").addEventListener("click", () => {
+    document.querySelector("#menu-open-store").addEventListener("click", () => {
       renderStore();
       store.hidden = false;
     });

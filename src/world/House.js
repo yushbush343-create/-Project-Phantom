@@ -317,14 +317,14 @@ export function createHouse(scene) {
   // The investigator's first flashlight waits outside on a battered equipment crate.
   const flashlightPickup = new THREE.Group();
   flashlightPickup.name = "FlashlightPickup";
-  flashlightPickup.position.set(0.15,0,8.35);
-  box(0.72,0.34,0.58,mat.dark,0,0.17,0,flashlightPickup);
-  box(0.76,0.045,0.62,mat.rust,0,0.36,0,flashlightPickup);
+  flashlightPickup.position.set(0.58,0,8.35);
+  box(0.5,0.34,0.58,mat.dark,0,0.17,0,flashlightPickup);
+  box(0.55,0.045,0.62,mat.rust,0,0.36,0,flashlightPickup);
   const pickupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.62,8),mat.metal);
   pickupBody.rotation.x=Math.PI/2; pickupBody.rotation.z=-0.12; pickupBody.position.set(0,0.52,0); flashlightPickup.add(pickupBody);
   const pickupLens = new THREE.Mesh(new THREE.CircleGeometry(0.068,12),new THREE.MeshBasicMaterial({color:0xb9e4ff}));
   pickupLens.position.set(0,0.52,-0.315); pickupLens.rotation.x=0; flashlightPickup.add(pickupLens);
-  const pickupTarget = new THREE.Mesh(new THREE.SphereGeometry(0.62,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  const pickupTarget = new THREE.Mesh(new THREE.SphereGeometry(0.9,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
   pickupTarget.position.set(0,0.85,0); flashlightPickup.add(pickupTarget);
   flashlightPickup.userData.interactionType="flashlight";
   group.add(flashlightPickup);

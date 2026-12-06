@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { Progression, TOOL_CATALOG, XP_LEVELS } from '../src/progression/Progression.js';
+
+class MemoryStorage {
+  constructor() { this.data = new Map(); }
+  getItem(key) { return this.data.get(key) ?? null; }
+  setItem(key, value) { this.data.set(key, value); }
+}
+
+const storage = new MemoryStorage();
+const progression = new Progression(storage);
+assert.equal(progression.level, 1, 'new profiles start at level one');
+assert.equal(progression.credits, 0, 'new profiles start with no credits');
+assert.deepEqual(progression.ownedTools, ['emf-reader', 'uv-light', 'thermometer', 'motion-sensor', 'spirit-box'], 'starter kit contains five essential tools');
+
+const reward = progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true });
+assert.deepEqual({ credits: reward.credits, xp: reward.xp, level: reward.level }, { credits: 220, xp: 135, level: 2 }, 'successful research awards evidence and identification rewards');
+assert.equal(progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true }), null, 'a case cannot pay rewards twice');
+assert.equal(progression.level, 2, 'earned XP advances the profile level');
+
+const rf = TOOL_CATALOG.find(tool => tool.id === 'rf-detector');
+assert.equal(progression.buyTool('rf-detector').ok, true, 'eligible tool can be purchased');
+assert.ok(progression.ownsTool('rf-detector'), 'purchased tool becomes owned');
+assert.equal(progression.buyTool('rf-detector').reason, 'owned', 'owned tools cannot be purchased twice');
+
+const writing = TOOL_CATALOG.find(tool => tool.id === 'writing-book');
+assert.equal(progression.buyTool('writing-book').reason, 'level', 'level-locked tool cannot be bought early');
+progression.awardCase({ caseId: 'case-002', evidenceCount: 5, correct: true });
+assert.equal(progression.level, 3, 'second successful case advances to level three');
+assert.equal(progression.buyTool('writing-book').ok, true, 'tool unlocks at its required level');
+
+const restored = new Progression(storage);
+assert.equal(restored.credits, progression.credits, 'credits persist after reload');
+assert.equal(restored.level, progression.level, 'level persists after reload');
+assert.ok(restored.ownsTool('writing-book'), 'purchases persist after reload');
+
+const poor = new Progression(new MemoryStorage());
+assert.equal(poor.buyTool('rf-detector').reason, 'level', 'level gate is checked before purchase');
+assert.ok(XP_LEVELS.length >= 4, 'progression defines multiple level thresholds');
+console.log('PASS: progression economy, rewards, unlocks, purchases, duplicate protection, and persistence');

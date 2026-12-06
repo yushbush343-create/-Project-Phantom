@@ -93,3 +93,12 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Updated the evidence vocabulary references and journal count from 20 to 21. Existing five-evidence-per-ghost signatures remain unchanged for now; the new type still needs assignment during a signature audit so all 30 combinations remain unique.
 - Documentation only. No gameplay code, tests, build, or runtime behavior changed. Memo commit: `f5236e3174d591609d24adf19bb85030bb655251`.
 - Only `Mergeable67` was updated. Claude's handoff file and all other branches remain untouched.
+
+
+## Temporary backpack lifecycle confirmed — 2026-12-07
+
+- User confirmed that the backpack is temporary: it is purchased for one investigation, raises inventory capacity from 4 to 8 slots (+4), and is removed at case end. It must be purchased again on the next investigation. XP, level, and remaining credits persist; backpack ownership does not.
+- Updated the memo's two previously undecided lifecycle statements. Backpack price and unlock level remain undecided.
+- Phase 1 implementation is still pending approval. Repository review found that current progression still persists `ownedTools`, current tests expect five starter tools and permanent purchases, Session builds tools from persistent ownership, and the flashlight is a separate outdoor pickup. These are the main migration/integration points.
+- Documentation only. No gameplay code or tests changed. Memo commit: `fdfe5f4bbb1596ccff9081bdb065bdc411d1d74e`.
+- Only `Mergeable67` was updated; Claude's handoff file and all other branches remain untouched.

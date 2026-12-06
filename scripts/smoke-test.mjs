@@ -16,8 +16,8 @@ try {
 
   const evidence = await desktop.evaluate(() => {
     const game = projectPhantom, session = game.session;
-    session.activity.random = () => 0;
-    const record = session.emitActivity('test-manifestation', game.camera.position);
+    session.setEntity(0);
+    const record = session.emitActivity('state:patrol', game.camera.position);
     const correctTool = session.activity.records.find(item => item.id === record.id);
     const evidenceTool = ({ cold: 'thermometer', imprint: 'uv-light', resonance: 'emf-reader', displaced: 'motion-sensor', whisper: 'spirit-box', static: 'rf-detector', ultraviolet: 'uv-light', writing: 'writing-book', ectoplasm: 'residue-sampler' })[correctTool.key];
     const wrong = session.tools.find(tool => tool.id !== evidenceTool);

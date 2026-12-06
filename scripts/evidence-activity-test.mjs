@@ -4,6 +4,16 @@ import { EVIDENCE } from '../src/investigation/CaseFiles.js';
 
 const catalog = EVIDENCE;
 
+const triggerKeys = new Set();
+for (const [key, evidence] of Object.entries(catalog)) {
+  assert.ok(evidence.trigger, `${key} must declare its matching activity trigger`);
+  assert.equal(triggerKeys.has(evidence.trigger), false, `${evidence.trigger} must identify one evidence type`);
+  triggerKeys.add(evidence.trigger);
+  const isolated = new EvidenceActivity();
+  assert.equal(isolated.emit({ x: 0, z: 0 }, [key], evidence.trigger, catalog)?.key, key,
+    `${key} must be emitted by its own trigger`);
+}
+
 const activity = new EvidenceActivity();
 const signature = ['cold', 'resonance', 'displaced', 'whisper'];
 

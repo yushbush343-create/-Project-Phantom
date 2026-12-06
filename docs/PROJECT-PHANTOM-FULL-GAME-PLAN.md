@@ -155,6 +155,18 @@ Planned improvements:
 - Ghost is visually readable at desktop and mobile quality levels.
 - Reset/disposal does not leak resources.
 
+### Ghost diary — five highlighted trait statements (approved design)
+
+- The diary is the game's in-world ghost reference, presented as an investigator's notebook rather than a plain evidence menu.
+- The current roster has **three standard ghosts**. This is not a roster of three standard ghosts plus two secret ghosts.
+- **Every ghost has exactly five yellow-highlighted trait statements** in its diary entry. These are concise gameplay facts in the style of Demonology's Aswang entry: concrete strengths, weaknesses, habits, and encounter rules (for example, a speed increase after a kill or a slowdown when crossing salt).
+- **Three of the five traits are visible initially. Two are hidden/undiscovered.** They unlock individually when the player experiences the corresponding behavior or mechanic during an investigation; they are not separate ghost types and do not use a secret-ghost spawn probability.
+- Once discovered, a trait is recorded in the diary persistently so the player can review it in later sessions. The unlock should be triggered by a real gameplay event, not by merely opening the diary or reading an evidence description.
+- Each ghost entry also contains its own name, story/lore, physical description, behavior summary, and five-evidence signature. Keep the five evidence clues separate from the five highlighted traits: they are two different systems.
+- Diary presentation: aged paper, handwritten/archival typography, restrained yellow marker highlight for trait statements, discovered/undiscovered visual states, and clear mobile readability.
+- Do not implement the previously suggested 90% / 9% / 1% secret-ghost encounter distribution. That proposal was based on a misunderstanding and is superseded by this design.
+- **Implementation status:** design clarified and recorded; diary UI, trait data, gameplay-triggered discovery, and persistent unlock storage are not implemented yet.
+
 ### Phase 5 — Investigation, evidence, and horror systems
 **Goal:** deliver a complete, replayable investigation session.
 
@@ -302,6 +314,13 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 - An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.
 - Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
 - Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
+
+### Diary / ghost-trait design clarification — 2026-12-06
+
+- Corrected the requested feature: the two hidden items are **trait statements within each ghost's five yellow-highlighted traits**, not two secret ghost classifications or secret ghost entities.
+- Three traits per ghost are visible from the start; the remaining two unlock when the player experiences their specific gameplay behavior. Unlocks persist in the diary.
+- The separate five-evidence signature remains its own investigation system. The earlier 90% / 9% / 1% secret-ghost encounter proposal is discarded.
+- No gameplay code has been changed for this feature yet. The current evidence flow still has its existing five-clue identification gate; optional early identification and Instinct-assisted deduction remain a separate planned correction awaiting implementation approval.
 
 ## 9. Next implementation priority
 

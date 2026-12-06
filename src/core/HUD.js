@@ -1,10 +1,13 @@
+import { GRAPHICS_PRESETS, loadGraphicsPreset, saveGraphicsPreset } from "./Settings.js";
+
 const defaults={scale:1,opacity:0.9,preset:"standard",status:true,crosshair:true,brand:true,lookSensitivity:1,stickSize:118};
 export class HUD {
   constructor(game){
     this.game=game;
     this.root=document.querySelector("#game-hud");this.panel=document.querySelector("#hud-settings");
     this.settings={...defaults};try{this.settings={...defaults,...JSON.parse(localStorage.getItem("phantom-hud")||"{}")};}catch{}
-    this.bind();this.apply();
+    this.graphicsPreset=loadGraphicsPreset();
+    this.bind();this.apply();this.applyGraphics();
   }
   bind(){
     document.querySelector("#hud-customize").addEventListener("click",()=>{ this.panel.hidden=!this.panel.hidden; if(!this.panel.hidden) this.game.controls.resetInput(); });
@@ -19,7 +22,32 @@ export class HUD {
     opacity.addEventListener("input",()=>{this.settings.opacity=Number(opacity.value);this.apply();});
     document.querySelectorAll("[data-hud-toggle]").forEach(el=>{el.checked=this.settings[el.dataset.hudToggle];el.addEventListener("change",()=>{this.settings[el.dataset.hudToggle]=el.checked;this.apply();});});
     document.querySelectorAll("[data-hud-preset]").forEach(el=>el.addEventListener("click",()=>{this.settings.preset=el.dataset.hudPreset;this.settings.scale=el.dataset.hudPreset==="compact"?.86:el.dataset.hudPreset==="cinematic"?1.12:1;scale.value=this.settings.scale;this.apply();}));
+    document.querySelectorAll("[data-graphics-preset]").forEach(el=>el.addEventListener("click",()=>this.setGraphicsPreset(el.dataset.graphicsPreset)));
     document.querySelector("#hud-reset").addEventListener("click",()=>{this.settings={...defaults};scale.value=1;opacity.value=.9;sensitivity.value=1;stickSize.value=118;this.game.controls.resetInput();this.panel.querySelectorAll("[data-hud-toggle]").forEach(el=>el.checked=this.settings[el.dataset.hudToggle]);this.apply();});
+    this.updateGraphicsSelection();
+  }
+  setGraphicsPreset(value){
+    if(!Object.hasOwn(GRAPHICS_PRESETS,value))return;
+    this.graphicsPreset=saveGraphicsPreset(value);
+    this.applyGraphics();
+  }
+  applyGraphics(){
+    const profile=GRAPHICS_PRESETS[this.graphicsPreset];
+    const pixelRatio=Math.min(window.devicePixelRatio||1,profile.pixelRatioCap);
+    this.game.renderer.setPixelRatio(pixelRatio);
+    this.game.renderer.toneMappingExposure=profile.exposure;
+    if(this.game.scene.fog)this.game.scene.fog.far=profile.fogFar;
+    this.game.renderer.render(this.game.scene,this.game.camera);
+    this.updateGraphicsSelection();
+    const status=document.querySelector("#graphics-status");
+    if(status)status.textContent=`${profile.label} · ${pixelRatio.toFixed(2)}× RENDER`;
+  }
+  updateGraphicsSelection(){
+    document.querySelectorAll("[data-graphics-preset]").forEach(el=>{
+      const selected=el.dataset.graphicsPreset===this.graphicsPreset;
+      el.setAttribute("aria-pressed",String(selected));
+      el.classList.toggle("is-selected",selected);
+    });
   }
   apply(){
     this.root.style.setProperty("--hud-scale",this.settings.scale);this.root.style.setProperty("--hud-opacity",this.settings.opacity);

@@ -35,6 +35,21 @@ try {
     return Math.abs(game.camera.position.x - 2.7) < 0.001;
   });
   check('nearby room passage remains open beside the living-room table', passage);
+
+  const portals = [
+    ['kitchen doorway', { x: -3.2, z: -3.3 }, { x: -2.0, z: -3.3 }],
+    ['bedroom doorway', { x: 3.05, z: -1.2 }, { x: 3.05, z: -2.4 }],
+    ['bathroom doorway', { x: -2.8, z: 2.7 }, { x: -4.2, z: 2.7 }]
+  ];
+  for (const [name, from, to] of portals) {
+    const open = await page.evaluate(({ from, to }) => {
+      const game = projectPhantom;
+      game.camera.position.set(from.x, 1.65, from.z);
+      game.controls.tryMove(to.x, to.z);
+      return Math.abs(game.camera.position.x - to.x) < 0.001 && Math.abs(game.camera.position.z - to.z) < 0.001;
+    }, { from, to });
+    check(`${name} is traversable`, open);
+  }
   check('no browser runtime errors', errors.length === 0);
   await page.close();
 } finally {

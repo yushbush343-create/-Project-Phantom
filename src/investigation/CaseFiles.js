@@ -18,7 +18,18 @@ export const ENTITIES = [
 ];
 
 // A fresh case never repeats the previous profile immediately. Random is injectable for tests.
-export function selectEntity(previous = -1, random = Math.random) {
-  const choices = ENTITIES.map((_, index) => index).filter(index => index !== previous);
-  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
+export function selectEntity(previous = -1, random = Math.random, ownedTools = null) {
+  let choices = ENTITIES.map((entity, index) => ({ entity, index }))
+    .filter(({ index }) => index !== previous);
+  if (Array.isArray(ownedTools)) {
+    const owned = new Set(ownedTools);
+    const compatible = choices.filter(({ entity }) =>
+      entity.evidence.every(key => owned.has(EVIDENCE[key]?.tool))
+    );
+    if (compatible.length) choices = compatible;
+    else choices = ENTITIES.map((entity, index) => ({ entity, index }))
+      .filter(({ entity }) => entity.evidence.every(key => owned.has(EVIDENCE[key]?.tool)));
+  }
+  if (!choices.length) choices = ENTITIES.map((entity, index) => ({ entity, index }));
+  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))].index;
 }

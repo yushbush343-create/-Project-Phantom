@@ -9,7 +9,8 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('http://127.0.0.1:5173');
   await page.waitForFunction(() => window.projectPhantom);
-  await page.locator('#begin-case').click();
+  await page.locator("#menu-play").click();
+    await page.locator("#begin-case").click();
   await page.evaluate(() => projectPhantom.stop());
 
   const props = [

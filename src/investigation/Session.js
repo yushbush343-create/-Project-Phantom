@@ -147,6 +147,8 @@ export class Session {
     if (index < 0) return false;
     this.toolIndex = index;
     this.activeTool = toolId;
+    const slot = this.inventory.slots.indexOf(toolId);
+    if (slot >= 0) this.inventory.select(slot);
     this.toolLabel.textContent = this.tools[index].label;
     if (announce && this.phase === 'playing') this.message('FIELD TOOL SELECTED', this.tools[index].label);
     return true;
@@ -155,6 +157,7 @@ export class Session {
     if (this.phase !== 'playing' || !this.tools.length) return;
     const next = (this.toolIndex + direction + this.tools.length) % this.tools.length;
     this.setTool(this.tools[next].id, true);
+    this.updateInventoryHUD();
   }
   briefing() {
     this.phase = 'briefing';

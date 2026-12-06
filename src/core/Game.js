@@ -13,6 +13,8 @@ export class Game {
     this.canvas=canvas;this.clock=new THREE.Clock();this.running=false;this.frameId=0;this.elapsed=0;
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
     this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
+    // Add the camera to the scene so camera-attached flashlight beam meshes are rendered.
+    this.scene.add(this.camera);
     this.renderer=new THREE.WebGLRenderer({canvas,antialias:SETTINGS.antialias,alpha:false,powerPreference:"high-performance"});
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SETTINGS.pixelRatioCap));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);

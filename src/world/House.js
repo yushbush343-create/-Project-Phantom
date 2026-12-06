@@ -214,8 +214,10 @@ export function createHouse(scene) {
   box(0.62,0.06,0.62,mat.faded,5.85,0.92,-5.4);
   box(2.18,0.12,3.08,mat.trim,4.55,0.18,-2.8).name = "BedroomBedFrame";
   box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25).name = "BedroomFoldedBlanket";
-  box(0.82,1.9,0.18,mat.dark,6.72,1.08,-3.1).name = "BedroomWardrobe";
-  for (let y=0.55;y<1.9;y+=0.42) box(0.04,0.025,0.12,mat.metal,6.61,y,-3.1);
+  // Wardrobe sits flush against the east wall (inner face x=6.89), doors facing the room; collider in Controls.js.
+  box(0.52,1.9,1.15,mat.dark,6.62,0.95,-3.1).name = "BedroomWardrobe";
+  box(0.03,1.7,0.03,mat.trim,6.35,0.95,-3.1);
+  for (const z of [-3.2,-3.0]) box(0.04,0.2,0.04,mat.metal,6.33,1.0,z);
 
   // Environmental storytelling: an overturned chair, abandoned notes and a stopped clock.
   const chair = new THREE.Group();

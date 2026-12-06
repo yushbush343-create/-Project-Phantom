@@ -1,7 +1,7 @@
 # Project Phantom — Working Memo
 
 Last updated: 2026-12-06
-Active branch: `dev/phase-2-environment-refresh`
+Active branch: `Mergeable67` (work stays on this branch; do not switch branches). Previous working branch: `dev/phase-2-environment-refresh`
 
 ## Ghost diary requirements (clarified)
 
@@ -391,3 +391,24 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Keep all current ghost-only evidence and tools isolated from future Challenge-only supernatural categories.
 - Approximate planning estimates at the last update: 28% overall, 50% investigation, 35% progression/economy. These are rough scope estimates, not measured test coverage; revise after inspecting completed work.
 
+
+
+---
+
+## Mergeable67 progress log (Phase 2 environment)
+
+Rule from the user: stay on `Mergeable67`; every update is committed to git and recorded here.
+
+### 2026-12-06 — Bedroom wardrobe fix (Phase 2 collision/room-identity pass)
+- **Found:** `BedroomWardrobe` in `src/world/House.js` was built sideways (0.82 wide along x, 0.18 deep) at x=6.72, so it clipped into the east wall as a thin slab. It also had no collider, so players and the ghost walked through it. The existing test only checked that the mesh existed.
+- **Changed:** wardrobe is now a 0.52 × 1.9 × 1.15 body flush against the east wall (inner face x=6.89), doors facing the room, with a door seam and two handles. Added collider `[6.3, 6.95, -3.7, -2.5]` to `src/core/Controls.js` (ghost navigation reads the same list).
+- **Test:** added `bedroom wardrobe` to the prop-blocking list in `scripts/environment-collision-test.mjs` (world point 7.94, -3.72).
+- **Verified (static only):** `node --check` passes on the three edited files. Numeric check: gap between the bed collider and the wardrobe collider is 0.78 m, wider than the player's 0.68 m diameter, so the room stays passable. Wall-flush check passes.
+- **NOT verified:** no build, no browser tests, no screenshots. Package installs are blocked in this session (`three`, `vite` and the test browser dependencies are not installed), so the environment collision test has not been run. CI on GitHub must confirm it.
+- **Audit result for other props:** sofa, coffee table, kitchen counter and island, bed, nightstand, bookshelf, bathroom tub/toilet/sink, closet and the flashlight crate all have matching colliders. The yard fence and trees sit outside the walkable bounds, so they need none.
+- **Cleanup note:** `src/player/Controls.js` is not imported anywhere (only `src/core/Controls.js` is used) and carries an outdated collider list. Left untouched; candidate for removal after your approval.
+
+### Phase 2 still open
+- Room identities and sightlines pass (living room, kitchen, hallway, foyer).
+- Desktop/mobile screenshot review and performance check on the target Android class.
+- CI run on Mergeable67 to confirm build and regression suite.

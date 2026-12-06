@@ -17,7 +17,8 @@ try {
     ['living-room coffee table', 0, 0.54],
     ['overturned chair', -5.34, 0.6],
     ['bathroom sink', -4.92, 5.04],
-    ['bedside cabinet', 7.02, -6.48]
+    ['bedside cabinet', 7.02, -6.48],
+    ['bedroom wardrobe', 7.94, -3.72]
   ];
   for (const [name, x, z] of props) {
     const blocked = await page.evaluate(({ x, z }) => {

@@ -61,12 +61,12 @@ The loop should be understandable to a new player. Equipment must have clear pur
 
 Planned/established foundation:
 - ~~Vite project and Three.js renderer.~~
-- Scene, camera, resize handling, animation loop, and cleanup lifecycle.
+- ~~Scene, camera, resize handling, animation loop, and cleanup lifecycle.~~
 - ~~Initial environment and house scene entry point.~~
 - ~~Core player input and interaction hooks.~~
 - ~~HUD and runtime status feedback.~~
 - ~~HUD customization: presets, visibility, scale, opacity, and local persistence.~~
-- Desktop/mobile browser smoke tests and screenshot workflow.
+- ~~Desktop/mobile browser smoke tests and screenshot workflow.~~
 - ~~UI UX Pro Max skill installed with Project Phantom-specific guidance.~~
 
 **Acceptance checks**
@@ -107,8 +107,8 @@ Planned systems:
 - ~~Desktop keyboard/mouse movement, camera look, and interaction.~~
 - ~~Mobile movement joystick/pad and touch-look controls.~~
 - Sensitivity and control-size settings; inversion/dead-zone options where useful.
-- Reliable interaction targeting, range checks, and feedback.
-- Input handling that does not conflict with HUD controls or browser gestures.
+- ~~Reliable interaction targeting, range checks, and feedback.~~
+- ~~Input handling that does not conflict with HUD controls or browser gestures.~~
 - Pause, focus-loss, resume, and settings behavior.
 - ~~Frame-rate-independent movement and camera behavior.~~
 
@@ -135,10 +135,10 @@ Planned improvements:
 - More distinctive ghost silhouette, face, robe/body shape, and animation.
 - Subtle bobbing, flicker, aura, and manifestation effects.
 - Audio/visual tells for state changes.
-- Better obstacle-aware navigation and collision handling.
-- Tunable hunt speed, detection range, investigation radius, cooldowns, and difficulty.
-- Separate AI logic from presentation and encounter tuning.
-- Proper cleanup and reset behavior.
+- ~~Better obstacle-aware navigation and collision handling.~~
+- ~~Tunable hunt speed, detection range, investigation radius, cooldowns, and difficulty.~~
+- ~~Separate AI logic from presentation and encounter tuning.~~
+- ~~Proper cleanup and reset behavior.~~
 
 **Acceptance checks**
 - State transitions are deterministic and testable.
@@ -152,9 +152,9 @@ Planned improvements:
 **Goal:** deliver a complete, replayable investigation session.
 
 Planned systems:
-- Session start, briefing/objectives, completion, and results flow.
+- ~~Session start, briefing/objectives, completion, and results flow.~~
 - Equipment framework with clear interaction behavior.
-- Evidence types, evidence collection, and entity identification logic.
+- ~~Evidence types, evidence collection, and entity identification logic.~~
 - ~~Journal/evidence log and objective feedback.~~
 - Paranormal events and environmental disturbances.
 - Audio layers: ambience, room tone, distant events, footsteps, ghost cues, and directional audio where supported.
@@ -226,14 +226,14 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 8. Current known status and limitations
 
-- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard; broader collision and room layouts still need hands-on review.
+- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard. The Phase 1 scene lifecycle and browser smoke-test workflow are implemented; the latest merged game-test and Android debug-build workflows both passed on commit `4383ad2`. This is CI/emulated validation, not a real-device test. Interior room layout, connected-room readability, and full collision coverage remain open.
 - A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.
-- A first investigation slice now includes a briefing, three fixed scan locations, a journal, three distinct evidence profiles, identification, success/failure screens and replay that changes the entity profile. The three profiles now use distinct silhouettes and bounded behavior tuning: Revenant hunts faster, Wraith hears farther and Echo searches longer. Further animation, balance, equipment and device playtesting remain open. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
+- A first investigation slice now includes a briefing, three fixed scan locations, a journal, three distinct evidence profiles, identification, success/failure screens and replay that changes the entity profile. Session flow, evidence signatures, identification, survival consequences and replay have browser test coverage. The three profiles use distinct silhouettes and bounded behavior tuning: Revenant hunts faster, Wraith hears farther and Echo searches longer. Further animation, balance, equipment and device playtesting remain open. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
 - A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
 - An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.
 - Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
 - Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
 
-## 9. Definition of a finished Project Phantom
+## 9. Next implementation priority\n\nContinue Phase 2 on `dev/phase-2-environment-refresh`, based on the audited `main` snapshot. Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.\n\n## 10. Definition of a finished Project Phantom
 
 The project is ready for its first complete release when a player can install or open the game, start an investigation, navigate the house comfortably, use equipment, gather and interpret evidence, experience a reactive ghost encounter, complete or fail the session, review results, and replay—with stable performance and a coherent visual/audio experience on desktop and the target Android class of device.

@@ -265,3 +265,87 @@ The in-game journal must support the tactile deduction workflow inspired by Demo
 - Candidate count and exclusion reasons remain correct after every state change.
 
 **Status:** approved design framework only. Do not claim the journal UI, marking interactions, candidate filtering, persistence, or multiplayer sharing are implemented until built and tested.
+
+## Challenge-only supernatural and mythological roster — approved framework (2026-12-06)
+
+**Approval:** The user approved expanding Challenges with eight optional entity categories, three entities per category. This is a design/framework decision only. It does not authorize changing the normal investigation mode or implementing the systems yet.
+
+### Absolute mode separation
+
+- **Normal Investigation remains ghost-only.** Its existing 30-ghost identity framework, 20 ghost evidence types, ghost equipment, ghost journal, and ghost AI remain the canonical original game experience.
+- **All 24 new entities, their evidence vocabulary, and their dedicated equipment are Challenge-only.** They must never spawn in normal Investigation.
+- The Challenge setup screen has one independent include/exclude toggle per category, including **Ghosts**. Ghosts are enabled by default to preserve the original Challenge experience. Every new category is opt-in by default.
+- If only Ghosts is enabled, the Challenge runs the existing ghost rules and ghost equipment only. If Ghosts is disabled, no ghost can spawn and no ghost-only evidence/tool can appear.
+- Enabling multiple categories creates a mixed eligible encounter pool. Unless a later explicit challenge modifier requests multiple simultaneous entities, select one encounter identity from the enabled pool; do not silently spawn one entity from every enabled category.
+- Category toggles are eligibility controls, not guaranteed spawn rates. The challenge's encounter-count, selection weighting, and difficulty rules are configured separately and must be visible to the player.
+- A disabled category contributes no spawn candidates, evidence, equipment, objectives, journal entries in the active encounter, or category-specific effects.
+- When multiple categories are enabled, each entity is investigated with its own category evidence. Never treat one category's clue as evidence for another category or as one of the 20 ghost evidence types.
+- The Challenge journal must keep **Ghost Evidence** and **Mythic/Other Entity Evidence** in separate sections. Mixed challenges may show both sections, but each candidate is filtered only by its own evidence rules.
+- Load Challenge-only evidence tools conditionally from enabled categories. Do not add these tools to the normal Investigation inventory or the default ghost equipment pool.
+- Use shared underlying interaction/AI infrastructure where practical, but separate data namespaces, evidence IDs, confirmation rules, spawn filters, and journal classification. No cross-mode contamination.
+
+### Approved starting roster — 24 provisional identities
+
+| Category toggle | Three provisional entities | Category identity direction |
+|---|---|---|
+| Mythical Beasts | Griffin, Manticore, Basilisk | Physically grounded creature encounters: territorial, predatory, or gaze/line-of-sight pressure |
+| Demons | Asmodeus, Lilith, Astaroth | Deception, temptation/compulsion, and environmental corruption |
+| Angels | Seraphim, Cherubim, Fallen Angel | Radiance, guarded territory, and concealed/altered perception |
+| Folkloric Beings | Kitsune, Tikbalang, Domovoi | Shapeshifting, misdirection, and household/threshold behavior |
+| Legendary Creatures | Dullahan, Yeti, Kraken | Ominous pursuit, extreme environmental presence, and large-scale movement |
+| Gods / Deities | Anubis, Susanoo, Hecate | Domain-based manifestations, relic/symbol reactions, and mythic trials |
+| Elemental Beings | Djinn, Ifrit, Nymph | Air/fire/nature or other environmental manipulation, differentiated by entity |
+| Cryptids | Mothman, Chupacabra, Jersey Devil | Unverified-animal-style tracking, acoustic, and biological investigation |
+
+Names and game interpretations are provisional. Some categories overlap in folklore and popular usage; the category is a gameplay classification, not a claim that traditions universally agree on taxonomy. A being's name must not be treated as proof of a single canonical appearance or behavior.
+
+### Cultural and lore handling
+
+- Treat all names as inspiration for clearly labeled fictional Project Phantom adaptations, not authoritative depictions of living religions or cultural traditions.
+- Do not portray every folkloric being as hostile. Domovoi, for example, is represented in Slavic accounts as a household guardian whose behavior can be protective or troublesome depending on context; it should support a neutral/helpful behavior possibility rather than being reduced to a monster.
+- The Tikbalang's descriptions vary across Philippine sources and periods. Its game design must not claim one horse-headed depiction is universal. Preserve a clear Filipino folklore attribution in its journal entry and avoid blending it with unrelated regional beings.
+- Deities and angelic/demonic figures come from distinct religious and cultural traditions. Use respectful, fictionalized domain-inspired encounters; do not present Project Phantom's mechanics as theological fact, and avoid treating all divine beings as ghosts or demons.
+- Record the tradition/region and the source basis for each entry when the individual entity bible is written. Separate attested folklore from original game invention.
+
+### Challenge-only evidence and equipment framework
+
+Create a separate namespaced evidence registry (for example, `challengeEvidence`) and a separate Challenge equipment registry. The following are proposed evidence families and dedicated tools; individual entity signatures, confirmation thresholds, false-positive controls, and final balance are still to be designed.
+
+| Category | Challenge-only evidence families | Dedicated Challenge equipment |
+|---|---|---|
+| Mythical Beasts | Claw/impact trace; shed material; territorial marking; heavy or aerial movement signature | Track scanner; biological sampler; structural-vibration sensor |
+| Demons | Corruption residue; anomalous sigil/inscription; compulsion pulse; ward reaction | Corruption analyzer; sigil imager; ward-response detector |
+| Angels | Radiance spectrum; harmonic resonance; luminous residue; localized field distortion | Light spectrometer; harmonic receiver; photonic residue plate |
+| Folkloric Beings | Glamour distortion; threshold sign; shapeshift residue; household disturbance | Glamour mirror; threshold reader; morphic scanner |
+| Legendary Creatures | Omen trace; massive passage signature; deep vibration; anomalous water/air displacement | Omen lens; seismic/sonar unit; environmental displacement meter |
+| Gods / Deities | Domain manifestation; relic resonance; symbolic inscription; domain-field change | Relic analyzer; domain probe; inscription imager |
+| Elemental Beings | Elemental signature; phase/material change; thermal or pressure anomaly; environmental reaction | Elemental probe; thermal-pressure meter; particle/material sampler |
+| Cryptids | Biological trace; unexplained track pattern; acoustic signature; thermal silhouette | Field bio-kit; track-cast scanner; directional microphone / IR trail camera |
+
+Evidence is not a generic collectible. Each type needs a repeatable confirmation procedure, clear tool feedback, environmental controls, and a way to distinguish it from ordinary world events. A failed or interrupted test is inconclusive unless its conditions are known to be reliable. Similar-looking evidence in different categories must have distinct IDs, tool interactions, journal descriptions, and confirmation logic.
+
+### Challenge setup and inventory behavior
+
+- Present eight category controls plus Ghosts as large, readable include/exclude buttons or toggles in the Challenge setup. Each category shows its name, short description, and number of eligible identities (three for each new category; the ghost count follows the active ghost roster).
+- Clearly display the selected category pool before starting. Include quick actions such as Ghosts Only and Clear All only if they preserve the individual toggle states predictably.
+- Default configuration: Ghosts ON; all seven new categories OFF. This guarantees existing ghost-only Challenge behavior until the player opts in.
+- Equipment preview updates from the selected categories. Ghost equipment appears only when Ghosts is enabled; each new category contributes only its own Challenge tools.
+- If the player disables a category after selecting a related entity or objective, clear/revalidate the dependent selection and explain why. Never leave an impossible objective or stale evidence in the session.
+- In mixed challenges, the journal groups evidence by category and shows which entity families can produce each clue. A clue from one category cannot rule out a candidate in another category.
+- Challenge results identify the selected encounter category and entity, and list only evidence/tools relevant to that encounter.
+
+### Individual entity design contract
+
+Before any of the 24 entities is implemented, its design entry must define: lore attribution and adaptation note; alignment (hostile, neutral, or potentially helpful); behavior loop; perception/senses; manifestation tells; abilities and limits/cooldowns; weaknesses and counterplay; category-specific evidence signature; dedicated tool interactions; false-positive cases; difficulty scaling; solo/co-op behavior; and mobile performance requirements. Visual design must not make identity trivially solvable if the intended investigation is behavioral/evidence-led.
+
+### Development order and acceptance gates
+
+1. Complete a source-aware entity bible for all 24 candidates and review category boundaries.
+2. Define separate typed contracts for Challenge entity identity, category, evidence, equipment, spawn eligibility, and journal filtering.
+3. Prototype one entity from one category without changing the normal ghost path.
+4. Add category toggles and verify the default Ghosts-only configuration exactly preserves existing Challenge behavior.
+5. Add category-specific evidence and tools in isolated registries, then test one category at a time.
+6. Add mixed-category eligibility and journal separation; validate that evidence cannot cross-filter between categories.
+7. Test all-off prevention, each category individually, all categories together, Ghosts-only, non-ghost-only, invalid objective combinations, and mobile performance.
+
+**Status:** approved design framework; not implemented. No new entity, Challenge toggle, evidence type, equipment item, journal section, spawn behavior, or gameplay code is claimed to exist yet. The Phase 2 environment refresh remains the current implementation priority.

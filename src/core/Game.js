@@ -23,7 +23,7 @@ export class Game {
   }
   async init(){
     this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.controls=new Controls(this);this.hud=new HUD(this);
+    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.preHidePitch=0;this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -89,16 +89,17 @@ export class Game {
   }
   enterCloset(){
     if(this.isHiding)return;
-    this.preHidePosition=this.camera.position.clone();this.preHideYaw=this.controls.yaw;
-    this.isHiding=true;this.house.closet.userData.doors.visible=false;
+    this.preHidePosition=this.camera.position.clone();this.preHideYaw=this.controls.yaw;this.preHidePitch=this.controls.pitch;
+    this.isHiding=true;
     this.camera.position.copy(this.house.closet.userData.hidePosition);
+    this.controls.yaw=Math.PI;this.controls.pitch=0;this.camera.rotation.order='YXZ';this.camera.rotation.y=Math.PI;this.camera.rotation.x=0;this.camera.updateMatrixWorld(true);
     this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;this.controls.resetInput();
     document.querySelector("#runtime-status").textContent="HIDING · STAY QUIET";
   }
   exitCloset(){
     if(!this.isHiding)return;
     this.isHiding=false;this.camera.position.copy(this.house.closet.userData.exitPosition);
-    this.house.closet.userData.doors.visible=true;this.controls.yaw=this.preHideYaw;
+    this.controls.yaw=this.preHideYaw;this.controls.pitch=this.preHidePitch;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.preHideYaw;this.camera.rotation.x=this.preHidePitch;
     this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;
     document.querySelector("#runtime-status").textContent="YOU LEFT THE CLOSET";
   }

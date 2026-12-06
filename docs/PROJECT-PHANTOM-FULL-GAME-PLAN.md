@@ -192,6 +192,66 @@ Planned tasks:
 - A representative play session runs reliably.
 - Build/release steps are documented and reproducible.
 
+## Future expansion framework — multiplayer, equipment, and progression
+
+> **Planned for a later phase.** This is an approved direction for the game's future, not a commitment to implement these systems during the current Phase 2 environment work. Keep the current single-player investigation loop stable first, then scope and prototype these systems separately.
+
+### A. Online co-op multiplayer
+- Target **6–8 players in one investigation session** (eight-player maximum is the current design target).
+- Plan for a shared lobby/party flow, invitations or room codes, player readiness, session start/end, reconnect handling, and clear host/authority rules.
+- Synchronize player movement, interactions, equipment use, evidence state, objectives, ghost state, and encounter events.
+- Design ghost AI and evidence/session state so one authoritative simulation can prevent conflicting outcomes and obvious client-side exploits.
+- Decide networking/hosting technology only after a dedicated feasibility review covering browser support, Android WebView support, hosting cost, latency, bandwidth, and abuse prevention. Do not assume peer-to-peer or a particular backend yet.
+- Preserve solo play as a supported mode; multiplayer should not make the core game dependent on a full party.
+
+### B. Difficulty modes
+Provide five selectable modes:
+- **Easy** — forgiving hunt pressure and generous investigation conditions.
+- **Medium** — intended baseline balance.
+- **Hard** — more demanding investigation and more dangerous encounters.
+- **Nightmare** — severe pressure, limited forgiveness, and advanced ghost behavior.
+- **Custom** — player/host-adjustable settings with clear descriptions and sensible limits.
+
+Difficulty should be driven by a centralized, testable configuration rather than scattered hard-coded checks. Candidate tuning dimensions include ghost aggression, hunt frequency/duration, detection, investigation time, evidence reliability, player resources, and objective constraints. Final values must be playtested and balanced; the labels above do not imply completed tuning.
+
+### C. Equipment and investigation items
+- Expand the equipment framework with tools that have distinct, readable gameplay purposes.
+- Planned example: **UV flashlight** for revealing ultraviolet traces or otherwise hidden evidence.
+- Potential future tool categories include detection, illumination, protection, communication, and evidence recording.
+- Each item needs clear feedback, limits/cooldowns or resource rules where appropriate, mobile-friendly controls, and a meaningful interaction with evidence or ghost behavior.
+- Avoid adding equipment that is only cosmetic or duplicates another tool's function.
+
+### D. Optional challenge modifiers
+- Add optional challenge rules that can be combined with a selected difficulty to create tougher or unusual investigations.
+- Modifiers may affect visibility, available equipment, evidence conditions, communication, resources, ghost behavior, or objective constraints.
+- Show the active modifiers before the session starts and make their effects explicit.
+- Validate modifier combinations so they do not create impossible objectives or contradictory rules.
+
+### E. Player classes, perks, and skills
+- Add selectable player classes with distinct team roles and clear strengths/trade-offs.
+- Add a perk system for passive specializations and a skill system for active abilities or unlockable capabilities.
+- Keep class, perk, and skill effects readable, balanced, and useful in both solo and 6–8-player co-op where applicable.
+- Avoid mandatory class compositions: teams should be able to complete an investigation without one required role.
+- Define progression, unlock rules, respec/reset behavior, and save format before implementation. Avoid pay-to-win advantages.
+
+### F. Ghost roster and visual identity
+- Expand beyond the initial ghost profiles into a broader roster of entities with distinct, high-quality silhouettes, faces/forms, movement styles, manifestations, audio signatures, and encounter behaviors.
+- Each ghost should have a recognizable gameplay identity—not just a different model or health/speed number.
+- Keep visual effects scalable for the target Android hardware, with lower-cost presentation fallbacks.
+- Add roster documentation covering behavior, evidence/signatures, strengths, weaknesses, encounter tells, and counterplay.
+- New ghosts must have behavior/evidence tests and be visually reviewed at desktop and mobile quality settings.
+
+### Suggested implementation order (after the current core game is stable)
+1. Finalize the single-player equipment/evidence contracts and ghost behavior interfaces.
+2. Add difficulty configuration and test its effects across existing encounters.
+3. Prototype one or two equipment items (including the UV flashlight) and validate their evidence loop.
+4. Design and balance the first class/perk/skill set, then add challenge modifiers.
+5. Expand the ghost roster with distinct behaviors and visual identities.
+6. Run a multiplayer architecture/hosting feasibility spike, then prototype a small vertical slice before scaling to the full 6–8-player target.
+7. Complete cross-platform, latency, reconnect, performance, and full-session testing before calling multiplayer ready.
+
+**Scope guard:** None of these future systems should delay the currently approved Phase 2 connected-house work. Record implementation status here as planned until code, tests, and acceptance checks actually exist.
+
 ## 5. UI/UX and presentation requirements
 
 Use the installed UI UX Pro Max skill as a design reference, adapted to a first-person horror game:

@@ -389,43 +389,20 @@ export function createHouse(scene) {
   };
   group.add(closet);
 
-  // Temporary field-equipment pickup row. Phase 2 will replace these compact
-  // placeholders with the two detailed wall-mounted equipment displays.
-  const starterPickupIds = ["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","flashlight","laser-projector","writing-book","video-camera"];
-  const equipmentPickups = starterPickupIds.map((itemId,index) => {
-    const pickup = new THREE.Group();
-    pickup.name = "EquipmentPickup-" + itemId;
-    pickup.position.set(-3.45 + index * 0.86, 0, 8.35);
-    box(0.52,0.26,0.52,mat.dark,0,0.13,0,pickup);
-    box(0.55,0.035,0.55,mat.rust,0,0.28,0,pickup);
-    const accent = new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0xb9d7e8,0x78b6a8,0x9e8b70,0x8b9eaa][index],roughness:0.55,metalness:0.35,emissive:0x101b20});
-    if (itemId === "flashlight" || itemId === "uv-light") {
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,0.58,8),mat.metal);
-      body.rotation.x=Math.PI/2; body.rotation.z=-0.12; body.position.set(0,0.49,0); pickup.add(body);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.07,12),new THREE.MeshBasicMaterial({color:itemId==="uv-light"?0x9e79e8:0xb9e4ff}));
-      lens.position.set(0,0.49,-0.3); pickup.add(lens);
-    } else if (itemId === "writing-book") {
-      const book = new THREE.Mesh(new THREE.BoxGeometry(0.38,0.1,0.46),accent); book.position.y=0.48; pickup.add(book);
-      const spine = new THREE.Mesh(new THREE.BoxGeometry(0.035,0.11,0.46),mat.rust); spine.position.set(-0.18,0.48,0); pickup.add(spine);
-    } else if (itemId === "video-camera") {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.42,0.28,0.3),accent); body.position.y=0.48; pickup.add(body);
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.12,10),mat.metal); lens.rotation.x=Math.PI/2; lens.position.set(0,0.5,-0.2); pickup.add(lens);
-    } else if (itemId === "thermometer" || itemId === "emf-reader") {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.25,0.48,0.12),accent); body.position.y=0.5; pickup.add(body);
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(0.17,0.13,0.015),new THREE.MeshBasicMaterial({color:itemId==="emf-reader"?0x75e6a0:0x9bd5e8}));
-      screen.position.set(0,0.56,-0.068); pickup.add(screen);
-    } else {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.26,0.28),accent); body.position.y=0.48; pickup.add(body);
-      const indicator = new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),new THREE.MeshBasicMaterial({color:0x9fe6b1}));
-      indicator.position.set(0,0.64,-0.12); pickup.add(indicator);
-    }
-    const target = new THREE.Mesh(new THREE.SphereGeometry(0.72,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-    target.position.y=0.48; pickup.add(target);
-    pickup.userData = { interactionType:"equipment", itemId };
-    group.add(pickup);
-    return pickup;
-  });
-  const flashlightPickup = equipmentPickups.find(item => item.userData.itemId === "flashlight");
+  // The investigator's first flashlight waits outside on a battered equipment crate.
+  const flashlightPickup = new THREE.Group();
+  flashlightPickup.name = "FlashlightPickup";
+  flashlightPickup.position.set(0.58,0,8.35);
+  box(0.5,0.34,0.58,mat.dark,0,0.17,0,flashlightPickup);
+  box(0.55,0.045,0.62,mat.rust,0,0.36,0,flashlightPickup);
+  const pickupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.62,8),mat.metal);
+  pickupBody.rotation.x=Math.PI/2; pickupBody.rotation.z=-0.12; pickupBody.position.set(0,0.52,0); flashlightPickup.add(pickupBody);
+  const pickupLens = new THREE.Mesh(new THREE.CircleGeometry(0.068,12),new THREE.MeshBasicMaterial({color:0xb9e4ff}));
+  pickupLens.position.set(0,0.52,-0.315); pickupLens.rotation.x=0; flashlightPickup.add(pickupLens);
+  const pickupTarget = new THREE.Mesh(new THREE.SphereGeometry(0.9,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  pickupTarget.position.set(0,0.85,0); flashlightPickup.add(pickupTarget);
+  flashlightPickup.userData.interactionType="flashlight";
+  group.add(flashlightPickup);
 
   // Small environmental clues: water damage, a fallen family photograph and scattered keepsakes.
   for (const [x,z,w,h] of [[-6.82,-1.6,0.22,0.8],[-6.82,0.1,0.16,0.52],[6.82,1.8,0.2,0.9]]) {
@@ -459,5 +436,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, equipmentPickups, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

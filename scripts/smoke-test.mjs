@@ -9,6 +9,7 @@ try {
   await desktop.goto('http://127.0.0.1:5173');
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
   await desktop.evaluate(() => projectPhantom.stop());
+  await desktop.screenshot({ path: '/tmp/project-phantom-home.png' });
   assert.equal(await desktop.locator('#home-screen').isVisible(), true);
   await desktop.locator('#menu-play').click();
   await desktop.locator('#begin-case').click();
@@ -32,6 +33,7 @@ try {
   assert.equal(await desktop.locator('.evidence-row.found').count(), 1);
   assert.equal(await desktop.locator('[data-entity]').evaluateAll(items => items.some(item => !item.disabled)), true, 'partial evidence allows identification');
   await desktop.screenshot({ path: '/tmp/project-phantom-activity-journal.png' });
+  await desktop.screenshot({ path: '/tmp/project-phantom-desktop-case-journal.png' });
   await desktop.locator('#close-journal').click();
 
   const startZ = await desktop.evaluate(() => projectPhantom.camera.position.z);
@@ -44,6 +46,7 @@ try {
   await mobile.goto('http://127.0.0.1:5173');
   await mobile.waitForFunction(() => window.projectPhantom && !document.querySelector('#home-screen').hidden);
   await mobile.evaluate(() => projectPhantom.stop());
+  await mobile.screenshot({ path: '/tmp/project-phantom-mobile-home.png' });
   await mobile.locator('#menu-play').click();
   await mobile.locator('#begin-case').click();
   assert.equal(await mobile.locator('#move-stick').isVisible(), true);
@@ -57,6 +60,7 @@ try {
   assert.ok((await mobile.evaluate(() => projectPhantom.camera.position.z)) < before, 'mobile joystick moves the investigator');
   await mobile.locator('#journal-button').click();
   assert.equal(await mobile.locator('#close-journal').isVisible(), true);
+  await mobile.screenshot({ path: '/tmp/project-phantom-mobile-case-journal.png' });
   assert.deepEqual(errors, []);
   assert.deepEqual(mobileErrors, []);
   console.log('PASS: desktop/mobile smoke, activity evidence, tool validation, partial identification, and controls');

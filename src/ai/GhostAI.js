@@ -25,6 +25,8 @@ export class GhostAI {
     this.direction = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.lastKnownPosition = null; this.appearanceTime = 0;
+    this.huntSightTime = 0; this.investigateReached = false;
+    this.searchSweepStarted = false; this.searchSweepTarget = null;
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     this.activityCooldown = 0;
     this.lastActivityPosition = new THREE.Vector3();
@@ -122,6 +124,7 @@ export class GhostAI {
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
+    this.investigateReached = false;
     if (this.state !== "investigate") this.setState("investigate");
   }
 
@@ -142,6 +145,7 @@ export class GhostAI {
   setState(next) {
     if (this.state === next) return;
     if (this.state === "manifest" && next === "patrol") this.appearanceTime = 1;
+    if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.stateTime = 0;
     this.game.session?.emitActivity?.('state:' + next, this.group.position);
@@ -149,12 +153,20 @@ export class GhostAI {
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;
     if (next === "hunt") {
+      this.huntSightTime = 0;
       this.statusCooldown = 0;
       this.setStatus("ENTITY HUNTING");
     } else if (next === "investigate") {
+      this.investigateReached = false;
       this.setStatus("UNUSUAL SOUND DETECTED");
     } else if (next === "search") {
       this.writingActivityEmitted = false;
+      this.searchSweepStarted = false;
+      const radius = this.tuning.searchSweepRadius;
+      const inward = this.lastKnownPosition?.x > 0 ? -1 : 1;
+      this.searchSweepTarget = radius > 0 && this.lastKnownPosition
+        ? this.lastKnownPosition.clone().add(new THREE.Vector3(inward * radius, 0, 0))
+        : null;
       this.setStatus("ENTITY SEARCHING");
     } else if (next === "cooldown") {
       this.setStatus("PRESENCE FADING");
@@ -225,23 +237,39 @@ export class GhostAI {
       }
     } else if (this.state === "investigate") {
       this.noiseTimer-=dt;
-      if(this.noiseTarget && this.moveToward(this.noiseTarget,this.tuning.investigateSpeed,dt)) this.noiseTimer=Math.min(this.noiseTimer,.8);
+      if(this.noiseTarget && !this.investigateReached && this.moveToward(this.noiseTarget,this.tuning.investigateSpeed,dt)) {
+        this.investigateReached = true;
+        this.noiseTimer = this.tuning.investigateLinger;
+      }
       if(visible && distance<this.tuning.investigateRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "hunt") {
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
-        this.moveToward(player,this.tuning.huntSpeed,dt);
+        this.huntSightTime += dt;
+        const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
+        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp;
+        this.moveToward(player,huntSpeed,dt);
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
         this.lostSightTime+=dt;
+        this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
         if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed,dt);
         if(this.lostSightTime>=this.tuning.sightGrace) {this.lostSightTime=0;this.setState("search");}
       }
     } else if (this.state === "search") {
       if(visible && distance<this.tuning.detectionRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
       else {
-        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.investigateSpeed,dt);
+        if(this.lastKnownPosition) {
+          const destination = this.searchSweepStarted && this.searchSweepTarget
+            ? this.searchSweepTarget : this.lastKnownPosition;
+          this.moveToward(destination,this.tuning.investigateSpeed,dt);
+          if (!this.searchSweepStarted && this.searchSweepTarget &&
+              this.stateTime >= this.tuning.searchSweepDelay &&
+              Math.hypot(this.group.position.x - this.lastKnownPosition.x, this.group.position.z - this.lastKnownPosition.z) <= .55) {
+            this.searchSweepStarted = true;
+          }
+        }
         if (this.stateTime >= 2 && !this.writingActivityEmitted) {
           this.game.session?.emitActivity?.('writing-disturbance', this.group.position);
           this.writingActivityEmitted = true;
@@ -281,7 +309,9 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.trailCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.lastKnownPosition = null; this.appearanceTime = 0;
+    this.huntSightTime = 0; this.investigateReached = false;
+    this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.trailCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
     this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.lastActivityPosition.copy(this.group.position); this.lastTrailPosition.copy(this.group.position); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");

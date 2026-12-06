@@ -10,8 +10,18 @@
 <div class="touch-controls"><div id="move-stick" class="move-stick" aria-label="Movement joystick"><div id="move-knob" class="move-knob"></div></div><div class="look-hint">DRAG TO LOOK</div></div>
 </div>
 <aside id="hud-settings" class="hud-settings" hidden aria-label="HUD customization">
-<div class="settings-head"><div><small>FIELD INTERFACE</small><h2>HUD CUSTOMIZATION</h2></div><button id="hud-close" aria-label="Close">×</button></div>
+<div class="settings-head"><div><small>FIELD INTERFACE</small><h2>FIELD SETTINGS</h2></div><button id="hud-close" aria-label="Close">×</button></div>
+<div class="settings-section-label">HUD PRESETS</div>
 <div class="preset-row"><button data-hud-preset="compact">COMPACT</button><button data-hud-preset="standard">STANDARD</button><button data-hud-preset="cinematic">CINEMATIC</button></div>
+<section class="graphics-section" aria-labelledby="graphics-heading">
+<div class="graphics-section-head"><span id="graphics-heading">GRAPHICS QUALITY</span><small id="graphics-status">BALANCED</small></div>
+<div id="graphics-quality" class="graphics-preset-row">
+<button class="graphics-preset" data-graphics-preset="performance" aria-pressed="false"><strong>PERFORMANCE</strong><small>Higher FPS</small></button>
+<button class="graphics-preset" data-graphics-preset="balanced" aria-pressed="true"><strong>BALANCED</strong><small>Recommended</small></button>
+<button class="graphics-preset" data-graphics-preset="quality" aria-pressed="false"><strong>QUALITY</strong><small>Sharper visuals</small></button>
+</div>
+<p class="graphics-note">Changes render resolution and atmosphere. Your choice is saved automatically.</p>
+</section>
 <label>HUD SIZE <input id="hud-scale" type="range" min=".75" max="1.25" step=".05"/></label>
 <label>HUD OPACITY <input id="hud-opacity" type="range" min=".25" max="1" step=".05"/></label>
 <label>LOOK SENSITIVITY <input id="look-sensitivity" type="range" min=".5" max="2" step=".1" aria-label="Touch look sensitivity"/></label>

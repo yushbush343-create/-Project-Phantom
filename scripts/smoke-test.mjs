@@ -25,6 +25,11 @@ try {
   await desktop.locator("#begin-case").click();
   check("gameplay starts only after explicit confirmation", await desktop.evaluate(() => projectPhantom.session.phase === "playing" && projectPhantom.running));
   check("investigator starts outside the house", await desktop.evaluate(() => projectPhantom.camera.position.z > 9));
+  check("evidence has no visible marker objects", await desktop.evaluate(() => projectPhantom.session.markers === undefined));
+  const firstTool = await desktop.locator("#tool-label").textContent();
+  await desktop.locator("#tool-button").click();
+  check("field tool selector cycles instruments", (await desktop.locator("#tool-label").textContent()) !== firstTool);
+  await desktop.evaluate(() => projectPhantom.session.setTool("emf-reader"));
   await desktop.evaluate(() => { const g=projectPhantom;g.camera.position.copy(g.house.spawn);g.controls.yaw=0;g.controls.pitch=0;g.camera.rotation.order="YXZ";g.camera.rotation.y=0;g.camera.rotation.x=0;g.interact(); });
   check("outdoor flashlight pickup works", await desktop.evaluate(() => projectPhantom.hasFlashlight && !projectPhantom.house.flashlightPickup.visible));
   await desktop.evaluate(() => {

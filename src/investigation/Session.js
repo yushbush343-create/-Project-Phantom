@@ -84,7 +84,7 @@ export class Session {
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Search the rooms for five hidden traces. No clues are marked; choose the right field tool and scan when its readings respond.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · Q SCAN · J JOURNAL</span></div>`;
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · T TOOL · Q SCAN · J JOURNAL</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside, then investigate each room with the correct field instrument.'); });
   }
   startAudio() {
@@ -152,7 +152,7 @@ export class Session {
     this.game.controls.resetInput();
     if (document.pointerLockElement) document.exitPointerLock();
     this.overlay.hidden = false;
-    const evidence = CLUE_SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].name : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name : 'No reading recorded yet'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
+    const evidence = CLUE_SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].name : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name + ' · ' + (this.tools.find(tool => tool.id === EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].tool)?.label ?? 'FIELD TOOL') : 'No reading recorded yet'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
     const choices = ENTITIES.map((entity, i) => `<button class="entity-choice" data-entity="${i}" ${this.found.size < CLUE_SITES.length ? 'disabled' : ''}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>↗</b></button>`).join('');
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${CLUE_SITES.length} RECORDED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Match the evidence you found to an entity. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / COLLECTED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / IDENTIFY ENTITY</div>${choices}<p class="journal-hint">${this.found.size < CLUE_SITES.length ? `Collect all ${CLUE_SITES.length} signals to unlock identification.` : 'Choose carefully. Your identification ends the case.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
@@ -176,6 +176,7 @@ export class Session {
   reset() {
     this.setEntity(selectEntity(this.entityIndex));
     this.found.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.setTool('emf-reader');
     this.game.isHiding=false;this.game.hasFlashlight=false;this.game.house.flashlightPickup.visible=true;this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;

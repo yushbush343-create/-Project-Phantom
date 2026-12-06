@@ -306,6 +306,7 @@ export function createHouse(scene) {
   }
   closet.add(closetDoors);
   closet.userData = {
+    interactionType: "closet",
     doors: closetDoors,
     hidePosition: new THREE.Vector3(6.0,1.65,-4.8).multiplyScalar(1.2),
     exitPosition: new THREE.Vector3(6.0,1.65,-3.55).multiplyScalar(1.2)

@@ -41,6 +41,7 @@ try {
     game.ghostAI.update(0.016);
   });
   check("ghost enters hunting state when it sees the player", await desktop.evaluate(() => window.projectPhantom.ghostAI.state === "hunt"));
+  await desktop.screenshot({ path: "/tmp/project-phantom-ghost-hunt.png" });
 
   await desktop.evaluate(() => {
     const game = window.projectPhantom;

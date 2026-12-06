@@ -56,3 +56,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Security boundary:** because this is a client-side local cheat, a determined player with access to the app bundle can inspect or attack the verifier. The hash is not equivalent to server-side authentication; do not use this for multiplayer/admin authority.
 - Commits: test 8707804; password prompt markup 65d2907; verifier and lockout 700946e; styling 35663b1.
 - **Verification:** browser and Android workflows for head 35663b1 are running. No passing result has been observed yet. The raw passphrase is intentionally omitted from this handoff.
+
+
+## Existing ghost personality pass — 2026-12-07
+
+- **Scope:** Revenant, Wraith, and Echo only. No new ghost identities, evidence signatures, or diary-trait changes.
+- **Behavior:** Revenant accelerates by up to 0.9 after 1.15 seconds of uninterrupted visual pursuit and loses that momentum when sight breaks; Wraith lingers 2.2 seconds at a reached sound source; Echo performs a secondary 1.25-unit sweep around the last-known position during search.
+- **Tests:** expanded `scripts/ghost-profiles-test.mjs` for all three behaviors and fixed its fixture to seed all eight tools before the app initializes, preventing profile fallback during tests. Speed bounds include the Revenant's acceleration cap.
+- **Commits:** test coverage `611c92a`; profile tuning `87c5aae`; AI behavior `f06b12e`; acceleration bound `143a622`; deterministic tool seeding `b989388`.
+- **Verification:** GitHub Actions were still running when this entry was written. No passing desktop/mobile suite or Android build is claimed yet; no real-device test was performed.
+- **Ownership:** only `Mergeable67` was changed. Claude's handoff file and all other branches were left untouched.

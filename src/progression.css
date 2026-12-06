@@ -85,7 +85,8 @@
 /* Investigation inventory — compact field-kit controls shared by desktop and touch. */
 .inventory-bar{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:stretch;gap:5px;max-width:calc(100vw - 300px);pointer-events:auto}
 .inventory-slot{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;width:72px;height:54px;padding:6px 7px;border:1px solid #a9c0c044;border-radius:3px;background:linear-gradient(145deg,#101b1dcc,#070d10e8);color:#9aadb0;text-align:left;backdrop-filter:blur(8px);cursor:pointer}
-.inventory-slot kbd{font:700 .5rem ui-monospace,monospace;color:#82979a}
+.inventory-slot[hidden]{display:none}
+.inventory-slot kbd{padding:0;border:0;background:transparent;font:700 .5rem ui-monospace,monospace;color:#82979a}
 .inventory-slot span{max-width:100%;overflow:hidden;color:#819194;font-size:.43rem;font-weight:800;letter-spacing:.07em;text-overflow:ellipsis;white-space:nowrap}
 .inventory-slot.is-filled{border-color:#8fb8a277;color:#d9e9dc}
 .inventory-slot.is-filled span{color:#c4d7c8}

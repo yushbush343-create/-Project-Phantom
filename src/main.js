@@ -71,6 +71,79 @@ async function start() {
     game.refreshProfileUI = refreshProfileUI;
     refreshProfileUI();
 
+    const adminPanel = document.querySelector("#admin-panel");
+    const adminLevels = document.querySelector("#admin-levels");
+    const adminCredits = document.querySelector("#admin-credits");
+    const adminFeedback = document.querySelector("#admin-feedback");
+    const adminLevelValue = document.querySelector("#admin-current-level");
+    const adminCreditsValue = document.querySelector("#admin-current-credits");
+    const adminWordmark = document.querySelector(".home-wordmark");
+    let adminTapCount = 0;
+    let adminTapReset = 0;
+
+    function refreshAdminProfile() {
+      adminLevelValue.textContent = String(progression.level).padStart(2, "0");
+      adminCreditsValue.textContent = credits(progression.credits);
+    }
+
+    function closeAdminPanel() {
+      adminPanel.hidden = true;
+      adminFeedback.classList.remove("is-error", "is-success");
+    }
+
+    // Seven quick taps on the PHANTOM wordmark reveal the internal terminal.
+    // This gesture works with mouse clicks and Android touch-generated clicks.
+    adminWordmark.addEventListener("click", () => {
+      if (home.hidden || !store.hidden || !help.hidden) return;
+      adminTapCount += 1;
+      window.clearTimeout(adminTapReset);
+      if (adminTapCount >= 7) {
+        adminTapCount = 0;
+        adminPanel.hidden = false;
+        adminLevels.value = "1";
+        adminCredits.value = "500";
+        adminFeedback.textContent = "Authorization accepted. Choose profile adjustments.";
+        adminFeedback.classList.remove("is-error", "is-success");
+        refreshAdminProfile();
+        adminLevels.focus();
+        return;
+      }
+      adminTapReset = window.setTimeout(() => { adminTapCount = 0; }, 2400);
+    });
+
+    document.querySelector("#admin-close").addEventListener("click", closeAdminPanel);
+    document.querySelector("#admin-grant").addEventListener("click", () => {
+      const levelsText = adminLevels.value.trim();
+      const creditsText = adminCredits.value.trim();
+      if (!levelsText || !creditsText) {
+        adminFeedback.textContent = "Enter a whole-number amount for both fields.";
+        adminFeedback.classList.add("is-error");
+        adminFeedback.classList.remove("is-success");
+        return;
+      }
+      const result = progression.grantAdminRewards({
+        levels: Number(levelsText),
+        credits: Number(creditsText)
+      });
+      if (!result.ok) {
+        adminFeedback.textContent = result.reason === "limit"
+          ? "That grant exceeds the profile's maximum clearance or credit limit."
+          : "Invalid amount. Use non-negative whole numbers only.";
+        adminFeedback.classList.add("is-error");
+        adminFeedback.classList.remove("is-success");
+        return;
+      }
+      refreshProfileUI();
+      refreshAdminProfile();
+      game.session.refreshTools();
+      adminFeedback.textContent = `Override saved · Level ${result.level} · +${credits(result.creditsGranted)} credits.`;
+      adminFeedback.classList.add("is-success");
+      adminFeedback.classList.remove("is-error");
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !adminPanel.hidden) closeAdminPanel();
+    });
+
     document.querySelector("#menu-play").addEventListener("click", () => {
       home.hidden = true;
       hud.hidden = false;

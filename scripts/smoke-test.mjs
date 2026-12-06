@@ -144,10 +144,9 @@ try {
   await desktop.evaluate(() => {
     const g = window.projectPhantom;
     g.ghostAI.reset();
-    g.camera.position.set(-4.56, 1.65, -2.4); g.session.scan();
-    g.camera.position.set(.84, 1.65, -5.64); g.session.scan();
+    for (const [x,z] of [[-4.56,-2.4],[.84,-5.64],[-5.55,4.45],[4.55,-2.8]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
   });
-  check("all three disturbances can be recorded", await desktop.evaluate(() => window.projectPhantom.session.found.size === 3));
+  check("all five disturbances can be recorded", await desktop.evaluate(() => window.projectPhantom.session.found.size === 5));
   await desktop.locator("#journal-button").click();
   const correct = await desktop.evaluate(() => projectPhantom.session.entityIndex);
   await desktop.locator(`[data-entity="${correct}"]`).click();
@@ -157,7 +156,7 @@ try {
   await desktop.locator("#begin-case").click();
   await desktop.evaluate(() => {
     const g = window.projectPhantom;
-    for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
+    for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64],[-5.55,4.45],[4.55,-2.8]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
   });
   await desktop.locator("#journal-button").click();
   await desktop.locator("#toggle-audio").click();

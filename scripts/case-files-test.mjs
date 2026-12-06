@@ -4,7 +4,7 @@ import { EVIDENCE, ENTITIES, selectEntity } from '../src/investigation/CaseFiles
 
 assert.equal(new Set(ENTITIES.map(e => [...e.evidence].sort().join(','))).size, ENTITIES.length, 'each entity has a unique signature');
 for (const entity of ENTITIES) {
-  assert.equal(new Set(entity.evidence).size, 3);
+  assert.equal(new Set(entity.evidence).size, 5, 'each entity requires five distinct evidence types');
   for (const key of entity.evidence) assert.ok(EVIDENCE[key]?.name && EVIDENCE[key]?.description);
 }
 for (let previous = -1; previous < ENTITIES.length; previous++) {
@@ -32,7 +32,7 @@ try {
       await page.evaluate(index => {projectPhantom.session.setEntity(index);}, index);
       if (index === 0) await page.locator("#menu-play").click();
       await page.locator("#begin-case").click();
-      await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
+      await page.evaluate(() => { const g=projectPhantom; for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64],[-5.55,4.45],[4.55,-2.8]]) {g.camera.position.set(x,1.65,z);g.session.scan();} });
       await page.locator('#journal-button').click();
       const displayed = await page.locator('.evidence-row.found strong').allTextContents();
       assert.deepEqual(displayed, ENTITIES[index].evidence.map(key => EVIDENCE[key].name));
@@ -49,7 +49,7 @@ try {
       assert.equal(await page.locator('.case-panel').evaluate(el => el.scrollTop), 0, 'briefing opens at the top');
     }
     assert.deepEqual(errors, []);
-    console.log(`PASS: ${label} records and identifies all three profiles, and replay resets`);
+    console.log(`PASS: ${label} records five clues and identifies all three profiles, and replay resets`);
     await page.close();
   }
 } finally { await browser.close(); }

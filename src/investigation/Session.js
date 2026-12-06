@@ -5,7 +5,9 @@ import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
 const SITES = [
   { name: 'THE ENTRY', x: 0, z: 3.72 },
   { name: 'THE KITCHEN', x: -4.56, z: -2.4 },
-  { name: 'THE HALL', x: 0.84, z: -5.64 }
+  { name: 'THE HALL', x: 0.84, z: -5.64 },
+  { name: 'THE BATHROOM', x: -5.55, z: 4.45 },
+  { name: 'THE BEDROOM', x: 4.55, z: -2.8 }
 ];
 
 export class Session {
@@ -67,9 +69,9 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate three luminous disturbances. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate before entering. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Locate five luminous disturbances across the house. Stand close and scan each one, then make your identification in the journal.</p></div><div><span>FIELD NOTES</span><strong>Stay alert</strong><p>Find the flashlight on the outdoor equipment crate before entering. Movement and interaction can attract the entity; closets can keep you hidden.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · Q SCAN · J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside, then enter and find the three disturbances.'); });
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect the flashlight outside, then enter and find all five disturbances.'); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
@@ -114,8 +116,8 @@ export class Session {
     this.updateHUD();
   }
   updateHUD() {
-    this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / 03`;
-    this.objective.textContent = this.found.size === 3 ? 'Identify the entity in your journal' : 'Locate the disturbances';
+    this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(SITES.length).padStart(2, '0')}`;
+    this.objective.textContent = this.found.size === SITES.length ? 'Identify the entity in your journal' : 'Locate the disturbances';
   }
   message(title, detail) {
     this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
@@ -131,8 +133,8 @@ export class Session {
     if (document.pointerLockElement) document.exitPointerLock();
     this.overlay.hidden = false;
     const evidence = SITES.map((site, i) => `<div class="evidence-row ${this.found.has(i) ? 'found' : ''}"><span class="evidence-index">0${i+1}</span><div><strong>${this.found.has(i) ? EVIDENCE[ENTITIES[this.entityIndex].evidence[i]].name : 'Unrecorded signal'}</strong><small>${this.found.has(i) ? site.name : 'Find a glowing marker and scan nearby'}</small></div><b>${this.found.has(i) ? '✓' : '—'}</b></div>`).join('');
-    const choices = ENTITIES.map((entity, i) => `<button class="entity-choice" data-entity="${i}" ${this.found.size < 3 ? 'disabled' : ''}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>↗</b></button>`).join('');
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / 3 RECORDED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Match the evidence you found to an entity. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / COLLECTED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / IDENTIFY ENTITY</div>${choices}<p class="journal-hint">${this.found.size < 3 ? 'Collect all three signals to unlock identification.' : 'Choose carefully. Your identification ends the case.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    const choices = ENTITIES.map((entity, i) => `<button class="entity-choice" data-entity="${i}" ${this.found.size < SITES.length ? 'disabled' : ''}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>↗</b></button>`).join('');
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${SITES.length} RECORDED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Match the evidence you found to an entity. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / COLLECTED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / IDENTIFY ENTITY</div>${choices}<p class="journal-hint">${this.found.size < SITES.length ? `Collect all ${SITES.length} signals to unlock identification.` : 'Choose carefully. Your identification ends the case.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
     this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.finish(Number(button.dataset.entity) === this.entityIndex ? 'success' : 'wrong')));
@@ -148,7 +150,7 @@ export class Session {
     const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
     const entity = ENTITIES[this.entityIndex].name;
     const detail = success ? `The evidence points to ${entity}. Your report is complete, and Blackthorn House can finally be understood.` : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : `The evidence did not support that identification. The signs point to ${entity}.`;
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>0${this.found.size} <small>/ 03</small></strong></div><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(SITES.length).padStart(2, '0')}</small></strong></div><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
   }
   reset() {

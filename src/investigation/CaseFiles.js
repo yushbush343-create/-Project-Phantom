@@ -1,16 +1,20 @@
-// Each evidence signature is unique; the field guide is visible before identification.
+// Each entity has a five-part evidence signature assembled from distinct field readings.
 export const EVIDENCE = {
   cold: { name: 'Cold spot', description: 'A sudden drop in temperature. The air feels impossibly still.' },
   imprint: { name: 'Residual imprint', description: 'A lingering handprint, where no living hand has been.' },
   resonance: { name: 'Spirit resonance', description: 'A low frequency pulses through the floorboards.' },
   displaced: { name: 'Displaced objects', description: 'Objects have shifted against the dust around them.' },
-  whisper: { name: 'Whispering', description: 'A fragment of a voice surfaces beneath the static.' }
+  whisper: { name: 'Whispering', description: 'A fragment of a voice surfaces beneath the static.' },
+  static: { name: 'Radio static', description: 'A burst of interference repeats even after the receiver is silent.' },
+  ultraviolet: { name: 'Ultraviolet trace', description: 'A pale residue glows under the investigation light.' },
+  writing: { name: 'Automatic writing', description: 'Unfamiliar words appear in a place that was clean moments ago.' },
+  ectoplasm: { name: 'Spectral residue', description: 'A faint, cold film remains where the entity manifested.' }
 };
 
 export const ENTITIES = [
-  { name: 'The Revenant', profile: 'revenant', tell: 'Broad and relentless; it closes distance quickly during a hunt.', evidence: ['cold', 'imprint', 'resonance'] },
-  { name: 'The Wraith', profile: 'wraith', tell: 'A narrow silhouette; it is unusually sensitive to distant sounds.', evidence: ['cold', 'displaced', 'whisper'] },
-  { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced'] }
+  { name: 'The Revenant', profile: 'revenant', tell: 'Broad and relentless; it closes distance quickly during a hunt.', evidence: ['cold', 'imprint', 'resonance', 'displaced', 'whisper'] },
+  { name: 'The Wraith', profile: 'wraith', tell: 'A narrow silhouette; it is unusually sensitive to distant sounds.', evidence: ['cold', 'displaced', 'whisper', 'ultraviolet', 'static'] },
+  { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced', 'writing', 'ectoplasm'] }
 ];
 
 // A fresh case never repeats the previous profile immediately. Random is injectable for tests.

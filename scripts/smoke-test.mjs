@@ -81,6 +81,7 @@ try {
   await desktop.waitForFunction(() => window.projectPhantom && !document.querySelector("#game-hud").hidden);
   check("HUD preferences persist after reload", await desktop.locator("#crosshair").evaluate(el => el.hidden));
   await desktop.locator("#begin-case").click();
+  await desktop.evaluate(() => projectPhantom.camera.position.set(0,1.65,3.72));
   await desktop.locator("#scan-button").click();
 
   await desktop.evaluate(() => projectPhantom.stop());

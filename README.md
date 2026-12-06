@@ -31,9 +31,10 @@ npm run dev
 ```bash
 npm run build
 npm run test:progression
+npm run test:evidence
 ```
 
-Additional browser test scripts live in `scripts/` and may require Playwright and a running Vite server. Check their prerequisites before running them; do not assume they are all wired into an npm test command.
+Additional browser test scripts live in `scripts/` and require Playwright plus a running Vite server. The GitHub Actions verification workflow runs the desktop/mobile smoke, ghost, environment, progression, and case-file suites on `Mergeable67`.
 
 ## Android debug APK
 

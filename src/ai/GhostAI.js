@@ -28,6 +28,8 @@ export class GhostAI {
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     this.activityCooldown = 0;
     this.lastActivityPosition = new THREE.Vector3();
+    this.lastTrailPosition = new THREE.Vector3();
+    this.trailCooldown = 0;
     this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:-7.32, maxZ:5.76, step:.42 });
     this.group = this.createGhost();
     this.game.scene.add(this.group);
@@ -197,6 +199,7 @@ export class GhostAI {
   update(dt) {
     this.stateTime += dt;
     this.activityCooldown = Math.max(0, this.activityCooldown - dt);
+    this.trailCooldown = Math.max(0, this.trailCooldown - dt);
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     const player = this.game.camera.position;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
@@ -205,7 +208,11 @@ export class GhostAI {
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
-      if (this.stateTime > this.tuning.manifestDelay) { this.group.visible=true; this.setState("patrol"); }
+      if (this.stateTime > this.tuning.manifestDelay) {
+        this.group.visible = true;
+        this.game.session?.emitActivity?.('state:manifest', this.group.position);
+        this.setState("patrol");
+      }
     } else if (this.state === "patrol") {
       if (visible && distance < this.tuning.detectionRange) {
         this.lastKnownPosition=player.clone(); this.setState("hunt");
@@ -245,6 +252,12 @@ export class GhostAI {
         this.lastActivityPosition.copy(this.group.position);
         this.activityCooldown = 2.5;
       }
+      const trailDistance = Math.hypot(this.group.position.x - this.lastTrailPosition.x, this.group.position.z - this.lastTrailPosition.z);
+      if (trailDistance >= 2.3 && this.trailCooldown <= 0) {
+        this.game.session?.emitActivity?.('movement:trail', this.group.position);
+        this.lastTrailPosition.copy(this.group.position);
+        this.trailCooldown = 5;
+      }
       this.appearanceTime = Math.max(0, this.appearanceTime - dt);
       const reveal = 1 - this.appearanceTime * .12;
       this.group.scale.set(this.appearance.width * reveal, reveal, reveal);
@@ -260,9 +273,9 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
+    this.lastKnownPosition = null; this.appearanceTime = 0; this.activityCooldown = 0; this.trailCooldown = 0; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
-    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
+    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.lastActivityPosition.copy(this.group.position); this.lastTrailPosition.copy(this.group.position); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }
 

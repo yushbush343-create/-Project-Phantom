@@ -13,3 +13,14 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Status:** Claude is currently unavailable due to usage limits, so no new Claude-side implementation is being assumed.
 - **Next:** Continue only after the user authorizes the next task. Project shorthand: `-` means proceed; `+` means pause.
 
+
+## Evidence trigger refinement — 2026-12-06 22:42:49 UTC+08:00
+
+- Replaced random evidence-key assignment with explicit event-to-evidence matching. An activity now creates a clue only when its event trigger belongs to the active ghost signature; duplicate pending/confirmed clues and unknown triggers are rejected.
+- Added trigger metadata for the nine catalog entries. Ghost AI now emits manifestation, normal movement, long-trail, state-transition, and one-per-search writing-disturbance events; Session passes the catalog into the evidence activity system.
+- Preserved scan radius, wrong-tool rejection, clue consumption, and reset behavior. Updated browser smoke and case-file fixtures to use real catalog triggers instead of the removed random-event fixture.
+- Added tests for all catalog trigger definitions, unique trigger ownership, signature filtering, duplicate prevention, wrong tools, range, and reset.
+- **Local verification:** focused Node harness passed for catalog trigger mapping and EvidenceActivity behavior. Full browser/build verification is delegated to CI.
+- **CI:** latest screenshot/smoke run `47662468647` and Android build `47662468750` were still running at this update. An earlier smoke run failed because its fixture still called the removed arbitrary event path; both smoke and case-file fixtures have since been updated. Do not mark CI green until the latest runs finish.
+- **Commit at update:** `d63b8576496763cbca2cd83b677c7b47ba7aeea4` on `Mergeable67`. Claude's files and all other branches were left untouched.
+- **Remaining:** verify latest CI; add deeper runtime checks for the GhostAI event cadence; automatic writing now has a search-state trigger, while its in-world presentation/tool interaction still needs a later polish pass.

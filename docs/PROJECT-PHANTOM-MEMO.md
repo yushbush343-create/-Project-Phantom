@@ -423,3 +423,12 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Shared safeguards remain: wall/door line of sight, closet hiding, indoor boundary, grid navigation, bounded movement, search/cooldown states, and reset behavior.
 - Browser regression coverage now seeds the complete tool inventory so profile selection tests exercise the requested identity instead of Session's compatibility fallback, and checks the three distinct behaviors.
 - **Verification status:** GitHub Actions runs for the behavior changes are still in progress; do not mark the pass verified until desktop/mobile tests and Android build complete successfully. No real-device performance test has been performed.
+
+## Equipment and graphics decisions — 2026-12-07
+
+- **Backpacks are approved as equipment/tool items.** Add backpacks to the Equipment catalog alongside investigation tools; do not classify them as cosmetic-only clothing or character accessories. Their exact gameplay function (for example, capacity, extra slots, carried supplies, or other utility), pricing, unlock rules, and balance are not decided yet. Do not invent those mechanics; define them before implementation.
+- **Graphics tiers updated:** the previous three-choice set ~~Performance / Balanced / Quality~~ is superseded by the requested five choices: **Low, Medium, High, Max, and Custom**. Do not retain the old three labels as selectable quality tiers.
+- Low through Max should scale actual visual workload, not only render resolution: model/detail budgets, lighting and shadows, fog, particles, and visual effects should have tier-appropriate limits for mobile. Max targets the best supported presentation; Low prioritizes stable play on the target Android device.
+- Custom should expose individual controls for render resolution, lighting/shadows, fog, particles, and visual effects, with validated limits and saved settings. Keep the default safe for mid-range Android hardware.
+- The approved 3D presentation upgrade includes distinct 3D models for investigation equipment, functional screens/indicators/animations where appropriate, first-person investigator hands/holding poses, and later full investigator models. Preserve gameplay/evidence logic while upgrading presentation.
+- **Status:** these are approved design requirements, not claims of implementation. Backpacks, the five-tier/custom graphics system, equipment 3D models, investigator hands, and full investigator models remain pending implementation and verification.

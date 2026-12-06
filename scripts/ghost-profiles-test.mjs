@@ -50,7 +50,7 @@ try {
   const personality = await page.evaluate(() => {
     const g=projectPhantom,a=g.ghostAI;
     a.setProfile('revenant');a.reset();a.group.visible=true;a.setState('hunt');
-    a.group.position.set(0,0,0);g.camera.position.set(0,1.65,5.8);a.hasLineOfSight=()=>true;
+    a.group.position.set(0,0,-2);g.camera.position.set(0,1.65,4.8);a.hasLineOfSight=()=>true;
     const first=a.group.position.clone();for(let i=0;i<10;i++)a.update(.05);
     const early=a.group.position.distanceTo(first);
     for(let i=0;i<30;i++)a.update(.05);

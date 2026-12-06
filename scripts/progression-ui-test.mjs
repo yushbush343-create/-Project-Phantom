@@ -19,7 +19,7 @@ try {
   await page.locator("#menu-open-store").click();
   check("field supply shop opens", await page.locator("#menu-store").isVisible());
   check("nine starter tools, two specialists, and backpack are listed", await page.locator(".supply-card").count() === 12);
-  check("backpack price remains explicitly unset rather than invented", await page.locator('[data-buy-tool="backpack"]').isDisabled());
+  check("backpack is level-locked at level one", await page.locator('[data-buy-tool="backpack"]').isDisabled());
   check("specialist RF detector is level locked at level one", await page.locator('[data-buy-tool="rf-detector"]').isDisabled());
   await page.screenshot({ path: "/tmp/project-phantom-field-supply.png" });
   await page.locator("#store-close").click();
@@ -64,28 +64,50 @@ try {
   check("home profile updates to level two", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
   check("earned credits appear in the home profile", (await page.locator("#profile-credits").textContent()).includes("220"));
 
+  const backpackFunds = await page.evaluate(() => {
+    const progression = projectPhantom.session.progression;
+    progression.awardCase({ caseId: "backpack-ui-funds", evidenceCount: 5, correct: true });
+    projectPhantom.refreshProfileUI();
+    return { level: progression.level, credits: progression.credits };
+  });
+  check("additional completed case funds the backpack test", backpackFunds.level >= 2 && backpackFunds.credits >= 250);
+
   await page.locator("#menu-open-store").click();
+  check("backpack unlocks at level two", await page.locator('[data-buy-tool="backpack"]').isEnabled());
+  check("backpack price is shown as 250 credits for one run", await page.locator('[data-buy-tool="backpack"]').evaluate(button => button.closest(".supply-card").textContent.includes("250 CREDITS")));
+  await page.locator('[data-buy-tool="backpack"]').click();
+  check("backpack is marked as purchased for this run", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "PURCHASED"));
+  check("backpack purchase deducts exactly 250 credits", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 250));
   check("RF detector unlocks after reaching level two", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
   await page.locator('[data-buy-tool="rf-detector"]').click();
   check("RF detector is marked as purchased for this run", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
-  check("purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === "40");
+  check("RF detector purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 430));
 
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check("level persists while temporary equipment resets after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
   await page.locator("#menu-open-store").click();
+  check("pending backpack purchase survives reload before the case starts", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "PURCHASED"));
   check("pending RF detector purchase survives reload before the case starts", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
   check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
   check("no browser runtime errors occurred", errors.length === 0);
 
   await page.locator("#store-close").click();
   await page.locator("#menu-play").click();
-  const purchasedPickup = await page.evaluate(() => projectPhantom.equipmentPickups.find(pickup => pickup.userData.itemId === "rf-detector")?.visible);
-  check("purchased specialist equipment appears as a world pickup", purchasedPickup === true);
+  const purchasedPickups = await page.evaluate(() => Object.fromEntries(["backpack","rf-detector"].map(id => [id, projectPhantom.equipmentPickups.find(pickup => pickup.userData.itemId === id)?.visible])));
+  check("purchased backpack and specialist appear as world pickups", purchasedPickups.backpack === true && purchasedPickups["rf-detector"] === true);
   await page.locator("#begin-case").click();
+  const backpackCollected = await page.evaluate(() => {
+    const game = projectPhantom;
+    const pickup = game.equipmentPickups.find(item => item.userData.itemId === "backpack");
+    const collected = game.collectEquipment("backpack", pickup);
+    return { collected, capacity: game.session.inventory.capacity, pickupHidden: !pickup.visible };
+  });
+  check("collecting the backpack expands capacity to eight slots", backpackCollected.collected && backpackCollected.capacity === 8 && backpackCollected.pickupHidden);
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   await page.locator("#menu-open-store").click();
+  check("temporary backpack expires if an active investigation is interrupted", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "UNAVAILABLE"));
   check("temporary RF detector expires if an active investigation is interrupted", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "UNAVAILABLE"));
   await page.locator("#store-close").click();
   check("admin terminal and password gate are hidden before secret activation", await page.locator("#admin-panel").isHidden() && await page.locator("#admin-auth").isHidden());
@@ -113,8 +135,8 @@ try {
   await page.locator("#admin-levels").fill("2");
   await page.locator("#admin-credits").fill("777");
   await page.locator("#admin-grant").click();
-  check("admin terminal grants levels through the normal progression thresholds", (await page.locator("#profile-level").textContent()).trim() === "LVL 04");
-  check("admin terminal grants credits to the normal profile", (await page.locator("#profile-credits").textContent()).includes("817"));
+  check("admin terminal grants levels through the normal progression thresholds", (await page.locator("#profile-level").textContent()).trim() === "LVL 05");
+  check("admin terminal grants credits to the normal profile", (await page.locator("#profile-credits").textContent()).includes("787"));
   check("admin terminal confirms the saved override", await page.locator("#admin-feedback").textContent().then(text => text.includes("Override saved")));
   await page.locator("#admin-close").click();
   await page.reload();

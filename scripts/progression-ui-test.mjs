@@ -59,11 +59,17 @@ try {
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   check("level persists while temporary equipment resets after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 02");
   await page.locator("#menu-open-store").click();
-  check("RF detector can be purchased again after reload", await page.locator(`[data-buy-tool="rf-detector"]`).isEnabled());
+  check("pending RF detector purchase survives reload before the case starts", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
   check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === "40");
   check("no browser runtime errors occurred", errors.length === 0);
 
   await page.locator("#store-close").click();
+  await page.locator("#menu-play").click();
+  await page.locator("#begin-case").click();
+  await page.reload();
+  await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  await page.locator("#menu-open-store").click();
+  check("temporary RF detector expires if an active investigation is interrupted", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "UNAVAILABLE"));
   check("admin terminal and password gate are hidden before secret activation", await page.locator("#admin-panel").isHidden() && await page.locator("#admin-auth").isHidden());
   for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
   check("seven quick logo taps reveal only the password gate", await page.locator("#admin-auth").isVisible() && await page.locator("#admin-panel").isHidden());

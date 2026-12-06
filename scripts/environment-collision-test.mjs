@@ -107,6 +107,24 @@ try {
     return entered&&!game.isHiding;
   });
   check('outdoor flashlight is collected by aiming and interacting', flashlightInteraction);
+  await page.evaluate(() => {
+    const game=projectPhantom;
+    game.camera.position.copy(game.house.spawn);
+    game.controls.yaw=0;game.controls.pitch=0;
+    game.camera.rotation.order='YXZ';game.camera.rotation.y=0;game.camera.rotation.x=0;
+    game.camera.updateMatrixWorld(true);
+  });
+  await page.screenshot({path:'/tmp/project-phantom-outdoor-pickup.png'});
+  await page.evaluate(() => {
+    const game=projectPhantom;
+    game.camera.position.set(1.86,1.65,3.36);
+    game.controls.yaw=0;game.controls.pitch=0;
+    game.camera.rotation.order='YXZ';game.camera.rotation.y=0;game.camera.rotation.x=0;
+    game.enterCloset();
+  });
+  await page.screenshot({path:'/tmp/project-phantom-closet-hide.png'});
+  await page.evaluate(() => projectPhantom.exitCloset());
+
   check('closet doors can be interacted with to hide and exit', closetInteraction);
   check('no browser runtime errors', errors.length === 0);
   await page.close();

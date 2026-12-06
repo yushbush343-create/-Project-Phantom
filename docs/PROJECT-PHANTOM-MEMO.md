@@ -1,105 +1,397 @@
-# Project Phantom — Current Working Memo
+# Project Phantom — Working Memo
 
-Last verified: 2026-12-06
-Active work branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or delete other branches. Keep `main` untouched.
+Last updated: 2026-12-06
+Active branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or delete other branches. Keep `main` untouched.
 
-## Product and technical direction
+## Ghost diary requirements (clarified)
 
-Project Phantom is a first-person paranormal investigation horror game. It is browser-first, built with HTML/CSS/JavaScript, Vite, Three.js/WebGL, and Web Audio API; Android packaging uses the existing Android WebView project. Target test device: Tecno Spark 10 Pro, Helio G88, Mali-G52, Android 13. Mobile performance and real-device touch feel must be verified on-device; desktop/mobile browser emulation is not a substitute.
+- The game has three standard ghost types in the current roster. Do not interpret the requested hidden content as two additional secret ghosts.
+- Every ghost entry has exactly five yellow-highlighted trait statements, similar in purpose and presentation to Demonology's Aswang journal traits.
+- Three traits are visible by default. Two begin undiscovered and unlock individually only after the player experiences the associated mechanic/behavior during gameplay.
+- Per investigation, the two hidden-trait events use this distribution: **90% neither occurs, 9% exactly one occurs, 1% both occur**. In the 9% case, choose either hidden trait at random. These are chances for hidden trait behaviors to occur in a game, not ghost spawn chances.
+- Discovered traits are saved persistently and remain readable in the diary on later sessions.
+- Trait statements describe concrete mechanics: strengths, weaknesses, habits, hunt modifiers, counters, and other behavior rules. They must correspond to real implemented gameplay.
+- Keep traits distinct from evidence. Each ghost also has its own five possible evidence types selected from 20 total evidence types; all 30 five-type combinations must be unique. These are not the five highlighted traits.
+- Each diary entry includes ghost name, story/lore, physical description, behavior summary, five highlighted traits, and five evidence types.
+- Visual direction: investigator's diary / archival notebook, aged paper, handwriting-inspired details, yellow marker highlights, sealed/unknown treatment for undiscovered traits, polished mobile layout.
 
-## Current verified implementation baseline
+## Explicitly discarded misunderstanding
 
-The current branch contains:
-- Main menu, case briefing, Blackthorn House environment, desktop and touch controls, HUD customization, graphics presets, flashlight pickup, door and closet interactions.
-- One playable ghost investigation with three implemented profiles: Revenant, Wraith, and Echo.
-- Ghost AI states: manifestation, patrol, investigate, hunt, search, and cooldown; navigation and line-of-sight checks.
-- A journal, field-tool selection, evidence recording, entity identification, case results, replay, and persistent progression.
-- Progression profile key: `project-phantom-profile-v1`; starter tools: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box. Specialist tools: RF Detector (180 credits, level 2), Spirit Writing Book (240 credits, level 3), Residue Sampler (400 credits, level 4). Classes, perks, skills, and maps are placeholders marked SOON, not implemented systems.
-- Existing test scripts cover smoke, case files, ghost AI/profiles, mobile controls, environment/collision, graphics settings, and progression. The package currently exposes only `npm run test:progression` plus `npm run build`; do not claim the other scripts ran unless they are explicitly executed in a suitable environment.
+The earlier idea of three regular ghosts plus two secret ghost entities is incorrect and must not be implemented. The 90% / 9% / 1% distribution applies only to whether the two hidden trait behaviors occur during an investigation.
 
-## Investigation and evidence — required direction
+## Evidence identification note
 
-- Original Investigation mode is ghost-only. Challenge-only entities, tools, and evidence must never leak into it.
-- Evidence is **not** a visible marker, glowing ring, or fixed room-location objective. Fixed `CLUE_SITES` have been removed. `GhostAI` now emits activity records on state transitions and meaningful movement; `Session` confirms nearby records with the correct tool. Continue refining event-to-evidence mapping so each evidence type is tied to a distinct observable behavior, not only a generic activity event.
-- Preserve five possible evidence types per ghost as an identity signature; this does **not** mean five fixed sites or five mandatory pickups. Evidence must be discoverable as activity occurs. A player should be able to make an educated identification from partial evidence; the journal should narrow candidates after each confirmed clue. Avoid requiring 5/5 before identification.
-- Wrong tools must not record evidence. Tool responses must be fair and distinguish evidence, non-evidence reactions, weaknesses, and no reaction.
-- Current code has nine implemented evidence definitions: Cold Spot, Residual Imprint, Spirit Resonance, Displaced Objects, Whispering, Radio Static, Ultraviolet Trace, Automatic Writing, Spectral Residue. The approved long-term vocabulary has 20 types:
-  1. Cold Spot — thermometer
-  2. Residual Imprint — UV surface-imprint mode
-  3. Spirit Resonance — EMF reader
-  4. Displaced Objects — direct observation / motion sensor
-  5. Whispering — spirit box
-  6. Radio Static — RF detector
-  7. Ultraviolet Trace — UV trail mode
-  8. Automatic Writing — writing book
-  9. Spectral Residue — ectoplasm detector / residue lens
-  10. Spirit Orb — video camera
-  11. Laser Interruption — laser/DOTS projector
-  12. Salt Disturbance — salt line / sensor
-  13. Photographic Anomaly — photo camera
-  14. Flame Reaction — candle / flame observation
-  15. Ouija Response — valid planchette answer
-  16. Electrical Interference — electrical monitor / circuit panel
-  17. Kinetic Manifestation — kinetic detector / controlled object test
-  18. Water Anomaly — water sensor / prepared basin
-  19. Recorded Voice Anomaly — digital voice recorder
-  20. Mirror Anomaly — designated mirror / mirror camera
-- Keep distinctions clear: Radio Static is not Electrical Interference; Displaced Objects is not Kinetic Manifestation; Residual Imprint, Ultraviolet Trace, and Spectral Residue are separate; live Spirit Box response differs from recorded voice; a mirror-only event differs from an ordinary video anomaly.
+The player must be able to make an educated identification from partial evidence; do not require all five possible evidence types. The journal should narrow candidates after each confirmed clue, while preserving uncertainty when a test is inconclusive. Instinct may help interpret clues, but it must not replace evidence or silently reveal the answer. Wrong guesses should carry consequences. Keep evidence deduction separate from diary-trait discovery.
 
-## Ghost identity and diary framework
+## Current verified repository baseline — Mergeable67
 
-- Long-term roster target: 30 behavior/evidence identities, not 30 exclusive models. Current implemented roster is only Revenant, Wraith, and Echo. The remaining concepts are design work, not implemented content.
-- Provisional identity pool: Revenant, Wraith, Echo, Mourner, Hollow, Widow, Bellman, Drowned, Ashen, Lurker, Pilgrim, Knocker, Pale Child, Seamstress, Gravedigger, Usher, Mimic, Watcher, Rattler, Hush, Lantern, Drifter, Wailer, Collector, Marrow, Bound, Scribe, Fever, Faceless, Undertaker.
-- Ten shared visual models are planned and randomized independently of identity. Appearance must not reveal ghost identity, evidence, strengths, or weaknesses. Use normalized gameplay collision bounds.
-- Each completed diary entry must have lore, behavior, description, five concrete trait statements, and five possible evidence types. Traits are distinct from evidence.
-- Three traits are visible by default; two are hidden until their associated behaviors are personally experienced. Per investigation, hidden behavior occurrence is 90% neither, 9% exactly one (randomly choose H1/H2), and 1% both. This controls trait-event occurrence, not ghost spawn chance. Discovered traits persist.
-- Trait statements must correspond to implemented, testable mechanics and include fair counterplay.
+- Product: first-person, browser-first paranormal investigation horror game using HTML/CSS/JavaScript, Vite, Three.js/WebGL, and Web Audio API; Android packaging uses the existing Android WebView project.
+- Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, Android 13). Desktop/mobile emulation does not replace real-device performance and touch testing.
+- Current playable baseline includes the main menu, case briefing, Blackthorn House, desktop/touch controls, HUD customization, graphics presets, flashlight pickup, door/closet interactions, ghost AI, journal, field tools, evidence recording, identification, case results, replay, and persistent progression.
+- Only three ghost profiles are implemented in the current roster: Revenant, Wraith, and Echo. The 30-identity bible and ten shared visual models below are design targets, not completed content.
+- Current code defines nine evidence types: Cold Spot, Residual Imprint, Spirit Resonance, Displaced Objects, Whispering, Radio Static, Ultraviolet Trace, Automatic Writing, and Spectral Residue. The complete 20-type vocabulary and 30 unique signatures below remain the approved long-term design.
+- Activity-driven evidence has replaced fixed clue sites: GhostAI emits activity records on state transitions and meaningful movement; Session records activity at the ghost position and confirms nearby records with the matching tool. Continue refining event-to-evidence mapping so every evidence type is tied to a distinct observable behavior, not merely generic activity.
+- Wrong tools must not record evidence. The journal supports partial identification and candidate narrowing; do not require 5/5 clues.
+- Progression is implemented under localStorage key `project-phantom-profile-v1`; starter equipment and specialist prices/level gates are documented below. Classes, Perks, Skills, and Maps remain SOON placeholders.
+- Challenge-only supernatural entities, category toggles, their dedicated evidence, and equipment remain approved design only; they are not implemented.
+- Map item spawning (2–4 per map) remains approved design only; it is not implemented.
+- Current implementation includes Phase 2 environment dressing in the foyer, kitchen, east hall, living room, and bedroom wardrobe. The previous environment review was static-only; visual placement and mobile performance still need runtime verification.
+- Latest verified branch commit at the time of this memo: `889d022430df8bf88112beb5f47fcae95e9d8fd4`. Android build and web build passed on preceding commit `da9ab1b72bb7d214e83450966f43e0118ee519df`; the desktop/mobile interaction workflow was still running at the last recorded check. Do not claim it passed without checking the run.
+- Keep the detailed design sections below even when systems are not implemented. Label their status accurately instead of deleting them.
 
-## Challenge-only supernatural expansion — approved design
 
-Challenge mode may include the following eight extra categories, three entities each:
-- Mythical Beasts: Griffin, Manticore, Basilisk
-- Demons: Asmodeus, Lilith, Astaroth
-- Angels: Seraphim, Cherubim, Fallen Angel
-- Folkloric Beings: Kitsune, Tikbalang, Domovoi
-- Legendary Creatures: Dullahan, Yeti, Kraken
-- Gods/Deities: Anubis, Susanoo, Hecate
-- Elemental Beings: Djinn, Ifrit, Nymph
-- Cryptids: Mothman, Chupacabra, Jersey Devil
+## Future ghost roster and randomized appearance framework
 
-Challenge setup has nine independent category toggles (Ghosts plus the eight categories). Defaults: Ghosts ON; all added categories OFF. Disabled categories cannot spawn or contribute evidence and exclusive tools. Keep challenge journal/evidence separate from the original ghost-only investigation. Design unique behaviors, abilities, weaknesses, tells, counters, and category-specific confirmation rules before implementation. These are not currently implemented.
+- Long-term target: **30 distinct ghost identities**. These are behavior/evidence identities, not 30 unique body models.
+- Working name/concept pool (all provisional; refine lore and mechanics during individual design):
+  1. The Revenant — relentless pursuit after a kill.
+  2. The Wraith — reacts strongly to distant sounds.
+  3. The Echo — searches longer around the last known target.
+  4. The Mourner — follows crying or grief-like audio cues.
+  5. The Hollow — goes quiet before sudden manifestations.
+  6. The Widow — becomes more active around isolated players.
+  7. The Bellman — uses repeating chimes to mislead investigators.
+  8. The Drowned — leaves damp traces and favors water-damaged rooms.
+  9. The Ashen — leaves soot-like residue and disrupts lights.
+  10. The Lurker — watches from doorways and retreats when approached.
+  11. The Pilgrim — patrols a repeated route between marked locations.
+  12. The Knocker — communicates through rhythmic wall/door impacts.
+  13. The Pale Child — uses small, distant sounds to draw players away.
+  14. The Seamstress — disturbs fabric, curtains, and hanging objects.
+  15. The Gravedigger — leaves disturbed soil/dust and favors the yard.
+  16. The Usher — manipulates doors and funnels players through rooms.
+  17. The Mimic — imitates familiar environmental sounds.
+  18. The Watcher — tracks exposed players but hesitates behind cover.
+  19. The Rattler — creates object noise while moving between rooms.
+  20. The Hush — suppresses ambient sound before an encounter.
+  21. The Lantern — interferes with nearby lights and illumination tools.
+  22. The Drifter — changes patrol zones frequently.
+  23. The Wailer — emits a distant vocal warning before certain attacks.
+  24. The Collector — gathers or relocates small objects.
+  25. The Marrow — uses abrupt bursts of speed with a recovery period.
+  26. The Bound — is constrained by specific thresholds or room boundaries.
+  27. The Scribe — leaves changing marks or written disturbances.
+  28. The Fever — escalates activity when investigators remain too long nearby.
+  29. The Faceless — manifests briefly and breaks line of sight often.
+  30. The Undertaker — becomes more dangerous around session objectives.
+- These are concept seeds, not finalized mechanics. Each identity must be distinguished by learnable behavior, encounter rules, evidence signature, tells, counters, and diary traits. Avoid relying on speed-only variants.
+- **Ten shared visual models** form a randomized appearance pool for all 30 identities. A ghost identity must not have a fixed exclusive model.
+- Randomly assign one of the ten models to a ghost independently of its identity (ideally per investigation/manifestation, with controlled rerolls to avoid distracting mid-encounter swaps). The same identity may appear using different models across runs, and the same model may represent different identities.
+- Model appearance is cosmetic only: silhouette/model, face, clothing, body proportions, and visual details must not reveal identity, evidence, strengths, weaknesses, or behavior. No ghost-specific model mapping, unique color code, or model-only tell.
+- The ten model slots should be visually distinct enough for variety but share the game's art direction and rig/animation compatibility. Proposed pool:
+  1. Tall, narrow shrouded humanoid.
+  2. Short, child-sized humanoid silhouette.
+  3. Broad-shouldered, heavy humanoid.
+  4. Bent, stooped humanoid.
+  5. Long-limbed, elongated humanoid.
+  6. Veiled figure with obscured face.
+  7. Ragged, layered-clothing figure.
+  8. Thin, floating/footless figure.
+  9. Rigid, formal-clothed figure.
+  10. Distorted, asymmetrical humanoid.
+- Keep the ten models compatible with a shared animation/state interface and low-cost mobile rendering. Randomization must not change collision unfairly: use a consistent gameplay capsule/hitbox, or explicitly normalized collision bounds across models.
+- Investigation UI, journal, evidence, audio, and behavior remain the only reliable ways to identify the ghost. The player should not be able to solve the identity by recognizing its body model.
+- Roster expansion is a future framework item. Do not build all 30 ghosts or all ten models during current Phase 2 environment work.
 
-## Progression and equipment baseline
 
-- Profile persists locally under `project-phantom-profile-v1`; level starts at 1, credits at 0.
-- Starter kit: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box.
-- XP thresholds: 0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900.
-- Successful case: 15 XP and 20 credits per confirmed evidence plus 60 XP and 120 credits success bonus.
-- Incorrect/caught cases receive partial evidence and participation rewards according to `Progression.js`.
-- Case IDs prevent duplicate payouts. Purchases check ownership, level, and credits. Entity selection must remain compatible with owned equipment.
-- Keep current working progression behavior intact during investigation refactors.
+## 30-ghost identity bible — research-backed design draft (2026-12-06)
 
-## World pickups — approved, not implemented
+**Evidence vocabulary update (2026-12-06):** expanded from 14 to **20 evidence types**. Each of the 30 provisional identities now has exactly five possible evidence types, and the five-type combinations are unique across the roster. Evidence remains behavior-generated and tool-confirmed; the 20 types are not 14 mandatory objectives.
 
-- Spawn 2–4 optional items per map (inclusive), selected with configurable weights/probabilities. Failed rolls may omit items, but a fallback pass guarantees at least two and the system stops at four.
-- Use authored safe/reachable spawn points; avoid walls, blocked areas, player spawn, objectives, and evidence interactions. Map-specific pools/weights are allowed.
-- Items are world pickups, distinct from evidence and permanent equipment purchases unless explicitly approved later. No pickup visuals may act as evidence markers.
-- Future multiplayer must spawn the set once per match and define pickup ownership/availability.
-- Tests should cover count bounds, weighted distribution, fallback, duplicate policy, valid locations, map-pool isolation, and seeded reproducibility.
+**Status: framework/design only; not implemented and not final balance.** The 30 entries below are original Project Phantom concepts informed by broad genre patterns, not copies of another game's ghost roster or exact mechanics. The 10 shared visual models remain randomized independently of identity. All names, lore, traits, evidence signatures, and numbers can be revised during playtesting.
 
-## Cleanup and implementation rules
+### Shared rules for all 30 identities
 
-- All work in this cleanup is restricted to `Mergeable67`. Do not inspect or modify other branches. Do not rewrite history, merge, or touch `main`.
-- Remove stale documentation/assets only after verifying they are obsolete. Do not delete source files based only on their names; verify imports/references on this branch.
-- The old checked-in `Project-Phantom-debug.apk` is known to predate the investigation prototype; builds should come from the Android workflow or a local rebuild.
-- Before behavior changes, add a focused failing test, implement the smallest safe change, then run focused tests, full available tests, and build. Be explicit about tests that could not be run.
-- Keep this memo as the concise source of truth. The full game plan is a broader roadmap; check this memo and actual code before treating roadmap statuses as current.
-- Report approximate overall and subsystem progress in each project update. Progress estimates are planning estimates, not test coverage.
+- Evidence vocabulary: **20 types** total, listed in the table above. Each ghost has exactly five possible types, and all 30 combinations are unique (there are 15,504 possible five-type combinations).
+- Every identity has exactly **five possible evidence types** drawn from the shared 20-type evidence vocabulary documented below.
+- Five possible evidence types are a signature pool, not five mandatory pickups. Evidence must be produced by actual ghost behavior and confirmed with the correct tool or observation. The player may identify early from partial evidence and behavior; the journal should narrow candidates after every confirmed clue. Do not require 5/5.
+- Every identity has exactly **five yellow-highlighted diary traits**: three visible from the start and two hidden until the associated behavior is personally experienced. Mark the two hidden traits H1/H2 below. Hidden trait occurrence per investigation follows the already-approved 90% neither / 9% exactly one (randomly select H1 or H2) / 1% both distribution. This roll affects whether those specific behaviors occur, not which ghost spawns.
+- A trait must map to a real, testable gameplay event. A hidden trait cannot unlock merely from reading a page, scanning evidence, or seeing a generic manifestation.
+- Give each ghost a readable counterplay. Strong abilities need observable tells, a cooldown, a range/condition, or a practical counter. Avoid unavoidable kills, speed-only identities, and traits that rely on model appearance.
+- Equipment reactions must be identity-specific but fair: a tool can produce evidence, a non-evidence reaction, a weakness interaction, or no reaction. Do not let a single failed tool test automatically prove a ghost type unless the test is reliable and the journal explains its limits.
+- Physical descriptions below describe behavior/animation staging, not fixed model appearance. The selected randomized model must never reveal identity.
 
-## Phase 2 environment log (Mergeable67)
+### Roster: 30 provisional identities
 
-- Bedroom wardrobe rebuilt flush to the east wall with a collider (it was built sideways and clipped through the wall).
-- Room dressing added with low-poly boxes and colliders, no new lights: foyer (console, coat rail, boots), kitchen (dining table set for an unfinished meal), east hall (study corner), living room (upright piano as the front-door sightline focal point, armchair, floor lamp). Colliders live in `src/core/Controls.js`; blocking and presence checks live in `scripts/environment-collision-test.mjs`.
-- Verified statically only (`node --check`, collider geometry calculations: patrol waypoints and routes clear, armchair-to-table gap 0.76 m vs 0.68 m player diameter). Not built, not browser-tested, no screenshots: package installs were blocked in the working session. Prop scale and placement need CI screenshot review.
-- Fixed clue-site check removed from the collision test now that `CLUE_SITES` no longer exists.
-- Still open: hallway sightline and lighting-mood pass; screenshot review; confirm the test workflow passes on this branch.
+Evidence codes (20 total):
+
+| Code | Evidence | Primary confirmation |
+|---|---|---|
+| C | Cold Spot | thermometer |
+| I | Residual Imprint | UV flashlight (surface-imprint mode) |
+| R | Spirit Resonance | EMF reader |
+| D | Displaced Objects | direct observation / motion sensor |
+| W | Whispering | spirit box |
+| S | Radio Static | radio-frequency detector |
+| U | Ultraviolet Trace | UV flashlight (trail mode) |
+| A | Automatic Writing | spirit writing book |
+| E | Spectral Residue | ectoplasm detector or residue lens |
+| O | Spirit Orb | video camera |
+| L | Laser Interruption | laser/DOTS projector |
+| B | Salt Disturbance | salt line or salt sensor |
+| P | Photographic Anomaly | photo camera |
+| F | Flame Reaction | candle/flame observation |
+| Q | Ouija Response | Ouija board (valid planchette answer) |
+| X | Electrical Interference | electrical monitor / circuit panel |
+| K | Kinetic Manifestation | kinetic detector / controlled object test |
+| T | Water Anomaly | water sensor / prepared water basin |
+| V | Recorded Voice Anomaly | digital voice recorder |
+| M | Mirror Anomaly | designated mirror / mirror camera |
+
+Evidence distinctions: Ouija Response is confirmed only by a valid planchette response to a controlled question; a board lighting up or moving without a valid response is not enough. Electrical Interference is a repeatable ghost-caused change to powered circuits or equipment (lights flicker/switch, breaker trips, or tools temporarily lose power); Radio Static remains a separate signal captured by a radio-frequency detector. Kinetic Manifestation is controlled levitation, force, or coordinated movement of objects; Displaced Objects remains the observation of ordinary object movement and should not automatically count as kinetic evidence. Water Anomaly is a repeatable abnormal change in prepared water (ripples, level, temperature, or contamination) confirmed with a water sensor. Recorded Voice Anomaly is an anomalous response captured on a digital recorder and reviewed afterward; it is distinct from a live Spirit Box response. Mirror Anomaly is a reflection-only event that does not appear identically to the naked eye or on ordinary video. Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
+
+1. **The Revenant** — Lore: a pursuer said to return to the place of its final struggle. Signature: commits to a detected target and accelerates only after maintaining line of sight. Staging: heavy, deliberate steps that become rapid. Evidence: A, L, B, P, F. Traits: (visible) gains speed after sustained visual contact; pauses briefly after losing sight; produces heavy floor resonance. (H1) investigates the last hiding place used by its target; (H2) breaks pursuit when a powered light is held steadily on its path. Counterplay: break sightlines early and change hiding locations; do not rely on outrunning it in a straight hall.
+2. **The Wraith** — Lore: a presence carried by distant sounds rather than sight. Signature: prioritizes sound sources and can investigate through walls, but does not know the player's exact position. Staging: distant whispers and near-silent movement. Evidence: R, S, U, E, O. Traits: (visible) investigates loud interactions from farther away; leaves faint UV traces after crossing disturbed dust; has reduced footstep volume. (H1) follows a thrown object to its landing point; (H2) loses its investigation target when the player remains still and silent long enough. Counterplay: crouch/stop noisy actions and use deliberate sound lures away from routes.
+3. **The Echo** — Lore: repeats the final moments of people who once lived in the house. Signature: revisits a player's last detected position and repeats sounds heard there. Staging: delayed footsteps, repeated knocks, and voice fragments. Evidence: C, I, D, W, Q. Traits: (visible) repeats a recent environmental sound; searches the last detected position longer than other ghosts; creates resonance pulses near repeated routes. (H1) repeats a player's interaction sound from a different room; (H2) leaves a second residual imprint at the last-known position after a failed search. Counterplay: relocate after making noise and verify audio with a second tool before following it.
+4. **The Mourner** — Lore: a grieving presence bound to rooms where people were lost. Signature: responds to isolated players and sustained vocal/audio cues. Staging: muffled sobbing that shifts between rooms. Evidence: X, K, T, V, M. Traits: (visible) becomes more active when one player is separated; whispers intensify near its favored room; leaves residue after a grief-like event. (H1) follows a lone player's footsteps between rooms; (H2) becomes briefly passive when two players remain together in the same lit room. Counterplay: regroup and avoid chasing distant crying alone.
+5. **The Hollow** — Lore: an empty presence that consumes the room's ambient sound. Signature: suppresses room tone before a sudden, short manifestation. Staging: sound vacuum, then a sharp close-range event. Evidence: I, U, A, E, O. Traits: (visible) reduces ambient sound in its current room; causes radio interference before appearing; manifestations are brief. (H1) silences a placed audio device for a short interval; (H2) retreats when multiple independent sound sources operate nearby. Counterplay: use audio monitoring and do not mistake silence for safety.
+6. **The Widow** — Lore: a watcher attached to thresholds and abandoned bedrooms. Signature: favors isolated targets but hesitates while multiple players watch the same doorway. Staging: stationary silhouette-like presence and doorframe interactions; appearance is randomized. Evidence: C, R, D, W, S. Traits: (visible) lingers near doorways; opens doors more often when a player is alone; leaves hand-like traces after touching doors. (H1) changes rooms when two players watch its doorway together; (H2) begins a search toward the last room occupied by an isolated player. Counterplay: watch thresholds in pairs and avoid being cornered alone.
+7. **The Bellman** — Lore: a former caretaker whose warning bell still sounds after death. Signature: uses chime patterns to bait investigators toward the wrong room. Staging: metallic chimes with distance-based direction. Evidence: B, P, F, Q, X. Traits: (visible) emits a repeating three-part chime; chimes grow louder near its active zone; leaves resonance after ringing. (H1) plays a false chime from a neighboring room; (H2) stops ringing when the player places a functioning audio recorder nearby. Counterplay: triangulate with two observations and do not follow a single sound cue.
+8. **The Drowned** — Lore: a presence tied to a sealed well and waterlogged belongings. Signature: leaves damp environmental traces and moves more confidently through wet areas. Staging: dripping, wet footprints, and condensation. Evidence: L, K, T, V, M. Traits: (visible) creates condensation near its active room; leaves damp marks after interactions; disturbs water containers. (H1) creates a short-lived wet trail toward its previous room; (H2) becomes slower when forced across a dry salt line. Counterplay: inspect damp trails with UV and use dry thresholds to delay it.
+9. **The Ashen** — Lore: a burned presence that leaves the smell and residue of a vanished fire. Signature: disrupts lights and leaves soot-like traces after interacting with electrical fixtures. Staging: faint crackle, brief light dips, drifting ash particles kept low-cost. Evidence: E, L, B, P, F. Traits: (visible) flickers nearby lights before some events; leaves residue around disturbed electrical fixtures; produces static bursts near switches. (H1) extinguishes a candle without starting a hunt; (H2) avoids a room where several stable lights remain powered. Counterplay: use battery lighting and record the order of electrical failures.
+10. **The Lurker** — Lore: a presence that survives by remaining just outside direct attention. Signature: approaches when unobserved and withdraws when directly illuminated. Staging: peripheral movement and doorframe retreats. Evidence: R, D, W, A, O. Traits: (visible) prefers rooms connected by blind corners; withdraws when directly illuminated; produces whispers from just outside the player's view. (H1) advances while the player watches a different doorway; (H2) leaves a UV trace at the last corner it occupied. Counterplay: coordinate sightlines and use cameras to monitor blind spots.
+11. **The Pilgrim** — Lore: a restless traveler repeating a route it can never finish. Signature: patrols a stable multi-room circuit and resists being lured far from it. Staging: recurring footsteps and repeated door interactions. Evidence: I, S, U, Q, X. Traits: (visible) repeats a predictable room circuit; produces resonance at route turning points; returns to its route after investigating a short distraction. (H1) changes its circuit after a door is blocked; (H2) pauses at the same floor marking during each circuit. Counterplay: map its route and place passive tools at route intersections.
+12. **The Knocker** — Lore: a trapped presence that can only communicate through impacts. Signature: sends coded knocks and reacts to players knocking back. Staging: distinct wood/metal impact patterns. Evidence: C, K, T, V, M. Traits: (visible) produces patterned knocks; responds to a repeated knock within a limited window; knocks are stronger near its active room. (H1) changes its pattern after an incorrect response; (H2) creates a final knock at the opposite side of a closed door. Counterplay: record patterns and avoid treating random impacts as confirmed communication.
+13. **The Pale Child** — Lore: a small lost presence that uses harmless-sounding distractions to separate investigators. Signature: creates distant toy-like sounds and retreats when approached by a group. Staging: soft taps, rolling-object sounds, short movement bursts. Evidence: C, I, R, D, U. Traits: (visible) moves small objects more often than heavy ones; creates distant tapping sounds; retreats when multiple players approach together. (H1) rolls an object toward an alternate route; (H2) leaves a small UV trace near a toy after an interaction. Counterplay: do not split up to chase small sounds; inspect the object source.
+14. **The Seamstress** — Lore: a presence bound to fabric, curtains, and unfinished garments. Signature: manipulates hanging materials and can create visual movement without fully manifesting. Staging: curtains tighten, fabric shifts, thread-like residue. Evidence: W, S, A, E, O. Traits: (visible) disturbs curtains and hanging fabric; leaves UV traces on touched cloth; favors rooms with multiple fabric props. (H1) briefly binds a door handle with spectral thread, slowing interaction; (H2) withdraws when the affected fabric is removed from its fixture. Counterplay: inspect disturbed fabric and clear blocked exits before a hunt.
+15. **The Gravedigger** — Lore: a caretaker of disturbed earth who follows the boundary between yard and house. Signature: favors exterior thresholds and tracks players who cross disturbed ground. Staging: gravel shifts, dirt marks, low dragging sounds. Evidence: B, P, F, Q, K. Traits: (visible) favors exterior/entry areas; disturbs gravel and loose ground; leaves residue near thresholds. (H1) follows a player who crosses its disturbed trail; (H2) avoids a threshold after salt is laid across it. Counterplay: inspect the yard and entry route; do not assume the ghost is always indoors.
+16. **The Usher** — Lore: a vanished attendant who insists every visitor follow its chosen route. Signature: manipulates doors to funnel movement and may close routes behind players. Staging: latch clicks and doors moving in sequence. Evidence: L, X, T, V, M. Traits: (visible) interacts with doors in sequence; favors connected doorways; produces resonance near a recently moved door. (H1) closes the player's previous doorway after they pass; (H2) refuses to cross a doorway held open by a player. Counterplay: keep alternate exits open and use door wedges or cooperative positioning if later added.
+17. **The Mimic** — Lore: a borrowed voice that learned to imitate the house's inhabitants. Signature: reproduces environmental audio and occasionally imitates a generic ghost event, but cannot perfectly reproduce tool-confirmed evidence. Staging: familiar knocks, footsteps, and fragments of ambient audio. Evidence: C, I, R, D, F. Traits: (visible) imitates one recently heard environmental sound; imitation is spatially offset from the real source; does not reproduce a valid tool reading on demand. (H1) imitates a teammate's recent interaction sound; (H2) repeats the same sound with a detectable timing error on a second playback. Counterplay: verify suspicious sounds with physical traces or independent sensors.
+18. **The Watcher** — Lore: a presence that studies investigators from the far end of a room. Signature: tracks exposed players but delays approach while observed. Staging: long-distance stillness and sudden room changes. Evidence: U, O, L, B, P. Traits: (visible) remains at long sightlines; changes rooms when directly approached; produces whispers when a player turns away. (H1) closes distance during a camera-use animation; (H2) leaves an imprint at a vantage point used repeatedly. Counterplay: alternate observers and avoid staring down one corridor for too long.
+19. **The Rattler** — Lore: a restless collection of loose objects that announces itself through clutter. Signature: moves small props to create sound trails and can trigger motion sensors in bursts. Staging: scattered impacts and rolling objects. Evidence: W, S, A, E, Q. Traits: (visible) moves multiple small objects in a short interval; creates a distinct rolling sound; leaves residue where objects gather. (H1) moves an object after a player picks it up; (H2) creates a false motion-sensor sequence using thrown props. Counterplay: distinguish object motion from entity movement using camera and sensor placement.
+20. **The Hush** — Lore: a presence that steals the sound of those who enter its room. Signature: dampens player-generated sound locally, then uses the quiet to reposition. Staging: muffled footsteps and abrupt return of room tone. Evidence: I, X, K, T, V. Traits: (visible) dampens footsteps inside its active zone; radio static rises as sound fades; repositions during the quiet interval. (H1) suppresses a player's interaction sound once per event; (H2) produces a whisper directly behind a player when room tone returns. Counterplay: rely on visual sensors and maintain awareness of quiet intervals.
+21. **The Lantern** — Lore: a keeper of extinguished lights that feeds on illumination. Signature: drains or redirects nearby light sources but is weakened by a stable, focused beam. Staging: light pools bend or dim, without changing model appearance. Evidence: E, O, L, P, M. Traits: (visible) dims nearby practical lights; causes static in powered light tools; favors dark rooms. (H1) redirects a placed light toward an empty doorway; (H2) pauses when a steady beam remains trained on its active area. Counterplay: use controlled illumination and keep spare batteries available.
+22. **The Drifter** — Lore: a wandering presence with no permanent room. Signature: changes preferred room more often than other ghosts and leaves a trail of recent activity. Staging: scattered events across the floor plan. Evidence: D, W, S, U, B. Traits: (visible) changes active room periodically; produces weaker clues in any one room; leaves residue along its recent route. (H1) changes rooms after a tool is placed in its current room; (H2) repeats one interaction in the room it just left. Counterplay: deploy portable tools and avoid overcommitting to one room.
+23. **The Wailer** — Lore: a warning voice heard before a tragedy repeats. Signature: emits a distinctive rising vocal cue before selected manifestations or hunts. Staging: distant wail with a clear directional fade. Evidence: C, R, A, F, Q. Traits: (visible) emits a rising vocal warning before some events; voice direction indicates its approximate room; causes radio interference during the warning. (H1) produces a false warning without a hunt; (H2) delays its hunt if the warning is recorded by a nearby camera/audio device. Counterplay: learn the difference between warning events and actual hunt transitions; use audio recording.
+24. **The Collector** — Lore: a presence that gathers personal belongings into hidden piles. Signature: relocates small props and investigation items, but cannot steal equipped essentials. Staging: objects appear in clusters or vanish from their original spot. Evidence: W, X, K, T, V. Traits: (visible) relocates small loose props; clusters objects near its favored room; leaves UV traces on moved items. (H1) relocates one placed passive tool a short distance; (H2) creates a recognizable object cluster after a successful hunt search. Counterplay: photograph or mark equipment placement and keep critical tools equipped.
+25. **The Marrow** — Lore: a brittle presence that moves in violent bursts and must recover afterward. Signature: short acceleration bursts followed by a clearly audible recovery period. Staging: bone-like clicks and abrupt footstep tempo changes. Evidence: R, D, S, A, M. Traits: (visible) accelerates in short bursts; emits clicks before accelerating; slows during recovery. (H1) burst triggers after a player crosses its line of sight twice; (H2) recovery lasts longer after it collides with an obstacle. Counterplay: break sight before the burst and use corners rather than long corridors.
+26. **The Bound** — Lore: a presence anchored to a boundary it cannot willingly cross. Signature: obeys a hidden territorial limit until a specific disturbance shifts the anchor. Staging: repeated threshold stops and tension-like audio. Evidence: C, I, U, E, O. Traits: (visible) patrols a limited territory; pauses at a recurring threshold; creates resonance when reaching its boundary. (H1) anchor shifts after a marked object is moved; (H2) briefly crosses its boundary during a hunt but returns afterward. Counterplay: map its territory and avoid assuming a boundary is permanently safe.
+27. **The Scribe** — Lore: a dead archivist who records the movements of those inside the house. Signature: alters written marks and leaves messages that change after player actions. Staging: scratching sounds, ink-like traces, pages turning. Evidence: L, B, P, F, Q. Traits: (visible) writes in placed books; messages change after nearby interactions; leaves UV traces around fresh writing. (H1) writes a false directional clue after a player reads the book; (H2) records a short fragment of the last sound heard in the room. Counterplay: photograph entries and compare revisions; do not follow writing without corroboration.
+28. **The Fever** — Lore: an agitated presence that grows restless when investigators linger. Signature: escalates activity in response to sustained player presence, then cools down if the room is abandoned. Staging: rising pulse, increasingly frequent disturbances. Evidence: W, X, K, T, M. Traits: (visible) activity rises while players remain in its room; event frequency falls after the room is empty; resonance grows with escalation. (H1) accelerates a hunt if players keep operating equipment in its room; (H2) resets escalation after a sustained quiet interval. Counterplay: rotate investigators and tools rather than camping the active room.
+29. **The Faceless** — Lore: a presence that cannot hold a stable manifestation. Signature: manifests in brief fragments and changes position when a player tries to approach. Staging: partial silhouettes, interrupted animations, short-lived traces; no fixed face/model. Evidence: O, L, B, F, V. Traits: (visible) manifestations end quickly; leaves traces at the point where it vanishes; avoids direct approach. (H1) manifests at the edge of a camera frame; (H2) creates a second trace at its next position after a player confirms the first. Counterplay: use cameras and UV promptly; avoid chasing a disappearing figure.
+30. **The Undertaker** — Lore: a presence tied to the house's buried history and unfinished rituals. Signature: becomes more active around objective locations and can disrupt objective progress without silently invalidating it. Staging: low knocks and residue around objective props. Evidence: I, S, U, A, P. Traits: (visible) favors rooms containing active objectives; disturbs objective props before escalating; leaves residue around completed objective sites. (H1) relocates an objective clue without destroying it; (H2) begins a hunt after repeated failed interactions with the same objective. Counterplay: secure objective clues, vary approach, and never let the objective UI silently lose track of moved items.
+
+### Roster validation rules before implementation
+
+- Evidence signatures must be checked for ambiguity. Because early identification is a core goal, the journal should show candidate counts and recommend the next discriminating test; the full five-type pool is not a mandatory checklist.
+- Trait statements must be specific enough to teach a player what to observe, but not so explicit that the diary reveals the ghost from appearance alone.
+- Hidden traits are rare encounter variants and must not be required to identify or defeat the ghost. A player must still be able to finish a session if neither hidden trait occurs.
+- The 90/9/1 distribution should be implemented as a deterministic, seedable per-investigation selection and statistically tested over many generated sessions. It must not reroll on room changes or reloads.
+- Every ghost needs unit tests for its signature, trait-trigger conditions, ability cooldown/limits, counterplay, and false-positive resistance; integration tests should cover the relevant tools and journal.
+- Balance review must check that no identity is strictly more lethal, more difficult to identify, or less counterable without a deliberate difficulty setting.
+- Ghost model assignment must be independent of identity and evidence. Tests should verify all ten models can be assigned to every ghost identity and that model changes do not alter hitboxes, AI parameters, or journal output.
+- These concepts are a design backlog, not a request to immediately implement all 30. Build a reusable AI/evidence/trait architecture and validate a small vertical slice first.
+
+
+## Evidence vocabulary — 20 types (approved direction)
+
+Evidence codes (20 total):
+
+| Code | Evidence | Primary confirmation |
+|---|---|---|
+| C | Cold Spot | thermometer |
+| I | Residual Imprint | UV flashlight (surface-imprint mode) |
+| R | Spirit Resonance | EMF reader |
+| D | Displaced Objects | direct observation / motion sensor || W | Whispering | spirit box |
+| S | Radio Static | radio-frequency detector |
+| U | Ultraviolet Trace | UV flashlight (trail mode) |
+| A | Automatic Writing | spirit writing book |
+| E | Spectral Residue | ectoplasm detector or residue lens |
+| O | Spirit Orb | video camera |
+| L | Laser Interruption | laser/DOTS projector |
+| B | Salt Disturbance | salt line or salt sensor |
+| P | Photographic Anomaly | photo camera |
+| F | Flame Reaction | candle/flame observation |
+| Q | Ouija Response | Ouija board (valid planchette answer) |
+| X | Electrical Interference | electrical monitor / circuit panel |
+| K | Kinetic Manifestation | kinetic detector / controlled object test |
+| T | Water Anomaly | water sensor / prepared water basin |
+| V | Recorded Voice Anomaly | digital voice recorder |
+| M | Mirror Anomaly | designated mirror / mirror camera |
+
+Evidence distinctions: Residual Imprint means a localized touch/handprint-like mark; Ultraviolet Trace means a movement trail such as footprints or dragged marks; Spectral Residue means ectoplasmic material left by an interaction. They must look and behave differently so players can tell which test is relevant. Spirit Orb is a moving visual anomaly on a video feed; Laser Interruption is a structured interruption of a projected laser/DOTS field; Photographic Anomaly is a camera-only distortion captured in a still image; Flame Reaction is a repeatable response from a candle or other approved flame source. Salt Disturbance requires an actual crossing, displacement, or reaction at a placed salt line—not merely a ghost standing nearby.
+
+**Assignment rule:** exactly five possible evidence types per ghost; no duplicate five-type combinations across the 30-ghost roster. Evidence is generated by behavior and confirmed by the corresponding equipment or observation. A failed test is only negative evidence when the test conditions are reliable; otherwise it is inconclusive. Evidence types are separate from the five diary traits.
+
+
+### Added evidence design notes (six new types)
+
+- **Ouija Response (Q):** the board must answer a valid prompt through a measurable planchette movement, letter/number sequence, or deliberate response. Random movement, player-caused movement, and ambient knocks do not count. Include a cost/risk to using it and clear conditions for a valid test.
+- **Electrical Interference (X):** the ghost causes a repeatable electrical event such as light flicker, switching, breaker disruption, or temporary loss of power to powered tools. This is separate from Radio Static (S), which is a radio-frequency signal. Provide a visible tell and prevent ordinary hunt interference from automatically confirming it.
+- **Kinetic Manifestation (K):** the ghost demonstrates force beyond ordinary displacement: lifting, suspending, accelerating, or coordinated manipulation of multiple objects. Displaced Objects (D) is simpler object movement observed by players/sensors; K requires a distinctive controlled force event.
+- **Water Anomaly (T):** prepared water changes abnormally (ripples without contact, rising/altering level, temperature shift, or unnatural contamination). Use a controlled basin or sensor and account for player/object disturbances.
+- **Recorded Voice Anomaly (V):** a digital voice recorder captures a distinct anomalous phrase or response that can be reviewed after recording. Keep it separate from live Spirit Box communication; random noise or ambiguous audio is inconclusive.
+- **Mirror Anomaly (M):** a reflection shows a brief figure, movement, or room state that is not present in direct view. Use designated mirrors and a repeatable observation rule; avoid confusing it with Photographic Anomaly (P), which is a still-camera capture.
+
+All six are proposed evidence classes for the future system, not implemented features. Each requires an unmistakable confirmation rule, suitable tool/interaction, false-positive controls, and accessibility/performance testing.
+
+
+## Investigation journal — manual evidence marking and ghost elimination (approved direction)
+
+The in-game journal must support the tactile deduction workflow inspired by Demonology. This is a planned feature for Project Phantom; it is not yet implemented.
+
+### Evidence marking
+- Show all 20 evidence types in a clear, scrollable evidence page with a distinct icon, short name, and relevant tool hint.
+- Each evidence row is manually cycle-markable through three states: **unknown** (default), **confirmed** (circled/highlighted), and **ruled out** (crossed out/struck through). A further tap returns it to unknown. Provide a visible state legend and accessible labels so color is never the only signal.
+- Confirmed means the player has personally observed a valid positive test. Ruled out means the player completed a reliable negative test under valid conditions. Inconclusive or interrupted tests remain unknown and must never auto-cross out evidence.
+- Marking is a player notebook action; it must not silently claim the game has verified an event. Where the game itself has a reliable confirmed test result, it may offer a one-tap “Mark confirmed” action, but the player retains control.
+- Prevent the same evidence from being both confirmed and ruled out. Changing its state replaces the prior state.
+
+### Ghost candidate elimination
+- Display the ghost roster alongside or in a dedicated journal page. Candidates incompatible with confirmed or ruled-out evidence are automatically dimmed/struck through and clearly labeled **ruled out by evidence**; never silently hide them.
+- Players may also manually cross out a ghost based on observed behavior or a deduction. Manual eliminations are tracked separately from evidence-derived eliminations and can be undone.
+- A ghost manually crossed out remains excluded from the player's shortlist until restored, but its row can still be opened to review its traits and behavior notes.
+- Show the number of remaining candidates and explain why a candidate is excluded (for example, a confirmed evidence mismatch, a reliable ruled-out evidence match, or the player's manual mark).
+- If the player changes an evidence mark and a previously excluded ghost becomes compatible again, automatically restore its evidence-derived candidate status. Do not erase a separate manual cross-out.
+- Allow the player to select one final ghost as their identification guess. Selection is distinct from crossing out; show a clear selected state and permit changing the guess before submitting the investigation.
+- If the selected ghost conflicts with the current evidence, warn the player and explain the conflict rather than silently changing the selection.
+
+### Candidate filtering rules
+- Every ghost has exactly five possible evidence types in its signature, selected from the shared pool of 20.
+- A confirmed evidence type must belong to a candidate's five-type signature. A reliably ruled-out evidence type must not belong to that signature. Unknown evidence does not affect filtering.
+- Keep the evidence state separate from the ghost's diary traits, behavior observations, and the player's final guess.
+- The journal is a deduction aid, not a mandatory five-clue checklist. Candidate filtering begins after the first mark and supports early identification from partial evidence and behavior.
+- The system must preserve uncertainty: a failed test with invalid conditions cannot rule out evidence, and a ghost must not be eliminated solely because a hidden/rare diary trait did not occur.
+
+### Interaction and presentation
+- Design for both mouse/keyboard and touch: click/tap to cycle evidence states; click/tap the ghost's elimination control to cross it out or restore it; use a separate action to select a final guess.
+- Use clear notebook visuals: pencil circles for confirmed evidence, hand-drawn strike-through for ruled-out evidence and eliminated ghosts, subdued ink for unavailable candidates, and a distinct marker for the selected guess.
+- Add undo/reset controls for evidence annotations and manual ghost eliminations, with a confirmation prompt before clearing all marks.
+- In co-op, evidence and manual annotations should be player-specific by default; shared team evidence/notes can be considered as an explicit multiplayer setting later.
+
+### Acceptance tests
+- Evidence cycles unknown → confirmed → ruled out → unknown without overlapping states.
+- Confirmed and ruled-out marks correctly filter all 30 signatures.
+- Inconclusive tests never change evidence or candidate states.
+- Changing or clearing a mark recalculates evidence-derived candidates without deleting manual ghost eliminations.
+- Manual ghost elimination can be undone and never changes the underlying ghost signature.
+- Final ghost selection is separate from elimination and can be changed before submission.
+- Candidate count and exclusion reasons remain correct after every state change.
+
+**Status:** approved design framework only. Do not claim the journal UI, marking interactions, candidate filtering, persistence, or multiplayer sharing are implemented until built and tested.
+
+## Challenge-only supernatural and mythological roster — approved framework (2026-12-06)
+
+**Approval:** The user approved expanding Challenges with eight optional entity categories, three entities per category. This is a design/framework decision only. It does not authorize changing the normal investigation mode or implementing the systems yet.
+
+### Absolute mode separation
+
+- **Normal Investigation remains ghost-only.** Its existing 30-ghost identity framework, 20 ghost evidence types, ghost equipment, ghost journal, and ghost AI remain the canonical original game experience.
+- **All 24 new entities, their evidence vocabulary, and their dedicated equipment are Challenge-only.** They must never spawn in normal Investigation.
+- The Challenge setup screen has one independent include/exclude toggle per category, including **Ghosts**. Ghosts are enabled by default to preserve the original Challenge experience. Every new category is opt-in by default.
+- If only Ghosts is enabled, the Challenge runs the existing ghost rules and ghost equipment only. If Ghosts is disabled, no ghost can spawn and no ghost-only evidence/tool can appear.
+- Enabling multiple categories creates a mixed eligible encounter pool. Unless a later explicit challenge modifier requests multiple simultaneous entities, select one encounter identity from the enabled pool; do not silently spawn one entity from every enabled category.
+- Category toggles are eligibility controls, not guaranteed spawn rates. The challenge's encounter-count, selection weighting, and difficulty rules are configured separately and must be visible to the player.
+- A disabled category contributes no spawn candidates, evidence, equipment, objectives, journal entries in the active encounter, or category-specific effects.
+- When multiple categories are enabled, each entity is investigated with its own category evidence. Never treat one category's clue as evidence for another category or as one of the 20 ghost evidence types.
+- The Challenge journal must keep **Ghost Evidence** and **Mythic/Other Entity Evidence** in separate sections. Mixed challenges may show both sections, but each candidate is filtered only by its own evidence rules.
+- Load Challenge-only evidence tools conditionally from enabled categories. Do not add these tools to the normal Investigation inventory or the default ghost equipment pool.
+- Use shared underlying interaction/AI infrastructure where practical, but separate data namespaces, evidence IDs, confirmation rules, spawn filters, and journal classification. No cross-mode contamination.
+
+### Approved starting roster — 24 provisional identities
+
+| Category toggle | Three provisional entities | Category identity direction |
+|---|---|---|
+| Mythical Beasts | Griffin, Manticore, Basilisk | Physically grounded creature encounters: territorial, predatory, or gaze/line-of-sight pressure |
+| Demons | Asmodeus, Lilith, Astaroth | Deception, temptation/compulsion, and environmental corruption |
+| Angels | Seraphim, Cherubim, Fallen Angel | Radiance, guarded territory, and concealed/altered perception |
+| Folkloric Beings | Kitsune, Tikbalang, Domovoi | Shapeshifting, misdirection, and household/threshold behavior |
+| Legendary Creatures | Dullahan, Yeti, Kraken | Ominous pursuit, extreme environmental presence, and large-scale movement |
+| Gods / Deities | Anubis, Susanoo, Hecate | Domain-based manifestations, relic/symbol reactions, and mythic trials |
+| Elemental Beings | Djinn, Ifrit, Nymph | Air/fire/nature or other environmental manipulation, differentiated by entity |
+| Cryptids | Mothman, Chupacabra, Jersey Devil | Unverified-animal-style tracking, acoustic, and biological investigation |
+
+Names and game interpretations are provisional. Some categories overlap in folklore and popular usage; the category is a gameplay classification, not a claim that traditions universally agree on taxonomy. A being's name must not be treated as proof of a single canonical appearance or behavior.
+
+### Cultural and lore handling
+
+- Treat all names as inspiration for clearly labeled fictional Project Phantom adaptations, not authoritative depictions of living religions or cultural traditions.
+- Do not portray every folkloric being as hostile. Domovoi, for example, is represented in Slavic accounts as a household guardian whose behavior can be protective or troublesome depending on context; it should support a neutral/helpful behavior possibility rather than being reduced to a monster.
+- The Tikbalang's descriptions vary across Philippine sources and periods. Its game design must not claim one horse-headed depiction is universal. Preserve a clear Filipino folklore attribution in its journal entry and avoid blending it with unrelated regional beings.
+- Deities and angelic/demonic figures come from distinct religious and cultural traditions. Use respectful, fictionalized domain-inspired encounters; do not present Project Phantom's mechanics as theological fact, and avoid treating all divine beings as ghosts or demons.
+- Record the tradition/region and the source basis for each entry when the individual entity bible is written. Separate attested folklore from original game invention.
+
+### Challenge-only evidence and equipment framework
+
+Create a separate namespaced evidence registry (for example, `challengeEvidence`) and a separate Challenge equipment registry. The following are proposed evidence families and dedicated tools; individual entity signatures, confirmation thresholds, false-positive controls, and final balance are still to be designed.
+
+| Category | Challenge-only evidence families | Dedicated Challenge equipment |
+|---|---|---|
+| Mythical Beasts | Claw/impact trace; shed material; territorial marking; heavy or aerial movement signature | Track scanner; biological sampler; structural-vibration sensor |
+| Demons | Corruption residue; anomalous sigil/inscription; compulsion pulse; ward reaction | Corruption analyzer; sigil imager; ward-response detector |
+| Angels | Radiance spectrum; harmonic resonance; luminous residue; localized field distortion | Light spectrometer; harmonic receiver; photonic residue plate |
+| Folkloric Beings | Glamour distortion; threshold sign; shapeshift residue; household disturbance | Glamour mirror; threshold reader; morphic scanner |
+| Legendary Creatures | Omen trace; massive passage signature; deep vibration; anomalous water/air displacement | Omen lens; seismic/sonar unit; environmental displacement meter |
+| Gods / Deities | Domain manifestation; relic resonance; symbolic inscription; domain-field change | Relic analyzer; domain probe; inscription imager |
+| Elemental Beings | Elemental signature; phase/material change; thermal or pressure anomaly; environmental reaction | Elemental probe; thermal-pressure meter; particle/material sampler |
+| Cryptids | Biological trace; unexplained track pattern; acoustic signature; thermal silhouette | Field bio-kit; track-cast scanner; directional microphone / IR trail camera |
+
+Evidence is not a generic collectible. Each type needs a repeatable confirmation procedure, clear tool feedback, environmental controls, and a way to distinguish it from ordinary world events. A failed or interrupted test is inconclusive unless its conditions are known to be reliable. Similar-looking evidence in different categories must have distinct IDs, tool interactions, journal descriptions, and confirmation logic.
+
+### Challenge setup and inventory behavior
+
+- Present eight category controls plus Ghosts as large, readable include/exclude buttons or toggles in the Challenge setup. Each category shows its name, short description, and number of eligible identities (three for each new category; the ghost count follows the active ghost roster).
+- Clearly display the selected category pool before starting. Include quick actions such as Ghosts Only and Clear All only if they preserve the individual toggle states predictably.
+- Default configuration: Ghosts ON; all seven new categories OFF. This guarantees existing ghost-only Challenge behavior until the player opts in.
+- Equipment preview updates from the selected categories. Ghost equipment appears only when Ghosts is enabled; each new category contributes only its own Challenge tools.
+- If the player disables a category after selecting a related entity or objective, clear/revalidate the dependent selection and explain why. Never leave an impossible objective or stale evidence in the session.
+- In mixed challenges, the journal groups evidence by category and shows which entity families can produce each clue. A clue from one category cannot rule out a candidate in another category.
+- Challenge results identify the selected encounter category and entity, and list only evidence/tools relevant to that encounter.
+
+### Individual entity design contract
+
+Before any of the 24 entities is implemented, its design entry must define: lore attribution and adaptation note; alignment (hostile, neutral, or potentially helpful); behavior loop; perception/senses; manifestation tells; abilities and limits/cooldowns; weaknesses and counterplay; category-specific evidence signature; dedicated tool interactions; false-positive cases; difficulty scaling; solo/co-op behavior; and mobile performance requirements. Visual design must not make identity trivially solvable if the intended investigation is behavioral/evidence-led.
+
+### Development order and acceptance gates
+
+1. Complete a source-aware entity bible for all 24 candidates and review category boundaries.
+2. Define separate typed contracts for Challenge entity identity, category, evidence, equipment, spawn eligibility, and journal filtering.
+3. Prototype one entity from one category without changing the normal ghost path.
+4. Add category toggles and verify the default Ghosts-only configuration exactly preserves existing Challenge behavior.
+5. Add category-specific evidence and tools in isolated registries, then test one category at a time.
+6. Add mixed-category eligibility and journal separation; validate that evidence cannot cross-filter between categories.
+7. Test all-off prevention, each category individually, all categories together, Ghosts-only, non-ghost-only, invalid objective combinations, and mobile performance.
+
+**Status:** approved design framework; not implemented. No new entity, Challenge toggle, evidence type, equipment item, journal section, spawn behavior, or gameplay code is claimed to exist yet. The Phase 2 environment refresh remains the current implementation priority.
+
+---
+
+## Progression, field supply shop, and map item spawns (2026-12-06)
+
+### Shared player progression and economy — implemented baseline
+
+- Player progression is shared across investigations and the Field Supply screen. The persistent profile uses localStorage key `project-phantom-profile-v1`.
+- New profiles start at Level 1 with 0 credits and a free starter equipment kit: EMF Reader, UV Light, Thermometer, Motion Sensor, and Spirit Box.
+- Research XP thresholds currently defined in code: `[0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900]`.
+- Successful case rewards: 15 XP per evidence clue plus 60 XP completion bonus; 20 credits per clue plus 120 credits completion bonus. A five-clue correct case currently awards 135 XP and 220 credits.
+- Incorrect/unsuccessful cases still award partial participation/evidence rewards (15 XP and 30 credits base bonus, plus evidence-based rewards according to the progression implementation).
+- Case IDs prevent duplicate payouts. Profile progress and purchased equipment persist across reloads.
+- Purchase validation checks ownership, player level, and available credits.
+- Specialist equipment catalog currently includes RF Detector (180 credits, Level 2), Spirit Writing Book (240 credits, Level 3), and Residue Sampler (400 credits, Level 4). The starter kit remains free.
+- Current implementation filters ghost case selection against the player's owned tools so the selected evidence signature is investigable with available equipment. The current three implemented ghost profiles are Revenant, Wraith, and Echo; do not imply the full 30-ghost framework is already playable.
+- The Field Supply UI has an Equipment category. Classes, Perks, Skills, and Maps tabs are placeholders marked “SOON”; their actual catalogs, unlocks, and purchase/equip systems remain future work.
+- Main implementation files: `src/progression/Progression.js`, `src/progression.css`, `src/investigation/Session.js`, `src/investigation/CaseFiles.js`, and `src/main.js`.
+- Progression tests: `scripts/progression-test.mjs` and `scripts/progression-ui-test.mjs`; CI invokes both.
+
+### Map-based item spawning — newly approved design requirement, not implemented
+
+- Maps should contain a small randomized set of discoverable world items rather than having every useful item always appear in the same place.
+- Each map should spawn **at least 2 and at most 4 items per run** (inclusive). The actual count is randomized within this range.
+- Item selection and/or spawn placement should be **probability/weight based**. Each eligible item has a configurable spawn chance or weight; items that fail their roll are not spawned.
+- Enforce the 2–4 total-item range without breaking the individual probability rolls: design a clear fallback/selection pass so a map does not end with fewer than two items, and stop adding items once four have spawned.
+- Spawn locations should be selected from authored, safe spawn points on that map. Avoid placing items inside walls, inaccessible spaces, the player's immediate spawn point, or directly on top of objectives/evidence interactions.
+- Item pools and weights can vary by map. A map may have common, uncommon, and rare finds; exact item catalog, weights, and rarity percentages are **not decided yet** and must not be invented as finalized balance.
+- Spawned items should be world pickups/interactables with clear but restrained visual feedback. Do not use glowing evidence markers or visual indicators that reveal hidden evidence locations.
+- Define whether each pickup is a consumable, temporary aid, resource, objective item, or collectible before implementation. Keep map pickups distinct from evidence clues and from permanent equipment purchases unless a future design explicitly connects them.
+- Multiplayer future rule: spawn the map's item set once per match and define pickup ownership/availability deliberately (shared world pickup by default is a reasonable starting point, but requires approval before implementation).
+- Acceptance tests should verify: count never below 2 or above 4; probability/weight selection is respected statistically; fallback guarantees the minimum; no duplicate unique pickups unless allowed; all locations are valid and reachable; map pools are isolated; and deterministic seeded runs are reproducible for tests.
+
+### Current verification and next implementation gates
+
+- Current active branch for all work: `Mergeable67` only. Do not use historical branch names in this section as active-work instructions.
+- Android build run `47657840894` completed successfully. Browser/screenshot workflow `47657840856` was still running its desktop/mobile interaction step at the last recorded check; do not claim it passed until completion is verified.
+- The older recorded gameplay commit and CI run above are historical and have been superseded by the current Mergeable67 baseline.
+- Next progression milestone: implement actual Classes, Perks, Skills, and Maps catalogs using the same persistent profile, level gates, currency, and unlock rules.
+- Next map-content milestone: design the map item catalog and per-map weighted spawn tables, then implement deterministic spawn selection with the 2–4 count guarantee and tests.
+- Keep all current ghost-only evidence and tools isolated from future Challenge-only supernatural categories.
+- Approximate planning estimates at the last update: 28% overall, 50% investigation, 35% progression/economy. These are rough scope estimates, not measured test coverage; revise after inspecting completed work.

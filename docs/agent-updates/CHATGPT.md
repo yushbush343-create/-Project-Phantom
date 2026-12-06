@@ -113,3 +113,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Added `scripts/inventory-test.mjs` and `test:inventory`; updated progression, UI, case-file, and ghost-profile tests. Added the inventory test to the desktop/mobile CI workflow.
 - **Verification:** GitHub Actions desktop/mobile smoke-test workflow and Android APK build are running on the latest code. No passing result is claimed yet. No real-device test was performed; Android performance, touch usability, pickup visuals, and the equipment-wall replacement still need verification.
 - **Ownership:** only `Mergeable67` was changed. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` are unchanged in the final source.
+
+## Backpack price, unlock, and pickup implementation — 2026-12-07
+
+- User approved the backpack as a temporary one-investigation purchase for **250 credits at Level 2**.
+- Set the Backpack catalog price/unlock to 250 / Level 2. It is now purchasable through the Field Supply shop, subject to level and credit checks, with one purchase per investigation.
+- Added a distinct 3D backpack pickup to the spawn equipment row. The purchased pickup appears when the player enters the case; collecting it activates the +4 capacity upgrade (4 → 8) without consuming a normal inventory slot.
+- Removed automatic capacity activation at case reset: the player must collect the backpack. Uncollected, completed-run, and interrupted-run purchases expire; spent credits are not refunded.
+- Added progression tests for level lock, insufficient funds, exact 250-credit deduction, duplicate prevention, pre-case reload persistence, and expiry. Expanded browser UI coverage for shop state, pickup visibility/collection, eight-slot HUD, and interrupted-run expiry.
+- **Verification:** Vite build passed and Android APK build passed on the updated implementation. The desktop/mobile browser interaction workflow is still running; its result remains pending and is not represented as a pass.
+- Only `Mergeable67` is modified. Claude-owned files and other branches remain untouched.

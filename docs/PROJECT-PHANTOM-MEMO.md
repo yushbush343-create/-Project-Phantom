@@ -460,3 +460,13 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Registered Backpack as a temporary equipment catalog item and connected its 4-to-8-slot capacity behavior. Its shop purchase is intentionally disabled until the user decides its price and unlock level; no values were invented.
 - Added focused inventory tests and updated progression, browser UI, case-file, and ghost-profile test fixtures. The GitHub Actions desktop/mobile and Android workflows are running; implementation is not marked verified until those runs pass.
 - Scope boundary: no changes to Claude-owned `House.js`, `Controls.js`, `Lighting.js`, or `docs/agent-updates/CLAUDE.md`. Equipment pickup placeholders are created in the game layer and will be replaced by the two detailed physical walls in Phase 2.
+
+## Backpack purchase and pickup implemented — 2026-12-07
+
+- User approved the temporary backpack price and gate: **250 credits, Level 2**. This supersedes the earlier Phase 1 note that left the backpack shop entry unpriced and disabled.
+- The backpack is a one-investigation purchase. The shop checks both the Level 2 gate and 250-credit balance, deducts 250 credits once, and prevents a duplicate purchase during the same run.
+- After purchase, a distinct 3D backpack pickup appears at the field equipment station near spawn. Collecting it expands the inventory from four to eight slots (+4); it does not consume one of those slots.
+- If the backpack is not collected, or the investigation ends / is interrupted, the temporary purchase expires. Credits are not refunded, and the backpack is not permanently owned.
+- Added progression and browser UI coverage for level lock, insufficient credits, exact deduction, duplicate purchase, pre-case reload persistence, pickup visibility/collection, eight-slot expansion, and run/interruption expiry.
+- **Verification:** Vite build and Android APK build passed on the updated implementation. The full desktop/mobile browser interaction workflow is still running; do not mark the browser suite passed until its result is available.
+- Phase 2 still owns the finished two-wall equipment station and final detailed equipment models; the current backpack is a functional pickup placeholder.

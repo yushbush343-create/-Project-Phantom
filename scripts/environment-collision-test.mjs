@@ -93,7 +93,18 @@ try {
     closetExists: 'a designed hiding closet is present',
     closetHidesPlayer: 'hiding makes the player undetectable and can be exited'
   })) check(label, newGameplay[key]);
+  const closetInteraction = await page.evaluate(() => {
+    const game = projectPhantom;
+    game.camera.position.set(1.86,1.65,3.36);
+    game.controls.yaw=0;game.controls.pitch=0;
+    game.camera.rotation.order='YXZ';game.camera.rotation.y=0;game.camera.rotation.x=0;
+    game.interact();
+    const entered=game.isHiding;
+    game.interact();
+    return entered&&!game.isHiding;
+  });
   check('outdoor flashlight is collected by aiming and interacting', flashlightInteraction);
+  check('closet doors can be interacted with to hide and exit', closetInteraction);
   check('no browser runtime errors', errors.length === 0);
   await page.close();
 } finally {

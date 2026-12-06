@@ -3,8 +3,6 @@ name: Capture Project Phantom screenshots and smoke tests
 on:
   push:
     branches:
-      - dev/phase-1-foundation
-      - arena/9f0152f9-project-phantom
       - Mergeable67
   workflow_dispatch:
 

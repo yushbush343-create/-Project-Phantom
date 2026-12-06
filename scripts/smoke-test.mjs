@@ -16,6 +16,8 @@ try {
 
   const evidence = await desktop.evaluate(() => {
     const game = projectPhantom, session = game.session;
+    session.addEquipment('thermometer');
+    session.addEquipment('emf-reader');
     session.setEntity(0);
     const record = session.emitActivity('state:patrol', game.camera.position);
     const correctTool = session.activity.records.find(item => item.id === record.id);

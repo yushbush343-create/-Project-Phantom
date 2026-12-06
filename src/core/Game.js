@@ -173,7 +173,7 @@ export class Game {
     this.emitNoise(this.camera.position,8);
     this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
-    const hits=this.raycaster.intersectObjects(this.interactables,true);
+    const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);
     if(hits.length&&hits[0].distance<3.1){
       let target=hits[0].object;
       while(target&&!target.userData?.interactionType)target=target.parent;

@@ -27,9 +27,16 @@ try {
   check("investigator starts outside the house", await desktop.evaluate(() => projectPhantom.camera.position.z > 9));
   await desktop.evaluate(() => { const g=projectPhantom;g.camera.position.copy(g.house.spawn);g.controls.yaw=0;g.controls.pitch=0;g.camera.rotation.order="YXZ";g.camera.rotation.y=0;g.camera.rotation.x=0;g.interact(); });
   check("outdoor flashlight pickup works", await desktop.evaluate(() => projectPhantom.hasFlashlight && !projectPhantom.house.flashlightPickup.visible));
-  await desktop.evaluate(() => projectPhantom.camera.position.set(0,1.65,3.72));
+  await desktop.evaluate(() => {
+    const g=projectPhantom; g.camera.position.set(0,1.65,3.72);
+    const required=g.session.requiredToolForSite(0);
+    const wrong=g.session.tools.find(tool=>tool.id!==required);
+    g.session.setTool(wrong.id); g.session.scan();
+  });
+  check("wrong field tool cannot record evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 0));
+  await desktop.evaluate(() => projectPhantom.session.setTool(projectPhantom.session.requiredToolForSite(0)));
   await desktop.locator("#scan-button").click();
-  check("nearby disturbance records evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 1));
+  check("matching field tool records hidden evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 1));
   await desktop.locator("#journal-button").click();
   check("journal shows collected evidence", await desktop.locator(".evidence-row.found").count() === 1);
   check("identification is locked until all evidence is found", await desktop.locator('[data-entity="0"]').isDisabled());
@@ -87,7 +94,7 @@ try {
   check("HUD preferences persist after reload", await desktop.locator("#crosshair").evaluate(el => el.hidden));
   await desktop.locator("#menu-play").click();
   await desktop.locator("#begin-case").click();
-  await desktop.evaluate(() => projectPhantom.camera.position.set(0,1.65,3.72));
+  await desktop.evaluate(() => { const g=projectPhantom;g.camera.position.set(0,1.65,3.72);g.session.setTool(g.session.requiredToolForSite(0)); });
   await desktop.locator("#scan-button").click();
 
   await desktop.evaluate(() => projectPhantom.stop());
@@ -144,7 +151,7 @@ try {
   await desktop.evaluate(() => {
     const g = window.projectPhantom;
     g.ghostAI.reset();
-    for (const [x,z] of [[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.55,-2.8]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
+    const sites=[[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.55,-2.8]]; sites.forEach(([x,z],offset)=>{const i=offset+1;g.camera.position.set(x,1.65,z);g.session.setTool(g.session.requiredToolForSite(i));g.session.scan();});
   });
   check("all five disturbances can be recorded", await desktop.evaluate(() => window.projectPhantom.session.found.size === 5));
   await desktop.locator("#journal-button").click();
@@ -156,7 +163,7 @@ try {
   await desktop.locator("#begin-case").click();
   await desktop.evaluate(() => {
     const g = window.projectPhantom;
-    for (const [x,z] of [[0,3.72],[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.55,-2.8]]) { g.camera.position.set(x,1.65,z); g.session.scan(); }
+    const sites=[[0,3.72],[-4.56,-2.4],[.84,-5.64],[-6.3,3.55],[4.55,-2.8]]; sites.forEach(([x,z],i)=>{g.camera.position.set(x,1.65,z);g.session.setTool(g.session.requiredToolForSite(i));g.session.scan();});
   });
   await desktop.locator("#journal-button").click();
   await desktop.locator("#toggle-audio").click();

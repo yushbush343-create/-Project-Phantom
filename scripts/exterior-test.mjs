@@ -32,13 +32,13 @@ try {
     check(`${name}: yard has a bounded gate`, await page.evaluate(() => projectPhantom.camera.position.z <= 14.56));
     await page.evaluate(() => {
       const g=projectPhantom;
-      g.camera.position.set(-0.936,1.65,8.2);g.camera.lookAt(-0.936,1.65,7.32);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);
+      g.camera.position.set(-0.6,1.65,8.2);g.camera.lookAt(-0.936,1.65,7.32);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);
       g.interact();
     });
     check(`${name}: open door can be closed from the yard`, await page.evaluate(() => !projectPhantom.house.door.userData.open));
     await page.evaluate(() => {
       const g=projectPhantom; g.house.door.userData.open=true;g.house.door.rotation.y=-Math.PI/2;
-      g.camera.position.set(-0.936,1.65,6.5);g.camera.lookAt(-0.936,1.65,7.32);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);g.interact();
+      g.camera.position.set(-0.6,1.65,6.5);g.camera.lookAt(-0.936,1.65,7.32);g.camera.updateMatrixWorld(true);g.house.door.updateMatrixWorld(true);g.interact();
     });
     check(`${name}: door cannot close onto the player`, await page.evaluate(() => projectPhantom.house.door.userData.open && document.querySelector('#runtime-status').textContent === 'STEP CLEAR OF THE DOOR'));
     await page.evaluate(() => projectPhantom.session.reset());

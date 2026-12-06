@@ -21,8 +21,8 @@ try {
  check('walls and a closed door block sight; an open doorway permits sight',!occlusion.wall && !occlusion.closed && occlusion.open);
  const travel=await page.evaluate(()=>{
    const g=projectPhantom,a=g.ghostAI;
-   a.reset(); a.group.position.set(1.32,0,-4.2);let blocked=false;
-   const target={x:1.32,y:0,z:1.62};
+   a.reset(); a.group.position.set(0.72,0,-4.2);let blocked=false;
+   const target={x:0.72,y:0,z:1.62};
    for(let i=0;i<900;i++){a.moveToward(target,.78,.05);if(a.isBlocked(a.group.position.x,a.group.position.z))blocked=true;}
    return {blocked,distance:Math.hypot(a.group.position.x-target.x,a.group.position.z-target.z)};
  });

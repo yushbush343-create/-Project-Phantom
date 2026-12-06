@@ -38,3 +38,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Android:** workflow run `47662722758` completed successfully on this commit.
 - **Browser/screenshot workflow:** run `47662722684` built the game and started the server successfully, but its desktop/mobile interaction step remained `in_progress` at the latest check. Desktop/mobile screenshot capture had not started, so browser verification and screenshot capture are not marked passed.
 - No gameplay code changed in this follow-up; no other branch or Claude-owned file was touched.
+
+## Hidden admin progression terminal — 2026-12-07
+
+- Added a hidden admin terminal to the standard game source/build, not behind a development-only flag. It opens after seven quick taps on the PHANTOM wordmark; mouse and touch-generated clicks use the same activation.
+- The terminal grants configurable whole-number levels and credits through the existing persistent profile. Level grants advance XP to the real progression thresholds, so normal equipment unlocks and profile UI stay in sync.
+- Added validation: no negative/fractional values, maximum clearance remains Level 10, and profile credits are capped at 1,000,000,000. Rewards are saved through the existing project-phantom-profile-v1 storage.
+- Added unit coverage in scripts/progression-test.mjs and browser-flow coverage in scripts/progression-ui-test.mjs for activation, grants, profile refresh, and persistence.
+- **Security boundary:** this is a hidden local developer cheat, not authenticated admin access. Anyone who discovers the gesture can use it on that local profile; it is not suitable for authoritative multiplayer/server currency.
+- **Verification:** test cases are committed, but no local test/build execution or successful CI run has yet been observed for the latest head. Do not mark the feature verified until CI runs and passes.
+- Commits: test-first 33cf04a; progression method 8bebf32; terminal markup 9bf822d; styling 1b4b766; activation/wiring b214756; browser test e554778.

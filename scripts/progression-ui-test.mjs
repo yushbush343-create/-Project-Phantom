@@ -70,6 +70,7 @@ try {
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
   await page.locator("#menu-open-store").click();
   check("temporary RF detector expires if an active investigation is interrupted", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "UNAVAILABLE"));
+  await page.locator("#store-close").click();
   check("admin terminal and password gate are hidden before secret activation", await page.locator("#admin-panel").isHidden() && await page.locator("#admin-auth").isHidden());
   for (let tap = 0; tap < 7; tap += 1) await page.locator(".home-wordmark").click({ delay: 70 });
   check("seven quick logo taps reveal only the password gate", await page.locator("#admin-auth").isVisible() && await page.locator("#admin-panel").isHidden());

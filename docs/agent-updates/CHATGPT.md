@@ -84,3 +84,12 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Buyable equipment is purchased for one investigation only, appears at that run's equipment walls, and is cleared when the investigation ends. XP, level, and credits persist. Backpack lifecycle (temporary vs persistent) remains explicitly undecided.
 - Kept the randomized 2–4 map-world-item system separate from the equipment walls. No gameplay code changed; no tests/build/runtime checks were run.
 - Only the authorized `Mergeable67` branch is being updated. Claude's handoff file and all other branches remain untouched.
+
+
+## Original Environmental Decay evidence — 2026-12-07
+
+- Added **Environmental Decay (Y)** as a 21st evidence type in the shared memo. It is an original Project Phantom mechanic, not a copy of Demonology's Flower Pot: nearby plants and flowers wither, wood develops fresh rot/mold, and exposed metal corrodes as a gradual, spatially coherent effect.
+- Defined a dedicated **Decay Detector** to confirm the multi-material anomaly and help localize its source. A single damaged prop is inconclusive; confirmation must reject pre-existing wear, ordinary weathering, water damage, and Spectral Residue.
+- Updated the evidence vocabulary references and journal count from 20 to 21. Existing five-evidence-per-ghost signatures remain unchanged for now; the new type still needs assignment during a signature audit so all 30 combinations remain unique.
+- Documentation only. No gameplay code, tests, build, or runtime behavior changed. Memo commit: `f5236e3174d591609d24adf19bb85030bb655251`.
+- Only `Mergeable67` was updated. Claude's handoff file and all other branches remain untouched.

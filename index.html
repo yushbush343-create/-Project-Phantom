@@ -36,7 +36,17 @@
 </section>
 <div id="game-hud" class="game-hud" hidden>
 <div class="hud-top"><div class="hud-brand" id="hud-brand">PHANTOM <span>FIELD TEST 0.2</span></div><div class="hud-status" id="hud-status"><i></i><span id="runtime-status">SYSTEM ONLINE</span></div></div>
-<div class="hud-center" id="crosshair">+</div><div class="case-strip" id="case-strip"><span class="case-label">CASE 01 / BLACKTHORN HOUSE</span><strong id="case-objective">Locate the disturbances</strong><span id="case-progress">EVIDENCE 00 / 05</span></div><div id="scan-feedback" class="scan-feedback" aria-live="polite"></div><div id="threat-vignette" class="threat-vignette"></div>
+<div class="hud-center" id="crosshair">+</div><div class="case-strip" id="case-strip"><span class="case-label">CASE 01 / BLACKTHORN HOUSE</span><strong id="case-objective">Locate the disturbances</strong><span id="case-progress">EVIDENCE 00 / 05</span></div><div class="inventory-bar" id="inventory-bar" aria-label="Field equipment inventory">
+<button class="inventory-slot" type="button" data-inventory-slot="0" aria-label="Select inventory slot 1"><kbd data-slot-number>1</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="1" aria-label="Select inventory slot 2"><kbd data-slot-number>2</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="2" aria-label="Select inventory slot 3"><kbd data-slot-number>3</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="3" aria-label="Select inventory slot 4"><kbd data-slot-number>4</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="4" aria-label="Select inventory slot 5" hidden><kbd data-slot-number>5</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="5" aria-label="Select inventory slot 6" hidden><kbd data-slot-number>6</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="6" aria-label="Select inventory slot 7" hidden><kbd data-slot-number>7</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-slot" type="button" data-inventory-slot="7" aria-label="Select inventory slot 8" hidden><kbd data-slot-number>8</kbd><span data-slot-name>EMPTY</span></button>
+<button class="inventory-drop" id="drop-item-button" type="button" disabled>DROP</button>
+</div><div id="scan-feedback" class="scan-feedback" aria-live="polite"></div><div id="threat-vignette" class="threat-vignette"></div>
 <div class="hud-actions"><button id="flashlight-button" class="hud-button">◉ <span>FLASHLIGHT</span></button><button id="interact-button" class="hud-button">E <span>INTERACT</span></button><button id="tool-button" class="hud-button">◈ <span>TOOL: <b id="tool-label">EMF READER</b></span></button><button id="scan-button" class="hud-button">⌁ <span>SCAN</span></button><button id="journal-button" class="hud-button">▤ <span>JOURNAL</span></button><button id="hud-customize" class="hud-button customize-button">☷ <span>HUD</span></button></div>
 <div class="touch-controls"><div id="move-stick" class="move-stick" aria-label="Movement joystick"><div id="move-knob" class="move-knob"></div></div><div class="look-hint">DRAG TO LOOK</div></div>
 </div>

@@ -72,6 +72,10 @@ async function start() {
     refreshProfileUI();
 
     const adminPanel = document.querySelector("#admin-panel");
+    const adminAuth = document.querySelector("#admin-auth");
+    const adminAuthForm = document.querySelector("#admin-auth-form");
+    const adminPassword = document.querySelector("#admin-password");
+    const adminAuthFeedback = document.querySelector("#admin-auth-feedback");
     const adminLevels = document.querySelector("#admin-levels");
     const adminCredits = document.querySelector("#admin-credits");
     const adminFeedback = document.querySelector("#admin-feedback");
@@ -99,16 +103,81 @@ async function start() {
       window.clearTimeout(adminTapReset);
       if (adminTapCount >= 7) {
         adminTapCount = 0;
-        adminPanel.hidden = false;
-        adminLevels.value = "1";
-        adminCredits.value = "500";
-        adminFeedback.textContent = "Authorization accepted. Choose profile adjustments.";
-        adminFeedback.classList.remove("is-error", "is-success");
-        refreshAdminProfile();
-        adminLevels.focus();
+        adminAuth.hidden = false;
+        adminPassword.value = "";
+        adminAuthFeedback.textContent = "Credentials required.";
+        adminAuthFeedback.classList.remove("is-error", "is-success");
+        adminPassword.focus();
         return;
       }
       adminTapReset = window.setTimeout(() => { adminTapCount = 0; }, 2400);
+    });
+
+    const ADMIN_PASSWORD_SHA256 = "bf79303baef9cf7aa96534f0e544429190c7d683a5b1cd455e0ce4eb60377e70";
+    let adminFailedAttempts = 0;
+    let adminLockUntil = 0;
+
+    async function verifyAdminPassword(value) {
+      if (!window.crypto?.subtle || !window.TextEncoder) return false;
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+      const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      let difference = actual.length ^ ADMIN_PASSWORD_SHA256.length;
+      for (let i = 0; i < ADMIN_PASSWORD_SHA256.length; i += 1) {
+        difference |= actual.charCodeAt(i) ^ ADMIN_PASSWORD_SHA256.charCodeAt(i);
+      }
+      return difference === 0;
+    }
+
+    function closeAdminAuth() {
+      adminAuth.hidden = true;
+      adminPassword.value = "";
+      adminAuthFeedback.classList.remove("is-error", "is-success");
+    }
+
+    document.querySelector("#admin-auth-close").addEventListener("click", closeAdminAuth);
+    adminAuthForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const now = Date.now();
+      if (now < adminLockUntil) {
+        adminAuthFeedback.textContent = "Terminal locked. Wait 30 seconds before trying again.";
+        adminAuthFeedback.classList.add("is-error");
+        return;
+      }
+      if (adminLockUntil) {
+        adminLockUntil = 0;
+        adminFailedAttempts = 0;
+      }
+      const submit = document.querySelector("#admin-auth-submit");
+      submit.disabled = true;
+      try {
+        if (await verifyAdminPassword(adminPassword.value)) {
+          adminFailedAttempts = 0;
+          adminLockUntil = 0;
+          closeAdminAuth();
+          adminPanel.hidden = false;
+          adminLevels.value = "1";
+          adminCredits.value = "500";
+          adminFeedback.textContent = "Identity verified. Choose profile adjustments.";
+          adminFeedback.classList.remove("is-error", "is-success");
+          refreshAdminProfile();
+          adminLevels.focus();
+        } else {
+          adminFailedAttempts += 1;
+          adminPassword.value = "";
+          if (adminFailedAttempts >= 5) {
+            adminLockUntil = Date.now() + 30000;
+            adminAuthFeedback.textContent = "Access denied. Terminal locked for 30 seconds.";
+          } else {
+            adminAuthFeedback.textContent = `Access denied. ${5 - adminFailedAttempts} attempts remaining.`;
+          }
+          adminAuthFeedback.classList.add("is-error");
+        }
+      } catch (error) {
+        adminAuthFeedback.textContent = "Secure password verification is unavailable on this device.";
+        adminAuthFeedback.classList.add("is-error");
+      } finally {
+        submit.disabled = false;
+      }
     });
 
     document.querySelector("#admin-close").addEventListener("click", closeAdminPanel);
@@ -142,6 +211,7 @@ async function start() {
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && !adminPanel.hidden) closeAdminPanel();
+      if (event.key === "Escape" && !adminAuth.hidden) closeAdminAuth();
     });
 
     document.querySelector("#menu-play").addEventListener("click", () => {

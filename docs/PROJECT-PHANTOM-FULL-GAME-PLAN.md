@@ -406,3 +406,41 @@ Add a Demonology-inspired notebook workflow for marking evidence and crossing ou
 **Acceptance checks:** test the Unknown → Confirmed → Ruled Out → Unknown cycle; all 30 signatures filter correctly; inconclusive tests never eliminate evidence; manual eliminations survive evidence recalculation and can be undone; candidate counts/reasons stay accurate; and final selection remains separate from elimination.
 
 **Scope note:** this is documentation/framework work only. The existing three-ghost journal and evidence runtime are not modified by this entry.
+
+## Challenge-only supernatural and mythological expansion — approved framework
+
+The user approved **24 additional provisional entities across eight optional categories**, with all new content restricted to Challenges. The detailed roster, evidence families, equipment concepts, cultural handling notes, and acceptance gates are maintained in `docs/PROJECT-PHANTOM-MEMO.md` under **Challenge-only supernatural and mythological roster — approved framework**.
+
+### Non-negotiable mode separation
+- Normal Investigation remains ghost-only and retains the existing ghost roster, evidence vocabulary, tools, journal, and AI rules.
+- The new 24 entities, their category-specific evidence, and their dedicated equipment are Challenge-only. They must never spawn in normal Investigation.
+- Challenge setup exposes independent toggles for Ghosts and each of the eight categories. Default: Ghosts ON; every new category OFF. Ghosts-only must preserve the current ghost Challenge behavior.
+- Disabled categories contribute no encounter candidates, evidence, tools, objectives, or active journal content.
+- Multiple enabled categories form an eligible pool. Spawn one selected entity by default; simultaneous multi-entity encounters require a separately configured challenge modifier.
+- Keep ghost evidence and new category evidence in separate registries and journal sections. Evidence from one category must never identify, eliminate, or count as evidence for another category.
+- Add Challenge-only tools conditionally based on enabled categories; do not leak them into normal Investigation or the default ghost equipment pool.
+
+### Eight optional categories (three provisional entities each)
+1. Mythical Beasts — Griffin, Manticore, Basilisk.
+2. Demons — Asmodeus, Lilith, Astaroth.
+3. Angels — Seraphim, Cherubim, Fallen Angel.
+4. Folkloric Beings — Kitsune, Tikbalang, Domovoi.
+5. Legendary Creatures — Dullahan, Yeti, Kraken.
+6. Gods / Deities — Anubis, Susanoo, Hecate.
+7. Elemental Beings — Djinn, Ifrit, Nymph.
+8. Cryptids — Mothman, Chupacabra, Jersey Devil.
+
+These are fictional game adaptations inspired by named traditions, not definitive folklore or theological claims. Individual entries must document source tradition, regional variation, respectful handling, alignment, behavior, abilities, counterplay, evidence signature, dedicated tools, and false-positive controls. Do not assume all beings are hostile; neutral or helpful encounters are allowed.
+
+### Challenge evidence and equipment
+Each category receives its own evidence vocabulary and dedicated Challenge tools. Proposed evidence families include physical/biological traces for beasts; corruption, sigils, and ward reactions for demons; radiance and harmonic phenomena for angels; glamour and threshold disturbances for folkloric beings; omen, seismic, and displacement signatures for legendary creatures; domain and relic reactions for deities; elemental/material changes for elemental beings; and biological, track, acoustic, and thermal signatures for cryptids. The memo contains the complete proposed evidence/tool mapping.
+
+### Implementation gates
+1. Finalize the source-aware 24-entity design bible.
+2. Define isolated Challenge data contracts and evidence/tool registries.
+3. Prototype one new entity without altering the ghost investigation path.
+4. Add independent category toggles and prove Ghosts-only preserves existing behavior.
+5. Add isolated category evidence, tools, and journal pages.
+6. Test single-category and mixed-category challenges, evidence isolation, disabled-category exclusion, objective validity, and Android performance.
+
+**Scope/status:** documentation only. This expansion does not change current gameplay, normal Investigation, existing ghost systems, or Phase 2 priorities. Do not mark any new entity or Challenge system implemented until code and acceptance tests exist.

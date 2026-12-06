@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test:progression": "node scripts/progression-test.mjs",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:evidence": "node scripts/evidence-activity-test.mjs"
   },
   "dependencies": {
     "three": "^0.180.0"

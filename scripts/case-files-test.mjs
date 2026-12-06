@@ -23,7 +23,7 @@ try {
     const page = await browser.newPage(options); const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:5173');
-    await page.waitForFunction(() => window.projectPhantom && !document.querySelector('#game-hud').hidden);
+    await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
     if (process.env.CHROMIUM_EXECUTABLE_PATH) await page.evaluate(() => { projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize(); });
     await page.evaluate(() => projectPhantom.stop());
     assert.equal(await page.evaluate(() => projectPhantom.ghostAI.profileKey), ENTITIES[await page.evaluate(() => projectPhantom.session.entityIndex)].profile, 'initial case configures the entity');

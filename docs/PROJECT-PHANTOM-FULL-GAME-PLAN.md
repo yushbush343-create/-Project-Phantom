@@ -160,11 +160,11 @@ Planned improvements:
 - The diary is the game's in-world ghost reference, presented as an investigator's notebook rather than a plain evidence menu.
 - The current roster has **three standard ghosts**. This is not a roster of three standard ghosts plus two secret ghosts.
 - **Every ghost has exactly five yellow-highlighted trait statements** in its diary entry. These are concise gameplay facts in the style of Demonology's Aswang entry: concrete strengths, weaknesses, habits, and encounter rules (for example, a speed increase after a kill or a slowdown when crossing salt).
-- **Three of the five traits are visible initially. Two are hidden/undiscovered.** They unlock individually when the player experiences the corresponding behavior or mechanic during an investigation; they are not separate ghost types and do not use a secret-ghost spawn probability.
+- **Three of the five traits are visible initially. Two are hidden/undiscovered.** They unlock individually when the player experiences the corresponding behavior or mechanic during an investigation; they are not separate ghost types. Per investigation, the hidden-trait event distribution is **90% neither hidden trait occurs, 9% exactly one occurs, and 1% both occur**. For the 9% case, choose either hidden trait at random. This probability governs trait behavior events, not ghost appearances.
 - Once discovered, a trait is recorded in the diary persistently so the player can review it in later sessions. The unlock should be triggered by a real gameplay event, not by merely opening the diary or reading an evidence description.
 - Each ghost entry also contains its own name, story/lore, physical description, behavior summary, and five-evidence signature. Keep the five evidence clues separate from the five highlighted traits: they are two different systems.
 - Diary presentation: aged paper, handwritten/archival typography, restrained yellow marker highlight for trait statements, discovered/undiscovered visual states, and clear mobile readability.
-- Do not implement the previously suggested 90% / 9% / 1% secret-ghost encounter distribution. That proposal was based on a misunderstanding and is superseded by this design.
+- Do not implement secret-ghost entities or secret-ghost spawn probabilities. The 90% / 9% / 1% values above apply exclusively to the two hidden trait behaviors.
 - **Implementation status:** design clarified and recorded; diary UI, trait data, gameplay-triggered discovery, and persistent unlock storage are not implemented yet.
 
 ### Phase 5 — Investigation, evidence, and horror systems

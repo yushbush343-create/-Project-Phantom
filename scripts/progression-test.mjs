@@ -65,7 +65,8 @@ assert.equal(JSON.parse(legacyStorage.getItem('project-phantom-profile-v1')).own
 const poor = new Progression(new MemoryStorage());
 assert.equal(poor.buyTool('rf-detector').reason, 'level', 'level gate is checked before purchase');
 assert.ok(XP_LEVELS.length >= 4);
-assert.equal(TOOL_CATALOG.length, 11, 'all nine starter and two specialist tools appear in catalog');
+assert.equal(TOOL_CATALOG.length, 12, 'nine starter tools, two specialists, and backpack appear in catalog');
+assert.equal(progression.buyTool('backpack').reason, 'unpriced', 'backpack purchase remains disabled until its price and unlock are approved');
 
 const adminStorage = new MemoryStorage();
 const adminProfile = new Progression(adminStorage);

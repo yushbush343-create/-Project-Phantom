@@ -10,7 +10,7 @@ try {
  await page.evaluate(()=>{const g=projectPhantom;g.stop();g.ghostAI.setProfile("revenant");g.house.group.updateMatrixWorld(true);});
  const occlusion=await page.evaluate(()=>{
    const g=projectPhantom, a=g.ghostAI;
-   a.group.position.set(-1,0,-3);g.camera.position.set(-4,1.65,-3);
+   a.group.position.set(-1,0,-4.6);g.camera.position.set(-4,1.65,-4.6);
    const wall=a.hasLineOfSight(g.camera.position);
    a.group.position.set(0,0,4);g.camera.position.set(0,1.65,6.8);g.house.door.userData.open=false;g.house.door.rotation.y=0;
    const closed=a.hasLineOfSight(g.camera.position);

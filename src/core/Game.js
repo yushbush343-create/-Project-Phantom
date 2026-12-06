@@ -62,7 +62,7 @@ export class Game {
     this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
     this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,this.house.flashlightPickup];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.house.equipmentPickups];this.bindActions();
     this.session=new Session(this);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
@@ -82,10 +82,37 @@ export class Game {
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
   emitNoise(position=this.camera.position,radius=6){if(!this.isHiding)this.ghostAI?.hear(position,radius);}
+  collectEquipment(itemId, pickup){
+    const result=this.session?.addEquipment(itemId);
+    if(!result?.ok){
+      this.session?.message("INVENTORY FULL","Drop an item before collecting more equipment.");
+      return false;
+    }
+    pickup.visible=false;
+    if(itemId==="flashlight"){
+      this.hasFlashlight=true;
+      document.querySelector("#runtime-status").textContent="FLASHLIGHT ACQUIRED · PRESS F";
+    }else{
+      document.querySelector("#runtime-status").textContent="EQUIPMENT ACQUIRED · "+itemId.replaceAll("-"," ").toUpperCase();
+    }
+    return true;
+  }
   collectFlashlight(){
-    if(this.hasFlashlight)return;
-    this.hasFlashlight=true;this.house.flashlightPickup.visible=false;
-    document.querySelector("#runtime-status").textContent="FLASHLIGHT ACQUIRED · PRESS F";
+    return this.collectEquipment("flashlight",this.house.flashlightPickup);
+  }
+  dropEquipment(itemId){
+    const pickup=this.house.equipmentPickups.find(item=>item.userData.itemId===itemId);
+    if(!pickup)return;
+    const scale=this.house.group.scale.x||1.2;
+    pickup.position.set(this.camera.position.x/scale,0,this.camera.position.z/scale);
+    pickup.visible=true;
+    if(itemId==="flashlight"){
+      this.hasFlashlight=false;
+      this.flashlight.visible=false;
+      this.flashlightBeam.visible=false;
+      this.flashlightBeamMid.visible=false;
+      this.flashlightBeamCore.visible=false;
+    }
   }
   enterCloset(){
     if(this.isHiding)return;
@@ -113,6 +140,7 @@ export class Game {
       let target=hits[0].object;
       while(target&&!target.userData?.interactionType)target=target.parent;
       const type=target?.userData?.interactionType;
+      if(type==="equipment"){this.collectEquipment(target.userData.itemId,target);return;}
       if(type==="flashlight"){this.collectFlashlight();return;}
       if(type==="closet"){this.enterCloset();return;}
       const door=this.house.door,p=this.camera.position;

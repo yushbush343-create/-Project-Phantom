@@ -66,3 +66,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Commits:** test coverage `611c92a`; profile tuning `87c5aae`; AI behavior `f06b12e`; acceleration bound `143a622`; deterministic tool seeding `b989388`.
 - **Verification:** GitHub Actions were still running when this entry was written. No passing desktop/mobile suite or Android build is claimed yet; no real-device test was performed.
 - **Ownership:** only `Mergeable67` was changed. Claude's handoff file and all other branches were left untouched.
+
+## Backpack equipment and graphics-tier decision — 2026-12-07
+
+- Updated `docs/PROJECT-PHANTOM-MEMO.md` on `Mergeable67` with the user's approval: backpacks belong in the Equipment catalog as tool/equipment items, not cosmetic-only accessories. Backpack mechanics, capacity/utility, price, and unlock rules remain undecided; no behavior was invented.
+- Crossed out the superseded graphics choices ~~Performance / Balanced / Quality~~ and recorded the replacement **Low / Medium / High / Max / Custom** system. Custom is intended to expose individual render-resolution, lighting/shadow, fog, particle, and visual-effect controls.
+- Recorded the approved 3D equipment/investigator presentation scope and explicitly marked all of it pending implementation and verification.
+- Documentation-only change. No gameplay code, tests, or runtime behavior changed. Only `Mergeable67` was updated; Claude's handoff file and all other branches were left untouched.
+- Memo commit: `f16c1ee28120862b8d1601e1138c448cb84ea659`.

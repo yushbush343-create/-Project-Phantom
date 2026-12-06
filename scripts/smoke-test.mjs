@@ -19,6 +19,10 @@ try {
   check("case briefing is visible", await desktop.locator("#begin-case").isVisible());
   await desktop.screenshot({ path: "/tmp/project-phantom-briefing.png" });
   await desktop.locator("#begin-case").click();
+  check("investigator starts outside the house", await desktop.evaluate(() => projectPhantom.camera.position.z > 9));
+  await desktop.evaluate(() => { const g=projectPhantom;g.camera.position.copy(g.house.spawn);g.controls.yaw=0;g.controls.pitch=0;g.camera.rotation.order="YXZ";g.camera.rotation.y=0;g.camera.rotation.x=0;g.interact(); });
+  check("outdoor flashlight pickup works", await desktop.evaluate(() => projectPhantom.hasFlashlight && !projectPhantom.house.flashlightPickup.visible));
+  await desktop.evaluate(() => projectPhantom.camera.position.set(0,1.65,3.72));
   await desktop.locator("#scan-button").click();
   check("nearby disturbance records evidence", await desktop.evaluate(() => window.projectPhantom.session.found.size === 1));
   await desktop.locator("#journal-button").click();
@@ -89,6 +93,8 @@ try {
   check("mobile touch viewport starts without page errors", mobileErrors.length === 0);
   await mobile.screenshot({ path: "/tmp/project-phantom-mobile-briefing.png" });
   await mobile.locator("#begin-case").click();
+  await mobile.evaluate(() => { const g=projectPhantom;g.camera.position.copy(g.house.spawn);g.controls.yaw=0;g.controls.pitch=0;g.camera.rotation.order="YXZ";g.camera.rotation.y=0;g.camera.rotation.x=0;g.interact(); });
+  check("mobile outdoor flashlight pickup works", await mobile.evaluate(() => projectPhantom.hasFlashlight));
   check("mobile joystick is visible", await mobile.locator("#move-stick").isVisible());
 
   const mobileStart = await mobile.evaluate(() => window.projectPhantom.camera.position.z);

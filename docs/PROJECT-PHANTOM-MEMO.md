@@ -349,3 +349,45 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 7. Test all-off prevention, each category individually, all categories together, Ghosts-only, non-ghost-only, invalid objective combinations, and mobile performance.
 
 **Status:** approved design framework; not implemented. No new entity, Challenge toggle, evidence type, equipment item, journal section, spawn behavior, or gameplay code is claimed to exist yet. The Phase 2 environment refresh remains the current implementation priority.
+
+---
+
+## Progression, field supply shop, and map item spawns (2026-12-06)
+
+### Shared player progression and economy — implemented baseline
+
+- Player progression is shared across investigations and the Field Supply screen. The persistent profile uses localStorage key `project-phantom-profile-v1`.
+- New profiles start at Level 1 with 0 credits and a free starter equipment kit: EMF Reader, UV Light, Thermometer, Motion Sensor, and Spirit Box.
+- Research XP thresholds currently defined in code: `[0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900]`.
+- Successful case rewards: 15 XP per evidence clue plus 60 XP completion bonus; 20 credits per clue plus 120 credits completion bonus. A five-clue correct case currently awards 135 XP and 220 credits.
+- Incorrect/unsuccessful cases still award partial participation/evidence rewards (15 XP and 30 credits base bonus, plus evidence-based rewards according to the progression implementation).
+- Case IDs prevent duplicate payouts. Profile progress and purchased equipment persist across reloads.
+- Purchase validation checks ownership, player level, and available credits.
+- Specialist equipment catalog currently includes RF Detector (180 credits, Level 2), Spirit Writing Book (240 credits, Level 3), and Residue Sampler (400 credits, Level 4). The starter kit remains free.
+- Current implementation filters ghost case selection against the player's owned tools so the selected evidence signature is investigable with available equipment. The current three implemented ghost profiles are Revenant, Wraith, and Echo; do not imply the full 30-ghost framework is already playable.
+- The Field Supply UI has an Equipment category. Classes, Perks, Skills, and Maps tabs are placeholders marked “SOON”; their actual catalogs, unlocks, and purchase/equip systems remain future work.
+- Main implementation files: `src/progression/Progression.js`, `src/progression.css`, `src/investigation/Session.js`, `src/investigation/CaseFiles.js`, and `src/main.js`.
+- Progression tests: `scripts/progression-test.mjs` and `scripts/progression-ui-test.mjs`; CI invokes both.
+
+### Map-based item spawning — newly approved design requirement, not implemented
+
+- Maps should contain a small randomized set of discoverable world items rather than having every useful item always appear in the same place.
+- Each map should spawn **at least 2 and at most 4 items per run** (inclusive). The actual count is randomized within this range.
+- Item selection and/or spawn placement should be **probability/weight based**. Each eligible item has a configurable spawn chance or weight; items that fail their roll are not spawned.
+- Enforce the 2–4 total-item range without breaking the individual probability rolls: design a clear fallback/selection pass so a map does not end with fewer than two items, and stop adding items once four have spawned.
+- Spawn locations should be selected from authored, safe spawn points on that map. Avoid placing items inside walls, inaccessible spaces, the player's immediate spawn point, or directly on top of objectives/evidence interactions.
+- Item pools and weights can vary by map. A map may have common, uncommon, and rare finds; exact item catalog, weights, and rarity percentages are **not decided yet** and must not be invented as finalized balance.
+- Spawned items should be world pickups/interactables with clear but restrained visual feedback. Do not use glowing evidence markers or visual indicators that reveal hidden evidence locations.
+- Define whether each pickup is a consumable, temporary aid, resource, objective item, or collectible before implementation. Keep map pickups distinct from evidence clues and from permanent equipment purchases unless a future design explicitly connects them.
+- Multiplayer future rule: spawn the map's item set once per match and define pickup ownership/availability deliberately (shared world pickup by default is a reasonable starting point, but requires approval before implementation).
+- Acceptance tests should verify: count never below 2 or above 4; probability/weight selection is respected statistically; fallback guarantees the minimum; no duplicate unique pickups unless allowed; all locations are valid and reachable; map pools are isolated; and deterministic seeded runs are reproducible for tests.
+
+### Current verification and next implementation gates
+
+- Latest previously recorded gameplay commit: `e26999ab6e24d47ce497f5c84dd3ebdd2e957e60` on `dev/phase-2-environment-refresh`.
+- GitHub Actions run `47654078169`: production build passed and game server started; desktop/mobile interaction tests were still running at the last status check. Screenshot capture and artifact upload had not started yet. Do not report them as passed until the run completes successfully.
+- Next progression milestone: implement actual Classes, Perks, Skills, and Maps catalogs using the same persistent profile, level gates, currency, and unlock rules.
+- Next map-content milestone: design the map item catalog and per-map weighted spawn tables, then implement deterministic spawn selection with the 2–4 count guarantee and tests.
+- Keep all current ghost-only evidence and tools isolated from future Challenge-only supernatural categories.
+- Approximate planning estimates at the last update: 28% overall, 50% investigation, 35% progression/economy. These are rough scope estimates, not measured test coverage; revise after inspecting completed work.
+

@@ -66,6 +66,7 @@ try {
   check('touch settings update controls', await page.evaluate(() => projectPhantom.controls.touchSensitivity === 1.5 && Math.round(document.querySelector('#move-stick').getBoundingClientRect().width) === 140));
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
+  await page.locator("#menu-play").click();
   check('touch settings persist across reload', await page.evaluate(() => projectPhantom.controls.touchSensitivity === 1.5 && Math.round(document.querySelector('#move-stick').getBoundingClientRect().width) === 140));
   check('no mobile runtime errors', errors.length === 0);
 } finally { await browser.close(); }

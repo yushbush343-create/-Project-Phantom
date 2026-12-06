@@ -9,6 +9,15 @@
   <div class="home-actions"><button id="menu-play" class="menu-primary"><span>ENTER THE PROPERTY</span><b>↗</b></button><button id="menu-open-store" class="menu-secondary menu-store-button">FIELD SUPPLY <span>↗</span></button><button id="menu-settings" class="menu-secondary">SETTINGS <span>↗</span></button><button id="menu-howto" class="menu-secondary">FIELD MANUAL <span>↗</span></button><button id="menu-credits" class="menu-secondary">CREDITS <span>↗</span></button></div></div>
   <div class="home-case"><div class="home-case-rule"></div><span class="home-case-label">ACTIVE DOSSIER</span><strong>BLACKTHORN<br>HOUSE</strong><p>UNEXPLAINED ACTIVITY<br>RESIDENTS: UNKNOWN</p><div class="home-case-foot"><span>CASE NO. 001</span><span>UNSOLVED</span></div></div></div>
   <div class="home-bottom"><span>HEADPHONES RECOMMENDED</span><span>AN INVESTIGATION IN THE DARK</span><span>© PHANTOM FIELD UNIT</span></div>
+  <section id="admin-auth" class="admin-console admin-auth" hidden role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
+    <form id="admin-auth-form" class="admin-shell admin-auth-shell">
+      <header class="admin-header"><div><small>PHANTOM / RESTRICTED ACCESS</small><h2 id="admin-auth-title">Verify <em>Identity.</em></h2><p>Enter the operator passphrase to continue.</p></div><button id="admin-auth-close" class="admin-close" type="button" aria-label="Close password prompt">×</button></header>
+      <div class="admin-warning"><span>◆</span> AUTHENTICATION REQUIRED <span>LOCAL TERMINAL</span></div>
+      <label class="admin-password-label" for="admin-password">OPERATOR PASSPHRASE<input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter passphrase" required></label>
+      <p id="admin-auth-feedback" class="admin-feedback" role="status" aria-live="polite">Credentials required.</p>
+      <footer class="admin-footer"><span>FAILED ATTEMPTS ARE TEMPORARILY LOCKED</span><button id="admin-auth-submit" type="submit">AUTHENTICATE <b>↗</b></button></footer>
+    </form>
+  </section>
   <section id="admin-panel" class="admin-console" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
     <div class="admin-shell">
       <header class="admin-header"><div><small>PHANTOM / INTERNAL ACCESS</small><h2 id="admin-title">Override <em>Terminal.</em></h2><p>Local profile adjustments · saved immediately</p></div><button id="admin-close" class="admin-close" type="button" aria-label="Close admin terminal">×</button></header>

@@ -79,7 +79,7 @@ export class Progression {
   loadRunPurchases() {
     try {
       const raw = JSON.parse(this.storage?.getItem(RUN_PURCHASES_KEY) || '[]');
-      const valid = new Set(TOOL_CATALOG.filter(tool => !tool.starter).map(tool => tool.id));
+      const valid = new Set(TOOL_CATALOG.filter(tool => !tool.starter && tool.price !== null && tool.price !== undefined).map(tool => tool.id));
       return Array.isArray(raw) ? [...new Set(raw.filter(id => valid.has(id)))] : [];
     } catch { return []; }
   }

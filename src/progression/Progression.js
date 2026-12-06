@@ -17,6 +17,8 @@ export const TOOL_CATALOG = [
 
 export const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool => tool.id);
 const STORAGE_KEY = 'project-phantom-profile-v1';
+const RUN_PURCHASES_KEY = 'project-phantom-run-purchases-v1';
+const ACTIVE_RUN_KEY = 'project-phantom-run-active-v1';
 
 function levelForXP(xp) {
   let level = 1;
@@ -45,14 +47,22 @@ export class Progression {
     }
     this.storage = storage;
     this.profile = this.load();
-    this.runPurchases = [];
+    this.runPurchases = this.loadRunPurchases();
+    if (this.storage?.getItem(ACTIVE_RUN_KEY) === 'true') {
+      this.runPurchases = [];
+      this.saveRunPurchases();
+      this.storage.removeItem(ACTIVE_RUN_KEY);
+    }
   }
 
   load() {
     if (!this.storage) return safeProfile(null);
     try {
       const raw = this.storage.getItem(STORAGE_KEY);
-      return safeProfile(raw ? JSON.parse(raw) : null);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const profile = safeProfile(parsed);
+      if (parsed && Object.hasOwn(parsed, 'ownedTools')) this.storage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      return profile;
     } catch {
       return safeProfile(null);
     }
@@ -60,6 +70,22 @@ export class Progression {
 
   save() {
     try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.profile)); } catch { /* Play remains available if storage is blocked. */ }
+  }
+
+  loadRunPurchases() {
+    try {
+      const raw = JSON.parse(this.storage?.getItem(RUN_PURCHASES_KEY) || '[]');
+      const valid = new Set(TOOL_CATALOG.filter(tool => !tool.starter).map(tool => tool.id));
+      return Array.isArray(raw) ? [...new Set(raw.filter(id => valid.has(id)))] : [];
+    } catch { return []; }
+  }
+
+  saveRunPurchases() {
+    try { this.storage?.setItem(RUN_PURCHASES_KEY, JSON.stringify(this.runPurchases)); } catch { /* Temporary equipment is unavailable if storage is blocked. */ }
+  }
+
+  beginInvestigation() {
+    try { this.storage?.setItem(ACTIVE_RUN_KEY, 'true'); } catch { /* The run remains playable without session persistence. */ }
   }
 
   get level() { return this.profile.level; }
@@ -127,6 +153,7 @@ export class Progression {
     if (this.credits < tool.price) return { ok: false, reason: 'credits', price: tool.price };
     this.profile.credits -= tool.price;
     this.runPurchases.push(toolId);
+    this.saveRunPurchases();
     this.save();
     return { ok: true, tool, temporary: true };
   }
@@ -134,6 +161,8 @@ export class Progression {
   endInvestigation() {
     const expired = [...this.runPurchases];
     this.runPurchases = [];
+    this.saveRunPurchases();
+    try { this.storage?.removeItem(ACTIVE_RUN_KEY); } catch {}
     return expired;
   }
 }

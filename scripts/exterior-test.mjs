@@ -28,7 +28,7 @@ try {
     check(`${name}: roof hides again indoors`, await page.evaluate(() => !projectPhantom.house.roofGroup.visible));
     await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(3,1.65,4.6);for(let i=0;i<30;i++)g.controls.tryMove(3,g.camera.position.z+.05); });
     check(`${name}: front walls block passage`, await page.evaluate(() => projectPhantom.camera.position.z < 6.3));
-    await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(0,1.65,8.2);for(let i=0;i<100;i++)g.controls.tryMove(0,g.camera.position.z+.05); });
+    await page.evaluate(() => { const g=projectPhantom;g.camera.position.set(0,1.65,13.8);for(let i=0;i<100;i++)g.controls.tryMove(0,g.camera.position.z+.05); });
     check(`${name}: yard has a bounded gate`, await page.evaluate(() => projectPhantom.camera.position.z <= 14.56));
     await page.evaluate(() => {
       const g=projectPhantom;

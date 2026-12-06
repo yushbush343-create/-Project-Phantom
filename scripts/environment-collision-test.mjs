@@ -68,6 +68,23 @@ try {
     }, { from, to });
     check(`${name} is traversable`, open);
   }
+  const newGameplay = await page.evaluate(() => {
+    const game = projectPhantom;
+    return {
+      resized: Math.abs(game.house.group.scale.x - 1.2) < 0.001,
+      outdoorSpawn: game.house.spawn.z > 9,
+      flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
+      closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
+      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.exitCloset(); return hidden && !sight && !game.isHiding; })()
+    };
+  });
+  for (const [key, label] of Object.entries({
+    resized: 'house is enlarged to the planned scale',
+    outdoorSpawn: 'investigation begins outside the house',
+    flashlightStartsUncollected: 'flashlight must be picked up before use',
+    closetExists: 'a designed hiding closet is present',
+    closetHidesPlayer: 'hiding makes the player undetectable and can be exited'
+  })) check(label, newGameplay[key]);
   check('no browser runtime errors', errors.length === 0);
   await page.close();
 } finally {

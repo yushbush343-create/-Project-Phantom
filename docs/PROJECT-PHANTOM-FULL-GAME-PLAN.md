@@ -84,6 +84,11 @@ Environment tasks:
 - Establish entrance, foyer, living room, kitchen/dining area, hallway, bedroom/side room, and optional utility/storage space as supported by the existing layout.
 - ~~Build a bounded exterior approach and yard that frames the house.~~
 - Align collision boundaries with visible walls, floors, doors, and furniture.
+- **Implemented on this branch; verification pending:** enlarge the house architecture by a consistent 1.2× world scale and keep player/ghost collision and navigation aligned.
+- **Implemented on this branch; verification pending:** begin each investigation in the outdoor approach, with the front door connecting the yard to the interior.
+- **Implemented on this branch; verification pending:** place the flashlight on an outdoor equipment crate; the player must interact with the pickup before the flashlight can be toggled.
+- **Implemented on this branch; verification pending:** add a designed, interactable hiding closet. Entering closes its doors and makes the player undetectable and safe from hunt contact until they exit.
+- **Implemented on this branch; verification pending:** add restrained water damage, abandoned personal objects, and small environmental clues without costly effects.
 - Give rooms distinct visual identities and deliberate sightlines.
 - Add purposeful furniture and props that tell a story without blocking navigation.
 - Use aged wood, dirty plaster, muted paint, dark metal, and weathered exterior materials consistently.
@@ -94,6 +99,7 @@ Environment tasks:
 
 **Acceptance checks**
 - Player can navigate the intended spaces without falling through or getting trapped.
+- The outdoor spawn, flashlight pickup, resized entrance, and closet hide/exit loop work on desktop and mobile.
 - Interior and exterior read as one coherent property.
 - Rooms have purposeful composition and readable identities.
 - Nearby navigation remains visible in low light.
@@ -286,6 +292,8 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 8. Record the commit, test result, and any remaining limitations.
 
 ## 8. Current known status and limitations
+
+- The Phase 2 refresh now includes a 1.2× house scale, outdoor spawn, required flashlight pickup, a functional safe hiding closet, and additional environmental wear/personal-object details. The latest CI run has passed the production build and is running the desktop/mobile regression suite; do not treat the work as fully verified until that run completes.
 
 - Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard. The Phase 1 scene lifecycle and browser smoke-test workflow are implemented; the latest merged game-test and Android debug-build workflows both passed on commit `4383ad2`. This is CI/emulated validation, not a real-device test. Interior room layout and connected-room readability remain open. Additional missing prop colliders and a focused regression test have been added on this branch; CI verification is still pending.
 - A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.

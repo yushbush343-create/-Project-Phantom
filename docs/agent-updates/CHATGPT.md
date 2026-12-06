@@ -30,3 +30,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Reset GhostAI when the player begins a case. This prevents the initial manifestation timer from expiring on the menu/briefing screen, where Session correctly ignores evidence events, and ensures the opening manifestation clues can occur during active play.
 - **Current branch head:** `91abc8e0cc9fdd081969703e26f4f9239d5d7b39` on `Mergeable67`.
 - **CI at this timestamp:** screenshot/smoke run `47662611522` and Android build `47662611526` were still in progress. The prior Android build on `d63b857` passed; browser verification has not yet completed.
+
+
+## CI follow-up — 2026-12-06 22:52 UTC+08:00
+
+- **Branch/head checked:** `Mergeable67` at `f220e995c88b6a34c1b63113d3c0ad3f19f2c2f0`.
+- **Android:** workflow run `47662722758` completed successfully on this commit.
+- **Browser/screenshot workflow:** run `47662722684` built the game and started the server successfully, but its desktop/mobile interaction step remained `in_progress` at the latest check. Desktop/mobile screenshot capture had not started, so browser verification and screenshot capture are not marked passed.
+- No gameplay code changed in this follow-up; no other branch or Claude-owned file was touched.

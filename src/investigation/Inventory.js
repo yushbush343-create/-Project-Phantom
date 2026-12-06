@@ -38,7 +38,7 @@ export class Inventory {
 
   drop(slot = this.selectedSlot) {
     if (!Number.isInteger(slot) || slot < 0 || slot >= this.capacity || !this.slots[slot]) return null;
-    const [itemId] = [this.slots[slot]];
+    const itemId = this.slots[slot];
     this.slots[slot] = null;
     if (slot === this.selectedSlot) {
       this.selectedSlot = this.slots.findIndex(Boolean);

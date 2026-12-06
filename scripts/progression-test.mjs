@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { Progression, TOOL_CATALOG, XP_LEVELS } from '../src/progression/Progression.js';
+import { selectEntity } from '../src/investigation/CaseFiles.js';
 
 class MemoryStorage {
   constructor() { this.data = new Map(); }
@@ -18,9 +19,12 @@ assert.deepEqual({ credits: reward.credits, xp: reward.xp, level: reward.level }
 assert.equal(progression.awardCase({ caseId: 'case-001', evidenceCount: 5, correct: true }), null, 'a case cannot pay rewards twice');
 assert.equal(progression.level, 2, 'earned XP advances the profile level');
 
+assert.equal(selectEntity(-1, () => 0, progression.ownedTools), 0, 'starter equipment only generates cases it can fully investigate');
+
 const rf = TOOL_CATALOG.find(tool => tool.id === 'rf-detector');
 assert.equal(progression.buyTool('rf-detector').ok, true, 'eligible tool can be purchased');
 assert.ok(progression.ownsTool('rf-detector'), 'purchased tool becomes owned');
+assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1, 'purchasing RF equipment makes compatible case profiles available');
 assert.equal(progression.buyTool('rf-detector').reason, 'owned', 'owned tools cannot be purchased twice');
 
 const writing = TOOL_CATALOG.find(tool => tool.id === 'writing-book');
@@ -28,6 +32,10 @@ assert.equal(progression.buyTool('writing-book').reason, 'level', 'level-locked 
 progression.awardCase({ caseId: 'case-002', evidenceCount: 5, correct: true });
 assert.equal(progression.level, 3, 'second successful case advances to level three');
 assert.equal(progression.buyTool('writing-book').ok, true, 'tool unlocks at its required level');
+assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1, 'incomplete specialist kits never generate impossible cases');
+progression.profile.credits += 400;
+assert.equal(progression.buyTool('residue-sampler').ok, true, 'level-four specialist tool can be purchased');
+assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 2, 'fully owned specialist kit unlocks the Echo case profile');
 
 const restored = new Progression(storage);
 assert.equal(restored.credits, progression.credits, 'credits persist after reload');

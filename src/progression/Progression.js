@@ -7,7 +7,7 @@ export const TOOL_CATALOG = [
   { id: 'motion-sensor', label: 'Motion Sensor', category: 'MOVEMENT', description: 'Tracks displaced objects and unexplained movement.', price: 0, level: 1, starter: true },
   { id: 'spirit-box', label: 'Spirit Box', category: 'AUDIO', description: 'Searches for direct voice fragments beneath radio noise.', price: 0, level: 1, starter: true },
   { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
-  { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 280, level: 3 },
+  { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 240, level: 3 },
   { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 }
 ];
 

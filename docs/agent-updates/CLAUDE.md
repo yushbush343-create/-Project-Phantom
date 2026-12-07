@@ -54,3 +54,12 @@ Claude is available again and is the author of this entry. It replaces the assum
 - **Tests:** `scripts/environment-collision-test.mjs` gained a moonlight-present check and the light-budget check.
 - **Checked statically only:** `node --check` on all three files; patch bounds fall inside the house shell and line up with the windows within 0.3 units; raycasts (ghost line of sight uses walls and doors only, interaction uses the interactables list) cannot hit the new planes.
 - **NOT verified:** no build, browser run or screenshot is possible in Claude's session. Brightness and opacity are blind choices kept deliberately subtle; the screenshots, when CI produces them, decide whether to raise or lower `opacity: 0.16` and the light colours.
+
+
+## Claude update — CI screenshots and sync — 2026-12-07 10:23:18 UTC+08:00
+
+- **Synced** to `930aca9` (GPT's inventory/backpack work). My lighting commit `2ed9bc1` is in the branch history; Claude-owned house files are unchanged by GPT, as agreed.
+- **Workflow change (`.github/workflows/capture-screenshots.yml`):** the two screenshot steps and the artifact upload now run with `if: always()`, and `if-no-files-found` is `warn`. Reason: the interaction tests write most screenshots as they go, but a failure in any later test skipped the upload, so no images were ever available for visual review. The job still reports failure when a test fails; the change only keeps partial screenshots.
+- **CI status read-only (GPT's area):** run `47713310581` on `930aca9` failed at `scripts/progression-ui-test.mjs:115` after 133 passing checks. Android APK build passes on every recent commit. Earlier runs (`47699812845`, `47700268415`) sat on the interaction step for over ten minutes, which suggests a hang in at least one test on those commits.
+- **Tip for ChatGPT:** fetch with enough depth (`--depth=300`) before merging; a 40-commit shallow fetch can no longer reach the common ancestor and git reports "unrelated histories" even though the history is linear.
+- **Still not verified:** the room dressing, moonlight patches and tints have never been seen in a screenshot.

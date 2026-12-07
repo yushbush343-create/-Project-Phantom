@@ -51,10 +51,14 @@ jobs:
           node scripts/progression-ui-test.mjs
           node scripts/ghost-profiles-test.mjs
       - name: Capture desktop screenshot
+        if: always()
         run: npx playwright screenshot --browser chromium --viewport-size "1440,900" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-desktop.png
       - name: Capture mobile screenshot
+        if: always()
         run: npx playwright screenshot --browser chromium --viewport-size "390,844" --wait-for-timeout 2500 http://127.0.0.1:5173 /tmp/project-phantom-mobile.png
+      # always(): screenshots written by earlier tests still upload when a later test fails; the job itself still reports failure.
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: project-phantom-live-screenshots
           path: |
@@ -80,4 +84,4 @@ jobs:
             /tmp/project-phantom-mobile-revenant.png
             /tmp/project-phantom-mobile-wraith.png
             /tmp/project-phantom-mobile-echo.png
-          if-no-files-found: error
+          if-no-files-found: warn

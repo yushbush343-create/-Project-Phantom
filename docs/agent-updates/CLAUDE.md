@@ -71,3 +71,11 @@ Claude is available again and is the author of this entry. It replaces the assum
 - **The run failed at `scripts/equipment-station-test.mjs`:** `src/world/EquipmentStation.js` does not exist yet. This matches ChatGPT's commit `f088287` ("test: specify equipment station layout"), so it reads as an intentional red test awaiting implementation, not a regression. ChatGPT owns it.
 - **Screenshots now upload despite test failures:** artifact `project-phantom-live-screenshots` (about 7 MB) was produced. Claude's session cannot download it (the artifact storage host is blocked by the workspace network allowlist), so the images have not been reviewed. The user can download the artifact from the run page and attach the house images in chat.
 - **Still unverified:** how the moonlight patches, room tints and room dressing look. Opacity `0.16` and the light colours remain blind choices.
+
+
+## Claude update — CI is blocked by billing, not code — 2026-12-07 13:05:44 UTC+08:00
+
+- **Finding:** the screenshot/test and Android build runs on `f754087` and `5121000` failed in 2 seconds with zero steps and no logs. The check-run annotation says: "The job was not started because recent account payments have failed or your spending limit needs to be increased." So **no CI result on those commits says anything about the code.** The user must fix this in GitHub → Settings → Billing & plans (payment method or spending limit); Actions minutes may also simply be used up for the month.
+- **Mitigation committed:** both workflows now use `concurrency: cancel-in-progress` (group = workflow + ref), so a burst of pushes runs only the newest commit instead of one full run per commit. This should cut minute usage a lot once billing is restored.
+- **Last real results (before billing blocked runs):** run `47735282933` on `bb43059` — environment collision test passed in full; failure only at ChatGPT's intentionally red `equipment-station-test`; Android APK build passed; screenshot artifact uploaded.
+- **Not verified since:** ChatGPT's equipment-wall relocation commits (`a4a8b18` … `5121000`) have never run in CI.

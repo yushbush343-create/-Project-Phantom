@@ -47,6 +47,7 @@ jobs:
           node scripts/evidence-activity-test.mjs
           node scripts/progression-test.mjs
           node scripts/inventory-test.mjs
+          node scripts/equipment-station-test.mjs
           node scripts/progression-ui-test.mjs
           node scripts/ghost-profiles-test.mjs
       - name: Capture desktop screenshot

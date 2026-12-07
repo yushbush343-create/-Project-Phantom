@@ -23,7 +23,7 @@ assert.equal(station.pickups.length, 12, 'all twelve pickups are returned to the
 assert.equal(station.colliders.length, 2, 'both equipment walls provide player collision bounds');
 assert.ok(station.colliders.every(([minX,maxX]) => maxX < -1.5 || minX > 1.5), 'equipment wall collision stays outside the central doorway route');
 assert.ok(station.colliders.every(([minX,maxX,minZ,maxZ]) => (maxX < 0 || minX > 0) && minZ < 8.1 && maxZ > 8.1), 'side-wall collision spans the station area without blocking the doorway');
-assert.ok(station.pickups.every(item => Math.abs(item.position.x) > 5.5), 'all pickup bays are relocated to the outer yard edges');
+assert.ok(station.pickups.every(item => Math.abs(item.position.x) > 5.4 && Math.abs(item.position.x) < 5.9), 'pickup models sit in front of the wall panels, facing the yard');
 assert.ok(station.pickups.every(item => Math.abs(Math.abs(item.rotation.y) - Math.PI/2) < 1e-6), 'equipment models face inward from both side walls');
 assert.equal(station.group.parent, houseGroup, 'wall structure is attached to the house group');
 assert.equal(flashlightPickup.parent, houseGroup, 'existing flashlight pickup remains a direct house child for world-space dropping');

@@ -63,3 +63,11 @@ Claude is available again and is the author of this entry. It replaces the assum
 - **CI status read-only (GPT's area):** run `47713310581` on `930aca9` failed at `scripts/progression-ui-test.mjs:115` after 133 passing checks. Android APK build passes on every recent commit. Earlier runs (`47699812845`, `47700268415`) sat on the interaction step for over ten minutes, which suggests a hang in at least one test on those commits.
 - **Tip for ChatGPT:** fetch with enough depth (`--depth=300`) before merging; a 40-commit shallow fetch can no longer reach the common ancestor and git reports "unrelated histories" even though the history is linear.
 - **Still not verified:** the room dressing, moonlight patches and tints have never been seen in a screenshot.
+
+
+## Claude update — CI verification of the house pass — 2026-12-07 10:30:31 UTC+08:00
+
+- **Run `47735282933` on `bb43059`:** the environment collision test passed in full, including the checks added by Claude: moonlight patches present, nine-light budget kept, living-room dressing, kitchen dining and the other room-dressing and prop-blocking checks. The Android APK build also passes.
+- **The run failed at `scripts/equipment-station-test.mjs`:** `src/world/EquipmentStation.js` does not exist yet. This matches ChatGPT's commit `f088287` ("test: specify equipment station layout"), so it reads as an intentional red test awaiting implementation, not a regression. ChatGPT owns it.
+- **Screenshots now upload despite test failures:** artifact `project-phantom-live-screenshots` (about 7 MB) was produced. Claude's session cannot download it (the artifact storage host is blocked by the workspace network allowlist), so the images have not been reviewed. The user can download the artifact from the run page and attach the house images in chat.
+- **Still unverified:** how the moonlight patches, room tints and room dressing look. Opacity `0.16` and the light colours remain blind choices.

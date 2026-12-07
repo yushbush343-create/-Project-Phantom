@@ -61,6 +61,7 @@ async function start() {
         button.addEventListener("click", () => {
           const result = progression.buyTool(button.dataset.buyTool);
           if (result.ok) {
+            game.equipmentStation?.setRunPurchases(progression.runPurchases);
             renderStore();
           } else {
             button.textContent = result.reason === "level" ? "LEVEL LOCKED" : result.reason === "credits" ? "NEED CREDITS" : "UNAVAILABLE";

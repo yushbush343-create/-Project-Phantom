@@ -13,7 +13,7 @@ import { createEquipmentStation } from "../world/EquipmentStation.js";
 export class Game {
   constructor(canvas) {
     if (!canvas) throw new Error("Game canvas was not found.");
-    this.canvas=canvas;this.clock=new THREE.Clock();this.running=false;this.frameId=0;this.elapsed=0;
+    this.canvas=canvas;this.clock=new THREE.Clock();this.running=false;this.frameId=0;this.elapsed=0;this.interactionPromptTime=0;this.lastInteractionPrompt="";
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(SETTINGS.backgroundColor);this.scene.fog=new THREE.Fog(SETTINGS.fogColor,SETTINGS.fogNear,SETTINGS.fogFar);
     this.camera=new THREE.PerspectiveCamera(70,1,.1,100);this.camera.position.set(0,1.65,3.8);
     // Add the camera to the scene so camera-attached flashlight beam meshes are rendered.
@@ -153,6 +153,29 @@ export class Game {
       document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";
     }else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";
   }
+  updateInteractionPrompt(dt){
+    this.interactionPromptTime-=dt;
+    if(this.interactionPromptTime>0)return;
+    this.interactionPromptTime=.12;
+    this.camera.updateMatrixWorld(true);
+    this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
+    const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);
+    let prompt="";
+    if(hits.length&&hits[0].distance<3.1){
+      let target=hits[0].object;
+      while(target&&!target.userData?.interactionType)target=target.parent;
+      if(target?.userData?.interactionType==="equipment"){
+        const label=target.userData.itemId.replaceAll("-"," ").toUpperCase();
+        prompt="E · PICK UP "+label;
+      }else if(target?.userData?.interactionType==="closet")prompt="E · ENTER HIDING PLACE";
+      else if(target?.userData?.interactionType==="flashlight")prompt="E · PICK UP FLASHLIGHT";
+      else prompt="E · INTERACT";
+    }
+    if(prompt!==this.lastInteractionPrompt){
+      document.querySelector("#runtime-status").textContent=prompt||"SYSTEM ONLINE";
+      this.lastInteractionPrompt=prompt;
+    }
+  }
   onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
   tick(){
@@ -161,7 +184,7 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.atmosphere?.update(dt);this.environment?.update(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.updateInteractionPrompt(dt);this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);

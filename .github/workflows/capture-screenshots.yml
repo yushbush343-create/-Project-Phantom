@@ -74,6 +74,10 @@ jobs:
             /tmp/project-phantom-graphics-settings.png
             /tmp/project-phantom-desktop-yard.png
             /tmp/project-phantom-mobile-yard.png
+            /tmp/project-phantom-desktop-equipment-wall-left.png
+            /tmp/project-phantom-desktop-equipment-wall-right.png
+            /tmp/project-phantom-mobile-equipment-wall-left.png
+            /tmp/project-phantom-mobile-equipment-wall-right.png
             /tmp/project-phantom-outdoor-pickup.png
             /tmp/project-phantom-closet-hide.png
             /tmp/project-phantom-desktop-case-journal.png

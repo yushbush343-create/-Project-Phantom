@@ -143,3 +143,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Extended the equipment-station test to require both wall collision bounds.
 - The first CI run for the collider addition failed at Vite build because two generated source lines contained literal backslash-n sequences. Corrected both files in commit `e7a4f24`; the corrected commit has fresh desktop/mobile and Android workflows queued/running.
 - **Current verification:** do not claim the corrected build or station test has passed until the latest workflow finishes. Earlier Android workflow on `f7d0ecc` passed, but that run predates the final collision/newline correction.
+
+## Equipment wall side-placement correction — 2026-12-07
+
+- Repositioned the two equipment walls to opposite outer edges of the yard, rotated inward toward the central approach. The front-door-to-yard route remains open.
+- Relocated all 12 pickup models, labels, bay numbers, and status markers with their corresponding wall; all pickup models face inward.
+- Moved wall collision bounds to the yard edges so they protect the wall panels without spanning the central path.
+- Added regression assertions for a clear central doorway corridor, side-wall placement, pickup coordinates/orientation, and desktop/mobile doorway traversal. Screenshot workflow now captures the equipment wall on desktop and mobile.
+- Verification status: implementation commit is awaiting CI results; no new passing test/build or real-device test is claimed yet.

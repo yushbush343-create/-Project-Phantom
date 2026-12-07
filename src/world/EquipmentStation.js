@@ -56,9 +56,11 @@ function buildTool(p,id,m){
   for(const x of [-.19,.19])b(.06,.45,.07,m.metal,x,.55,-.16);b(.1,.08,.035,m.amber,0,.59,.19);
  }
 }
+const WALL_LAYOUT=Object.freeze({instruments:{x:-6.15,z:8.1,rotation:Math.PI/2,center:-2.65},recording:{x:6.15,z:8.1,rotation:-Math.PI/2,center:2.65}});
+function transformBayPosition(bay,localZ=0){const layout=WALL_LAYOUT[bay.wall],localX=bay.x-layout.center,c=Math.cos(layout.rotation),s=Math.sin(layout.rotation);return {x:layout.x+c*localX+s*localZ,z:layout.z-s*localX+c*localZ,rotation:layout.rotation};}
 function makePickup(bay,houseGroup,flashlightPickup,m){
  const pickup=bay.id==='flashlight'?flashlightPickup:new THREE.Group();
- pickup.name='EquipmentPickup-'+bay.id;pickup.position.set(bay.x,bay.y-.52,8.72);
+ pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
  pickup.userData={interactionType:'equipment',itemId:bay.id,specialist:!bay.starter,stationBay:bay.wall,spawnPosition:pickup.position.clone()};
  if(bay.id!=='flashlight'){
   box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);buildTool(pickup,bay.id,m);
@@ -72,15 +74,15 @@ function makePickup(bay,houseGroup,flashlightPickup,m){
 
 export function createEquipmentStation({houseGroup,flashlightPickup}){
  if(!houseGroup?.isObject3D||!flashlightPickup?.isObject3D)throw new TypeError('Equipment station requires the house group and existing flashlight pickup.');
- const group=new THREE.Group();group.name='EquipmentWallStation';group.position.set(0,0,8.1);houseGroup.add(group);
+ const group=new THREE.Group();group.name='EquipmentWallStation';houseGroup.add(group);
  const m={
   wood:mat(C.wood,1),woodDark:mat(C.woodDark,1),metal:mat(C.metal,.72,.32),rust:mat(C.rust,.94,.12),
   shelf:mat(C.woodDark,.98),dark:mat(C.black,.7,.22),glass:mat(C.glass,.25,.18),
   amber:mat(C.amber,.42,.18,{emissive:0x30200c}),green:mat(C.green,.5,.12,{emissive:0x17351f}),
   leather:mat(C.leather,.96),paper:mat(C.paper,1),accent:mat(0x6f807b,.76,.24)
  };
- for(const [name,cx] of [['instruments',-2.65],['recording',2.65]]){
-  const wall=new THREE.Group();wall.name='EquipmentWall-'+name;wall.position.x=cx;group.add(wall);
+ for(const [name,layout] of Object.entries(WALL_LAYOUT)){
+  const wall=new THREE.Group();wall.name='EquipmentWall-'+name;wall.position.set(layout.x,0,layout.z);wall.rotation.y=layout.rotation;group.add(wall);
   box(wall,5.15,2.78,.2,m.wood,0,1.42,0);
   for(let i=0;i<5;i++){const x=-2.05+i*1.025;box(wall,1,2.7,.025,m.woodDark,x,1.42,.115);box(wall,.92,2.61,.018,m.wood,x,1.42,.132);}
   for(const y of [.1,2.74])box(wall,5.25,.08,.26,m.metal,0,y,.08);
@@ -92,12 +94,12 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
  const pickups=EQUIPMENT_BAYS.map(bay=>{
   const pickup=makePickup(bay,houseGroup,flashlightPickup,m);
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(.66,.16),new THREE.MeshBasicMaterial({color:C.label,map:labelTexture(bay.label)??undefined}));
-  plate.position.set(bay.x,bay.y-.31,8.88);houseGroup.add(plate);pickup.userData.labelPlate=plate;
-  const number=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.035),m.metal);number.position.set(bay.x-.28,bay.y-.31,8.89);number.name='Bay-'+String(EQUIPMENT_BAYS.indexOf(bay)+1).padStart(2,'0');houseGroup.add(number);
-  const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));pip.position.set(bay.x+.3,bay.y-.31,8.9);houseGroup.add(pip);
+  const platePosition=transformBayPosition(bay,.78);plate.position.set(platePosition.x,bay.y-.31,platePosition.z);plate.rotation.y=platePosition.rotation;houseGroup.add(plate);pickup.userData.labelPlate=plate;
+  const number=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.035),m.metal);const numberPosition=transformBayPosition({...bay,x:bay.x-.28},.79);number.position.set(numberPosition.x,bay.y-.31,numberPosition.z);number.rotation.y=numberPosition.rotation;number.name='Bay-'+String(EQUIPMENT_BAYS.indexOf(bay)+1).padStart(2,'0');houseGroup.add(number);
+  const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));const pipPosition=transformBayPosition({...bay,x:bay.x+.3},.8);pip.position.set(pipPosition.x,bay.y-.31,pipPosition.z);houseGroup.add(pip);
   return pickup;
  });
- const colliders=[[-5.28,-.02,8.0,8.22],[.02,5.28,8.0,8.22]];
+ const colliders=[[-6.29,-6.01,5.42,10.78],[6.01,6.29,5.42,10.78]];
  function setRunPurchases(runPurchases=[]){
   const purchased=new Set(Array.isArray(runPurchases)?runPurchases:[]);
   for(const pickup of pickups){const bay=EQUIPMENT_BAYS.find(item=>item.id===pickup.userData.itemId);pickup.visible=Boolean(bay?.starter||purchased.has(bay?.id));if(pickup.userData.spawnPosition)pickup.position.copy(pickup.userData.spawnPosition);if(pickup.userData.labelPlate)pickup.userData.labelPlate.visible=pickup.visible;}

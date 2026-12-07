@@ -485,3 +485,11 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Verification pending:** the first collider-integrated CI build exposed a source newline-escaping error; the literal escapes were corrected in commit `e7a4f24`, and fresh desktop/mobile plus Android workflows are running. Do not mark the tests/build as passed until those completed results are checked. No real-device test has been performed.
 - **Ownership:** only `Mergeable67` was updated. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` were not edited.
 - 2026-12-07 10:30 UTC+08:00 (Claude): CI run on `bb43059` passed every environment collision check including the new moonlight and light-budget checks; it failed only at ChatGPT's intentionally red `equipment-station-test` (module not written yet). Screenshot artifact uploads now, but Claude cannot download it; visual review needs the user to attach images from the run page.
+
+## Equipment wall side-placement correction — 2026-12-07
+
+- Repositioned the two equipment walls to opposite outer edges of the yard, rotated inward toward the central approach. The front-door-to-yard route remains open.
+- Relocated all 12 pickup models, labels, bay numbers, and status markers with their corresponding wall; all pickup models face inward.
+- Moved wall collision bounds to the yard edges so they protect the wall panels without spanning the central path.
+- Added regression assertions for a clear central doorway corridor, side-wall placement, pickup coordinates/orientation, and desktop/mobile doorway traversal. Screenshot workflow now captures the equipment wall on desktop and mobile.
+- Verification status: implementation commit is awaiting CI results; no new passing test/build or real-device test is claimed yet.

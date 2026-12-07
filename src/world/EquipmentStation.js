@@ -60,7 +60,7 @@ const WALL_LAYOUT=Object.freeze({instruments:{x:-6.15,z:8.1,rotation:Math.PI/2,c
 function transformBayPosition(bay,localZ=0){const layout=WALL_LAYOUT[bay.wall],localX=bay.x-layout.center,c=Math.cos(layout.rotation),s=Math.sin(layout.rotation);return {x:layout.x+c*localX+s*localZ,z:layout.z-s*localX+c*localZ,rotation:layout.rotation};}
 function makePickup(bay,houseGroup,flashlightPickup,m){
  const pickup=bay.id==='flashlight'?flashlightPickup:new THREE.Group();
- pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
+ pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay,.62);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
  pickup.userData={interactionType:'equipment',itemId:bay.id,specialist:!bay.starter,stationBay:bay.wall,spawnPosition:pickup.position.clone()};
  if(bay.id!=='flashlight'){
   box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);buildTool(pickup,bay.id,m);

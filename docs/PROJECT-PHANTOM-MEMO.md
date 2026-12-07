@@ -1,7 +1,17 @@
 # Project Phantom — Working Memo
 
 Last updated: 2026-12-07
-Active branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or delete other branches. Keep `main` untouched.
+Active branch: `True-Mergeable67` only. This is the sole branch ChatGPT may inspect for implementation work or modify. Do not inspect, switch to, modify, merge, or delete any other branch. Keep every other branch untouched.
+
+## Platform pivot — Roblox Studio is the project target
+
+- **Current direction:** Project Phantom is being made in **Roblox Studio**, not as a browser-first HTML/CSS/JavaScript game or an Android WebView app.
+- **Implementation target:** Roblox Studio, Luau, Roblox-native character/camera controls, 3D world and interaction systems, UI, audio, and Roblox persistence/services where needed. Choose the exact architecture only after inspecting the current Roblox place/project and documenting a plan.
+- **Platform migration status:** Not yet verified. Do not claim that the existing browser implementation has been ported, that a Roblox place is complete, or that any Roblox systems are implemented until the Roblox project is inspected and tested in Studio.
+- **Superseded direction:** ~~Vite, Three.js/WebGL, browser DOM HUD, Web Audio API as the game platform, Android WebView/Capacitor packaging, APK release, and browser/mobile-browser CI as the primary product and release path.~~ These are legacy implementation notes only; do not extend them for new work.
+- **Keep useful design:** Ghost identities, evidence rules, diary traits, equipment, investigation loop, maps, progression, horror pacing, visual direction, and gameplay acceptance goals remain design material. Rebuild these with Roblox-native systems rather than deleting the approved gameplay design.
+- **Documentation rule:** When a platform-specific browser/Android task becomes irrelevant, cross it out rather than treating it as active work. Keep historical notes clearly labeled as legacy/historical, and record Roblox implementation status only after checking the actual place, scripts, tests, and Studio runtime.
+- **Branch rule:** All future repository edits, including this memo, must target `True-Mergeable67` only. Never update `Mergeable67`, `main`, or any other branch.
 
 ## Ghost diary requirements (clarified)
 
@@ -23,21 +33,12 @@ The earlier idea of three regular ghosts plus two secret ghost entities is incor
 
 The player must be able to make an educated identification from partial evidence; do not require all five possible evidence types. The journal should narrow candidates after each confirmed clue, while preserving uncertainty when a test is inconclusive. Instinct may help interpret clues, but it must not replace evidence or silently reveal the answer. Wrong guesses should carry consequences. Keep evidence deduction separate from diary-trait discovery.
 
-## Current verified repository baseline — Mergeable67
+## Current Roblox Studio baseline — verification required
 
-- Product: first-person, browser-first paranormal investigation horror game using HTML/CSS/JavaScript, Vite, Three.js/WebGL, and Web Audio API; Android packaging uses the existing Android WebView project.
-- Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, Android 13). Desktop/mobile emulation does not replace real-device performance and touch testing.
-- Current playable baseline includes the main menu, case briefing, Blackthorn House, desktop/touch controls, HUD customization, graphics presets, flashlight pickup, door/closet interactions, ghost AI, journal, field tools, evidence recording, identification, case results, replay, and persistent progression.
-- Only three ghost profiles are implemented in the current roster: Revenant, Wraith, and Echo. The 30-identity bible and ten shared visual models below are design targets, not completed content.
-- Current code defines nine evidence types: Cold Spot, Residual Imprint, Spirit Resonance, Displaced Objects, Whispering, Radio Static, Ultraviolet Trace, Automatic Writing, and Spectral Residue. The 21-type vocabulary and 30 unique signatures below remain the approved long-term design; Environmental Decay is a newly added design candidate and is not yet assigned to individual ghost signatures.
-- Activity-driven evidence has replaced fixed clue sites: GhostAI emits activity records on state transitions and meaningful movement; Session records activity at the ghost position and confirms nearby records with the matching tool. Continue refining event-to-evidence mapping so every evidence type is tied to a distinct observable behavior, not merely generic activity.
-- Wrong tools must not record evidence. The journal supports partial identification and candidate narrowing; do not require 5/5 clues.
-- Progression is implemented under localStorage key `project-phantom-profile-v1`; starter equipment and specialist prices/level gates are documented below. Classes, Perks, Skills, and Maps remain SOON placeholders.
-- Challenge-only supernatural entities, category toggles, their dedicated evidence, and equipment remain approved design only; they are not implemented.
-- Map item spawning (2–4 per map) remains approved design only; it is not implemented.
-- Current implementation includes Phase 2 environment dressing in the foyer, kitchen, east hall, living room, and bedroom wardrobe. The previous environment review was static-only; visual placement and mobile performance still need runtime verification.
-- CI status (checked 2026-12-06 via GitHub Actions): Build Android APK passes on every recent commit through `bd71784`. The desktop/mobile interaction workflow failed on `a5fd1a6`, `da9ab1b` and `889d022` at `scripts/case-files-test.mjs` (`ReferenceError: EVIDENCE is not defined`: the test used a Node-side import inside `page.evaluate`, which runs in the browser). Before that point the environment collision test passed in full, including every new prop-blocking and room-dressing check (wardrobe, foyer console, kitchen table, study desk, piano, armchair, floor lamp), plus ghost AI and navigation checks. A fix passing the tool map into `page.evaluate` is committed; the rerun result is not yet known, and later steps (smoke test, screenshots) have not been seen to pass. Do not claim the workflow passes until a run on the current commit succeeds.
-- Branch references cleaned: the plan's next-priority and branching sections now name `Mergeable67` only, and the screenshot/smoke-test workflow no longer triggers on `dev/phase-2-environment-refresh`. The two other old triggers (`dev/phase-1-foundation`, `arena/9f0152f9-project-phantom`) were removed as well; the workflow now triggers on `Mergeable67` only. Other branches themselves are untouched and must not be changed without the user's approval.
+- **Verified Roblox implementation:** None claimed yet. First inspect the Roblox Studio project/place, its scripts, assets, remotes, UI, and current runtime behavior on `True-Mergeable67`.
+- **Legacy implementation:** ~~The prior browser/Vite/Three.js/Web Audio and Android WebView implementation, including its desktop/mobile controls, HUD, house, ghost AI, journal, equipment, evidence, progression, and browser/Android CI status.~~ Treat the old status details below as historical records, not proof of Roblox functionality.
+- **Design retained:** The three initial ghost concepts (Revenant, Wraith, Echo), the broader ghost roster, evidence vocabulary, diary-trait rules, equipment, investigation flow, maps, progression, and challenge framework remain design targets unless explicitly superseded.
+- **Roblox verification standard:** Do not mark a system complete until its Roblox scripts/assets are inspected and the relevant behavior is exercised in Roblox Studio (including client/server behavior where applicable). Record the exact tested place/version and remaining limitations.
 - Keep the detailed design sections below even when systems are not implemented. Label their status accurately instead of deleting them.
 
 
@@ -391,9 +392,13 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Multiplayer future rule: spawn the map's item set once per match and define pickup ownership/availability deliberately (shared world pickup by default is a reasonable starting point, but requires approval before implementation).
 - Acceptance tests should verify: count never below 2 or above 4; probability/weight selection is respected statistically; fallback guarantees the minimum; no duplicate unique pickups unless allowed; all locations are valid and reachable; map pools are isolated; and deterministic seeded runs are reproducible for tests.
 
-### Current verification and next implementation gates
+### Legacy browser/Android verification notes — historical only
 
-- Current active branch for all work: `Mergeable67` only. Do not use historical branch names in this section as active-work instructions.
+~~The dated browser, Vite, Android APK, WebView, localStorage, and GitHub Actions implementation notes in this section are retained only as historical context. They are not current implementation instructions or verification for the Roblox Studio project. Do not continue these platform tasks.~~
+
+## Current verification and next implementation gates
+
+- Current active branch for all work: `True-Mergeable67` only. This branch rule supersedes all older branch references in historical notes.
 - Android build run `47657840894` completed successfully. Browser/screenshot workflow `47657840856` was still running its desktop/mobile interaction step at the last recorded check; do not claim it passed until completion is verified.
 - The older recorded gameplay commit and CI run above are historical and have been superseded by the current Mergeable67 baseline.
 - Next progression milestone: implement actual Classes, Perks, Skills, and Maps catalogs using the same persistent profile, level gates, currency, and unlock rules.

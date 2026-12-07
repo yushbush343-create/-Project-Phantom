@@ -8,6 +8,7 @@ import { Controls } from "./Controls.js";
 import { HUD } from "./HUD.js";
 import { GhostAI } from "../ai/GhostAI.js";
 import { Session } from "../investigation/Session.js";
+import { createEquipmentStation } from "../world/EquipmentStation.js";
 
 export class Game {
   constructor(canvas) {
@@ -22,7 +23,7 @@ export class Game {
     this.onResize=this.onResize.bind(this);this.tick=this.tick.bind(this);
   }
   async init(){
-    this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentPickups=this.createEquipmentPickups();this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
+    this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentStation=createEquipmentStation({houseGroup:this.house.group,flashlightPickup:this.house.flashlightPickup});this.equipmentPickups=this.equipmentStation.pickups;this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
     this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.preHidePitch=0;this.controls=new Controls(this);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
@@ -65,49 +66,6 @@ export class Game {
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.equipmentPickups];this.bindActions();
     this.session=new Session(this);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
-  }
-  createEquipmentPickups(){
-    const ids=["emf-reader","uv-light","thermometer","motion-sensor","spirit-box","laser-projector","writing-book","video-camera","rf-detector","residue-sampler","backpack"];
-    const positions=[-4.0,-3.2,-2.4,-1.6,-0.8,1.4,2.2,3.0,3.8,4.6,5.4];
-    const flashlight=this.house.flashlightPickup;
-    flashlight.position.x=0;
-    flashlight.userData={interactionType:"equipment",itemId:"flashlight",spawnPosition:flashlight.position.clone()};
-    const flashlightTarget=flashlight.children.find(child=>child.geometry?.parameters?.radius===0.9);
-    if(flashlightTarget){flashlightTarget.position.y=1.1;flashlightTarget.scale.setScalar(.48);}
-    const pickups=ids.map((itemId,index)=>{
-      const pickup=new THREE.Group();
-      pickup.name="EquipmentPickup-"+itemId;
-      pickup.position.set(positions[index],0,8.35);
-      const base=new THREE.Mesh(new THREE.BoxGeometry(.52,.26,.52),new THREE.MeshStandardMaterial({color:0x202927,roughness:.92}));
-      base.position.y=.13;pickup.add(base);
-      const rim=new THREE.Mesh(new THREE.BoxGeometry(.55,.035,.55),new THREE.MeshStandardMaterial({color:0x69483a,metalness:.55,roughness:.68}));
-      rim.position.y=.28;pickup.add(rim);
-      const accent=new THREE.MeshStandardMaterial({color:[0x8eb4c5,0x8d82b6,0x9ab9a0,0xb4a17b,0x9b9b9b,0x78b6a8,0x9e8b70,0x8b9eaa,0x6f9b9b,0x927f9d,0x8b735d][index],roughness:.55,metalness:.35,emissive:0x101b20});
-      if(itemId==="backpack"){
-        const bag=new THREE.Mesh(new THREE.BoxGeometry(.38,.48,.24),accent);bag.position.y=.52;pickup.add(bag);
-        const pocket=new THREE.Mesh(new THREE.BoxGeometry(.27,.19,.045),new THREE.MeshStandardMaterial({color:0x273a39,roughness:.88}));pocket.position.set(0,.43,-.145);pickup.add(pocket);
-        const flap=new THREE.Mesh(new THREE.BoxGeometry(.31,.07,.055),new THREE.MeshStandardMaterial({color:0x7d6549,roughness:.9}));flap.position.set(0,.64,-.15);pickup.add(flap);
-        for(const x of [-.16,.16]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.055,.38,.06),new THREE.MeshStandardMaterial({color:0x4d5148,roughness:.95}));strap.position.set(x,.51,.13);pickup.add(strap);}
-      }else if(itemId==="writing-book"){
-        const book=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.46),accent);book.position.y=.48;pickup.add(book);
-      }else if(itemId==="video-camera"){
-        const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.28,.3),accent);body.position.y=.48;pickup.add(body);
-        const lens=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.12,10),new THREE.MeshStandardMaterial({color:0x9fb5bd,metalness:.8}));lens.rotation.x=Math.PI/2;lens.position.set(0,.5,-.2);pickup.add(lens);
-      }else if(itemId==="thermometer"||itemId==="emf-reader"){
-        const body=new THREE.Mesh(new THREE.BoxGeometry(.25,.48,.12),accent);body.position.y=.5;pickup.add(body);
-        const screen=new THREE.Mesh(new THREE.BoxGeometry(.17,.13,.015),new THREE.MeshBasicMaterial({color:itemId==="emf-reader"?0x75e6a0:0x9bd5e8}));screen.position.set(0,.56,-.068);pickup.add(screen);
-      }else{
-        const body=new THREE.Mesh(new THREE.BoxGeometry(.4,.26,.28),accent);body.position.y=.48;pickup.add(body);
-        const light=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x9fe6b1}));light.position.set(0,.64,-.12);pickup.add(light);
-      }
-      const target=new THREE.Mesh(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-      target.position.y=1.1;pickup.add(target);
-      pickup.userData={interactionType:"equipment",itemId,spawnPosition:pickup.position.clone(),specialist:["rf-detector","residue-sampler","backpack"].includes(itemId)};
-      if(pickup.userData.specialist)pickup.visible=false;
-      this.house.group.add(pickup);
-      return pickup;
-    });
-    return [...pickups,flashlight];
   }
   bindActions(){
     const toggle=()=>{

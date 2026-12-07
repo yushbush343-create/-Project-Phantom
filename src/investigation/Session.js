@@ -288,10 +288,7 @@ export class Session {
     this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
-    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.equipmentPickups.forEach(pickup => {
-      pickup.visible = !pickup.userData.specialist || this.progression.runPurchases.includes(pickup.userData.itemId);
-      if (pickup.userData.spawnPosition) pickup.position.copy(pickup.userData.spawnPosition);
-    });this.game.house.closet.userData.doors.visible=true;
+    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

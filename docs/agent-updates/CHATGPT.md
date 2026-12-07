@@ -151,3 +151,12 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Moved wall collision bounds to the yard edges so they protect the wall panels without spanning the central path.
 - Added regression assertions for a clear central doorway corridor, side-wall placement, pickup coordinates/orientation, and desktop/mobile doorway traversal. Screenshot workflow now captures the equipment wall on desktop and mobile.
 - Verification status: implementation commit is awaiting CI results; no new passing test/build or real-device test is claimed yet.
+
+
+## Equipment wall doorway fix — verification update — 2026-12-07
+
+- Final station placement uses two inward-facing side walls at the outer yard edges. All twelve tool pickups are offset 0.62 local units forward from the wall panels, preventing models from intersecting the boards and keeping them reachable from the yard.
+- Collision bounds are side-mounted and leave the center approach/doorway corridor clear. Regression tests cover side placement, central route clearance, pickup offset/orientation, and desktop/mobile traversal. Screenshot workflow captures both left and right walls at desktop and mobile sizes.
+- Commits: regression tests `0dba1d4`; side-wall layout `a4a8b18`; dual-wall screenshot capture `02cc071`; pickup-in-front regression test `6079763`; pickup offset `f754087`.
+- **Verification not confirmed:** GitHub Actions reported failure for both screenshot/smoke and Android build workflows on the latest attempts. The connected GitHub job-log endpoint returned no downloadable logs, so the failing step cannot be isolated here. No passing CI, APK build, or screenshot artifact is claimed for this correction. No real-device test has been performed.
+- Next validation needed: inspect the failed job logs in GitHub Actions, resolve the reported step, then rerun the full desktop/mobile suite and Android APK build.

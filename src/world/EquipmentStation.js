@@ -97,10 +97,10 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
   const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));pip.position.set(bay.x+.3,bay.y-.31,8.9);houseGroup.add(pip);
   return pickup;
  });
- function setRunPurchases(runPurchases=[]){
+ const colliders=[[-5.28,-.02,8.0,8.22],[.02,5.28,8.0,8.22]];\n function setRunPurchases(runPurchases=[]){
   const purchased=new Set(Array.isArray(runPurchases)?runPurchases:[]);
   for(const pickup of pickups){const bay=EQUIPMENT_BAYS.find(item=>item.id===pickup.userData.itemId);pickup.visible=Boolean(bay?.starter||purchased.has(bay?.id));if(pickup.userData.spawnPosition)pickup.position.copy(pickup.userData.spawnPosition);if(pickup.userData.labelPlate)pickup.userData.labelPlate.visible=pickup.visible;}
  }
  setRunPurchases([]);
- return {group,pickups,setRunPurchases};
+ return {group,pickups,setRunPurchases,colliders};
 }

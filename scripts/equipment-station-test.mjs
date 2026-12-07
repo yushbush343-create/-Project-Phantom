@@ -19,7 +19,7 @@ const flashlightPickup = new THREE.Group();
 flashlightPickup.userData = { interactionType: 'flashlight', itemId: 'flashlight' };
 const station = createEquipmentStation({ houseGroup, flashlightPickup });
 
-assert.equal(station.pickups.length, 12, 'all twelve pickups are returned to the interaction list');
+assert.equal(station.pickups.length, 12, 'all twelve pickups are returned to the interaction list');\nassert.equal(station.colliders.length, 2, 'both equipment walls provide player collision bounds');
 assert.equal(station.group.parent, houseGroup, 'wall structure is attached to the house group');
 assert.equal(flashlightPickup.parent, houseGroup, 'existing flashlight pickup remains a direct house child for world-space dropping');
 assert.equal(station.pickups.find(item => item.userData.itemId === 'flashlight'), flashlightPickup, 'existing flashlight pickup is reused');

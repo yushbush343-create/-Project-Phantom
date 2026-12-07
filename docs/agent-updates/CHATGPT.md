@@ -135,3 +135,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Graphics scope correction:** the Low / Medium / High / Max / Custom toggle remains a future task. Crossed out the detailed per-tier workload and Custom-control requirements in the memo so graphics implementation is not part of this phase.
 - **Verification:** the Vite build passed on implementation commit `289eda7`; desktop/mobile tests and Android build were still running at the time of this note. No completed passing result or real-device test is claimed yet.
 - **Branch/ownership:** only `Mergeable67` was changed. Claude's agent log and owned source files were left untouched.
+
+
+## Equipment-wall collision and build correction — 2026-12-07
+
+- Added two scaled collision rectangles for the wall panels through `Game.js` after the existing `Controls` instance is created. This keeps the player from walking through the boards without editing Claude-owned `Controls.js`.
+- Extended the equipment-station test to require both wall collision bounds.
+- The first CI run for the collider addition failed at Vite build because two generated source lines contained literal backslash-n sequences. Corrected both files in commit `e7a4f24`; the corrected commit has fresh desktop/mobile and Android workflows queued/running.
+- **Current verification:** do not claim the corrected build or station test has passed until the latest workflow finishes. Earlier Android workflow on `f7d0ecc` passed, but that run predates the final collision/newline correction.

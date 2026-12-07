@@ -431,11 +431,11 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 ## Equipment and graphics decisions — 2026-12-07
 
 - **Backpacks are approved as equipment/tool items.** Add backpacks to the Equipment catalog alongside investigation tools; do not classify them as cosmetic-only clothing or character accessories. ~~Their exact gameplay function (for example, capacity, extra slots, carried supplies, or other utility), pricing, unlock rules, and balance are not decided yet.~~ Approved capacity: base inventory holds 4 items; carrying a backpack increases capacity to 8 items (+4). Backpack lifecycle is approved as temporary: buying it equips it for the current investigation only, grants +4 slots (4 → 8), and it must be purchased again for the next investigation. Price and unlock rules remain undecided.
-- **Graphics tiers updated:** the previous three-choice set ~~Performance / Balanced / Quality~~ is superseded by the requested five choices: **Low, Medium, High, Max, and Custom**. Do not retain the old three labels as selectable quality tiers.
-- Low through Max should scale actual visual workload, not only render resolution: model/detail budgets, lighting and shadows, fog, particles, and visual effects should have tier-appropriate limits for mobile. Max targets the best supported presentation; Low prioritizes stable play on the target Android device.
-- Custom should expose individual controls for render resolution, lighting/shadows, fog, particles, and visual effects, with validated limits and saved settings. Keep the default safe for mid-range Android hardware.
+- **Future graphics toggle:** the previous three-choice set ~~Performance / Balanced / Quality~~ is superseded by the planned five choices: **Low, Medium, High, Max, and Custom**. The toggle is explicitly deferred to a later task; do not build it as part of Phase 2 equipment work.
+- ~~Low through Max should scale actual visual workload, not only render resolution: model/detail budgets, lighting and shadows, fog, particles, and visual effects should have tier-appropriate limits for mobile. Max targets the best supported presentation; Low prioritizes stable play on the target Android device.~~
+- ~~Custom should expose individual controls for render resolution, lighting/shadows, fog, particles, and visual effects, with validated limits and saved settings. Keep the default safe for mid-range Android hardware.~~
 - The approved 3D presentation upgrade includes distinct 3D models for investigation equipment, functional screens/indicators/animations where appropriate, first-person investigator hands/holding poses, and later full investigator models. Preserve gameplay/evidence logic while upgrading presentation.
-- **Status:** these are approved design requirements, not claims of implementation. Backpacks, the five-tier/custom graphics system, equipment 3D models, investigator hands, and full investigator models remain pending implementation and verification.
+- **Status:** backpacks and the equipment/investigator presentation upgrades remain subject to their own implementation and verification. The five-choice graphics toggle is a future task; its detailed preset behavior and Custom controls are intentionally not locked or implemented yet.
 
 
 ## Equipment walls, nine-item starter set, and one-run loadout — 2026-12-07
@@ -453,7 +453,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 ## Phase 1 — Inventory and temporary equipment implementation — 2026-12-07
 
 - Added `src/investigation/Inventory.js`: four base slots, eight with the temporary backpack (+4), first-free-slot pickup, duplicate/full rejection, slot selection, dropping, and run reset.
-- Added nine free starter items to the catalog and world pickup row near spawn: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. These are functional placeholder displays; the two detailed wall-mounted equipment stations remain Phase 2.
+- Added nine free starter items to the catalog and ~~temporary ground-level pickup row near spawn~~ (superseded by the Phase 2 wall-mounted station): EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. These are functional placeholder displays; the two detailed wall-mounted equipment stations remain Phase 2.
 - Added desktop number-key selection, mouse-wheel cycling, mobile slot buttons, and drop controls. Dropped tools return to the world; the flashlight beam is disabled when the flashlight is dropped.
 - RF Detector and Residue Sampler remain one-investigation purchases. They are staged as world pickups only when purchased; credits, XP, levels, and reward history persist. Pending purchases survive a reload before the case starts, while an interrupted active investigation expires its purchased gear without refunding credits.
 - Migrated old profiles away from persistent `ownedTools` while preserving XP, credits, level progression, and rewarded-case history.
@@ -469,5 +469,18 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - If the backpack is not collected, or the investigation ends / is interrupted, the temporary purchase expires. Credits are not refunded, and the backpack is not permanently owned.
 - Added progression and browser UI coverage for level lock, insufficient credits, exact deduction, duplicate purchase, pre-case reload persistence, pickup visibility/collection, eight-slot expansion, and run/interruption expiry.
 - **Verification:** Vite build and Android APK build passed on the updated implementation. The full desktop/mobile browser interaction workflow is still running; do not mark the browser suite passed until its result is available.
-- Phase 2 still owns the finished two-wall equipment station and final detailed equipment models; the current backpack is a functional pickup placeholder.
+- ~~Phase 2 still owns the finished two-wall equipment station~~; the current backpack remains a functional pickup placeholder until its dedicated wall bay is collected.
 - 2026-12-07 10:23 UTC+08:00 (Claude): the screenshot workflow now captures and uploads screenshots even when a test fails (`if: always()`), so visual review of the house is no longer blocked by unrelated test failures. The job result still reflects the test failure. Latest known CI: Android APK build passes; interaction workflow failed at `progression-ui-test.mjs:115` on `930aca9`.
+
+
+## Phase 2 — physical equipment walls implemented — 2026-12-07
+
+- Added `src/world/EquipmentStation.js` with two weathered wall-mounted stations near the outdoor spawn: Investigation Instruments and Recording & Specialist Equipment.
+- Installed all nine free starter tools in dedicated bays: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. The existing House.js flashlight crate/model is reused; Claude-owned files were not edited.
+- Added three reserved paid bays: RF Detector, Residue Sampler, and Backpack. They remain hidden until purchased; a successful shop purchase immediately reveals its bay, and case reset restores the correct run-purchase visibility.
+- Replaced the temporary ground pickup row with distinct low-poly tool models, shelves, aged wood panels, metal framing, screws, engraved-style labels, numbered bays, and non-light-emitting status indicators. No dynamic lights were added.
+- Added a throttled aim prompt showing the equipment name and E pickup hint. Existing mobile interaction button and inventory capacity/full-inventory rules remain in use.
+- Added `scripts/equipment-station-test.mjs` and the `test:equipment-station` command; included it in the desktop/mobile CI test sequence.
+- **Graphics scope:** the planned Low / Medium / High / Max / Custom toggle is deferred to a later task. The previous detailed tier-workload and Custom-control bullets above are crossed out as not part of this phase.
+- **Verification pending:** the desktop/mobile CI workflow and Android APK workflow were triggered for the equipment-wall implementation. Do not mark the tests/build as passed until their completed results are checked. No real-device test has been performed.
+- **Ownership:** only `Mergeable67` was updated. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` were not edited.

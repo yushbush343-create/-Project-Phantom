@@ -123,3 +123,15 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Added progression tests for level lock, insufficient funds, exact 250-credit deduction, duplicate prevention, pre-case reload persistence, and expiry. Expanded browser UI coverage for shop state, pickup visibility/collection, eight-slot HUD, and interrupted-run expiry.
 - **Verification:** Vite build passed and Android APK build passed on the updated implementation. The desktop/mobile browser interaction workflow is still running; its result remains pending and is not represented as a pass.
 - Only `Mergeable67` is modified. Claude-owned files and other branches remain untouched.
+
+
+## Phase 2 — physical equipment walls — 2026-12-07
+
+- Added the two wall-mounted equipment stations in `src/world/EquipmentStation.js`, integrated through `src/core/Game.js` and `src/investigation/Session.js`.
+- Replaced the temporary pickup row with nine starter bays and three purchase-only bays. The flashlight pickup from House.js is reused; Claude-owned house/control/lighting files were not modified.
+- Added distinct low-poly models, holders, aged wood and metal station details, bay labels/markers, and a throttled aim prompt. No additional dynamic lights were introduced.
+- Updated the shop purchase handler so purchased specialist gear and Backpack immediately appear at their reserved wall bays. Run reset restores visibility from current one-run purchases.
+- Added a focused equipment-station test, package script, and CI invocation. Test-first commit: `f088287`; implementation commit: `289eda7`; prompt/shop visibility follow-up: `a8c34f6`.
+- **Graphics scope correction:** the Low / Medium / High / Max / Custom toggle remains a future task. Crossed out the detailed per-tier workload and Custom-control requirements in the memo so graphics implementation is not part of this phase.
+- **Verification:** the Vite build passed on implementation commit `289eda7`; desktop/mobile tests and Android build were still running at the time of this note. No completed passing result or real-device test is claimed yet.
+- **Branch/ownership:** only `Mergeable67` was changed. Claude's agent log and owned source files were left untouched.

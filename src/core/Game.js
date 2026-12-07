@@ -65,6 +65,7 @@ export class Game {
 
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.equipmentPickups];this.bindActions();
     this.session=new Session(this);
+    this.equipmentStation.setRunPurchases(this.session.progression.runPurchases);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
   }
   bindActions(){

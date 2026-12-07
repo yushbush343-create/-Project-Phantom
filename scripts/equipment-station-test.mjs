@@ -21,6 +21,8 @@ const station = createEquipmentStation({ houseGroup, flashlightPickup });
 
 assert.equal(station.pickups.length, 12, 'all twelve pickups are returned to the interaction list');
 assert.equal(station.colliders.length, 2, 'both equipment walls provide player collision bounds');
+assert.ok(station.colliders.every(([minX,maxX]) => maxX < -1.5 || minX > 1.5), 'equipment wall collision stays outside the central doorway route');
+assert.ok(station.colliders.every(([, ,minZ,maxZ]) => minZ < 8.1 && maxZ > 8.1), 'side-wall collision spans the station area');
 assert.equal(station.group.parent, houseGroup, 'wall structure is attached to the house group');
 assert.equal(flashlightPickup.parent, houseGroup, 'existing flashlight pickup remains a direct house child for world-space dropping');
 assert.equal(station.pickups.find(item => item.userData.itemId === 'flashlight'), flashlightPickup, 'existing flashlight pickup is reused');

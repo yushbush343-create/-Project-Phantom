@@ -122,7 +122,8 @@ local function toggleHide(prompt: ProximityPrompt, player: Player)
 	humanoid.JumpPower = 0
 	humanoid.AutoRotate = false
 	pcall(function() root:SetNetworkOwner(nil) end)
-	root.CFrame = CFrame.new(0, 4.5, 25.2)
+	local closetPivot = house.Interactive.HidingCloset:GetPivot()
+	root.CFrame = closetPivot * CFrame.new(0, -1.65, 1.55)
 	root.Anchored = true
 	character:SetAttribute("PhantomHidden", true)
 	character:SetAttribute("PhantomSafe", true)

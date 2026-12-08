@@ -169,12 +169,12 @@ function Builder.Build()
 	-- Interior partitions create six readable spaces with wide, deliberate openings.
 	wallX(architecture,"WestPartitionFrontA",-12,-32,6,18,0.8,C.plaster)
 	wallX(architecture,"WestPartitionFrontB",-12,-17,12,18,0.8,C.plaster)
-	wallX(architecture,"WestPartitionRearA",-12,8.5,17,18,0.8,C.plaster)
-	wallX(architecture,"WestPartitionRearB",-12,28,12,18,0.8,C.plaster)
+	wallX(architecture,"WestPartitionRearA",-12,8.1,16.2,18,0.8,C.plaster)
+	wallX(architecture,"WestPartitionRearB",-12,29.25,10.5,18,0.8,C.plaster)
 	wallX(architecture,"EastPartitionFrontA",12,-32,6,18,0.8,C.plaster)
 	wallX(architecture,"EastPartitionFrontB",12,-17,12,18,0.8,C.plaster)
-	wallX(architecture,"EastPartitionRearA",12,8.5,17,18,0.8,C.plaster)
-	wallX(architecture,"EastPartitionRearB",12,28,12,18,0.8,C.plaster)
+	wallX(architecture,"EastPartitionRearA",12,8.1,16.2,18,0.8,C.plaster)
+	wallX(architecture,"EastPartitionRearB",12,29.25,10.5,18,0.8,C.plaster)
 	wallZ(architecture,"LivingBedroomDividerA",-40.5,12,13,18,0.8,C.plaster)
 	wallZ(architecture,"LivingBedroomDividerB",-17.5,12,13,18,0.8,C.plaster)
 	wallZ(architecture,"KitchenUtilityDividerA",17.5,12,13,18,0.8,C.plaster)
@@ -214,7 +214,10 @@ function Builder.Build()
 	block(architecture,"PorchLintel",0,13,-46,23,1.1,1.5,C.wood,Enum.Material.Wood)
 	block(architecture,"PorchRailLeft",-10,2.4,-42,0.5,2.6,7,C.woodLight,Enum.Material.Wood)
 	block(architecture,"PorchRailRight",10,2.4,-42,0.5,2.6,7,C.woodLight,Enum.Material.Wood)
-	block(architecture,"FrontDoorFrame",0,5.9,-35.9,8.5,9.8,0.55,C.woodLight,Enum.Material.Wood)
+	-- Keep the front entry genuinely traversable: two jambs and a header, never a solid panel.
+	block(architecture,"FrontDoorFrame_Left",-3.9,5.9,-35.9,0.65,9.8,1.35,C.woodLight,Enum.Material.Wood)
+	block(architecture,"FrontDoorFrame_Right",3.9,5.9,-35.9,0.65,9.8,1.35,C.woodLight,Enum.Material.Wood)
+	block(architecture,"FrontDoorFrame_Header",0,10.75,-35.9,8.5,0.55,1.35,C.woodLight,Enum.Material.Wood)
 	block(architecture,"HouseNumberPlaque",0,8.4,-36.25,15,2.2,0.3,Color3.fromRGB(41,47,45),Enum.Material.Metal)
 	local plaque=architecture:FindFirstChild("HouseNumberPlaque")
 	if plaque then
@@ -231,8 +234,8 @@ function Builder.Build()
 	door(interactive,"FrontDoor",0,-34.1,0,7,9.5)
 	door(interactive,"LivingBedroomDoor",-29,12,0,5,9.5)
 	door(interactive,"KitchenUtilityDoor",29,12,0,5,9.5)
-	door(interactive,"BedroomDoor",-12,22,90,5,9.5)
-	door(interactive,"UtilityDoor",12,22,90,5,9.5)
+	door(interactive,"BedroomDoor",-12,19.5,90,5,9.5)
+	door(interactive,"UtilityDoor",12,19.5,90,5,9.5)
 	-- Interior door jambs make each threshold legible and hide the wall cut edges.
 	for _,name in ipairs({"LivingBedroomDoor","KitchenUtilityDoor","BedroomDoor","UtilityDoor"}) do
 		local model=interactive:FindFirstChild(name)
@@ -260,13 +263,13 @@ function Builder.Build()
 	end
 
 	-- Foyer: entry console, mirror and scattered belongings.
-	block(dressing,"FoyerRunner",0,1.28,-25,7,0.08,13,C.rug,Enum.Material.Fabric)
+	local foyerRunner=block(dressing,"FoyerRunner",0,1.28,-25,7,0.08,13,C.rug,Enum.Material.Fabric); foyerRunner.CanCollide=false
 	block(dressing,"FoyerConsole",-7,3,-25,5,3.5,1.2,C.wood,Enum.Material.Wood)
 	block(dressing,"ConsoleTop",-7,4.9,-25,6,0.35,1.6,C.woodLight,Enum.Material.Wood)
 	block(dressing,"FoyerMirror",-7,8,-26,3.2,5,0.25,Color3.fromRGB(65,78,78),Enum.Material.Glass)
 	block(dressing,"FallenFrame",6,3,-28,2,2.4,0.2,C.wood,Enum.Material.Wood,8)
 	-- Living room: sofa, armchair, coffee table, rug and cold fireplace.
-	block(dressing,"LivingRug",-29,1.28,-2,23,0.08,17,Color3.fromRGB(54,49,45),Enum.Material.Fabric)
+	local livingRug=block(dressing,"LivingRug",-29,1.28,-2,23,0.08,17,Color3.fromRGB(54,49,45),Enum.Material.Fabric); livingRug.CanCollide=false
 	block(dressing,"SofaBase",-31,2.5,-5,15,2.4,4,C.wood,Enum.Material.Fabric)
 	block(dressing,"SofaBack",-31,4.5,-6.4,15,3,1.1,Color3.fromRGB(74,72,65),Enum.Material.Fabric)
 	for _,x in ipairs({-36,-31,-26}) do block(dressing,"SofaCushion",x,3.8,-4.6,4.4,0.7,3,Color3.fromRGB(92,84,73),Enum.Material.Fabric) end
@@ -287,7 +290,7 @@ function Builder.Build()
 	block(dressing,"HangingLight",28,15,5,0.7,2,0.7,Color3.fromRGB(68,59,45),Enum.Material.Metal)
 	light(dressing,"KitchenPractical",Vector3.new(28,14,5),Color3.fromRGB(187,166,123),0.65,20,false)
 	-- Bedroom: bed, rumpled blanket, wardrobe and bedside table.
-	block(dressing,"BedroomRug",-30,1.28,23,21,0.08,15,Color3.fromRGB(65,58,52),Enum.Material.Fabric)
+	local bedroomRug=block(dressing,"BedroomRug",-30,1.28,23,21,0.08,15,Color3.fromRGB(65,58,52),Enum.Material.Fabric); bedroomRug.CanCollide=false
 	block(dressing,"BedFrame",-30,2,23,15,1.5,9,C.wood,Enum.Material.Wood)
 	block(dressing,"Mattress",-30,3.1,23,14.5,1.1,8,Color3.fromRGB(117,112,101),Enum.Material.Fabric)
 	block(dressing,"RumpledBlanket",-30,3.8,25,13,0.5,4,Color3.fromRGB(79,86,82),Enum.Material.Fabric,4)
@@ -421,7 +424,7 @@ function Builder.Build()
 		p.CastShadow=false
 	end
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-2")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-6")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 	return house

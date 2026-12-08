@@ -26,7 +26,11 @@ assert(house.Interactive.EquipmentCrate.FlashlightPickup.FlashlightPrompt, "Flas
 assert(house.Yard.OutdoorSpawn:IsA("SpawnLocation"), "Outdoor spawn missing")
 assert(house.Yard.GrassGround.CanCollide, "Authored ground must support character collision")
 assert(workspace.Baseplate.Transparency == 1 and workspace.Baseplate.CanCollide == false, "Default baseplate should be hidden beneath authored ground")
-assert(house.Architecture.HouseNumberPlaque.SurfaceGui.TextLabel.Text == "BLACKTHORN HOUSE", "Exterior identity plaque missing")
+local plaque = house.Architecture:FindFirstChild("HouseNumberPlaque")
+assert(plaque and plaque.SurfaceGui.HouseName.Text == "BLACKTHORN HOUSE", "Exterior identity plaque missing")
+assert(plaque.CanCollide == false and plaque.Position.Y > 11.5, "Exterior identity plaque must be nonblocking and mounted above the entry")
+assert(house.Architecture:FindFirstChild("HousePlaqueFrame"), "Exterior plaque frame missing")
+assert(#house.Architecture:GetChildren() >= 100, "House architecture unexpectedly incomplete")
 
 local architecture = house.Architecture
 assert(math.abs(architecture.WestWall_Above.Position.Y + architecture.WestWall_Above.Size.Y/2 - 10.8) < 0.02, "West wall must meet the roof eave")
@@ -43,7 +47,7 @@ assert(frontHeader and math.abs(frontHeader.Size.Y - 0.55) < 0.02, "Front entry 
 
 
 -- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
-assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-6", "Unexpected house build version")
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-7", "Unexpected house build version")
 local windowCenters = {
 	{"LivingWindow", Vector3.new(-29,6.6,-35)},
 	{"KitchenWindow", Vector3.new(29,6.6,-35)},

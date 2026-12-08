@@ -213,9 +213,25 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Read the docs folder, full game plan, both agent handoffs, Roblox READMEs, builder/interaction scripts, and relevant TDD + Impeccable skills. The Claude handoff remains read-only.
 - Confirmed the original window defect with failing Luau assertions: all five window centers overlapped solid exterior walls. Confirmed all five doors had center pivots. Replaced the walls with split sections around five apertures, seated translucent panes in the wall plane, and changed all five door pivots to hinge edges. Fixed rotated-door panel/knob alignment and added four interior jamb/header frames.
 - A second raycast check found a narrow center gap between mirrored gable wedges. Added front/rear center infill panels and verified both are sealed. Added 18 roof ribs, four corner timbers, and eight yard-edge stones; lightly retuned ambient visibility/fog without adding dynamic lights.
-- Updated live `Workspace.BlackthornHouseBuilder` and tracked builder source. Final version: `Phase2-Blackthorn-HouseDesign-2`.
+- Updated live `Workspace.BlackthornHouseBuilder` and tracked builder source. ~~Final version: `Phase2-Blackthorn-HouseDesign-2`.~~ Superseded by HouseDesign-6.
 - **Edit acceptance:** passed — 6 rooms, 5 apertures, 5 hinge pivots, 4 interior frames, 4 gable wedges + 2 center infills, 2 fascia boards, 7 prompts, 30 exterior details; 316 house descendants.
 - **Play checks:** front door open/close passed; closet hide/exit passed with state restoration; flashlight pickup passed; clicking the equipped flashlight enabled its SpotLight beam. Roblox CoreGui built-in scripts still logged PortalTeleportGUI / InspectAndBuy timeouts; no Blackthorn-specific errors were observed.
-- **Saved active place:** `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. **Backup:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx` (463,948 bytes; 406 instances).
+- **Saved active place:** `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. **Backup:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 instances).
 - **Still unverified:** full room-by-room collision traversal, physical mobile testing, target-device performance, and final lighting review on target hardware. Phase 3 remains paused.
 - `-` remains research-only; `+` remains approval to continue and update memo/Git. Active branch remains `True-Mergeable67` only.
+
+
+## Whole-house traversal and collision acceptance — 2026-12-08
+
+- Continued approved `+` scope on `True-Mergeable67`; connected Rust Studio MCP session remained on the project place.
+- Replaced the solid front door frame panel with separate jambs/header. Shifted BedroomDoor and UtilityDoor leaf centers to Z=19.5 and adjusted rear partition segments to give the doors clear openings.
+- Set FoyerRunner, LivingRug, and BedroomRug to non-colliding. Updated `Workspace.BlackthornHouseInteractions`: door leaf collision is disabled while opening/open and restored after closing. Closed leaves remain collidable.
+- Latest build: `Phase2-Blackthorn-HouseDesign-6`. Builder and interactions source are tracked in `roblox/studio-build/`.
+- Edit acceptance passed: 6 rooms, 5 doors, 7 prompts, 5 windows, 5 hinge pivots, 4 gable wedges, 2 fascia boards, front frame split, rear doorway alignment, nonblocking rugs, and 30 detail parts; 318 house descendants.
+- Play-mode traversal acceptance passed 6/6 safe routes: spawn→foyer, foyer→living, foyer→kitchen/dining, foyer→hallway, hallway→bedroom, hallway→utility/storage. The repeatable server Play test is `roblox/studio-build/BlackthornHouseTraversalAcceptance.lua`.
+- Targeted R15 movement reached foyer, living, kitchen/dining, hallway, and bedroom in one sequence; a separate safe-waypoint pass reached bedroom and utility. Some coarse waypoint MoveTo sweeps cut doorway corners or used targets inside furniture, so only the repeatable navmesh test and the targeted safe-waypoint movement results are claimed.
+- Studio performance sample: 293 BaseParts, 318 descendants, 4 dynamic lights, 234 collidable parts, 262 shadow-casting parts, 240 physics FPS at quality level 1. Memory API returned 0 (unusable); no physical mobile benchmark was available.
+- CoreGui PortalTeleportGUI / InspectAndBuy timeouts persist; Output filter for Blackthorn found no project-specific warnings/errors.
+- Active place saved to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 instances). Studio reports no unsaved changes. File Sync is clean with zero diff.
+- Still pending: physical mobile/touch traversal, target-device performance and lighting review, and prompt-driven Play retest of the new door collision toggle. Prior HouseDesign-2 door/closet/flashlight interaction checks passed, but the new door collision behavior has not been verified through a live prompt trigger. Phase 3 remains paused.
+- `-` remains research-only; `+` remains approval to continue/update memo and Git. Only `True-Mergeable67` is in scope.

@@ -274,3 +274,14 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - CoreGui PortalTeleportGUI / InspectAndBuy / BulkPurchaseApp timeout errors remain; no Blackthorn-specific Play errors were observed.
 - Remaining: second-pass room composition/storytelling and lighting/material balance; physical mobile/touch traversal and performance; HouseDesign-8 closet/flashlight Play regression. Do not mark mobile-ready. Phase 3 remains paused.
 - Claude handoff remains read-only and was not modified.
+
+## Blackthorn HouseDesign-8 — second storytelling and atmosphere pass — 2026-12-08
+
+- Followed the user's `+` authorization; used Rust Studio MCP and only the `True-Mergeable67` branch. Read the current project memo, full game plan, ChatGPT handoff, Claude handoff (read-only), Roblox build README, current art pass/builder, and TDD/design reference skills.
+- Advanced the additive art pass to `Blackthorn-Manor-ArtPass-2`. Added foyer clock/umbrella stand, living family portraits/mantel keepsake/books, kitchen interrupted tea setting, bedroom trunk/letter, utility leak catch bucket/damp trace, and selective porch ivy. No gameplay interaction scripts or room layout changed.
+- Tuned atmosphere (FogStart 120, FogEnd 360, Atmosphere density 0.22 / haze 1.25) and retuned the existing porch/foyer/hall/kitchen practicals. Dynamic-light count remains four.
+- Verified 368 art-pass BaseParts, 693 house descendants, zero decorative collisions, idempotent rebuild, five story vignette anchors, and four-light budget.
+- Play verification: six of six navmesh routes passed; flashlight pickup and beam activation passed; closet hide and exit passed with hidden/safe state restoration.
+- Play startup still reports CoreGui BulkPurchaseApp and PortalTeleportGUI timeouts. Project Phantom server/client bootstraps and Blackthorn interactions started; no claim of a completely clean Output.
+- Updated `BlackthornHouseAcceptance.lua`, build README, project memo, and full game plan. Claude handoff was not changed.
+- Rust Studio save-place calls failed to return a successful confirmation; save the active place and a named backup again before finalizing the handoff. Physical mobile/touch traversal and target-device performance/visual checks remain open. Phase 3 remains paused.

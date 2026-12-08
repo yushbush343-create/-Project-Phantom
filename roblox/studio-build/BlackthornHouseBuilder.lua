@@ -429,9 +429,14 @@ function Builder.Build()
 		p.CastShadow=false
 	end
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-7")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-8")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
+		local artPass = workspace:FindFirstChild("BlackthornHouseArtPass")
+		if artPass and artPass:IsA("ModuleScript") then
+			require(artPass).Build()
+		end
+
 	return house
 end
 

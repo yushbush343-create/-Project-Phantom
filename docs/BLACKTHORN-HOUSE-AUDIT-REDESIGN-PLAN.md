@@ -226,9 +226,15 @@ Generate or compare materially different concept directions before choosing a fi
 
 - [x] Research summary and staged plan written.
 - [x] Scope restricted to `True-Mergeable67`.
-- [ ] Fresh baseline capture and defect reproduction after this plan.
-- [ ] Stage 1 bug isolation and fixes.
-- [ ] Stages 2–5 implementation and verification.
+- [x] Fresh live baseline captured: place 100609045865870, File Sync attached, zero file/place differences, pre-edit backup saved.
+- [x] Stage 1 initial defect classification: no Blackthorn/Project Phantom source errors surfaced; Studio plugin updater/connection errors and Roblox CoreScript startup timeouts are external to the project scripts and remain unresolved.
+- [ ] Stage 1 full bug isolation/fixes (external Studio/CoreScript startup issue still blocks clean Play verification).
+- [ ] Stage 2 architectural silhouette and spatial correction pass beyond the existing HouseDesign-10 structure.
+- [x] Stage 3 first authored model slice: five room-vignette Models / 81 anchored non-interactive parts; builder and acceptance source updated.
+- [ ] Stage 3 remaining hall/utility composition review, prop scale refinement, and user visual acceptance.
+- [x] Stage 4 first global dusk-lighting tune applied and wired into the refinement builder pass; four dynamic lights retained.
+- [x] Edit-mode house acceptance passed after the new vignette assertions: six rooms, five doors, seven prompts, 358 art parts, 320 refinement parts, five models, 81 vignette parts.
+- [ ] Stage 5 Play traversal/interaction verification (CoreScripts timed out during startup), target-device performance review, and final saved-place verification.
 - [ ] Final visual acceptance by the user.
 
-**Important:** This document records a plan and previously reported observations. It does not claim that the listed defects have been fixed, that every room has passed a fresh audit, or that the current Studio place is saved and synchronized.
+**Important:** this is a partial live implementation, not a completed house acceptance. The active cloud place was not published or overwritten; Studio still reports unsaved changes. A pre-edit backup exists. Play-mode CoreScript startup errors remain visible and unmodified. Mobile readiness and Phase 3 are not approved.

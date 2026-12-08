@@ -84,7 +84,7 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - BlackthornHouseArtPass.lua is an additive, deterministic ModuleScript for exterior construction detail and bespoke interior dressing. It creates/replaces only workspace.BlackthornHouse.ArtDirectionPass; it does not replace the working house or interaction models.
 - BlackthornHouseBuilder.lua invokes the art pass after creating the six-area house. Place both ModuleScripts under Workspace before running the builder.
 - BuildVersion: Phase2-Blackthorn-HouseDesign-8. ArtDirectionVersion: Blackthorn-Manor-ArtPass-1.
-- The first art slice adds a masonry chimney/crown, plinths, half-timber gable studs, porch construction detail, gutters/downpipes, room-specific wainscot, ceiling joists, cabinet fronts/handles, sink/tap, backsplash, bed/headboard/curtain details, utility pipework, and path edging.
+- The first art slice adds a masonry chimney/crown, plinths, half-timber gable studs, porch construction detail, gutters/downpipes, room-specific wainscot, ceiling joists, cabinet fronts/handles, sink/tap, backsplash, bed/headboard/curtain details, washer controls, utility pipework, and path edging.
 - Art-pass decorative BaseParts are non-colliding. The pass is idempotent: it replaces its own folder and keeps a stable part count on repeated runs.
-- Edit-mode checks pass for six rooms, five doors, seven prompts, 263 decorative BaseParts, and art-pass idempotency. Play traversal passes 6/6 routes; front-door prompt open/close and collision restoration pass.
+- Edit-mode checks pass for six rooms, five doors, seven prompts, 317 decorative BaseParts, and art-pass idempotency. Play traversal passes 6/6 routes; front-door prompt open/close and collision restoration pass.
 - The current art pass is a first implementation slice, not final visual acceptance. Room composition, lighting balance, physical mobile rendering, and target-device performance remain open.

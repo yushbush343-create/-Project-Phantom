@@ -76,5 +76,5 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Updated `Workspace.BlackthornHouseBuilder` and tracked builder source; latest BuildVersion: `Phase2-Blackthorn-HouseDesign-7`.
 - Edit acceptance passes: 6 rooms, 5 doors, 7 prompts, 5 windows, 5 hinge pivots, 4 gable wedges, 2 fascia boards, 30 details; 321 house descendants / 296 BaseParts.
 - Play navmesh acceptance passes all 6 routes. Live ProximityPrompt test confirms open door collision is disabled and closing restores collision.
-- Saved active place and backup: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (469,728 bytes; 412 instances).
+- Saved active place and backup: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (470,358 bytes; 412 instances).
 - Still open: physical mobile/touch traversal, target-device performance/thermal profiling, and final target-device lighting review. CoreGui PortalTeleportGUI / InspectAndBuy timeouts persist; no Blackthorn-specific Output errors were seen.

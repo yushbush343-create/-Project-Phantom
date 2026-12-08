@@ -170,3 +170,17 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Saved a local copy to `/storage/emulated/0/Download/ProjectPhantom-Foundation.rbxlx`. No Roblox experience was published.
 - Rojo Studio plugin was not present in Studio (plugin list empty), so File Sync remains off. The project files are ready for Rojo, but live syncing has not been established.
 - No ghost, evidence, map, equipment, inventory, progression, or persistence gameplay is claimed complete. Evidence catalog remains explicitly pending the canonical 21-type port audit.
+
+
+## Roblox Phase 2 — Blackthorn House — 2026-12-08
+
+- Continued only on `True-Mergeable67` and used Rust Studio MCP for the live Roblox place.
+- Read the current memo, full game plan, both agent handoffs, Roblox README, and the relevant engineering workflow skills before implementation. Claude's handoff file was read but not edited.
+- Built a six-area Blackthorn House with porch, gable roof, framed windows, house plaque, weathered facade, furniture, kitchen/storage dressing, yard approach, broken path, fence lines, bare trees, mailbox, and equipment crate.
+- Added five server-validated door prompts, a closet hide/exit interaction, and an outdoor flashlight pickup. The closet sets `PhantomHidden` / `PhantomSafe`, disables closet collision while occupied, and restores player/closet state on exit or respawn.
+- Added dusk lighting, Atmosphere fog, restrained color grading/bloom, and low-count practical lights.
+- **Verification:** Edit-mode acceptance assertions passed (six areas, five doors, seven active prompts, outdoor spawn, authored ground, plaque). Play booted without Output errors/warnings. Door open/close, closet hide/exit, flashlight pickup, and respawn cleanup were exercised. The flashlight Tool has a SpotLight and activation wiring; beam activation itself was not separately tested.
+- **Saved copy:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at final save). The original Foundation place remains open and unsaved edits were preserved by saving a separate copy.
+- **File Sync:** still attached to the original Foundation place and the four existing source mappings; 22 instances matched, no pending changes. Workspace scripts are intentionally outside current mappings.
+- **Remaining:** full room collision walk-through, physical mobile testing/performance, beam activation, ghost AI/hunt integration, and publishing. The closet's `PhantomSafe` attribute is not yet consumed by ghost AI.
+- **Operator convention:** `-` means research only and stop; `+` means continue approved work, verify, update memo and Git, and cross out completed/outdated instructions.

@@ -1,17 +1,18 @@
 # Project Phantom — Working Memo
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 Active branch: `True-Mergeable67` only. This is the sole branch ChatGPT may inspect for implementation work or modify. Do not inspect, switch to, modify, merge, or delete any other branch. Keep every other branch untouched.
 
 ## Platform pivot — Roblox Studio is the project target
 
 - **Current direction:** Project Phantom is being made in **Roblox Studio**, not as a browser-first HTML/CSS/JavaScript game or an Android WebView app.
-- **Implementation target:** Roblox Studio, Luau, Roblox-native character/camera controls, 3D world and interaction systems, UI, audio, and Roblox persistence/services where needed. Choose the exact architecture only after inspecting the current Roblox place/project and documenting a plan.
-- **Platform migration status:** Not yet verified. Do not claim that the existing browser implementation has been ported, that a Roblox place is complete, or that any Roblox systems are implemented until the Roblox project is inspected and tested in Studio.
+- **Implementation target:** Roblox Studio, Luau, Roblox-native character/camera controls, 3D world and interaction systems, UI, audio, and Roblox persistence/services where needed. Current boundary: Git/Rojo manages code and configuration; Studio authors the 3D house, props, and other world assets unless deliberately brought under source mapping.
+- **Platform migration status:** The Roblox foundation and initial Blackthorn House environment are implemented and partially verified in Studio. The previous browser prototype has not been ported feature-for-feature; browser-only features are not Roblox functionality.
 - **Superseded direction:** ~~Vite, Three.js/WebGL, browser DOM HUD, Web Audio API as the game platform, Android WebView/Capacitor packaging, APK release, and browser/mobile-browser CI as the primary product and release path.~~ These are legacy implementation notes only; do not extend them for new work.
 - **Keep useful design:** Ghost identities, evidence rules, diary traits, equipment, investigation loop, maps, progression, horror pacing, visual direction, and gameplay acceptance goals remain design material. Rebuild these with Roblox-native systems rather than deleting the approved gameplay design.
 - **Documentation rule:** When a platform-specific browser/Android task becomes irrelevant, cross it out rather than treating it as active work. Keep historical notes clearly labeled as legacy/historical, and record Roblox implementation status only after checking the actual place, scripts, tests, and Studio runtime.
 - **Branch rule:** All future repository edits, including this memo, must target `True-Mergeable67` only. Never update `Mergeable67`, `main`, or any other branch.
+- **Operator command protocol:** `-` means research only, then stop and ask before implementation. `+` means continue the approved scope, verify it, update this memo and Git, and cross out completed or outdated instructions.
 
 ## Ghost diary requirements (clarified)
 
@@ -33,9 +34,9 @@ The earlier idea of three regular ghosts plus two secret ghost entities is incor
 
 The player must be able to make an educated identification from partial evidence; do not require all five possible evidence types. The journal should narrow candidates after each confirmed clue, while preserving uncertainty when a test is inconclusive. Instinct may help interpret clues, but it must not replace evidence or silently reveal the answer. Wrong guesses should carry consequences. Keep evidence deduction separate from diary-trait discovery.
 
-## Current Roblox Studio baseline — verification required
+## Current Roblox Studio baseline — partial implementation verified
 
-- **Verified Roblox implementation:** None claimed yet. First inspect the Roblox Studio project/place, its scripts, assets, remotes, UI, and current runtime behavior on `True-Mergeable67`.
+- **Verified Roblox implementation:** Phase 1 foundation plus the Phase 2 Blackthorn House environment and its first interactions are implemented in the local Studio place. The saved Phase 2 copy is `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx`.
 - **Legacy implementation:** ~~The prior browser/Vite/Three.js/Web Audio and Android WebView implementation, including its desktop/mobile controls, HUD, house, ghost AI, journal, equipment, evidence, progression, and browser/Android CI status.~~ Treat the old status details below as historical records, not proof of Roblox functionality.
 - **Design retained:** The three initial ghost concepts (Revenant, Wraith, Echo), the broader ghost roster, evidence vocabulary, diary-trait rules, equipment, investigation flow, maps, progression, and challenge framework remain design targets unless explicitly superseded.
 - **Roblox verification standard:** Do not mark a system complete until its Roblox scripts/assets are inspected and the relevant behavior is exercised in Roblox Studio (including client/server behavior where applicable). Record the exact tested place/version and remaining limitations.
@@ -478,7 +479,9 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - 2026-12-07 10:23 UTC+08:00 (Claude): the screenshot workflow now captures and uploads screenshots even when a test fails (`if: always()`), so visual review of the house is no longer blocked by unrelated test failures. The job result still reflects the test failure. Latest known CI: Android APK build passes; interaction workflow failed at `progression-ui-test.mjs:115` on `930aca9`.
 
 
-## Phase 2 — physical equipment walls implemented — 2026-12-07
+## Legacy browser prototype — physical equipment walls — 2026-12-07 (not Roblox implementation)
+
+~~The equipment-wall code, browser tests, and CI notes in this historical section describe the old browser prototype only. They do not count as Roblox equipment or Phase 2 implementation.~~
 
 - Added `src/world/EquipmentStation.js` with two weathered wall-mounted stations near the outdoor spawn: Investigation Instruments and Recording & Specialist Equipment.
 - Installed all nine free starter tools in dedicated bays: EMF Reader, UV Light, Thermometer, Motion Sensor, Spirit Box, Flashlight, Laser Projector, Spirit Writing Book, and Video Camera. The existing House.js flashlight crate/model is reused; Claude-owned files were not edited.
@@ -491,7 +494,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Ownership:** only `Mergeable67` was updated. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` were not edited.
 - 2026-12-07 10:30 UTC+08:00 (Claude): CI run on `bb43059` passed every environment collision check including the new moonlight and light-budget checks; it failed only at ChatGPT's intentionally red `equipment-station-test` (module not written yet). Screenshot artifact uploads now, but Claude cannot download it; visual review needs the user to attach images from the run page.
 
-## Equipment wall side-placement correction — 2026-12-07
+## Legacy browser equipment-wall side-placement correction — 2026-12-07
 
 - Repositioned the two equipment walls to opposite outer edges of the yard, rotated inward toward the central approach. The front-door-to-yard route remains open.
 - Relocated all 12 pickup models, labels, bay numbers, and status markers with their corresponding wall; all pickup models face inward.
@@ -500,7 +503,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Verification status: implementation commit is awaiting CI results; no new passing test/build or real-device test is claimed yet.
 
 
-## Equipment wall doorway fix — verification update — 2026-12-07
+## Legacy browser equipment-wall doorway fix — historical verification — 2026-12-07
 
 - Final station placement uses two inward-facing side walls at the outer yard edges. All twelve tool pickups are offset 0.62 local units forward from the wall panels, preventing models from intersecting the boards and keeping them reachable from the yard.
 - Collision bounds are side-mounted and leave the center approach/doorway corridor clear. Regression tests cover side placement, central route clearance, pickup offset/orientation, and desktop/mobile traversal. Screenshot workflow captures both left and right walls at desktop and mobile sizes.
@@ -516,7 +519,21 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Added initial shared configuration/catalog modules for game constants, the three approved starting ghost names (Revenant, Wraith, Echo), the nine approved starter equipment items, and an explicit pending-port marker for the canonical 21-type evidence catalog and unique five-evidence signatures.
 - Added server bootstrap, player lifecycle attributes, server-created request/update RemoteEvents, an allowlisted snapshot request, and a basic per-player request rate limit. Added a client bootstrap and a small status HUD.
 - **Studio baseline:** the open Classic Baseplate was used as a clean starting place. The Luau hierarchy was created directly in Studio and mirrored into the repository. Play test started successfully; Output showed both server and client bootstraps ready with no reported errors. A client request/response test returned the expected lobby status and the player-ready attribute was true.
-- Saved a local Studio copy at `/storage/emulated/0/Download/ProjectPhantom-Foundation.rbxlx` (82 instances). This is a local file copy, not a published Roblox experience.
-- **Sync limitation:** no Studio plugins are currently loaded, so Rojo/File Sync is not attached yet. The project configuration is committed, but live file synchronization still requires installing/connecting the Rojo Studio plugin and running the local Rojo server.
-- **Not implemented:** Blackthorn House, ghost AI, evidence gameplay, diary traits, equipment interactions, inventory, progression, persistence, and polished horror effects. EvidenceCatalog is intentionally marked pending rather than inventing the 21 canonical entries. No DataStore API access was enabled.
-- Verification is limited to the Studio Play session and the request/response smoke check above. No full gameplay or client/server exploit test has been performed.
+- Saved the Phase 1 foundation copy at `/storage/emulated/0/Download/ProjectPhantom-Foundation.rbxlx` (historical 82-instance baseline). The newer Phase 2 copy is listed below; neither file is a published Roblox experience.
+- **File Sync:** Rust Studio File Sync is attached to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/roblox/default.project.json`. Four mapped folders are recognized, 22 file-backed instances matched, and the latest status showed no pending changes or errors. Workspace is intentionally outside the current Rojo/File Sync mappings.
+- **Still not implemented in Roblox:** ghost AI/hunts, evidence gameplay, diary traits, the full equipment system, inventory, progression, persistence, and complete audio/scare direction. The outdoor flashlight pickup is the only first-slice equipment interaction. EvidenceCatalog remains pending the canonical evidence audit; no DataStore access is enabled.
+- Phase 1 verification remains a Studio Play boot and request/response smoke test. Phase 2 verification is recorded in the following section; no full gameplay, exploit, mobile-device, or performance test has been performed.
+
+
+## Roblox Phase 2 — Blackthorn House environment and first interactions — 2026-12-08
+
+- Built `workspace.BlackthornHouse` in the connected Rust Studio session. The model contains **252 descendants** and six readable areas: foyer, living room, kitchen/dining, hallway, bedroom, and utility/storage.
+- Added the front porch and steps, gable roof, framed windows, house plaque, weathered facade, furniture, rugs, kitchen and utility props, overgrown yard, broken approach path, fence lines, bare trees, mailbox, and outdoor equipment crate.
+- Added a dusk lighting setup, Atmosphere fog, restrained ColorCorrection/Bloom, and a small number of practical PointLights. This is a first visual pass; no target-device performance profile is claimed.
+- Added five interactive doors, one closet hide/exit prompt, and one outdoor flashlight pickup prompt. All seven active prompts use a 10-stud range and disable line-of-sight gating for touch-friendly interaction.
+- Server interaction script validates player distance. Door open/close was exercised; closet hide/exit was exercised, including restoration of player visibility, movement, and closet collision; respawning while hidden restores the closet and clears the player's hidden attribute.
+- Flashlight pickup was exercised and grants a Tool with a Handle and SpotLight. Beam activation is wired to Tool.Activated but has not been separately verified in a real player session.
+- Edit-mode acceptance assertions passed: six areas, five doors, seven active prompts, outdoor spawn, authored ground, and exterior plaque. Play mode started with no Output errors or warnings; server/client foundation bootstraps and the Blackthorn interaction script reported ready.
+- Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at the final save). The original `ProjectPhantom-Foundation.rbxlx` remains the open Studio file and still has unsaved edits; the Phase 2 copy was saved separately to preserve it.
+- File Sync remains attached to the original Foundation place and maps four existing code/config folders. The Workspace builder and interaction scripts are Studio-authored and are tracked as source snapshots under `roblox/studio-build/`; they are not auto-applied by File Sync.
+- **Not complete:** full room-by-room collision traversal, furniture snag checks, mobile hardware/touch testing, performance profiling, flashlight beam activation, ghost AI/hunt integration, and publishing. `PhantomHidden` and `PhantomSafe` are set by the closet; future ghost AI must explicitly honor them. No published experience or persistence test is claimed.

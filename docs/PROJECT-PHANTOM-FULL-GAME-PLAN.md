@@ -1,13 +1,13 @@
 # PROJECT PHANTOM — FULL GAME PLAN
 
 > Living roadmap for the complete Project Phantom game.
-> Current implementation status is tracked only against `Mergeable67` and the concise `docs/PROJECT-PHANTOM-MEMO.md`.
+> Current implementation status is tracked only against `True-Mergeable67` and the concise `docs/PROJECT-PHANTOM-MEMO.md`.
 > Historical branch labels and status notes elsewhere in this roadmap may be stale; do not use them to select a work branch or infer current implementation.
-> This document records the overall vision, agreed systems, development phases, technical direction, and quality gates. It is a roadmap, not a claim that every listed feature is already implemented.
+> This document records the overall vision, agreed systems, development phases, technical direction, and quality gates. It is a roadmap, not a claim that every listed feature is already implemented. Browser/Android implementation records are historical only unless explicitly revalidated in Roblox.
 
 ## 1. Game vision
 
-Project Phantom is a first-person paranormal investigation horror game inspired by the investigation, atmosphere, and ghost-hunting tension of Demonology-style games. The goal is to create a complete, polished experience that runs in a browser first and is later packaged as an Android APK.
+Project Phantom is a first-person paranormal investigation horror experience for Roblox, inspired by the investigation, atmosphere, and ghost-hunting tension of Demonology-style games. Roblox Studio is the active implementation target; the earlier browser prototype is retained only as legacy design/reference material.
 
 The player explores an abandoned suburban house, investigates paranormal activity, uses equipment and environmental clues to identify or understand an entity, and must survive encounters. Horror should come from atmosphere, uncertainty, sound, pacing, and intelligent entity behavior—not only jumpscares.
 
@@ -19,25 +19,22 @@ The player explores an abandoned suburban house, investigates paranormal activit
 - **Presentation:** cohesive low-poly horror art direction with polished menus and a customizable HUD.
 - **Accessibility and mobile usability:** touch-first support where needed, safe-area-aware UI, adjustable HUD, and performance options.
 
-## 2. Target platforms and technical foundation
+## 2. Target platform and technical foundation
 
-- **First release target:** browser-playable game.
-- **Later target:** Android APK using Capacitor after browser gameplay is stable.
-- **Code:** HTML, CSS, JavaScript, Vite.
-- **3D:** Three.js / WebGL.
-- **Audio:** Web Audio API and game audio assets.
-- **UI:** custom HTML/CSS HUD and menus, guided by the installed UI UX Pro Max skill.
-- **Mobile baseline:** Tecno Spark 10 Pro class hardware (Helio G88, Mali-G52 class GPU, Android 13).
+- **Primary platform:** Roblox experience, built and tested in Roblox Studio.
+- **Code/runtime:** Luau, Roblox server/client execution, and Roblox-native services.
+- **3D:** Roblox Instances, Models, Materials, Lighting, Atmosphere, and authored Studio assets.
+- **Audio:** Roblox SoundService and replicated/local sound assets.
+- **UI/input:** ScreenGui, ProximityPrompt, Roblox camera/character controls, and touch-aware interfaces.
+- **Source ownership:** Git/Rojo owns scripts and configuration under `roblox/src/`; Studio-authored 3D world assets remain in the place unless deliberately brought into source mapping.
+- **Legacy target:** ~~Vite, Three.js/WebGL, browser DOM HUD, Web Audio API, Android WebView/Capacitor packaging, and browser-first release.~~ Historical prototype only; do not extend it as the active product.
 
 ### Performance rules
 - Prefer low-poly geometry and shared/reused materials.
-- Cap renderer pixel ratio on mobile.
-- Avoid expensive real-time shadows and excessive dynamic lights.
-- Keep transparent effects and full-screen post-processing limited.
-- Use efficient object grouping/culling where useful.
-- Dispose of geometries, materials, audio nodes, and listeners correctly.
-- Provide scalable quality settings rather than assuming flagship hardware.
-- Browser mobile emulation is useful for regression checks, but does not replace testing on a real Android device.
+- Limit dynamic lights, shadow-casting lights, transparent effects, and post-processing.
+- Keep mobile ProximityPrompt interaction readable and within practical activation ranges.
+- Profile frame time and memory on a real mobile device before calling the environment mobile-ready.
+- Do not treat Studio viewport appearance or emulation as a substitute for physical-device testing.
 
 ## 3. Product scope and planned gameplay loop
 
@@ -57,55 +54,49 @@ The loop should be understandable to a new player. Equipment must have clear pur
 ## 4. Full development roadmap
 
 ### Phase 1 — Foundation
-**Goal:** establish a stable browser game structure.
+**Goal:** establish a stable Roblox game structure.
 
-Planned/established foundation:
-- ~~Vite project and Three.js renderer.~~
-- ~~Scene, camera, resize handling, and animation loop.~~
-- Cleanup lifecycle for all scene, session, audio, and event resources (partially implemented; full disposal coverage remains open).
-- ~~Initial environment and house scene entry point.~~
-- ~~Core player input and interaction hooks.~~
-- ~~HUD and runtime status feedback.~~
-- ~~HUD customization: presets, visibility, scale, opacity, and local persistence.~~
-- ~~Desktop/mobile browser smoke tests and screenshot workflow.~~
-- ~~UI UX Pro Max skill installed with Project Phantom-specific guidance.~~
+**Current Roblox status — foundation scaffold implemented; full phase acceptance remains open:**
+- [x] Roblox-native project under `roblox/`, Rojo project mapping, and pinned Rojo 7.7.1 through Rokit.
+- [x] Shared game/equipment/ghost/evidence configuration, server bootstrap and lifecycle service, validated snapshot RemoteEvent, and basic request rate limiting.
+- [x] Client bootstrap and status HUD.
+- [x] Rust Studio File Sync attached to the local `default.project.json`; four mapped folders and 22 file-backed instances matched at the last check, with no pending changes.
+- [x] Studio Play boot and client/server snapshot request-response smoke test.
+- [ ] Full remote abuse/security tests, persistence design, and published test experience.
 
 **Acceptance checks**
-- Game boots without runtime errors.
-- Renderer resizes correctly.
-- HUD customization works and persists.
-- Desktop and mobile interaction checks remain green.
+- [x] Server and client boot without Output errors.
+- [x] Snapshot request returns the expected ready/lobby status.
+- [ ] Full gameplay and exploit tests pass.
+- [ ] Persistence is tested in a dedicated published test experience.
 
 ### Phase 2 — Haunted house environment
-**Goal:** build a coherent, explorable abandoned suburban property.
+**Goal:** build a coherent, explorable abandoned suburban property in Roblox Studio.
 
-Environment tasks:
-- Finalize a readable house floor plan and connected rooms.
-- Establish entrance, foyer, living room, kitchen/dining area, hallway, bedroom/side room, and optional utility/storage space as supported by the existing layout.
-- ~~Build a bounded exterior approach and yard that frames the house.~~
-- Align collision boundaries with visible walls, floors, doors, and furniture.
-- **Implemented on this branch; verification pending:** enlarge the house architecture by a consistent 1.2× world scale and keep player/ghost collision and navigation aligned.
-- **Implemented on this branch; verification pending:** begin each investigation in the outdoor approach, with the front door connecting the yard to the interior.
-- **Implemented on this branch; verification pending:** place the flashlight on an outdoor equipment crate; the player must interact with the pickup before the flashlight can be toggled.
-- **Implemented on this branch; verification pending:** add a designed, interactable hiding closet. Entering closes its doors and makes the player undetectable and safe from hunt contact until they exit.
-- **Implemented on this branch; verification pending:** add restrained water damage, abandoned personal objects, and small environmental clues without costly effects.
-- Give rooms distinct visual identities and deliberate sightlines.
-- Add purposeful furniture and props that tell a story without blocking navigation.
-- Use aged wood, dirty plaster, muted paint, dark metal, and weathered exterior materials consistently.
-- Add selective wear, grime, clutter, and abandonment details without excessive geometry.
-- Tune ambient light, practical lights, exposure, and fog for readable darkness.
-- Keep the flashlight useful; its beam refinement is a separate polish item and should not block environment work.
-- Check desktop and narrow mobile framing, HUD safe areas, and performance.
+**Implemented in the local Studio place — 2026-12-08:**
+- [x] Six readable areas: foyer, living room, kitchen/dining, hallway, bedroom, and utility/storage.
+- [x] Outdoor approach, broken path, overgrown yard, fence lines, bare trees, porch, front steps, and exterior identity plaque.
+- [x] Weathered house shell, gable roof, framed windows, furniture, kitchen/storage props, and environmental clutter.
+- [x] Five interactive doors with server-side distance checks and open/close behavior.
+- [x] Outdoor spawn and equipment crate with a flashlight pickup that grants a Tool containing a SpotLight.
+- [x] Interactable hiding closet. The player becomes invisible/anchored and receives `PhantomHidden` and `PhantomSafe`; exit and respawn cleanup restore player and closet state.
+- [x] Dusk lighting, Atmosphere fog, restrained color grading/bloom, and a small practical-light budget.
+- [x] Edit-mode acceptance assertions and Studio Play boot completed without Output errors or warnings.
+
+**Remaining validation and polish:**
+- [ ] Walk every room and doorway in Play; check collisions against all furniture, walls, doors, and props.
+- [ ] Test flashlight beam activation and mobile touch prompt behavior on a physical device.
+- [ ] Profile frame time, memory, and lighting cost on the target mobile hardware.
+- [ ] Integrate `PhantomHidden` / `PhantomSafe` with future ghost hunt targeting and collision logic.
+- [ ] Improve interior room dressing, environmental storytelling, and visual composition after the full navigation pass.
 
 **Acceptance checks**
-- Player can navigate the intended spaces without falling through or getting trapped.
-- The outdoor spawn, flashlight pickup, resized entrance, and closet hide/exit loop work on desktop and mobile.
-- Interior and exterior read as one coherent property.
-- Rooms have purposeful composition and readable identities.
-- Nearby navigation remains visible in low light.
-- Desktop/mobile screenshots show the intended environment.
-- Production build and smoke tests pass.
-- Scene complexity remains suitable for the target Android device.
+- [x] Six-area house layout, outdoor approach, porch, windows, and yard exist in the saved Studio copy.
+- [x] Five door prompts, one hiding prompt, and one flashlight pickup prompt are present and configured for touch-friendly ProximityPrompt use.
+- [x] Door open/close, closet hide/exit, flashlight pickup, and respawn cleanup were exercised in Play.
+- [ ] Full room-by-room traversal and collision checks pass.
+- [ ] Physical mobile-device interaction and performance checks pass.
+- [ ] Ghost hunt logic respects the closet's safe/hidden attributes.
 
 ### Phase 3 — First-person gameplay and interaction
 **Goal:** make controls responsive, consistent, and comfortable.
@@ -298,7 +289,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 ## 6. Branching and implementation workflow
 
 - Keep the stable `main` branch protected from experimental changes.
-- All current work happens only on `Mergeable67`; the memo's branch rule takes precedence over any older phase-branch guidance.
+- All current work happens only on `True-Mergeable67`; the memo's branch rule takes precedence over any older phase-branch guidance.
 - Inspect the current branch and code before editing.
 - Make focused commits with descriptive messages.
 - Do not mark a roadmap item complete merely because code was written.
@@ -307,26 +298,25 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 7. Required quality gate for every meaningful change
 
-1. Inspect existing code and dependencies.
-2. State the implementation plan and affected files/systems.
-3. Make the smallest coherent change.
-4. Run the production build.
-5. Run desktop and mobile smoke tests.
-6. Capture real screenshots for visual changes.
-7. Inspect screenshots and logs; fix and rerun failures.
-8. Record the commit, test result, and any remaining limitations.
+1. Read the current project memo, roadmap, and relevant agent handoffs before editing.
+2. Inspect the current `True-Mergeable67` branch, Roblox place, File Sync status/diff, and affected scripts/assets.
+3. State the implementation plan and affected Studio/repository paths; obtain approval before expanding scope.
+4. Implement the smallest coherent change through Rust Studio MCP and/or the tracked Roblox source.
+5. Run Edit-mode acceptance assertions and Studio Play tests for server/client behavior; inspect Output for errors and warnings.
+6. Capture and inspect Studio screenshots for visual changes; test physical mobile devices when available.
+7. Update the memo, roadmap, Roblox README, and ChatGPT handoff; commit only to `True-Mergeable67`.
+8. Record what passed, what remains unverified, the saved place path, and the commit.
 
 ## 8. Current known status and limitations
 
-- The Phase 2 refresh now includes a 1.2× house scale, outdoor spawn, required flashlight pickup, a functional safe hiding closet, and additional environmental wear/personal-object details. The latest CI run has passed the production build and is running the desktop/mobile regression suite; do not treat the work as fully verified until that run completes.
-
-- Browser foundation, HUD customization, touch input, and a bounded interior prototype exist. The front door connects to a bounded, explorable yard. The Phase 1 scene lifecycle and browser smoke-test workflow are implemented; the latest merged game-test and Android debug-build workflows both passed on commit `4383ad2`. This is CI/emulated validation, not a real-device test. Interior room layout and connected-room readability remain open. Additional missing prop colliders and a focused regression test have been added on this branch; CI verification is still pending.
-- A ghost can manifest, patrol, investigate noise, hunt, search the last seen location and cool down. Grid-based routing avoids interior collision boundaries, and walls and the door block sight. It is currently restricted to the interior even when the player enters the yard; more encounter tuning, animation and real-device testing remain open.
-- A first investigation slice now includes a briefing, activity-driven evidence (the ghost emits activity records that the player confirms with the matching tool; fixed clue sites were removed), a journal, three distinct five-evidence profiles, identification, success/failure screens and replay that changes the entity profile. Session flow, evidence signatures, identification, survival consequences and replay have browser test coverage. The three profiles use distinct silhouettes and bounded behavior tuning: Revenant hunts faster, Wraith hears farther and Echo searches longer. Further animation, balance, equipment and device playtesting remain open. This is **not** the full equipment, evidence variety, scare director or replayable content envisioned above.
-- A synthesized ambient drone and simple scan/hunt cues exist with a journal mute control. Layered and directional audio, volume settings and audio-focus handling remain open.
-- An offline Android WebView debug wrapper and GitHub build workflow exist. This differs from the planned Capacitor approach and has not been validated on the target device; release signing, device performance and lifecycle work remain open.
-- Touch input now includes adjustable joystick size and look sensitivity, a dead zone, simultaneous movement/look and input reset on interruption. Inversion and hands-on device tuning remain open.
-- Desktop and mobile browser checks exercise the first session flow, but emulation does not replace hands-on mobile playtesting. Do not mark the phase acceptance gates complete based on these checks alone.
+- **Roblox Phase 1:** foundation scaffold, shared catalogs/config, server/client bootstraps, validated snapshot request, basic rate limiting, and status HUD are present under `roblox/`. Studio Play smoke test passed.
+- **Roblox Phase 2:** the local Studio place contains the six-area Blackthorn House, yard, outdoor spawn, five door interactions, closet hide/exit, and flashlight pickup. Edit-mode assertions and the first Play interaction checks passed; full traversal, mobile, and performance gates remain open.
+- **Saved artifact:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` is the separate 342-instance saved copy. The original Foundation file remains open in Studio with unsaved edits; File Sync is still attached to that original file.
+- **Source boundary:** the current File Sync project maps four code/config folders. Workspace builder/interaction scripts are stored under `roblox/studio-build/` in Git but are not auto-synced by the current project mapping.
+- **Not implemented in Roblox:** ghost AI and hunts, evidence activity/confirmation, the full journal and diary-trait system, complete equipment/inventory, progression, persistence, multiplayer, full audio/scare direction, and publishing.
+- **Safety integration pending:** the closet sets `PhantomHidden` and `PhantomSafe`, but no Roblox ghost system exists yet to consume those attributes.
+- **Legacy browser prototype:** ~~the browser/Vite/Three.js scene, browser HUD, browser ghost AI, evidence loop, Android wrapper, and browser/Android CI notes below are historical prototype records only. They are not Roblox implementation or Roblox verification.~~
+- No physical mobile-device test, performance profile, full collision walk-through, DataStore test, or published-experience test has been performed.
 
 ### Diary / ghost-trait design clarification — 2026-12-06
 
@@ -337,7 +327,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 ## 9. Next implementation priority
 
-Continue Phase 2 on `Mergeable67` (the only active work branch). Prioritize a final connected-room layout pass, clear room identities and sightlines, and collision/navigation checks for all interior fixtures. Do not treat the existing three-space prototype or yard test as proof that the full environment acceptance gate is complete.
+Continue Phase 2 validation on `True-Mergeable67`: perform a complete room-by-room walk-through, check every doorway and furniture collider, verify flashlight beam activation, and test touch prompts and performance on a physical mobile device. Then integrate the closet's hidden/safe attributes when Phase 3 ghost behavior is scoped. Do not mark Phase 2 complete until its remaining acceptance checks pass.
 
 ## 10. Definition of a finished Project Phantom
 

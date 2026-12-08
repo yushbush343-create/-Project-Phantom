@@ -602,3 +602,51 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Current house sample: 296 BaseParts, 234 collidable parts, 261 shadow-casting parts, 4 dynamic lights, 7 prompts, 5 doors. This is a Studio sample, not a mobile hardware benchmark.
 - Remaining: physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, final lighting review on target hardware. Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` timeouts remain; no Blackthorn-specific Output errors were seen. Phase 3 remains paused pending house acceptance.
 - ~~HouseDesign-6 was the latest saved baseline.~~ Current saved baseline: `Phase2-Blackthorn-HouseDesign-7`.
+
+
+## Blackthorn architectural redesign — approved direction (2026-12-08)
+
+**Status: approved design brief; implementation is beginning. This section is a target, not a claim that the redesign is already built.** Preserve the six-area floor plan, room connections, five interactive doors, closet hiding interaction, flashlight pickup, investigation routes, and mobile-friendly performance budget. Do not replace working gameplay geometry or silently change interaction behavior while dressing the house.
+
+### Design read and art direction
+
+- Reading this as a first-person paranormal investigation location: an inhabited-but-abandoned Victorian country manor with grounded architectural history, restrained decay, and room-specific storytelling. The result should feel authored, not like a generic asset pack or random horror-prop scatter.
+- Architectural language: asymmetrical Victorian country-house massing, timber-and-plaster gables, weathered masonry plinth, deep window reveals, substantial eaves/fascia, a legible entrance porch, coherent chimney/roof junctions, and believable rainwater goods. Preserve Blackthorn's identity and current house footprint unless a measured collision-safe adjustment is necessary.
+- Material palette: smoke-dark stained timber, desaturated slate, aged lime plaster, soot-dark masonry, oxidized iron, faded textile, and small restrained aged-brass accents. Avoid uniform brown tinting, shiny plastic-looking wood, excessive gold trim, and arbitrary color variation. Wear must follow believable causes: water staining below leaks, soot around hearth/chimney, hand wear near handles, edge wear on furniture, dust in undisturbed corners.
+- Lighting: maintain a low dynamic-light budget. Prioritize authored value contrast, window light direction, existing practical fixtures, layered ambient occlusion-like geometry/shading, and localized low-cost emissive details. No blanket fog-darkening to hide weak geometry; retain readable navigation and investigation tool visibility.
+- Composition: each room needs a clear focal point, secondary prop grouping, circulation clearance, believable furniture scale, and a distinct emotional/story beat. Decoration must not obstruct door swings, ProximityPrompts, hiding access, or player routes.
+
+### Exterior scope
+
+- Refine the silhouette and roofline: coherent ridge/eaves/fascia, gable infill, chimney integration, restrained seam/rib detail, and consistent roof material scale.
+- Improve facade depth: masonry foundation/plinth, layered corner/door/window trim, recessed apertures, sill/drip details, shutters where appropriate, and structurally plausible porch supports/steps.
+- Add only purposeful exterior details: rainwater downpipes/gutters, weathering gradients, selective ivy/vegetation, broken but navigable path stones, layered planting, and a coherent fence/yard boundary. Avoid evenly spaced decorative repetition and floating trim.
+- Keep the entry plaque integrated into the gable composition and clearly readable without blocking the doorway.
+
+### Interior scope by area
+
+- Foyer/hall: architectural wall paneling, skirting/architraves, a strong entrance vignette (console, mirror, runner, coat/umbrella traces), ceiling/lighting hierarchy, and a visual line that guides players deeper into the house.
+- Living room: fireplace/hearth/mantel as the focal anchor, believable seating group and table proportions, aged upholstery, curated family-history details, and subtle evidence of abandonment.
+- Kitchen/dining: coherent cabinet construction, counter/sink/appliance detailing, practical storage, believable table/chair arrangement, and restrained signs of interrupted domestic life.
+- Bedroom: bed/wardrobe/bedside furniture with proper construction detail, layered bedding, curtains, personal objects, and a distinct private-history narrative; retain clear access to the closet/hiding interaction where relevant.
+- Utility/storage: functional washer/storage/shelf layout, pipes/utility hardware, damp/water-damage storytelling, and a colder, more utilitarian material character.
+- Yard/approach: believable path hierarchy, vegetation silhouettes, fence construction, porch transition, and a readable approach to the entrance/equipment area.
+
+### Quality bar and anti-slop rules
+
+- No indiscriminate prop spam, identical repeated clutter clusters, generic spooky symbols, random blood splashes, arbitrary decals, or decorations with no spatial/story reason.
+- No single-detail pass that merely adds many parts. Improve proportion, silhouette, depth, construction logic, material response, lighting hierarchy, and composition together.
+- Every new part must justify its visual or gameplay purpose; use shared materials and merged/simple geometry where possible. Keep collision disabled on purely decorative detail unless a deliberate collider is required.
+- Keep doorways, prompts, furniture clearance, hiding routes, flashlight pickup, and player traversal valid. Prefer non-colliding decorative meshes/parts and avoid transparent overdraw.
+- Acceptance requires Edit-mode structural checks, six-route Play traversal, live interaction regression (doors, closet, flashlight), Output review, saved place + backup, and honest mobile/performance caveats. Physical-device testing is still required before claiming mobile-ready.
+
+### Implementation sequence
+
+1. Capture/review current exterior and room views; audit builder hierarchy, dimensions, materials, lighting, collision, and prompt locations.
+2. Establish shared material/detail conventions and a measured exterior architecture pass.
+3. Redress each interior as a bespoke room composition, validating clearances after each area.
+4. Refine lighting and atmosphere within the existing practical-light budget.
+5. Run acceptance and Play regressions; save active place and a named backup.
+6. Update builder/source, acceptance scripts, README, memo, game plan, and ChatGPT handoff; commit only to `True-Mergeable67`.
+
+**Current baseline:** `Phase2-Blackthorn-HouseDesign-7` (412 place instances; saved active place and backup recorded in the preceding HouseDesign-7 handoff). The approved redesign will receive a new build identifier only after the live Studio model and tracked builder agree.

@@ -109,7 +109,7 @@ end
 
 -- Manor art-pass regressions: authored details remain additive and non-colliding.
 local art = house:FindFirstChild("ArtDirectionPass")
-assert(art and art:GetAttribute("DesignVersion") == "Blackthorn-Manor-ArtPass-1", "Manor art pass missing")
+assert(art and art:GetAttribute("DesignVersion") == "Blackthorn-Manor-ArtPass-2", "Manor art pass missing")
 local artParts = 0
 for _, item in ipairs(art:GetDescendants()) do
 	if item:IsA("BasePart") then
@@ -117,7 +117,7 @@ for _, item in ipairs(art:GetDescendants()) do
 		assert(item.CanCollide == false, "Decorative art part must not collide: " .. item:GetFullName())
 	end
 end
-assert(artParts >= 300, "Manor art pass is missing its architectural dressing")
+assert(artParts >= 360, "Manor art pass is missing its architectural/story dressing")
 assert(art:FindFirstChild("ExteriorCraft") and art.ExteriorCraft:FindFirstChild("ChimneyShaft"), "Chimney silhouette missing")
 assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot_Top"), "Interior room detailing missing")
 assert(art.InteriorCraft:FindFirstChild("KitchenBacksplash"), "Kitchen material detailing missing")
@@ -126,6 +126,19 @@ assert(art.InteriorCraft:FindFirstChild("SofaFoot"), "Living furniture construct
 assert(art.InteriorCraft:FindFirstChild("DiningChairSpindle"), "Dining chair joinery missing")
 assert(art.InteriorCraft:FindFirstChild("WardrobeDoorLeft"), "Bedroom wardrobe joinery missing")
 assert(art.InteriorCraft:FindFirstChild("WasherDial"), "Utility equipment detail missing")
+
+assert(house:GetAttribute("ArtDirectionVersion") == "Blackthorn-Manor-ArtPass-2", "House art version attribute is stale")
+for _, name in ipairs({"FoyerUmbrellaStand","LivingFamilyPortrait","KitchenInterruptedTea","BedroomTravelTrunk","UtilityLeakCatchBucket"}) do
+	assert(art.InteriorCraft:FindFirstChild(name), name .. " room-story vignette missing")
+end
+assert(art.YardCraft:FindFirstChild("PorchIvyLeaf"), "Selective porch planting missing")
+local practicalCount = 0
+for _, item in ipairs(workspace:GetDescendants()) do
+	if item:IsA("PointLight") or item:IsA("SpotLight") or item:IsA("SurfaceLight") then practicalCount += 1 end
+end
+assert(practicalCount == 4, "Blackthorn dynamic-light budget must remain at four")
+assert(game:GetService("Lighting").FogEnd == 360, "Atmospheric depth tuning missing")
+
 
 return {
 	passed = true,

@@ -24,6 +24,8 @@ local function toggleDoor(prompt: ProximityPrompt, player: Player)
 	doorBusy[model] = true
 	local open = model:GetAttribute("Open") == true
 	local startPivot = model:GetPivot()
+	-- An open leaf must not remain a pathfinding/collision blocker in its doorway.
+	leaf.CanCollide = false
 	local targetPivot = startPivot * CFrame.Angles(0, math.rad(open and -82 or 82), 0)
 	local driver = Instance.new("CFrameValue")
 	driver.Value = startPivot
@@ -36,6 +38,7 @@ local function toggleDoor(prompt: ProximityPrompt, player: Player)
 	connection:Disconnect()
 	driver:Destroy()
 	model:SetAttribute("Open", not open)
+	leaf.CanCollide = open -- closed after this toggle only when it was open
 	prompt.ActionText = if open then "Open" else "Close"
 	doorBusy[model] = nil
 end

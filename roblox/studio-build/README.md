@@ -78,3 +78,13 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Play navmesh acceptance passes all 6 routes. Live ProximityPrompt test confirms open door collision is disabled and closing restores collision.
 - Saved active place and backup: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (470,358 bytes; 412 instances).
 - Still open: physical mobile/touch traversal, target-device performance/thermal profiling, and final target-device lighting review. CoreGui PortalTeleportGUI / InspectAndBuy timeouts persist; no Blackthorn-specific Output errors were seen.
+
+## Blackthorn manor art pass — 2026-12-08
+
+- BlackthornHouseArtPass.lua is an additive, deterministic ModuleScript for exterior construction detail and bespoke interior dressing. It creates/replaces only workspace.BlackthornHouse.ArtDirectionPass; it does not replace the working house or interaction models.
+- BlackthornHouseBuilder.lua invokes the art pass after creating the six-area house. Place both ModuleScripts under Workspace before running the builder.
+- BuildVersion: Phase2-Blackthorn-HouseDesign-8. ArtDirectionVersion: Blackthorn-Manor-ArtPass-1.
+- The first art slice adds a masonry chimney/crown, plinths, half-timber gable studs, porch construction detail, gutters/downpipes, room-specific wainscot, ceiling joists, cabinet fronts/handles, sink/tap, backsplash, bed/headboard/curtain details, utility pipework, and path edging.
+- Art-pass decorative BaseParts are non-colliding. The pass is idempotent: it replaces its own folder and keeps a stable part count on repeated runs.
+- Edit-mode checks currently pass for six rooms, five doors, seven prompts, 263 decorative BaseParts, and art-pass idempotency. Play traversal and live interaction regressions still need to be rerun on HouseDesign-8.
+- The current art pass is a first implementation slice, not final visual acceptance. Room composition, lighting balance, physical mobile rendering, and target-device performance remain open.

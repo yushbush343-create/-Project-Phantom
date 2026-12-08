@@ -107,3 +107,19 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Separate backup saved at `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8-ArtPass2.rbxlx` (2,856,021 bytes; 785 instances).
 - Post-save Luau checks passed for six rooms, ArtPass-2, 368 non-colliding decorative parts, five story-vignette anchors and four dynamic lights.
 - Mobile/touch traversal and target-device performance/visual review are still not verified.
+
+
+## HouseDesign-9 spatial and visual refinement — 2026-12-08
+
+- Current builder version: `Phase2-Blackthorn-HouseDesign-9`.
+- Current art stack: `Blackthorn-Manor-ArtPass-2` plus `Blackthorn-Manor-Refinement-1`.
+- Keep these Workspace modules together: `BlackthornHouseBuilder`, `BlackthornHouseArtPass`, and `BlackthornHouseRefinementPass`. The builder constructs the six-room shell, runs ArtPass-2, then runs the refinement pass.
+- The refinement pass is deterministic and idempotent. One-time spatial corrections are guarded by `SpatialCorrectionsApplied`; its own `SpatialVisualRefinement` folder is replaced on each run.
+- Corrected foyer rail/mirror/clock placement; aligned kitchen worktop and cabinets; moved the washer and storage shelf to clear the utility aisle; separated the bedroom trunk from the wardrobe; moved the hiding closet to the hall side wall and derived its hidden-player CFrame from the closet pivot.
+- Corrected the outdoor spawn to sit inside the estate gate at `(0, 0.4, -77)`, facing the house.
+- Added 320 non-colliding refinement parts: front window bays, rear/side pilasters and trim, gable oculi, portico pediment, estate gate/planting, interior roof lining/rafters, curtains, hall portraits, kitchen island, and utility dressing.
+- Edit acceptance passes: 6 rooms, 5 doors, 7 prompts, 358 ArtPass-2 parts, 320 refinement parts, four dynamic lights, and no colliding refinement decorations.
+- Play acceptance passes: seven navigation routes including the hiding closet; front door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation pass.
+- Active place saved at `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup at `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-9-Refinement1.rbxlx` (1,352,671 bytes; 1,101 instances).
+- Still open before mobile-ready claims: physical mobile/touch traversal, target-device performance profiling, and final visual approval on target hardware. Phase 3 remains paused until the user accepts the house.
+- Roblox CoreGui module timeout errors persist during Play startup; no Project Phantom or Blackthorn-specific runtime error was surfaced in the acceptance run.

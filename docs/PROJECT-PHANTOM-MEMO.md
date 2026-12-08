@@ -569,7 +569,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Play interaction retest passed:** front door opened and closed; closet hide/exit restored visibility, safety attributes, and movement; flashlight pickup granted the Tool; clicking while equipped enabled the SpotLight beam. Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` scripts still timed out under editor/device load; no Blackthorn-specific Output errors were observed.
 - **Saved:** active place `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 instances).
 - ~~**Still open:** full room-by-room collision traversal, physical mobile-device input/performance profiling, and final lighting review on target hardware.~~ Studio Play-mode navigation acceptance now passes 6/6 routes. Physical mobile/touch input, target-device performance, and final target-device lighting review remain open. Phase 3 remains paused.
-- ~~The prior roof-only state `Phase2-Blackthorn-RoofRepair-3` and backup `ProjectPhantom-Blackthorn-RoofRepair.rbxlx` are the latest house baseline.~~ ~~Current baseline: `Phase2-Blackthorn-HouseDesign-2`.~~ Current baseline: `Phase2-Blackthorn-HouseDesign-6`.
+- ~~The prior roof-only state `Phase2-Blackthorn-RoofRepair-3` and backup `ProjectPhantom-Blackthorn-RoofRepair.rbxlx` are the latest house baseline.~~ ~~Current baseline: `Phase2-Blackthorn-HouseDesign-2`.~~ ~~Current baseline: `Phase2-Blackthorn-HouseDesign-6`.~~ Current baseline: `Phase2-Blackthorn-HouseDesign-7`.
 
 
 ## Whole-house traversal and collision acceptance — 2026-12-08 (latest)
@@ -586,5 +586,19 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Runtime caveat:** CoreGui `PortalTeleportGUI` and `InspectAndBuy` timeouts continue on Play startup. Filtering Output for `Blackthorn` found no house-specific warnings/errors.
 - **Saved active place:** `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. **Backup:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 place instances). Studio reports no unsaved changes.
 - **File Sync:** attached and in sync; 4 mapped folders, 22 matched instances, zero pending changes/diff.
-- **Still open:** physical mobile-device/touch testing, target-device frame-time/memory/thermal profiling, final lighting review on target hardware, and a prompt-driven Play retest of the new open-door collision toggle. The prior door/closet/flashlight interactions passed on HouseDesign-2, but the new door collision toggle has not yet been confirmed through the live prompt input path. Phase 3 remains paused until the house is accepted.
+- **Still open:** physical mobile-device/touch testing, target-device frame-time/memory/thermal profiling, final lighting review on target hardware, and a prompt-driven Play retest of the new open-door collision toggle. The HouseDesign-7 door collision toggle was confirmed through live prompt input: opening sets `Open=true` and `CanCollide=false`; closing sets `Open=false` and restores `CanCollide=true`. Phase 3 remains paused until the house is accepted.
 - ~~HouseDesign-2 was the latest saved house baseline.~~ Current baseline: `Phase2-Blackthorn-HouseDesign-6`.
+
+
+## HouseDesign-7 identity plaque + final door interaction verification — 2026-12-08
+
+- **Regression found:** the checked-in acceptance test referenced an exterior plaque that was missing from the saved model. The previous builder source placed the plaque across the entry opening at Y=8.4, which would have been an obstruction if rebuilt.
+- Added a properly mounted identity plaque in the front gable above the entry header: non-colliding timber frame, dark metal face, readable `BLACKTHORN HOUSE` SurfaceGui label, and two small brass rivets. Plaque and frame do not block character movement.
+- Updated `Workspace.BlackthornHouseBuilder` live source and `roblox/studio-build/BlackthornHouseBuilder.lua` to build the corrected plaque. Live place version advanced to `Phase2-Blackthorn-HouseDesign-7`.
+- Added a regression assertion for plaque existence, exact label, non-collision, and placement above the entrance. **Edit-mode acceptance passed:** 6 rooms, 5 doors, 7 prompts, 4 gable wedges, 2 fascia boards, corrected plaque, 5 window apertures, 5 hinge pivots, rear doorway alignment, non-colliding rugs, and 30 roof/yard details. House: 321 descendants / 296 BaseParts.
+- **Play-mode navmesh acceptance passed 6/6 routes**: spawn→foyer, foyer→living, foyer→kitchen/dining, foyer→hallway, hallway→bedroom, hallway→utility/storage.
+- **Live door prompt test passed:** simulated client ProximityPrompt hold opened the front door; server state became `Open=true`, `DoorLeaf.CanCollide=false`, action text `Close`. A second prompt hold closed it; state became `Open=false`, collision restored to true, action text `Open`.
+- Saved active place: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. Backup: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (469,728 bytes; 412 instances). Studio reports no unsaved changes after save.
+- Current house sample: 296 BaseParts, 234 collidable parts, 261 shadow-casting parts, 4 dynamic lights, 7 prompts, 5 doors. This is a Studio sample, not a mobile hardware benchmark.
+- Remaining: physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, final lighting review on target hardware. Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` timeouts remain; no Blackthorn-specific Output errors were seen. Phase 3 remains paused pending house acceptance.
+- ~~HouseDesign-6 was the latest saved baseline.~~ Current saved baseline: `Phase2-Blackthorn-HouseDesign-7`.

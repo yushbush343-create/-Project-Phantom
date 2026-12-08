@@ -117,10 +117,15 @@ for _, item in ipairs(art:GetDescendants()) do
 		assert(item.CanCollide == false, "Decorative art part must not collide: " .. item:GetFullName())
 	end
 end
-assert(artParts >= 250, "Manor art pass is missing its architectural dressing")
+assert(artParts >= 300, "Manor art pass is missing its architectural dressing")
 assert(art:FindFirstChild("ExteriorCraft") and art.ExteriorCraft:FindFirstChild("ChimneyShaft"), "Chimney silhouette missing")
 assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot_Top"), "Interior room detailing missing")
 assert(art.InteriorCraft:FindFirstChild("KitchenBacksplash"), "Kitchen material detailing missing")
+assert(art.InteriorCraft:FindFirstChild("LivingWainscotField"), "Recessed wainscot field missing")
+assert(art.InteriorCraft:FindFirstChild("SofaFoot"), "Living furniture construction detail missing")
+assert(art.InteriorCraft:FindFirstChild("DiningChairSpindle"), "Dining chair joinery missing")
+assert(art.InteriorCraft:FindFirstChild("WardrobeDoorLeft"), "Bedroom wardrobe joinery missing")
+assert(art.InteriorCraft:FindFirstChild("WasherDial"), "Utility equipment detail missing")
 
 return {
 	passed = true,

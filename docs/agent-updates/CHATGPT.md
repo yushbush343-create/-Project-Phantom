@@ -285,3 +285,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Play startup still reports CoreGui BulkPurchaseApp and PortalTeleportGUI timeouts. Project Phantom server/client bootstraps and Blackthorn interactions started; no claim of a completely clean Output.
 - Updated `BlackthornHouseAcceptance.lua`, build README, project memo, and full game plan. Claude handoff was not changed.
 - Rust Studio save-place calls failed to return a successful confirmation; save the active place and a named backup again before finalizing the handoff. Physical mobile/touch traversal and target-device performance/visual checks remain open. Phase 3 remains paused.
+
+
+## Blackthorn save recovery — 2026-12-08
+
+- User authorized continuation with +. Re-read the current memo, full game plan, ChatGPT handoff, Claude handoff (read-only), and Studio build README on True-Mergeable67; reviewed the requested Impeccable, Awesome DESIGN.md, Karpathy, TDD, Git workflow, Context Engineering and Taste skills. Awesome DESIGN.md references are web-interface studies, so none were misapplied to the Roblox 3D world.
+- Rust Studio MCP was reachable (Edit mode, PID 6697; Read/Edit/Play/Places/Live groups). Saved the active place to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; verified unsaved_changes=false.
+- Saved a separate .rbxlx backup to `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8-ArtPass2.rbxlx` (2,856,021 bytes; 785 instances).
+- File Sync reports attached/synced, all four configured mappings present, and no pending changes or errors.
+- Post-save Luau assertions passed: six rooms, ArtPass-2, 368 decorative art parts, zero decorative collisions, all five story vignettes, and four dynamic lights.
+- No second Studio window is connected. The ArtPass source text/format mismatch remains unresolved and is not treated as a proven semantic defect. Physical mobile/touch traversal, target-device performance and final target-device visual review remain open; Phase 3 remains paused. Claude handoff was read only and not changed.

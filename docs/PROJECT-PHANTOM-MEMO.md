@@ -675,5 +675,14 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Edit verification:** 368 decorative art-pass BaseParts; 693 Blackthorn House descendants; every art-pass BasePart remains non-colliding. Rebuild/idempotency check preserved 368 parts. Five story-vignette anchors and four-light budget passed.
 - **Play verification:** all six navmesh routes passed and all doors were restored. Flashlight pickup and beam activation passed. Closet hide and exit passed; hidden/safe attributes returned to false.
 - Play startup still reports Roblox CoreGui `BulkPurchaseApp` and `PortalTeleportGUI` script timeouts. Project Phantom server/client bootstraps and Blackthorn interactions started; do not describe Output as completely clean.
-- Save-place tool calls did not return a successful save confirmation in this session; active place and named backup save remain to be reconfirmed before calling the handoff complete.
+- ~~Save-place tool calls did not return a successful save confirmation in this session; active place and named backup save remain to be reconfirmed before calling the handoff complete.~~
 - Physical mobile/touch traversal, target-device performance, and final target-device visual review remain open. Do not claim mobile-ready. Phase 3 remains paused.
+
+
+## Save recovery checkpoint — 2026-12-08
+
+- **Confirmed through Rust Studio MCP:** active Edit-mode place saved to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; the post-save session reports unsaved_changes=false.
+- **Confirmed backup:** copy saved to `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8-ArtPass2.rbxlx` (2,856,021 bytes; 785 instances). The active place remains the original .rbxl file.
+- **Live validation after save:** six rooms; Blackthorn-Manor-ArtPass-2; 368 decorative art parts; zero decorative collisions; all five story-vignette anchors; four dynamic lights. Edit-mode Luau assertions passed.
+- **File Sync:** attached and reports synced; all four configured mappings are present and no pending changes/errors are reported. Workspace builder/art/interactions remain intentionally outside those mappings and manually tracked.
+- **Still open:** no second Studio window is connected; ArtPass Studio/Git text-format mismatch has not been semantically reconciled; physical mobile/touch traversal, target-device performance and final target-device visual review remain unverified. Phase 3 remains paused. Claude handoff remains read-only.

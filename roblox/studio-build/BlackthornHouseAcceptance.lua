@@ -47,7 +47,7 @@ assert(frontHeader and math.abs(frontHeader.Size.Y - 0.55) < 0.02, "Front entry 
 
 
 -- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
-assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-9", "Unexpected house build version")
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-10", "Unexpected house build version")
 local windowCenters = {
 	{"LivingWindow", Vector3.new(-29,6.6,-35)},
 	{"KitchenWindow", Vector3.new(29,6.6,-35)},
@@ -178,6 +178,29 @@ for _,item in ipairs(refinement:GetDescendants()) do
 	end
 end
 assert(refinementParts>=315,"Refinement pass is missing its architectural and room-detail layer")
+
+local ceilingPass = workspace:FindFirstChild("BlackthornHouseCeilingPass")
+assert(ceilingPass and ceilingPass:IsA("ModuleScript"), "Room ceiling pass module missing")
+local firstCeilingBuild = require(ceilingPass).Build()
+local ceilingRoot = house:FindFirstChild("RoomCeilings")
+assert(ceilingRoot and ceilingRoot:GetAttribute("RoomCount") == 6, "Six room ceilings must be built")
+assert(firstCeilingBuild.parts == 54, "Room ceiling detail count changed unexpectedly")
+for _, roomName in ipairs({"Foyer","Living","Kitchen","Hall","Bedroom","Utility"}) do
+	local roomCeiling = ceilingRoot:FindFirstChild(roomName)
+	assert(roomCeiling, roomName.." ceiling group missing")
+	local panel = roomCeiling:FindFirstChild(roomName.."CeilingPanel")
+	assert(panel and panel:IsA("BasePart"), roomName.." ceiling panel missing")
+	assert(math.abs(panel.Position.Y-10.49)<0.01 and math.abs(panel.Size.Y-0.38)<0.01, roomName.." ceiling height/thickness is invalid")
+	for _, detail in ipairs(roomCeiling:GetDescendants()) do
+		if detail:IsA("BasePart") then
+			assert(not detail.CanCollide and not detail.CanTouch and not detail.CanQuery and not detail.CastShadow, "Ceiling detail must be non-interactive and low-cost: "..detail:GetFullName())
+		end
+	end
+end
+local beforeCeilingParts = #ceilingRoot:GetDescendants()
+require(ceilingPass).Build()
+local afterCeilingParts = #house.RoomCeilings:GetDescendants()
+assert(beforeCeilingParts == afterCeilingParts, "Room ceiling pass must be idempotent")
 
 return {
 	passed = true,

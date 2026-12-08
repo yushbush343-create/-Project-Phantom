@@ -515,4 +515,16 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - Edit acceptance passed: six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 317 art-pass BaseParts, 642 house descendants. Art-pass idempotency passed.
 - Play-mode traversal passed 6/6 routes. Front-door prompt open/close and collision restoration passed.
 - Saved active place and backup: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl; /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (877,289 bytes; 734 place instances).
-- Still open: further room-specific storytelling/composition, lighting/material balance, physical mobile/touch testing, target-device performance, and HouseDesign-8 closet/flashlight Play regression. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.
+~~Still open: further room-specific storytelling/composition, lighting/material balance, physical mobile/touch testing, target-device performance, and HouseDesign-8 closet/flashlight Play regression. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.~~
+- Second pass completed: room-specific storytelling, atmosphere/material balance, and closet/flashlight Play regression now pass. Physical mobile/touch testing and target-device performance remain open. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.
+
+#### HouseDesign-8 second storytelling and atmosphere pass — 2026-12-08
+
+- Art direction version advanced to `Blackthorn-Manor-ArtPass-2`; builder BuildVersion remains `Phase2-Blackthorn-HouseDesign-8`.
+- Room storytelling is now spatially specific: foyer clock/umbrella stand; living family portraits/mantel keepsake/books; kitchen interrupted tea; bedroom travel trunk/letter; utility leak bucket/damp trace; restrained porch ivy.
+- Atmosphere was tuned for better depth and navigation readability. Existing practicals were retuned while preserving the four-dynamic-light ceiling; no new dynamic lights were added.
+- Edit checks: 368 decorative art BaseParts, 693 house descendants, zero decorative collisions, idempotent rebuild, story-anchor checks, and four-light budget passed.
+- Play checks: all six navigation routes passed; flashlight pickup/beam activation passed; closet hide/exit passed and restored safe/hidden attributes.
+- Roblox CoreGui BulkPurchaseApp and PortalTeleportGUI timeouts remain at Play startup. Project Phantom bootstraps and Blackthorn interactions started.
+- Save confirmation is pending because Rust Studio save calls did not return a success result in this session. Reconfirm active place and backup saves before final handoff.
+- Physical mobile/touch traversal, target-device performance, and final target-hardware visual review remain mandatory before mobile-ready claims. Phase 3 remains paused.

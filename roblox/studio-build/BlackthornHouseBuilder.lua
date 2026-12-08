@@ -429,7 +429,7 @@ function Builder.Build()
 		p.CastShadow=false
 	end
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-9")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-10")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 		local artPass = workspace:FindFirstChild("BlackthornHouseArtPass")
@@ -439,6 +439,10 @@ function Builder.Build()
 		local refinementPass = workspace:FindFirstChild("BlackthornHouseRefinementPass")
 		if refinementPass and refinementPass:IsA("ModuleScript") then
 			require(refinementPass).Build()
+		end
+		local ceilingPass = workspace:FindFirstChild("BlackthornHouseCeilingPass")
+		if ceilingPass and ceilingPass:IsA("ModuleScript") then
+			require(ceilingPass).Build()
 		end
 
 	return house

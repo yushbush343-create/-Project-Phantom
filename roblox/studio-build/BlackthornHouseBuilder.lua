@@ -218,11 +218,16 @@ function Builder.Build()
 	block(architecture,"FrontDoorFrame_Left",-3.9,5.9,-35.9,0.65,9.8,1.35,C.woodLight,Enum.Material.Wood)
 	block(architecture,"FrontDoorFrame_Right",3.9,5.9,-35.9,0.65,9.8,1.35,C.woodLight,Enum.Material.Wood)
 	block(architecture,"FrontDoorFrame_Header",0,10.75,-35.9,8.5,0.55,1.35,C.woodLight,Enum.Material.Wood)
-	block(architecture,"HouseNumberPlaque",0,8.4,-36.25,15,2.2,0.3,Color3.fromRGB(41,47,45),Enum.Material.Metal)
-	local plaque=architecture:FindFirstChild("HouseNumberPlaque")
-	if plaque then
-		local gui=Instance.new("SurfaceGui"); gui.Face=Enum.NormalId.Front; gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud; gui.PixelsPerStud=35; gui.Parent=plaque
-		local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Text="BLACKTHORN HOUSE"; label.TextColor3=Color3.fromRGB(196,187,160); label.Font=Enum.Font.GothamMedium; label.TextScaled=true; label.Parent=gui
+	-- Mount the property name in the gable, clear of the entry opening and lintel.
+	local plaqueFrame=block(architecture,"HousePlaqueFrame",0,13.2,-36.0,15.4,1.8,0.6,Color3.fromRGB(65,49,42),Enum.Material.Wood)
+	plaqueFrame.CanCollide=false; plaqueFrame.CanTouch=false; plaqueFrame.CanQuery=false
+	local plaque=block(architecture,"HouseNumberPlaque",0,13.2,-36.38,14.6,1.15,0.16,Color3.fromRGB(41,47,45),Enum.Material.Metal)
+	plaque.CanCollide=false; plaque.CanTouch=false; plaque.CanQuery=false; plaque.CastShadow=false
+	local gui=Instance.new("SurfaceGui"); gui.Face=Enum.NormalId.Front; gui.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud; gui.PixelsPerStud=45; gui.Parent=plaque
+	local label=Instance.new("TextLabel"); label.Name="HouseName"; label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Text="BLACKTHORN HOUSE"; label.TextColor3=Color3.fromRGB(196,187,160); label.Font=Enum.Font.GothamMedium; label.TextScaled=true; label.Parent=gui
+	for _,x in ipairs({-7.15,7.15}) do
+		local rivet=part(architecture,"HousePlaqueRivet",Vector3.new(0.18,0.18,0.08),CFrame.new(x,13.2,-36.51),Color3.fromRGB(151,119,65),Enum.Material.Metal,nil,false)
+		rivet.Shape=Enum.PartType.Ball; rivet.CanQuery=false; rivet.CastShadow=false
 	end
 	for _,x in ipairs({-29,29}) do
 		block(architecture,"WindowShutter",x-7.2,6.6,-35.95,1.2,6.5,0.5,C.wood,Enum.Material.Wood)
@@ -424,7 +429,7 @@ function Builder.Build()
 		p.CastShadow=false
 	end
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-6")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-7")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 	return house

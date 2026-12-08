@@ -512,7 +512,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 - Added roblox/studio-build/BlackthornHouseArtPass.lua and integrated it into the tracked builder. The art pass is additive, repeatable, and decorative geometry is non-colliding.
 - Current verified additions: chimney/crown, stone plinths, timber gable studs, porch construction detail, gutters/downpipes, wainscot, ceiling joists, cabinet fronts/handles, sink/tap/backsplash, bed/headboard/curtain detail, utility pipework, and path edging.
-- Edit acceptance passed: six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 263 art-pass BaseParts, 588 house descendants. Art-pass idempotency passed.
+- Edit acceptance passed: six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 317 art-pass BaseParts, 642 house descendants. Art-pass idempotency passed.
 - Play-mode traversal passed 6/6 routes. Front-door prompt open/close and collision restoration passed.
-- Saved active place and backup: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl; /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (809,538 bytes; 680 place instances).
-- Still open: second-pass room-specific storytelling/composition, lighting/material balance, physical mobile/touch testing, target-device performance, and HouseDesign-8 closet/flashlight Play regression. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.
+- Saved active place and backup: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl; /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (877,285 bytes; 734 place instances).
+- Still open: further room-specific storytelling/composition, lighting/material balance, physical mobile/touch testing, target-device performance, and HouseDesign-8 closet/flashlight Play regression. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.

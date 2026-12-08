@@ -526,5 +526,14 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - Edit checks: 368 decorative art BaseParts, 693 house descendants, zero decorative collisions, idempotent rebuild, story-anchor checks, and four-light budget passed.
 - Play checks: all six navigation routes passed; flashlight pickup/beam activation passed; closet hide/exit passed and restored safe/hidden attributes.
 - Roblox CoreGui BulkPurchaseApp and PortalTeleportGUI timeouts remain at Play startup. Project Phantom bootstraps and Blackthorn interactions started.
-- Save confirmation is pending because Rust Studio save calls did not return a success result in this session. Reconfirm active place and backup saves before final handoff.
+- ~~Save confirmation was pending because Rust Studio save calls did not return a success result in the prior session.~~
 - Physical mobile/touch traversal, target-device performance, and final target-hardware visual review remain mandatory before mobile-ready claims. Phase 3 remains paused.
+
+
+#### Save recovery checkpoint — 2026-12-08
+
+- Rust Studio MCP successfully saved the active Edit-mode place to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; session_info then reported unsaved_changes=false.
+- A separate backup copy was saved to `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8-ArtPass2.rbxlx` (2,856,021 bytes; 785 instances).
+- Post-save Edit-mode assertions passed: six rooms, ArtPass-2, 368 decorative parts, zero decorative collisions, five story-vignette anchors and four dynamic lights.
+- File Sync remains attached and reports synced with all four configured mappings present. No second Studio window is connected.
+- Remaining gates: reconcile the known ArtPass source formatting difference only after semantic comparison; physical mobile/touch traversal, target-device performance and target-device visual review remain open. Phase 3 remains paused.

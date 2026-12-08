@@ -184,3 +184,10 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **File Sync:** still attached to the original Foundation place and the four existing source mappings; 22 instances matched, no pending changes. Workspace scripts are intentionally outside current mappings.
 - **Remaining:** full room collision walk-through, physical mobile testing/performance, beam activation, ghost AI/hunt integration, and publishing. The closet's `PhantomSafe` attribute is not yet consumed by ghost AI.
 - **Operator convention:** `-` means research only and stop; `+` means continue approved work, verify, update memo and Git, and cross out completed/outdated instructions.
+
+
+## Operator shorthand and branch correction — 2026-12-08
+
+- ~~Earlier handoff notes saying `Mergeable67` is the active branch or that `-` means proceed and `+` means pause are superseded.~~
+- Current branch is `True-Mergeable67` only. Never inspect, edit, merge, or delete other branches.
+- Current command protocol: `-` = research only, then stop and ask; `+` = continue the approved scope, verify, update memo and Git, and cross out completed/outdated instructions.

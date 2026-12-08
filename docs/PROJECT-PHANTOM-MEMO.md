@@ -491,7 +491,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Added `scripts/equipment-station-test.mjs` and the `test:equipment-station` command; included it in the desktop/mobile CI test sequence.
 - **Graphics scope:** the planned Low / Medium / High / Max / Custom toggle is deferred to a later task. The previous detailed tier-workload and Custom-control bullets above are crossed out as not part of this phase.
 - **Verification pending:** the first collider-integrated CI build exposed a source newline-escaping error; the literal escapes were corrected in commit `e7a4f24`, and fresh desktop/mobile plus Android workflows are running. Do not mark the tests/build as passed until those completed results are checked. No real-device test has been performed.
-- **Ownership:** only `Mergeable67` was updated. Claude-owned `House.js`, `Controls.js`, `Lighting.js`, and `docs/agent-updates/CLAUDE.md` were not edited.
+- ~~**Ownership:** only `Mergeable67` was updated.~~ This is a legacy browser-prototype note and is not the current Roblox branch instruction. Current work targets `True-Mergeable67` only. Claude-owned historical browser files and `docs/agent-updates/CLAUDE.md` were not edited.
 - 2026-12-07 10:30 UTC+08:00 (Claude): CI run on `bb43059` passed every environment collision check including the new moonlight and light-budget checks; it failed only at ChatGPT's intentionally red `equipment-station-test` (module not written yet). Screenshot artifact uploads now, but Claude cannot download it; visual review needs the user to attach images from the run page.
 
 ## Legacy browser equipment-wall side-placement correction — 2026-12-07

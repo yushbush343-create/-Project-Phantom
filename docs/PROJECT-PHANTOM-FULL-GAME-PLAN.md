@@ -94,7 +94,7 @@ The loop should be understandable to a new player. Equipment must have clear pur
 - [x] Six-area house layout, outdoor approach, porch, windows, and yard exist in the saved Studio copy.
 - [x] Five door prompts, one hiding prompt, and one flashlight pickup prompt are present and configured for touch-friendly ProximityPrompt use.
 - [x] Door open/close, closet hide/exit, flashlight pickup, and respawn cleanup were exercised in Play.
-- [ ] Full room-by-room traversal and collision checks pass.
+- [x] Studio Play-mode navmesh connectivity passes for all six safe room routes. Physical mobile-device traversal/collision checks remain open.
 - [ ] Physical mobile-device interaction and performance checks pass.
 - [ ] Ghost hunt logic respects the closet's safe/hidden attributes.
 
@@ -311,7 +311,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 - **Roblox Phase 1:** foundation scaffold, shared catalogs/config, server/client bootstraps, validated snapshot request, basic rate limiting, and status HUD are present under `roblox/`. Studio Play smoke test passed.
 - **Roblox Phase 2:** the local Studio place contains the six-area Blackthorn House, yard, outdoor spawn, five door interactions, closet hide/exit, and flashlight pickup. Edit-mode assertions and the first Play interaction checks passed; full traversal, mobile, and performance gates remain open.
-- ~~**Saved artifact:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` is the separate 342-instance saved copy. The original Foundation file remains open in Studio with unsaved edits; File Sync is still attached to that original file.~~ Historical first Phase 2 snapshot; see the latest HouseDesign-2 baseline below.
+- ~~**Saved artifact:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` is the separate 342-instance saved copy. The original Foundation file remains open in Studio with unsaved edits; File Sync is still attached to that original file.~~ Historical first Phase 2 snapshot; see the latest HouseDesign-6 baseline below.
 - **Source boundary:** the current File Sync project maps four code/config folders. Workspace builder/interaction scripts are stored under `roblox/studio-build/` in Git but are not auto-synced by the current project mapping.
 - **Not implemented in Roblox:** ghost AI and hunts, evidence activity/confirmation, the full journal and diary-trait system, complete equipment/inventory, progression, persistence, multiplayer, full audio/scare direction, and publishing.
 - **Safety integration pending:** the closet sets `PhantomHidden` and `PhantomSafe`, but no Roblox ghost system exists yet to consume those attributes.
@@ -438,7 +438,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 ## Current house-first correction pass — 2026-12-08
 
-- ~~Phase 2 remains the active priority before Phase 3. The latest live Studio build is Phase2-Blackthorn-RoofRepair-3.~~ The latest live Studio build is `Phase2-Blackthorn-HouseDesign-2`.
+- ~~Phase 2 remains the active priority before Phase 3. The latest live Studio build is Phase2-Blackthorn-RoofRepair-3.~~ The latest live Studio build is `Phase2-Blackthorn-HouseDesign-6`.
 - Roof corrections: four front/rear gable infills, eave-aligned wall heights and fascia, slightly widened ridge cap, and adjusted door/window proportions.
 - The current design baseline passes the edit-mode roof/house acceptance assertions. A Play smoke test was affected by Roblox CoreGui timeouts under editor/device load; no clean runtime interaction retest is claimed.
 - Continue the Blackthorn visual-design audit before ghost-system implementation. Preserve the current saved place and do not treat the CoreGui timeout as a house-script failure without evidence.
@@ -446,7 +446,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 ## Whole-house Blackthorn repair — 2026-12-08
 
-**Latest local Studio build: `Phase2-Blackthorn-HouseDesign-2`.** The six-room layout and original house identity are preserved.
+~~Latest local Studio build: `Phase2-Blackthorn-HouseDesign-2`.~~ **Latest local Studio build: `Phase2-Blackthorn-HouseDesign-6`.** The six-room layout and original house identity are preserved.
 
 - [x] Replace solid exterior wall sections with split geometry around five real window apertures; inset translucent panes and timber frames.
 - [x] Set all five door model pivots at their hinge edges; correct rotated-door inset/knob alignment and add four interior door jamb/header frames.
@@ -457,4 +457,21 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - [x] Play interaction checks pass for front door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation.
 - [ ] Complete full room-by-room collision traversal, physical mobile testing, and target-device performance profiling.
 - **Runtime caveat:** Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` script timeouts still occur during Play startup. No Blackthorn-specific errors were observed.
+- Phase 3 ghost implementation remains paused until the house is accepted.
+
+
+## Whole-house traversal and collision acceptance — 2026-12-08
+
+**Latest Studio build: `Phase2-Blackthorn-HouseDesign-6`.** The six-room layout and Blackthorn identity are preserved.
+
+- [x] Replace the solid front-door frame panel with two jambs and a header so the front entrance is genuinely open.
+- [x] Align BedroomDoor and UtilityDoor leaf centers at Z=19.5 and adjust the rear partition segments to form clear doorway gaps.
+- [x] Make all three floor rugs non-colliding decorative parts.
+- [x] Update server door toggles so the leaf is non-colliding while open and collidable again after closing.
+- [x] Edit-mode acceptance passes: six rooms, five windows, five hinge-edge pivots, five doors, seven prompts, four gable wedges, two fascia boards, split front entry frame, rear doorway alignment, nonblocking rugs, and 30 detail parts.
+- [x] Play-mode navmesh acceptance passes all six routes (spawn/foyer, living, kitchen/dining, hallway, bedroom, utility/storage). Repeatable script: `roblox/studio-build/BlackthornHouseTraversalAcceptance.lua`.
+- [x] Targeted R15 movement checks reached the safe bedroom and utility room positions; selected sequential movement reached foyer, living, kitchen/dining, hallway, and bedroom. Coarse waypoint smoothing can cut corners, so those ad-hoc MoveTo sweeps are not treated as a manual-player collision test.
+- [x] Studio performance sample: 293 BaseParts, 318 house descendants, 4 dynamic lights, 234 collidable parts, 262 shadow-casting parts, 240 physics FPS at saved quality level 1. Memory metric unavailable (API returned 0).
+- [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, final target-device lighting review, and prompt-driven Play retest of the new open-door collision toggle.
+- **Runtime caveat:** Roblox CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain; no Blackthorn-specific Output errors were observed.
 - Phase 3 ghost implementation remains paused until the house is accepted.

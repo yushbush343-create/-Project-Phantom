@@ -551,3 +551,16 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - Saved active place and backup; Rust Studio reports no unsaved changes. File Sync reports synced with no pending changes.
 - Roblox CoreGui startup timeouts persist and remain separate from the house scripts. Physical mobile/touch traversal, target-device performance, and target-device visual review are not yet verified.
 - Phase 3 ghost implementation remains paused until the user accepts the house design.
+
+
+## Blackthorn HouseDesign-10 — room ceiling correction — 2026-12-08
+
+- User authorized a careful visual repair on the connected test place. Confirmed File Sync points to /storage/emulated/0/-Project-Phantom-True-Mergeable67/roblox/default.project.json, attached to place 100609045865870; the session had pre-existing unsaved changes, so a separate pre-repair backup was created first.
+- Visual audit found the primary interior defect: the six rooms were open to the full sloped roof volume and read as one unfinished attic. Added BlackthornHouseCeilingPass.lua, a deterministic/idempotent pass that creates six separate room ceilings, cornices, exposed timber joists and ceiling roses below the roof.
+- Build version: Phase2-Blackthorn-HouseDesign-10; ceiling pass: Blackthorn-RoomCeilings-1. The pass adds 54 static, anchored, non-colliding/non-touch/non-query/non-shadow parts and preserves the six-room plan, five doors, seven prompts and existing room dressing.
+- Updated the builder to run the ceiling pass after ArtPass-2 and the spatial refinement pass. Added acceptance checks for all six ceiling groups, panel height/thickness, non-interactive details, exact part budget and idempotent rebuild.
+- Test-driven verification: the new ceiling assertion failed before implementation because RoomCeilings did not exist. After implementation, Edit acceptance passed: six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 358 ArtPass-2 parts, 320 refinement parts, and 54 ceiling parts. Total house descendants reported 1,069.
+- Play verification passed all seven navigation routes, front door open/close with collision restoration, closet hide/exit with PhantomHidden/PhantomSafe restoration, flashlight pickup, and beam activation.
+- Studio Output still reports unrelated plugin-side errors: cloud_143383965.Build v4.1.Plugin calls .connected on RBXScriptConnection; updater scripts report nil .IsA access. Project script grep found no matching .connected implementation, and no Blackthorn-specific runtime errors appeared in the tested flows. These plugin errors were not modified or hidden.
+- Saved a pre-repair backup to /storage/emulated/0/Download/ProjectPhantom-PreRepair-2026-12-08.rbxlx (4,179,766 bytes; 1,186 instances). The active place still needs its final save after all documentation updates.
+- Remaining gates: user visual approval, physical mobile/touch traversal, target-device performance and target-hardware visual review. Do not call the house accepted or mobile-ready. Phase 3 remains paused. Claude handoff remains read-only.

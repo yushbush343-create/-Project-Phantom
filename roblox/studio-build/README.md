@@ -27,7 +27,7 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Seven active ProximityPrompts: five doors, one hiding prompt, and one flashlight pickup.
 - Door open/close, hide/exit, flashlight pickup, respawn cleanup, and flashlight beam activation were exercised in Play mode.
 - Play startup and Output error/warning checks were clean.
-- Latest build: `Phase2-Blackthorn-HouseDesign-2`. Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx` (406 total place instances).
+- Latest build: `Phase2-Blackthorn-HouseDesign-6`. Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 total place instances).
 
 ## Not yet verified
 
@@ -43,7 +43,7 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Added four oriented gable infills to close the front/rear triangular roof ends.
 - Lowered wall/partition heights to meet the roof eaves, aligned fascia boards to the eave edges, widened the ridge cap, and revised door/window/shutter proportions.
 - Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline alignment checks.
-- Play smoke test launched but Roblox CoreGui built-in scripts timed out under editor/device load. No Blackthorn-specific Output errors were found. Post-repair interaction retest is still pending.
+- Play smoke test launched but Roblox CoreGui built-in scripts timed out under editor/device load. No Blackthorn-specific Output errors were found. ~~HouseDesign-2 post-repair interaction retest was pending.~~ It passed for door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation. The new HouseDesign-6 door collision toggle still needs a prompt-driven Play retest.
 
 
 ## Whole-house design repair — 2026-12-08
@@ -54,4 +54,17 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Added 18 roof seam ribs, four corner timbers, and eight yard-edge stones. Ambient visibility/fog was lightly tuned without adding dynamic lights.
 - Edit-mode acceptance passed: 6 rooms, 5 windows, 5 hinge pivots, 4 interior frames, 4 gable wedges + 2 center infills, 2 fascia boards, 7 prompts, and 30 detail parts.
 - Play interactions passed: door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation. CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain; no Blackthorn-specific errors were observed.
-- Full room traversal, physical mobile testing, and target-device performance profiling remain open.
+- Studio Play-mode navmesh acceptance passes all six safe routes. Physical mobile/touch traversal and target-device performance profiling remain open.
+
+
+## HouseDesign-6 traversal continuation — 2026-12-08
+
+- Front entry frame is now two side jambs plus a header; the old solid panel is removed.
+- BedroomDoor and UtilityDoor are centered at Z=19.5 in widened rear partition openings. The six-room plan is unchanged.
+- FoyerRunner, LivingRug, and BedroomRug are non-colliding. Door interaction source disables leaf collision while open and restores it after closing.
+- Edit acceptance passed: 6 rooms, 5 windows, 5 hinge pivots, 5 doors, 7 prompts, 4 gable wedges, 2 fascia boards, 30 details, 318 house descendants.
+- Play-mode pathfinding acceptance passed 6/6 routes. Use `BlackthornHouseTraversalAcceptance.lua` in the server Command Bar while Play is running.
+- R15 movement reached foyer, living, kitchen/dining, hallway, bedroom, and utility using selected safe routes; some smoothed multi-room MoveTo routes clipped corners, so mobile manual traversal remains unverified.
+- Studio performance sample: 293 BaseParts, 4 dynamic lights, 234 collidable parts, 262 shadow-casting parts, 240 physics FPS at quality level 1. Memory API returned 0 and cannot be used as a memory measurement.
+- CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain. No Blackthorn-specific Output errors were found.
+- Still open: physical mobile/touch traversal, target-device performance/lighting review, and prompt-driven Play retest of the new door collision toggle.

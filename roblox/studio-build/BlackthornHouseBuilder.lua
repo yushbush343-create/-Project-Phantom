@@ -361,7 +361,7 @@ function Builder.Build()
 	local spawn=Instance.new("SpawnLocation")
 	spawn.Name="OutdoorSpawn"
 	spawn.Size=Vector3.new(6,1,6)
-	spawn.CFrame=CFrame.new(0,0.4,-91)
+	spawn.CFrame=CFrame.new(0,0.4,-77)*CFrame.Angles(0,math.rad(180),0)
 	spawn.Anchored=true
 	spawn.Transparency=1
 	spawn.CanCollide=false
@@ -429,12 +429,16 @@ function Builder.Build()
 		p.CastShadow=false
 	end
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-8")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-9")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 		local artPass = workspace:FindFirstChild("BlackthornHouseArtPass")
 		if artPass and artPass:IsA("ModuleScript") then
 			require(artPass).Build()
+		end
+		local refinementPass = workspace:FindFirstChild("BlackthornHouseRefinementPass")
+		if refinementPass and refinementPass:IsA("ModuleScript") then
+			require(refinementPass).Build()
 		end
 
 	return house

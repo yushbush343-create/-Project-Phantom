@@ -160,3 +160,13 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Commits: regression tests `0dba1d4`; side-wall layout `a4a8b18`; dual-wall screenshot capture `02cc071`; pickup-in-front regression test `6079763`; pickup offset `f754087`.
 - **Verification not confirmed:** GitHub Actions reported failure for both screenshot/smoke and Android build workflows on the latest attempts. The connected GitHub job-log endpoint returned no downloadable logs, so the failing step cannot be isolated here. No passing CI, APK build, or screenshot artifact is claimed for this correction. No real-device test has been performed.
 - Next validation needed: inspect the failed job logs in GitHub Actions, resolve the reported step, then rerun the full desktop/mobile suite and Android APK build.
+
+
+## Roblox Phase 1 foundation scaffold — 2026-12-08
+
+- Read the current game plan, working memo, and both agent handoff files before implementation. The current memo's `True-Mergeable67` branch rule overrides stale historical branch references.
+- Added the Roblox project under `roblox/` (not root `src/`) so the legacy browser prototype remains untouched. Added Rojo/Rokit config, shared config/catalog modules, server bootstrap/services, remote request validation/rate limiting, and client bootstrap/HUD.
+- Mirrored the Luau hierarchy into the connected Classic Baseplate Studio session. Play started with server/client bootstraps reporting ready and no Output errors. Client snapshot request/response returned the expected lobby status; `PhantomReady` was true.
+- Saved a local copy to `/storage/emulated/0/Download/ProjectPhantom-Foundation.rbxlx`. No Roblox experience was published.
+- Rojo Studio plugin was not present in Studio (plugin list empty), so File Sync remains off. The project files are ready for Rojo, but live syncing has not been established.
+- No ghost, evidence, map, equipment, inventory, progression, or persistence gameplay is claimed complete. Evidence catalog remains explicitly pending the canonical 21-type port audit.

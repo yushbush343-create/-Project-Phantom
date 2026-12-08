@@ -508,3 +508,15 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Verification not confirmed:** GitHub Actions reported failure for both screenshot/smoke and Android build workflows on the latest attempts. The connected GitHub job-log endpoint returned no downloadable logs, so the failing step cannot be isolated here. No passing CI, APK build, or screenshot artifact is claimed for this correction. No real-device test has been performed.
 - Next validation needed: inspect the failed job logs in GitHub Actions, resolve the reported step, then rerun the full desktop/mobile suite and Android APK build.
 - 2026-12-07 13:05 UTC+08:00 (Claude): CI runs on `f754087` and `5121000` did not start: GitHub reports failed account payments or an exceeded spending limit. Those failures are billing, not code; equipment-wall relocation commits are therefore unverified. Both workflows now cancel superseded runs (`concurrency`) to save Actions minutes.
+
+
+## Roblox Phase 1 — Studio foundation scaffold — 2026-12-08
+
+- Created the Roblox-native project under `roblox/` to preserve the legacy browser prototype and its root `src/` tree. Added a Rojo project mapping and pinned Rojo 7.7.1 through Rokit.
+- Added initial shared configuration/catalog modules for game constants, the three approved starting ghost names (Revenant, Wraith, Echo), the nine approved starter equipment items, and an explicit pending-port marker for the canonical 21-type evidence catalog and unique five-evidence signatures.
+- Added server bootstrap, player lifecycle attributes, server-created request/update RemoteEvents, an allowlisted snapshot request, and a basic per-player request rate limit. Added a client bootstrap and a small status HUD.
+- **Studio baseline:** the open Classic Baseplate was used as a clean starting place. The Luau hierarchy was created directly in Studio and mirrored into the repository. Play test started successfully; Output showed both server and client bootstraps ready with no reported errors. A client request/response test returned the expected lobby status and the player-ready attribute was true.
+- Saved a local Studio copy at `/storage/emulated/0/Download/ProjectPhantom-Foundation.rbxlx` (82 instances). This is a local file copy, not a published Roblox experience.
+- **Sync limitation:** no Studio plugins are currently loaded, so Rojo/File Sync is not attached yet. The project configuration is committed, but live file synchronization still requires installing/connecting the Rojo Studio plugin and running the local Rojo server.
+- **Not implemented:** Blackthorn House, ghost AI, evidence gameplay, diary traits, equipment interactions, inventory, progression, persistence, and polished horror effects. EvidenceCatalog is intentionally marked pending rather than inventing the 21 canonical entries. No DataStore API access was enabled.
+- Verification is limited to the Studio Play session and the request/response smoke check above. No full gameplay or client/server exploit test has been performed.

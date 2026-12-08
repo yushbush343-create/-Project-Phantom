@@ -663,4 +663,17 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Saved active place: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl. Backup: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (877,289 bytes; 734 total place instances). Studio reports Edit mode and no unsaved changes.
 - File Sync remains attached and synced with zero changes; Workspace art-pass modules are intentionally outside its mapped paths and are tracked in roblox/studio-build/.
 - CoreGui PortalTeleportGUI and InspectAndBuy built-in scripts still time out during Play startup. No Blackthorn-specific error was observed in the Play acceptance run.
-- Still open: bespoke room composition and prop storytelling need another visual pass; lighting/material balance, physical mobile/touch traversal, target-device performance, and full closet/flashlight Play regression on HouseDesign-8 remain unverified. Do not call mobile-ready. Phase 3 remains paused.
+~~Still open: bespoke room composition and prop storytelling need another visual pass; lighting/material balance, physical mobile/touch traversal, target-device performance, and full closet/flashlight Play regression on HouseDesign-8 remain unverified. Do not call mobile-ready. Phase 3 remains paused.~~
+- Updated by HouseDesign-8 second pass: room-story vignettes, atmosphere tuning, and closet/flashlight Play regression now pass. Physical mobile/touch traversal and target-device performance remain unverified; do not call mobile-ready. Phase 3 remains paused.
+
+## Blackthorn HouseDesign-8 — second storytelling and atmosphere pass — 2026-12-08
+
+- Continued the approved `+` scope on the sole authorized branch `True-Mergeable67`, using the connected Rust Studio MCP. No other branch or Claude-owned handoff was modified.
+- Updated `Workspace.BlackthornHouseArtPass` and tracked `roblox/studio-build/BlackthornHouseArtPass.lua` to `Blackthorn-Manor-ArtPass-2`. The additive pass remains deterministic and idempotent; it replaces only `BlackthornHouse.ArtDirectionPass`.
+- Added room-specific narrative details: stopped foyer clock and umbrella stand; family portraits, mantel keepsake, and book stack in living; interrupted tea setting in kitchen/dining; travel trunk and letter in bedroom; catch bucket and damp-wall trace in utility; selective ivy at porch columns.
+- Tuned atmosphere for better depth/readability: FogStart 120, FogEnd 360, Atmosphere Density 0.22 and Haze 1.25, with restrained ambient/color-grade changes. Retuned the existing four practical lights; added no dynamic lights.
+- **Edit verification:** 368 decorative art-pass BaseParts; 693 Blackthorn House descendants; every art-pass BasePart remains non-colliding. Rebuild/idempotency check preserved 368 parts. Five story-vignette anchors and four-light budget passed.
+- **Play verification:** all six navmesh routes passed and all doors were restored. Flashlight pickup and beam activation passed. Closet hide and exit passed; hidden/safe attributes returned to false.
+- Play startup still reports Roblox CoreGui `BulkPurchaseApp` and `PortalTeleportGUI` script timeouts. Project Phantom server/client bootstraps and Blackthorn interactions started; do not describe Output as completely clean.
+- Save-place tool calls did not return a successful save confirmation in this session; active place and named backup save remain to be reconfirmed before calling the handoff complete.
+- Physical mobile/touch traversal, target-device performance, and final target-device visual review remain open. Do not claim mobile-ready. Phase 3 remains paused.

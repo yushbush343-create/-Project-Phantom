@@ -295,3 +295,17 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - File Sync reports attached/synced, all four configured mappings present, and no pending changes or errors.
 - Post-save Luau assertions passed: six rooms, ArtPass-2, 368 decorative art parts, zero decorative collisions, all five story vignettes, and four dynamic lights.
 - No second Studio window is connected. The ArtPass source text/format mismatch remains unresolved and is not treated as a proven semantic defect. Physical mobile/touch traversal, target-device performance and final target-device visual review remain open; Phase 3 remains paused. Claude handoff was read only and not changed.
+
+
+## HouseDesign-9 spatial and visual refinement — 2026-12-08
+
+- User rejected HouseDesign-8's visual state as flawed and bland; do not call the house accepted. Work continued only on `True-Mergeable67` using Rust Studio MCP.
+- Read project docs and requested Impeccable, Karpathy, Agent Skills, Taste, and Awesome DESIGN.md skills. Frontend-only design references were not misapplied to Roblox 3D world building.
+- Audited four exterior elevations and six interior areas. Fixed foyer rail axis, foyer wall clock/mirror placement, kitchen worktop/cabinet separation, utility aisle obstruction, bedroom trunk/wardrobe overlap, hallway closet centerline obstruction, and spawn position/orientation.
+- Added `BlackthornHouseRefinementPass.lua`, invoked after ArtPass-2. It adds 320 non-colliding parts for facade depth, front bay windows, side/rear pilasters, gable oculi, portico pediment, estate gate/planting, interior ceiling lining/rafters, curtains, hall portraits, kitchen island, and utility dressing.
+- Versions: Build `Phase2-Blackthorn-HouseDesign-9`; Art `Blackthorn-Manor-ArtPass-2`; Refinement `Blackthorn-Manor-Refinement-1`.
+- Edit acceptance passed: six rooms, five doors, seven prompts, 358 base art parts, 320 refinement parts, four dynamic lights, and all refinement decorations non-colliding. Total place: 1,101 instances / 976 BaseParts.
+- Play acceptance passed: seven routes including the hiding closet; front door open/close; closet hide/exit; flashlight pickup and beam activation.
+- Active place saved to `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-9-Refinement1.rbxlx` (1,352,671 bytes). Rust Studio reports `unsaved_changes=false`; File Sync is attached/synced with zero pending changes.
+- CoreGui client startup timeouts remain (SettingsHub/ChatSelector/AvatarExperienceUIKit/PurchasePrompt/Backpack and related CoreScripts); no Blackthorn-specific runtime error was observed in tested flows.
+- Remaining gates: user visual approval, physical mobile/touch traversal, target-device performance, and target-hardware visual review. Do not claim mobile-ready. Phase 3 remains paused. Claude handoff is read-only.

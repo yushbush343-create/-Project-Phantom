@@ -6,7 +6,11 @@ These files are the tracked source for the Phase 2 Roblox environment built in t
 
 - `BlackthornHouseBuilder.lua` — ModuleScript source. Creates the six-area Blackthorn House, yard, props, lighting, outdoor spawn, and interaction anchors.
 - `BlackthornHouseInteractions.server.lua` — server Script source for door toggles, closet hide/exit, respawn cleanup, and flashlight pickup.
-- `BlackthornHouseAcceptance.lua` — Edit-mode assertions for the generated world and prompt setup.
+- `BlackthornHouseAcceptance.lua` — Edit-mode assertions for the generated world, prompt setup, ceiling pass, and room-vignette models.
+- `BlackthornHouseArtPass.lua` — additive manor craft, furniture construction detail, and room-story dressing.
+- `BlackthornHouseRefinementPass.lua` — spatial corrections, facade depth, estate grounds, and final lighting mood.
+- `BlackthornHouseCeilingPass.lua` — six independent room ceilings, cornices, joists, and ceiling roses.
+- `BlackthornManorVignettePass.lua` — five grouped 3D room-story model assemblies (81 decorative pieces).
 
 ## Studio placement
 
@@ -20,7 +24,7 @@ For a fresh place:
 
 The builder is repeatable but replaces `workspace.BlackthornHouse` each time it runs. Do not run it during Play. It also hides the default Baseplate beneath an authored grass ground part.
 
-## Verified Studio snapshot — 2026-12-08
+## Historical snapshot — ~~HouseDesign-6~~ (superseded by HouseDesign-10)
 
 - Six readable areas: foyer, living room, kitchen/dining, hallway, bedroom, and utility/storage.
 - 316 descendants under `workspace.BlackthornHouse`, including five interactive doors, a hiding closet, an outdoor flashlight station, and four front/rear gable infill wedges plus two center seam infill panels.
@@ -136,3 +140,16 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Studio Output still reports unrelated plugin-side errors: cloud_143383965.Build v4.1.Plugin calls .connected on RBXScriptConnection; updater scripts report nil .IsA access. Project script grep found no matching .connected implementation, and no Blackthorn-specific runtime errors appeared in the tested flows. These plugin errors were not modified or hidden.
 - Saved a pre-repair backup to /storage/emulated/0/Download/ProjectPhantom-PreRepair-2026-12-08.rbxlx (4,179,766 bytes; 1,186 instances). Saved a local project copy to /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl (129,804 bytes; 1,249 instances). The Studio cloud session still reports unsaved_changes=true because this was saved as a copy; the cloud place was not overwritten.
 - Remaining gates: user visual approval, physical mobile/touch traversal, target-device performance and target-hardware visual review. Do not call the house accepted or mobile-ready. Phase 3 remains paused. Claude handoff remains read-only.
+
+
+## HouseDesign-10 — live audit, room-vignette models, and dusk lighting — 2026-12-08
+
+- Confirmed the connected Rust Studio place is Roblox place **100609045865870** ("test"), with `ProjectPhantom` File Sync attached and zero file/place differences. The current session had pre-existing unsaved changes, so a separate baseline copy was saved before editing.
+- Live baseline: 1,249 instances, 1,030 BaseParts, 15 scripts. Visual review found the foyer and living room lacked clear focal composition, the hall read as bare, and the exterior read too evenly lit.
+- Added `BlackthornManorVignettePass.lua`: five grouped Models (foyer arrival table, interrupted living-room reading, late kitchen preparation, abandoned dining service, and bedroom nightstand memory), 81 anchored decorative parts. All vignette parts have collision, touch, and query disabled.
+- Wired the vignette pass into `BlackthornHouseBuilder.lua` after the art, spatial refinement, and ceiling passes. Updated `BlackthornHouseRefinementPass.lua` so future rebuilds preserve the tuned dusk baseline: ClockTime 18.35, brightness 2.8, exposure 0.30, FogStart 110 / FogEnd 360, cool ambient fill, and restrained color grade/bloom. Dynamic-light budget remains four.
+- Extended `BlackthornHouseAcceptance.lua` to assert five Model assemblies, at least 80 vignette parts, anchored state, and zero collision/touch/query on every vignette part.
+- **Edit-mode acceptance passed:** six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 358 ArtPass-2 parts, 320 refinement parts, five vignette Models, 81 vignette parts; 1,156 house descendants.
+- **Play smoke:** Project Phantom server/client bootstrap and Blackthorn interactions printed their ready messages. Roblox CoreScripts then timed out (StarterScript, GraphQL inspect, BubbleChat, AvatarExperienceUIKit, BackpackScript, ExpChat and related built-ins), so full Play interaction/traversal verification is **not** claimed. Studio/plugin `.connected` errors are not present in project scripts; updater nil-`IsA` errors are likewise outside the place scripts.
+- **Backup:** baseline copy saved before edits; a post-edit copy is recorded separately in the project memo. The active cloud place was not overwritten or published. Studio still reports unsaved changes.
+- Still open: inspect the remaining bare hall/utility compositions, resolve or work around Studio/CoreScript startup timeouts, run prompt-driven Play traversal, review on target mobile hardware, and obtain the user's visual acceptance. Phase 3 remains paused.

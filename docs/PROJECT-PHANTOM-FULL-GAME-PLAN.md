@@ -493,3 +493,17 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - [x] Saved active place and backup: `place.rbxl` and `ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (470,358 bytes; 412 instances).
 - [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, and final target-device lighting review.
 - Roblox CoreGui PortalTeleportGUI / InspectAndBuy script timeouts remain; no Blackthorn-specific errors were observed. Phase 3 ghost implementation remains paused until house acceptance.
+
+
+### Blackthorn House — approved architectural redesign (2026-12-08)
+
+**Status: approved target design; not yet implemented.** The current saved baseline is `Phase2-Blackthorn-HouseDesign-7`. The next Phase 2 work is a deliberate art-direction and composition pass, not a generic prop-count increase.
+
+- **Design read:** first-person paranormal investigation in an inhabited-but-abandoned Victorian country manor. Grounded construction, asymmetrical architectural character, restrained decay, and environmental storytelling. Preserve Blackthorn's identity, six-room footprint, room connectivity, doors, hiding interaction, flashlight pickup, and investigation routes.
+- **Exterior:** coherent roof/ridge/eaves/chimney; deep framed windows; masonry plinth; layered timber/plaster facade; credible porch/steps; integrated plaque; gutters/downpipes; selective vegetation; believable path and fence construction.
+- **Material language:** smoke-dark stained timber, desaturated slate, aged lime plaster, soot-dark masonry, oxidized iron, faded textiles, and restrained aged-brass accents. Weathering follows plausible causes (water below leaks, soot near hearth, hand wear near handles, dust in quiet corners); avoid uniform brown tint, plastic shine, arbitrary accents, and repetitive trim.
+- **Interior identities:** foyer/hall = paneling, console/mirror/runner, directional visual guide; living = fireplace focal point, believable seating group, family-history dressing; kitchen/dining = coherent cabinets/counters/appliances and interrupted domestic-life clues; bedroom = layered bed/wardrobe/curtains/personal history; utility = functional storage/washer/pipes and damp damage; yard = layered vegetation, navigable stone path, fence and porch transition.
+- **Lighting:** keep dynamic lights constrained; use directional window light, existing practicals, authored value contrast, and restrained low-cost emissive details. Do not hide weak geometry with blanket darkness/fog; preserve route readability and tool visibility.
+- **Anti-slop bar:** no random prop spam, repeated identical clusters, generic occult clutter, arbitrary blood decals, floating trim, or decorative collision. Each detail must support construction logic, room identity, story, or navigation. Preserve door swings, prompts, closet access, and player clearances.
+- **Acceptance:** Edit-mode structural assertions; all six Play traversal routes; door/closet/flashlight regression; Output review; save active place and named backup; document actual part/light/performance counts. Physical mobile/touch and target-device profiling remain separate required checks before mobile-ready claims.
+- **Sequence:** audit/capture baseline → exterior architecture → bespoke room compositions → lighting/material refinement → acceptance/regression → save and update builder, tests, readmes, memo, and handoff. Work only on `True-Mergeable67`.

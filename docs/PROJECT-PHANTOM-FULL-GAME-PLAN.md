@@ -497,7 +497,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 ### Blackthorn House — approved architectural redesign (2026-12-08)
 
-**Status: approved target design; not yet implemented.** The current saved baseline is `Phase2-Blackthorn-HouseDesign-7`. The next Phase 2 work is a deliberate art-direction and composition pass, not a generic prop-count increase.
+~~Status: approved target design; not yet implemented.~~ **Status: first additive implementation slice built and verified.** Current saved baseline: `Phase2-Blackthorn-HouseDesign-8`. The next Phase 2 work is a deliberate art-direction and composition pass, not a generic prop-count increase.
 
 - **Design read:** first-person paranormal investigation in an inhabited-but-abandoned Victorian country manor. Grounded construction, asymmetrical architectural character, restrained decay, and environmental storytelling. Preserve Blackthorn's identity, six-room footprint, room connectivity, doors, hiding interaction, flashlight pickup, and investigation routes.
 - **Exterior:** coherent roof/ridge/eaves/chimney; deep framed windows; masonry plinth; layered timber/plaster facade; credible porch/steps; integrated plaque; gutters/downpipes; selective vegetation; believable path and fence construction.
@@ -507,3 +507,12 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - **Anti-slop bar:** no random prop spam, repeated identical clusters, generic occult clutter, arbitrary blood decals, floating trim, or decorative collision. Each detail must support construction logic, room identity, story, or navigation. Preserve door swings, prompts, closet access, and player clearances.
 - **Acceptance:** Edit-mode structural assertions; all six Play traversal routes; door/closet/flashlight regression; Output review; save active place and named backup; document actual part/light/performance counts. Physical mobile/touch and target-device profiling remain separate required checks before mobile-ready claims.
 - **Sequence:** audit/capture baseline → exterior architecture → bespoke room compositions → lighting/material refinement → acceptance/regression → save and update builder, tests, readmes, memo, and handoff. Work only on `True-Mergeable67`.
+
+#### HouseDesign-8 implementation status — 2026-12-08
+
+- Added roblox/studio-build/BlackthornHouseArtPass.lua and integrated it into the tracked builder. The art pass is additive, repeatable, and decorative geometry is non-colliding.
+- Current verified additions: chimney/crown, stone plinths, timber gable studs, porch construction detail, gutters/downpipes, wainscot, ceiling joists, cabinet fronts/handles, sink/tap/backsplash, bed/headboard/curtain detail, utility pipework, and path edging.
+- Edit acceptance passed: six rooms, five doors, seven prompts, four gable wedges, two fascia boards, 263 art-pass BaseParts, 588 house descendants. Art-pass idempotency passed.
+- Play-mode traversal passed 6/6 routes. Front-door prompt open/close and collision restoration passed.
+- Saved active place and backup: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl; /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (809,538 bytes; 680 place instances).
+- Still open: second-pass room-specific storytelling/composition, lighting/material balance, physical mobile/touch testing, target-device performance, and HouseDesign-8 closet/flashlight Play regression. CoreGui built-in script timeouts persist; no Blackthorn-specific Play error was observed.

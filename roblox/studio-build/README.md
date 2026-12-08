@@ -68,3 +68,13 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Studio performance sample: 293 BaseParts, 4 dynamic lights, 234 collidable parts, 262 shadow-casting parts, 240 physics FPS at quality level 1. Memory API returned 0 and cannot be used as a memory measurement.
 - CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain. No Blackthorn-specific Output errors were found.
 - Still open: physical mobile/touch traversal, target-device performance/lighting review, and prompt-driven Play retest of the new door collision toggle.
+
+
+## HouseDesign-7 plaque + door prompt verification — 2026-12-08
+
+- House identity plaque is now mounted above the entry in the front gable; the old position across the entry opening is superseded. Frame and sign are non-colliding; SurfaceGui label reads `BLACKTHORN HOUSE`.
+- Updated `Workspace.BlackthornHouseBuilder` and tracked builder source; latest BuildVersion: `Phase2-Blackthorn-HouseDesign-7`.
+- Edit acceptance passes: 6 rooms, 5 doors, 7 prompts, 5 windows, 5 hinge pivots, 4 gable wedges, 2 fascia boards, 30 details; 321 house descendants / 296 BaseParts.
+- Play navmesh acceptance passes all 6 routes. Live ProximityPrompt test confirms open door collision is disabled and closing restores collision.
+- Saved active place and backup: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (469,728 bytes; 412 instances).
+- Still open: physical mobile/touch traversal, target-device performance/thermal profiling, and final target-device lighting review. CoreGui PortalTeleportGUI / InspectAndBuy timeouts persist; no Blackthorn-specific Output errors were seen.

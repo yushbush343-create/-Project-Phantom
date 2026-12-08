@@ -119,7 +119,7 @@ for _, item in ipairs(art:GetDescendants()) do
 end
 assert(artParts >= 250, "Manor art pass is missing its architectural dressing")
 assert(art:FindFirstChild("ExteriorCraft") and art.ExteriorCraft:FindFirstChild("ChimneyShaft"), "Chimney silhouette missing")
-assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot"), "Interior room detailing missing")
+assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot_Top"), "Interior room detailing missing")
 assert(art.InteriorCraft:FindFirstChild("KitchenBacksplash"), "Kitchen material detailing missing")
 
 return {

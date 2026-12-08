@@ -191,3 +191,6 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - ~~Earlier handoff notes saying `Mergeable67` is the active branch or that `-` means proceed and `+` means pause are superseded.~~
 - Current branch is `True-Mergeable67` only. Never inspect, edit, merge, or delete other branches.
 - Current command protocol: `-` = research only, then stop and ask; `+` = continue the approved scope, verify, update memo and Git, and cross out completed/outdated instructions.
+
+- ~~The earlier Phase 1 handoff statement that File Sync was off is outdated.~~ Rust Studio File Sync is attached to the local project and currently recognizes four mappings with 22 file-backed instances and no pending changes at the last status check.
+- ~~The earlier Phase 1 handoff statement that no map or equipment interaction exists is outdated.~~ Blackthorn House and its first-slice door, closet, and flashlight interactions are now recorded above; ghost/evidence/full equipment systems remain unimplemented.

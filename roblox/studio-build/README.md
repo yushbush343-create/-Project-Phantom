@@ -99,3 +99,11 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Play traversal passed all 6 routes. Flashlight pickup and beam activation passed. Closet hide and exit passed, restoring hidden/safe state.
 - CoreGui BulkPurchaseApp and PortalTeleportGUI timeout errors still appear during Play startup; Project Phantom server/client bootstrap and Blackthorn interactions started. These are editor/CoreGui warnings, not a clean Output claim.
 - Physical mobile/touch traversal, target-device performance, and final visual review on target hardware remain open. Do not claim mobile-ready.
+
+
+## Save recovery — 2026-12-08
+
+- Active place saved and verified at `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; Rust Studio reports no unsaved changes.
+- Separate backup saved at `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8-ArtPass2.rbxlx` (2,856,021 bytes; 785 instances).
+- Post-save Luau checks passed for six rooms, ArtPass-2, 368 non-colliding decorative parts, five story-vignette anchors and four dynamic lights.
+- Mobile/touch traversal and target-device performance/visual review are still not verified.

@@ -728,3 +728,11 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Verification:** live Edit-mode acceptance passed: 6 rooms, 5 doors, 7 prompts, 4 gable wedges, 2 fascia boards, 358 ArtPass-2 parts, 320 refinement parts, 5 vignette Models, 81 vignette parts, and 1,156 house descendants. Vignette module validation also passed.
 - **Play status:** server bootstrap, client bootstrap, and Blackthorn interaction script emitted their ready messages. Play startup then hit Roblox built-in CoreScript timeouts (including StarterScript/GraphQL/CoreGui modules). No Blackthorn-specific or Project Phantom script errors were returned by filtered Output checks. Studio plugin `.connected` and AutomaticUpdating nil-`IsA` errors were not found in project script sources; they remain external/unresolved. Do not mark Play traversal or interactions passed from this run.
 - **Current Studio save state:** still `unsaved_changes=true`; the cloud place was not overwritten. A post-edit copy is to be saved separately. Mobile traversal, target-device performance, remaining hall/utility art, and user visual acceptance remain open. Phase 3 remains paused.
+
+
+## Post-edit local recovery copy and Git verification — 2026-12-08
+
+- Saved a post-edit copy to `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-10-Vignettes1-2026-12-08.rbxlx` (4,383,723 bytes; 1,337 instances). Rust Studio confirmed this was a copy and the open cloud place remained unchanged.
+- The pre-edit baseline copy remains at `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-LiveBaseline-2026-12-08.rbxlx` (4,265,363 bytes; 1,249 instances).
+- Git branch `True-Mergeable67` latest verified head: `91f2acde79c824ba880edaba6251c96f3270089b`. The vignette module, builder integration, refinement lighting, acceptance test, Studio build README, redesign plan, memo, and ChatGPT handoff were committed on this branch.
+- The open Studio cloud place still reports `unsaved_changes=true`; File Sync remains attached with zero pending changes and zero mapped-file differences. No cloud publish/save was performed.

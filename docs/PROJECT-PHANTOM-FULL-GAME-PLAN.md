@@ -537,3 +537,17 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - Post-save Edit-mode assertions passed: six rooms, ArtPass-2, 368 decorative parts, zero decorative collisions, five story-vignette anchors and four dynamic lights.
 - File Sync remains attached and reports synced with all four configured mappings present. No second Studio window is connected.
 - Remaining gates: reconcile the known ArtPass source formatting difference only after semantic comparison; physical mobile/touch traversal, target-device performance and target-device visual review remain open. Phase 3 remains paused.
+
+
+#### HouseDesign-9 spatial and visual refinement — 2026-12-08
+
+- HouseDesign-8's prior visual state is superseded; the user rejected it as flawed and bland. The house is not considered accepted until the user reviews the new pass.
+- Completed a full multi-angle audit of all four exterior elevations and all six interior areas. Verified defects and corrections are recorded in `PROJECT-PHANTOM-MEMO.md`.
+- Added `BlackthornHouseRefinementPass.lua` and integrated it after ArtPass-2 in the builder. The pass is deterministic/idempotent, guards one-time spatial changes, and adds 320 non-colliding architectural, interior, and estate details.
+- Spatial corrections: foyer rails now follow side walls; kitchen worktop aligns with upper cabinets and has a compact island; utility equipment leaves a central aisle; bedroom trunk no longer intersects wardrobe; closet is moved off hallway centerline and hide placement follows its pivot; spawn is inside the gate facing the house.
+- Versions: `Phase2-Blackthorn-HouseDesign-9`, `Blackthorn-Manor-ArtPass-2`, `Blackthorn-Manor-Refinement-1`.
+- Edit acceptance: 6 rooms, 5 doors, 7 prompts, 358 ArtPass-2 parts, 320 refinement parts, no colliding refinement details, 4 dynamic lights.
+- Play acceptance: 7/7 navigation routes; front door open/close; closet hide/exit; flashlight pickup and beam toggle.
+- Saved active place and backup; Rust Studio reports no unsaved changes. File Sync reports synced with no pending changes.
+- Roblox CoreGui startup timeouts persist and remain separate from the house scripts. Physical mobile/touch traversal, target-device performance, and target-device visual review are not yet verified.
+- Phase 3 ghost implementation remains paused until the user accepts the house design.

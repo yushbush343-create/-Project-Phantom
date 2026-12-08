@@ -28,9 +28,9 @@ This folder contains the Roblox-native implementation. The older browser prototy
 
 ## Current Studio snapshot — 2026-12-08
 
-- Phase 1 foundation and first Phase 2 Blackthorn House environment are implemented in the connected Studio place.
+- Phase 1 foundation and Phase 2 Blackthorn House are implemented in the connected Studio place; the latest environment build is Phase2-Blackthorn-RoofRepair-3.
 - Blackthorn contains six readable areas, an outdoor approach/yard, five interactive doors, a hiding closet, and an outdoor flashlight pickup.
-- Edit-mode acceptance assertions passed; Studio Play boot and Output error/warning checks were clean. Door open/close, hide/exit, flashlight pickup, and respawn cleanup were exercised.
-- Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances). The original Foundation place remains open; the Phase 2 copy was saved separately.
+- Original Phase 2 door/closet/flashlight interactions were exercised before the roof repair. The roof repair's edit-mode acceptance checks pass (6 areas, 5 doors, 7 prompts, 4 gable infills, 2 aligned fascia boards, and roofline/door proportions). The latest Play smoke test hit Roblox CoreGui script timeouts under device/editor load; no Blackthorn-specific Output errors were found, and post-repair interactions still need retesting.
+- Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. Backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx` (346 total place instances).
 - No Roblox ghost AI, evidence gameplay, diary traits, complete inventory/progression, persistence, or published experience is claimed complete.
-- Full room traversal, physical mobile-device testing, performance profiling, and flashlight beam activation remain open.
+- Full room traversal, physical mobile-device testing, performance profiling, flashlight beam activation, and a stable post-repair interaction retest remain open.

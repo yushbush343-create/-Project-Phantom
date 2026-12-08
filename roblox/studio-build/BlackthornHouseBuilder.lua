@@ -47,29 +47,31 @@ local function prompt(parent: Instance, name: string, action: string, object: st
 	return pp
 end
 local function wallZ(parent, name, x, z, width, height, thickness, color)
-	return block(parent,name,x,1+height/2,z,width,height,thickness,color,Enum.Material.Plaster)
+	local wallHeight = math.min(height, 9.8)
+	return block(parent,name,x,1+wallHeight/2,z,width,wallHeight,thickness,color,Enum.Material.Plaster)
 end
 local function wallX(parent, name, x, z, depth, height, thickness, color)
-	return block(parent,name,x,1+height/2,z,thickness,height,depth,color,Enum.Material.Plaster)
+	local wallHeight = math.min(height, 9.8)
+	return block(parent,name,x,1+wallHeight/2,z,thickness,wallHeight,depth,color,Enum.Material.Plaster)
 end
 local function window(parent, name, x, z, width, height, alongX)
 	local frame = C.trim
 	if alongX then
 		local planeZ = z + (z < 0 and -0.85 or 0.85)
-		block(parent,name.."_Glass",x,9,planeZ,width,7,0.35,C.glass,Enum.Material.Glass)
-		block(parent,name.."_Top",x,12.7,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
-		block(parent,name.."_Bottom",x,5.3,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
-		block(parent,name.."_Left",x-width/2,9,planeZ,0.45,7.8,0.8,frame,Enum.Material.Wood)
-		block(parent,name.."_Right",x+width/2,9,planeZ,0.45,7.8,0.8,frame,Enum.Material.Wood)
-		block(parent,name.."_Mullion",x,9,planeZ,0.22,7,0.65,frame,Enum.Material.Wood)
+		block(parent,name.."_Glass",x,6.6,planeZ,width,5.8,0.35,C.glass,Enum.Material.Glass)
+		block(parent,name.."_Top",x,9.7,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
+		block(parent,name.."_Bottom",x,3.5,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
+		block(parent,name.."_Left",x-width/2,6.6,planeZ,0.45,6.5,0.8,frame,Enum.Material.Wood)
+		block(parent,name.."_Right",x+width/2,6.6,planeZ,0.45,6.5,0.8,frame,Enum.Material.Wood)
+		block(parent,name.."_Mullion",x,6.6,planeZ,0.22,5.8,0.65,frame,Enum.Material.Wood)
 	else
 		local planeX = x + (x < 0 and -0.85 or 0.85)
-		block(parent,name.."_Glass",planeX,9,z,0.35,7,width,C.glass,Enum.Material.Glass)
-		block(parent,name.."_Top",planeX,12.7,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
-		block(parent,name.."_Bottom",planeX,5.3,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
-		block(parent,name.."_Left",planeX,9,z-width/2,0.8,7.8,0.45,frame,Enum.Material.Wood)
-		block(parent,name.."_Right",planeX,9,z+width/2,0.8,7.8,0.45,frame,Enum.Material.Wood)
-		block(parent,name.."_Mullion",planeX,9,z,0.65,7,0.22,frame,Enum.Material.Wood)
+		block(parent,name.."_Glass",planeX,6.6,z,0.35,5.8,width,C.glass,Enum.Material.Glass)
+		block(parent,name.."_Top",planeX,9.7,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
+		block(parent,name.."_Bottom",planeX,3.5,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
+		block(parent,name.."_Left",planeX,6.6,z-width/2,0.8,6.5,0.45,frame,Enum.Material.Wood)
+		block(parent,name.."_Right",planeX,6.6,z+width/2,0.8,6.5,0.45,frame,Enum.Material.Wood)
+		block(parent,name.."_Mullion",planeX,6.6,z,0.65,5.8,0.22,frame,Enum.Material.Wood)
 	end
 end
 local function door(parent, name, x, z, yaw, width, height)
@@ -149,11 +151,26 @@ function Builder.Build()
 	wallZ(architecture,"KitchenUtilityDividerA",17.5,12,13,18,0.8,C.plaster)
 	wallZ(architecture,"KitchenUtilityDividerB",40.5,12,13,18,0.8,C.plaster)
 	wallZ(architecture,"HallRearWall",0,32,24,18,0.8,C.plaster)
-	-- Gable roof panels, fascia and ridge.
+	-- Gable roof: matched eaves, sealed gable ends, and a continuous ridge.
 	part(architecture,"Roof_West",Vector3.new(50,2,76),CFrame.new(-24,20.3,0)*CFrame.Angles(0,0,math.rad(20)),Color3.fromRGB(38,43,43),Enum.Material.Slate)
 	part(architecture,"Roof_East",Vector3.new(50,2,76),CFrame.new(24,20.3,0)*CFrame.Angles(0,0,math.rad(-20)),Color3.fromRGB(38,43,43),Enum.Material.Slate)
-	block(architecture,"RidgeCap",0,28.7,0,2,0.7,78,Color3.fromRGB(29,33,34),Enum.Material.Metal)
-	for _,x in ipairs({-45,45}) do block(architecture,"Fascia",x,19.1,0,1.2,1.1,74,C.wood,Enum.Material.Wood) end
+	for _,z in ipairs({-35.1,35.1}) do
+		for _,side in ipairs({-1,1}) do
+			local gable = Instance.new("WedgePart")
+			gable.Name = (z < 0 and "FrontGable" or "RearGable") .. (side < 0 and "_West" or "_East")
+			gable.Anchored = true
+			gable.Size = Vector3.new(1.2,17.1,47)
+			gable.CFrame = CFrame.new(side*24,19.35,z) * CFrame.Angles(0,math.rad(side < 0 and 90 or -90),0)
+			gable.Color = C.plasterDark
+			gable.Material = Enum.Material.Plaster
+			gable.TopSurface = Enum.SurfaceType.Smooth
+			gable.BottomSurface = Enum.SurfaceType.Smooth
+			gable.CastShadow = true
+			gable.Parent = architecture
+		end
+	end
+	block(architecture,"RidgeCap",0,28.7,0,2.4,0.7,78,Color3.fromRGB(29,33,34),Enum.Material.Metal)
+	for _,x in ipairs({-47.5,47.5}) do block(architecture,"Fascia",x,11.75,0,1.2,1.2,76,C.wood,Enum.Material.Wood) end
 
 	-- Porch, front steps and entry.
 	block(architecture,"PorchDeck",0,0.8,-41,24,0.8,13,Color3.fromRGB(66,53,43),Enum.Material.WoodPlanks)
@@ -164,7 +181,7 @@ function Builder.Build()
 	block(architecture,"PorchLintel",0,13,-46,23,1.1,1.5,C.wood,Enum.Material.Wood)
 	block(architecture,"PorchRailLeft",-10,2.4,-42,0.5,2.6,7,C.woodLight,Enum.Material.Wood)
 	block(architecture,"PorchRailRight",10,2.4,-42,0.5,2.6,7,C.woodLight,Enum.Material.Wood)
-	block(architecture,"FrontDoorFrame",0,8,-35.9,8.5,16,0.55,C.woodLight,Enum.Material.Wood)
+	block(architecture,"FrontDoorFrame",0,5.9,-35.9,8.5,9.8,0.55,C.woodLight,Enum.Material.Wood)
 	block(architecture,"HouseNumberPlaque",0,8.4,-36.25,15,2.2,0.3,Color3.fromRGB(41,47,45),Enum.Material.Metal)
 	local plaque=architecture:FindFirstChild("HouseNumberPlaque")
 	if plaque then
@@ -172,17 +189,17 @@ function Builder.Build()
 		local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Text="BLACKTHORN HOUSE"; label.TextColor3=Color3.fromRGB(196,187,160); label.Font=Enum.Font.GothamMedium; label.TextScaled=true; label.Parent=gui
 	end
 	for _,x in ipairs({-29,29}) do
-		block(architecture,"WindowShutter",x-7.2,9,-35.95,1.2,8,0.5,C.wood,Enum.Material.Wood)
-		block(architecture,"WindowShutter",x+7.2,9,-35.95,1.2,8,0.5,C.wood,Enum.Material.Wood)
+		block(architecture,"WindowShutter",x-7.2,6.6,-35.95,1.2,6.5,0.5,C.wood,Enum.Material.Wood)
+		block(architecture,"WindowShutter",x+7.2,6.6,-35.95,1.2,6.5,0.5,C.wood,Enum.Material.Wood)
 	end
 	block(architecture,"FrontWallWaterDamage",-41,4.2,-35.8,7,4,0.18,Color3.fromRGB(66,72,67),Enum.Material.Slate)
 	block(architecture,"FrontWallWaterDamage",40,3.2,-35.8,5,2.4,0.18,Color3.fromRGB(66,72,67),Enum.Material.Slate)
 	for i=1,3 do block(architecture,"FrontStep"..i,0,0.3-i*0.08,-48-i*1.8,13,0.6,2.2,Color3.fromRGB(77,77,70),Enum.Material.Concrete) end
-	door(interactive,"FrontDoor",0,-34.1,0,7,14)
-	door(interactive,"LivingBedroomDoor",-29,12,0,5,12)
-	door(interactive,"KitchenUtilityDoor",29,12,0,5,12)
-	door(interactive,"BedroomDoor",-12,22,90,5,12)
-	door(interactive,"UtilityDoor",12,22,90,5,12)
+	door(interactive,"FrontDoor",0,-34.1,0,7,9.5)
+	door(interactive,"LivingBedroomDoor",-29,12,0,5,9.5)
+	door(interactive,"KitchenUtilityDoor",29,12,0,5,9.5)
+	door(interactive,"BedroomDoor",-12,22,90,5,9.5)
+	door(interactive,"UtilityDoor",12,22,90,5,9.5)
 	-- Windows: darkened glass, thick timber frames and mullions.
 	window(architecture,"LivingWindow",-29,-35,13,7,true)
 	window(architecture,"KitchenWindow",29,-35,13,7,true)
@@ -331,7 +348,7 @@ function Builder.Build()
 	light(architecture,"FoyerLantern",Vector3.new(0,14,-24),Color3.fromRGB(164,171,161),0.32,18,false)
 	light(architecture,"HallLantern",Vector3.new(0,14,9),Color3.fromRGB(140,153,157),0.28,17,false)
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-1")
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-RoofRepair-3")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 	return house

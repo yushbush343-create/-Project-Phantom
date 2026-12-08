@@ -23,11 +23,11 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 ## Verified Studio snapshot — 2026-12-08
 
 - Six readable areas: foyer, living room, kitchen/dining, hallway, bedroom, and utility/storage.
-- 252 descendants under `workspace.BlackthornHouse`, including five interactive doors, a hiding closet, and an outdoor flashlight station.
+- 256 descendants under `workspace.BlackthornHouse`, including five interactive doors, a hiding closet, an outdoor flashlight station, and four front/rear gable infill wedges.
 - Seven active ProximityPrompts: five doors, one hiding prompt, and one flashlight pickup.
 - Door open/close, hide/exit, flashlight pickup, and respawn cleanup were exercised in Play mode.
 - Play startup and Output error/warning checks were clean.
-- Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances).
+- Latest build: `Phase2-Blackthorn-RoofRepair-3`. Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx` (346 total place instances).
 
 ## Not yet verified
 
@@ -36,3 +36,11 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Flashlight beam activation in a real player session.
 - Ghost hunt integration. The closet sets `PhantomHidden` and `PhantomSafe`; future ghost AI must honor these attributes.
 - Publishing or DataStore persistence. No Roblox experience has been published.
+
+
+## Roof geometry repair — 2026-12-08
+
+- Added four oriented gable infills to close the front/rear triangular roof ends.
+- Lowered wall/partition heights to meet the roof eaves, aligned fascia boards to the eave edges, widened the ridge cap, and revised door/window/shutter proportions.
+- Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline alignment checks.
+- Play smoke test launched but Roblox CoreGui built-in scripts timed out under editor/device load. No Blackthorn-specific Output errors were found. Post-repair interaction retest is still pending.

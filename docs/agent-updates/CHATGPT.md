@@ -194,3 +194,14 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 
 - ~~The earlier Phase 1 handoff statement that File Sync was off is outdated.~~ Rust Studio File Sync is attached to the local project and currently recognizes four mappings with 22 file-backed instances and no pending changes at the last status check.
 - ~~The earlier Phase 1 handoff statement that no map or equipment interaction exists is outdated.~~ Blackthorn House and its first-slice door, closet, and flashlight interactions are now recorded above; ghost/evidence/full equipment systems remain unimplemented.
+
+
+## Blackthorn House roof-design repair — 2026-12-08
+
+- User clarified that the reported house "errors" were visual design defects, especially the roof, not script errors. User authorized continuation with +.
+- Inspected the connected Rust Studio place from front, side, and isometric views. Found missing gable-end infill, wall tops intersecting the roof planes, floating fascia, and oversized door/window proportions.
+- Updated live Workspace.BlackthornHouseBuilder and the tracked builder source to build version Phase2-Blackthorn-RoofRepair-3: four oriented gable wedges, wall/eave alignment, fascia alignment, revised windows/shutters, and proportionate doors/frame.
+- Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline/door geometry assertions. House: 256 descendants; place: 346 instances.
+- Play smoke test started, but Roblox CoreGui PortalTeleportGUI and InspectAndBuy built-in scripts timed out under device/editor load. No Blackthorn Output errors were found. Do not report the Play pass as clean; post-repair interactions remain to be retested.
+- Saved active project file at /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl and backup/share copy at /storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx.
+- Next priority: continue house visual inspection and run interaction checks when Studio is stable. Phase 3 remains on hold.

@@ -537,3 +537,21 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at the final save). The original `ProjectPhantom-Foundation.rbxlx` remains the open Studio file and still has unsaved edits; the Phase 2 copy was saved separately to preserve it.
 - File Sync remains attached to the original Foundation place and maps four existing code/config folders. The Workspace builder and interaction scripts are Studio-authored and are tracked as source snapshots under `roblox/studio-build/`; they are not auto-applied by File Sync.
 - **Not complete:** full room-by-room collision traversal, furniture snag checks, mobile hardware/touch testing, performance profiling, flashlight beam activation, ghost AI/hunt integration, and publishing. `PhantomHidden` and `PhantomSafe` are set by the closet; future ghost AI must explicitly honor them. No published experience or persistence test is claimed.
+
+
+## Blackthorn House roof and exterior geometry repair — 2026-12-08
+
+- The user's reported "errors" were visual/design flaws, not script Output errors. Connected to the live Rust Studio MCP session and inspected the current place.rbxl house from front, side, and isometric views.
+- Confirmed the original gable roof had no triangular front/rear infill, the 18-stud wall tops intersected the roof slopes, the eave fascia floated well above the actual roof edge, and the window/door proportions were too tall for a clean roofline.
+- Reworked the tracked BlackthornHouseBuilder.lua and live Studio ModuleScript:
+  - Added four correctly oriented WedgePart gable infills (front/rear, west/east).
+  - Brought wall/partition tops to the roof eave line (10.8 studs above the ground reference).
+  - Aligned the two fascia boards to the roof eaves at X = ±47.5, Y = 11.75, and widened the ridge cap slightly.
+  - Rescaled and lowered exterior windows/shutters and brought the front door/frame and all five doors into proportion with the revised wall height.
+  - Set build version to Phase2-Blackthorn-RoofRepair-3.
+- Edit-mode acceptance passed: six areas, five doors, seven prompts, four gable infills, two fascia boards, wall/eave alignment, door/frame proportions, and the existing exterior plaque/ground/spawn checks. House has 256 descendants; place has 346 total instances.
+- Play smoke-test caveat: Play launched, but the client reported Roblox CoreGui built-in script timeouts (PortalTeleportGUI and InspectAndBuy) while the device/editor was under load. No Output entries containing Blackthorn were found. This is not recorded as a clean Play run; door/closet/flashlight interactions were not re-exercised after the geometry rebuild.
+- Saved active project place: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl.
+- Saved share/backup copy: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx (346 instances).
+- ~~The earlier Phase 2-only save path ProjectPhantom-Blackthorn-Phase2.rbxlx is the latest place copy.~~ It is superseded by the RoofRepair copy above.
+- Next: inspect the remaining exterior/interior design details and perform a low-load Play interaction pass. Keep Phase 3/ghost AI paused until the house design pass is accepted.

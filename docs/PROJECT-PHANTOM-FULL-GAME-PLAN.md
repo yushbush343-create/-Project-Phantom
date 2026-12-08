@@ -434,3 +434,11 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 6. Test single-category and mixed-category challenges, evidence isolation, disabled-category exclusion, objective validity, and Android performance.
 
 **Scope/status:** documentation only. This expansion does not change current gameplay, normal Investigation, existing ghost systems, or Phase 2 priorities. Do not mark any new entity or Challenge system implemented until code and acceptance tests exist.
+
+
+## Current house-first correction pass — 2026-12-08
+
+- Phase 2 remains the active priority before Phase 3. The latest live Studio build is Phase2-Blackthorn-RoofRepair-3.
+- Roof corrections: four front/rear gable infills, eave-aligned wall heights and fascia, slightly widened ridge cap, and adjusted door/window proportions.
+- The current design baseline passes the edit-mode roof/house acceptance assertions. A Play smoke test was affected by Roblox CoreGui timeouts under editor/device load; no clean runtime interaction retest is claimed.
+- Continue the Blackthorn visual-design audit before ghost-system implementation. Preserve the current saved place and do not treat the CoreGui timeout as a house-script failure without evidence.

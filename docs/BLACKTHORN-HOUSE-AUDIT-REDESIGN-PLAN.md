@@ -183,10 +183,10 @@ Generate or compare materially different concept directions before choosing a fi
 ## 8. Acceptance checklist
 
 ### Source and session
-- [ ] Correct Studio session and place identity confirmed.
-- [ ] Correct Git branch: `True-Mergeable67`.
+- [x] Correct Studio session and place identity confirmed.
+- [x] Correct Git branch: `True-Mergeable67`.
 - [ ] Source sync and saved-place identity verified.
-- [ ] Before screenshots and baseline Output captured.
+- [x] Before screenshots and baseline Output captured.
 
 ### Functionality
 - [ ] Spawn position and facing are correct.
@@ -209,10 +209,10 @@ Generate or compare materially different concept directions before choosing a fi
 ### Performance and delivery
 - [ ] Target-device performance checked.
 - [ ] No unnecessary collision/query/touch work on decorative props.
-- [ ] Backup saved and verified.
+- [x] Pre-edit and post-edit recovery copies saved and verified.
 - [ ] Studio reports no unsaved changes.
-- [ ] Memo and acceptance docs updated.
-- [ ] Commit exists on `True-Mergeable67` and branch tip is verified.
+- [x] Memo, build README, and acceptance docs updated.
+- [x] Commit exists on `True-Mergeable67` and branch tip is verified.
 - [ ] User has reviewed and accepted the result.
 
 ## 9. Research references

@@ -442,3 +442,19 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - Roof corrections: four front/rear gable infills, eave-aligned wall heights and fascia, slightly widened ridge cap, and adjusted door/window proportions.
 - The current design baseline passes the edit-mode roof/house acceptance assertions. A Play smoke test was affected by Roblox CoreGui timeouts under editor/device load; no clean runtime interaction retest is claimed.
 - Continue the Blackthorn visual-design audit before ghost-system implementation. Preserve the current saved place and do not treat the CoreGui timeout as a house-script failure without evidence.
+
+
+## Whole-house Blackthorn repair — 2026-12-08
+
+**Latest local Studio build: `Phase2-Blackthorn-HouseDesign-2`.** The six-room layout and original house identity are preserved.
+
+- [x] Replace solid exterior wall sections with split geometry around five real window apertures; inset translucent panes and timber frames.
+- [x] Set all five door model pivots at their hinge edges; correct rotated-door inset/knob alignment and add four interior door jamb/header frames.
+- [x] Close the front and rear gable center seams with two infill panels; verify both with raycasts.
+- [x] Add 18 roof seam ribs, four corner timbers, and eight yard-edge stones.
+- [x] Retune ambient visibility/fog slightly without adding dynamic lights.
+- [x] Edit-mode assertions pass for six rooms, five windows, five hinge pivots, four interior frames, four gable wedges, two center infills, two fascia boards, seven prompts, and 30 detail parts.
+- [x] Play interaction checks pass for front door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation.
+- [ ] Complete full room-by-room collision traversal, physical mobile testing, and target-device performance profiling.
+- **Runtime caveat:** Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` script timeouts still occur during Play startup. No Blackthorn-specific errors were observed.
+- Phase 3 ghost implementation remains paused until the house is accepted.

@@ -23,11 +23,11 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 ## Verified Studio snapshot — 2026-12-08
 
 - Six readable areas: foyer, living room, kitchen/dining, hallway, bedroom, and utility/storage.
-- 256 descendants under `workspace.BlackthornHouse`, including five interactive doors, a hiding closet, an outdoor flashlight station, and four front/rear gable infill wedges.
+- 316 descendants under `workspace.BlackthornHouse`, including five interactive doors, a hiding closet, an outdoor flashlight station, and four front/rear gable infill wedges plus two center seam infill panels.
 - Seven active ProximityPrompts: five doors, one hiding prompt, and one flashlight pickup.
-- Door open/close, hide/exit, flashlight pickup, and respawn cleanup were exercised in Play mode.
+- Door open/close, hide/exit, flashlight pickup, respawn cleanup, and flashlight beam activation were exercised in Play mode.
 - Play startup and Output error/warning checks were clean.
-- Latest build: `Phase2-Blackthorn-RoofRepair-3`. Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx` (346 total place instances).
+- Latest build: `Phase2-Blackthorn-HouseDesign-2`. Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx` (406 total place instances).
 
 ## Not yet verified
 
@@ -44,3 +44,14 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 - Lowered wall/partition heights to meet the roof eaves, aligned fascia boards to the eave edges, widened the ridge cap, and revised door/window/shutter proportions.
 - Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline alignment checks.
 - Play smoke test launched but Roblox CoreGui built-in scripts timed out under editor/device load. No Blackthorn-specific Output errors were found. Post-repair interaction retest is still pending.
+
+
+## Whole-house design repair — 2026-12-08
+
+- Replaced five solid exterior wall sections with split geometry around five actual window openings; panes are translucent and inset into the wall plane.
+- All five doors use hinge-edge pivots. Rotated doors have corrected panel/knob alignment; four interior thresholds have timber jambs and headers.
+- Added two gable-center infill panels after raycasts found a narrow gap between the mirrored wedge halves. Both front/rear center seams now pass raycast checks.
+- Added 18 roof seam ribs, four corner timbers, and eight yard-edge stones. Ambient visibility/fog was lightly tuned without adding dynamic lights.
+- Edit-mode acceptance passed: 6 rooms, 5 windows, 5 hinge pivots, 4 interior frames, 4 gable wedges + 2 center infills, 2 fascia boards, 7 prompts, and 30 detail parts.
+- Play interactions passed: door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation. CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain; no Blackthorn-specific errors were observed.
+- Full room traversal, physical mobile testing, and target-device performance profiling remain open.

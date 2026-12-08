@@ -555,3 +555,18 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Saved share/backup copy: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx (346 instances).
 - ~~The earlier Phase 2-only save path ProjectPhantom-Blackthorn-Phase2.rbxlx is the latest place copy.~~ It is superseded by the RoofRepair copy above.
 - Next: inspect the remaining exterior/interior design details and perform a low-load Play interaction pass. Keep Phase 3/ghost AI paused until the house design pass is accepted.
+
+
+## Whole-house Blackthorn design repair — 2026-12-08 (latest)
+
+- User authorized the previously proposed whole-house repair with `+`. Work stayed on `True-Mergeable67` and used the connected Rust Studio MCP session.
+- Replaced the five solid exterior wall sections with split geometry around all five window apertures (front living, front kitchen, west bedroom, east utility, and rear). Translucent panes now sit in the wall plane; geometry assertions confirm the openings are not blocked by the original walls.
+- Rebuilt all five door model pivots around their hinge edges. Corrected inset-panel and knob transforms for 90-degree doors, and added timber jambs/headers to the four interior thresholds.
+- Closed the narrow centerline gaps between the mirrored front/rear gable wedges with two infill panels. Raycasts from outside now hit the new infill at both gable centers.
+- Added 18 low-cost roof seam ribs, four exterior corner timbers, and eight yard-edge stones. Slightly improved ambient visibility and softened fog while keeping the dusk horror mood and adding no dynamic lights.
+- Updated live `Workspace.BlackthornHouseBuilder` and tracked builder source. Final build version: `Phase2-Blackthorn-HouseDesign-2`. The builder reproduces the apertures, hinge pivots, door frames, gable-center infills, 30 roof/yard details, and lighting tune. Workspace remains outside the four File Sync mappings; source is tracked in `roblox/studio-build/`.
+- **Edit-mode acceptance passed:** six rooms, five real window apertures, five hinge-edge pivots, four interior door frames, four gable wedges plus two center infill panels, two fascia boards, seven prompts, and 30 roof/yard detail parts. House descendants: 316; saved place instances: 406.
+- **Play interaction retest passed:** front door opened and closed; closet hide/exit restored visibility, safety attributes, and movement; flashlight pickup granted the Tool; clicking while equipped enabled the SpotLight beam. Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` scripts still timed out under editor/device load; no Blackthorn-specific Output errors were observed.
+- **Saved:** active place `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`; backup `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx` (463,948 bytes; 406 instances).
+- **Still open:** full room-by-room collision traversal, physical mobile-device input/performance profiling, and final lighting review on target hardware. These are not claimed complete. Phase 3 ghost implementation remains paused until the house is accepted.
+- ~~The prior roof-only state `Phase2-Blackthorn-RoofRepair-3` and backup `ProjectPhantom-Blackthorn-RoofRepair.rbxlx` are the latest house baseline.~~ Current baseline: `Phase2-Blackthorn-HouseDesign-2`.

@@ -54,19 +54,39 @@ local function wallX(parent, name, x, z, depth, height, thickness, color)
 	local wallHeight = math.min(height, 9.8)
 	return block(parent,name,x,1+wallHeight/2,z,thickness,wallHeight,depth,color,Enum.Material.Plaster)
 end
+local function wallWithWindowZ(parent, name, x, z, width, openingX, openingWidth, thickness, color)
+	local bottomY, openingBottom, openingTop, topY = 1, 3.7, 9.5, 10.8
+	local left, right = x-width/2, x+width/2
+	block(parent,name.."_Below",x,(bottomY+openingBottom)/2,z,width,openingBottom-bottomY,thickness,color,Enum.Material.Plaster)
+	block(parent,name.."_Above",x,(openingTop+topY)/2,z,width,topY-openingTop,thickness,color,Enum.Material.Plaster)
+	local openingLeft, openingRight = openingX-openingWidth/2, openingX+openingWidth/2
+	if openingLeft>left then block(parent,name.."_Left",(left+openingLeft)/2,(openingBottom+openingTop)/2,z,openingLeft-left,openingTop-openingBottom,thickness,color,Enum.Material.Plaster) end
+	if openingRight<right then block(parent,name.."_Right",(openingRight+right)/2,(openingBottom+openingTop)/2,z,right-openingRight,openingTop-openingBottom,thickness,color,Enum.Material.Plaster) end
+end
+local function wallWithWindowX(parent, name, x, z, depth, openingZ, openingDepth, thickness, color)
+	local bottomY, openingBottom, openingTop, topY = 1, 3.7, 9.5, 10.8
+	local near, far = z-depth/2, z+depth/2
+	block(parent,name.."_Below",x,(bottomY+openingBottom)/2,z,thickness,openingBottom-bottomY,depth,color,Enum.Material.Plaster)
+	block(parent,name.."_Above",x,(openingTop+topY)/2,z,thickness,topY-openingTop,depth,color,Enum.Material.Plaster)
+	local openingNear, openingFar = openingZ-openingDepth/2, openingZ+openingDepth/2
+	if openingNear>near then block(parent,name.."_Near",x,(openingBottom+openingTop)/2,(near+openingNear)/2,thickness,openingTop-openingBottom,openingNear-near,color,Enum.Material.Plaster) end
+	if openingFar<far then block(parent,name.."_Far",x,(openingBottom+openingTop)/2,(openingFar+far)/2,thickness,openingTop-openingBottom,far-openingFar,color,Enum.Material.Plaster) end
+end
 local function window(parent, name, x, z, width, height, alongX)
 	local frame = C.trim
 	if alongX then
-		local planeZ = z + (z < 0 and -0.85 or 0.85)
-		block(parent,name.."_Glass",x,6.6,planeZ,width,5.8,0.35,C.glass,Enum.Material.Glass)
+		local planeZ = z + (z < 0 and -0.55 or 0.55)
+		local pane = block(parent,name.."_Glass",x,6.6,planeZ,width,5.8,0.35,C.glass,Enum.Material.Glass)
+			pane.Transparency=0.32; pane.CastShadow=false
 		block(parent,name.."_Top",x,9.7,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
 		block(parent,name.."_Bottom",x,3.5,planeZ,width+1,0.45,0.8,frame,Enum.Material.Wood)
 		block(parent,name.."_Left",x-width/2,6.6,planeZ,0.45,6.5,0.8,frame,Enum.Material.Wood)
 		block(parent,name.."_Right",x+width/2,6.6,planeZ,0.45,6.5,0.8,frame,Enum.Material.Wood)
 		block(parent,name.."_Mullion",x,6.6,planeZ,0.22,5.8,0.65,frame,Enum.Material.Wood)
 	else
-		local planeX = x + (x < 0 and -0.85 or 0.85)
-		block(parent,name.."_Glass",planeX,6.6,z,0.35,5.8,width,C.glass,Enum.Material.Glass)
+		local planeX = x + (x < 0 and -0.55 or 0.55)
+		local pane = block(parent,name.."_Glass",planeX,6.6,z,0.35,5.8,width,C.glass,Enum.Material.Glass)
+			pane.Transparency=0.32; pane.CastShadow=false
 		block(parent,name.."_Top",planeX,9.7,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
 		block(parent,name.."_Bottom",planeX,3.5,z,0.8,0.45,width+1,frame,Enum.Material.Wood)
 		block(parent,name.."_Left",planeX,6.6,z-width/2,0.8,6.5,0.45,frame,Enum.Material.Wood)
@@ -78,13 +98,22 @@ local function door(parent, name, x, z, yaw, width, height)
 	local model = Instance.new("Model")
 	model.Name = name
 	model.Parent = parent
-	local leaf = block(model,"DoorLeaf",x,1+height/2,z,width,height,0.8,C.wood,Enum.Material.Wood,yaw)
-	local inset = block(model,"InsetPanel",x,1+height/2,z-0.43,width-1.2,height-2,0.12,C.woodLight,Enum.Material.Wood,yaw)
+	local center = Vector3.new(x,1+height/2,z)
+	local rotation = CFrame.Angles(0,math.rad(yaw),0)
+	local function doorPart(partName, localPosition, size, color, material)
+		local worldPosition = center + rotation:VectorToWorldSpace(localPosition)
+		return part(model,partName,size,CFrame.new(worldPosition)*rotation,color,material)
+	end
+	local leaf = doorPart("DoorLeaf",Vector3.zero,Vector3.new(width,height,0.8),C.wood,Enum.Material.Wood)
+	local inset = doorPart("InsetPanel",Vector3.new(0,0,-0.43),Vector3.new(width-1.2,height-2,0.12),C.woodLight,Enum.Material.Wood)
 	inset.CanCollide = false
-	local knob = block(model,"BrassKnob",x+width*0.34,1+height/2,z-0.55,0.32,0.32,0.3,Color3.fromRGB(151,119,65),Enum.Material.Metal,yaw)
+	local knob = doorPart("BrassKnob",Vector3.new(width*0.34,0,-0.55),Vector3.new(0.32,0.32,0.3),Color3.fromRGB(151,119,65),Enum.Material.Metal)
 	knob.Shape = Enum.PartType.Ball
 	prompt(leaf,"DoorPrompt","Open","Door",0.15)
+	local hingePosition = center + rotation:VectorToWorldSpace(Vector3.new(-width/2,0,0))
+	model.WorldPivot = CFrame.new(hingePosition)*rotation
 	model:SetAttribute("DoorYaw",yaw)
+	model:SetAttribute("HingeSide","Left")
 	return model
 end
 local function light(parent, name, pos, color, brightness, range, shadows)
@@ -131,12 +160,12 @@ function Builder.Build()
 	-- Foundation, floor and outer shell. The front of the property faces -Z.
 	block(architecture,"StoneFoundation",0,0.2,0,96,1.2,72,Color3.fromRGB(48,48,45),Enum.Material.Concrete)
 	block(architecture,"InteriorFloor",0,1.05,0,92,0.35,68,Color3.fromRGB(71,59,48),Enum.Material.WoodPlanks)
-	-- Front wall has a centered entrance; rear wall and side walls remain continuous.
-	wallZ(architecture,"FrontWall_L",-25,-35,42,18,1.2,C.plasterDark)
-	wallZ(architecture,"FrontWall_R",25,-35,42,18,1.2,C.plasterDark)
-	wallZ(architecture,"RearWall",0,35,92,18,1.2,C.plasterDark)
-	wallX(architecture,"WestWall",-47,0,70,18,1.2,C.plasterDark)
-	wallX(architecture,"EastWall",47,0,70,18,1.2,C.plasterDark)
+	-- Exterior wall sections are split around real window apertures; panes sit inside the openings.
+	wallWithWindowZ(architecture,"FrontWall_L",-25,-35,42,-29,13,1.2,C.plasterDark)
+	wallWithWindowZ(architecture,"FrontWall_R",25,-35,42,29,13,1.2,C.plasterDark)
+	wallWithWindowZ(architecture,"RearWall",0,35,92,0,13,1.2,C.plasterDark)
+	wallWithWindowX(architecture,"WestWall",-47,0,70,22,12,1.2,C.plasterDark)
+	wallWithWindowX(architecture,"EastWall",47,0,70,22,10,1.2,C.plasterDark)
 	-- Interior partitions create six readable spaces with wide, deliberate openings.
 	wallX(architecture,"WestPartitionFrontA",-12,-32,6,18,0.8,C.plaster)
 	wallX(architecture,"WestPartitionFrontB",-12,-17,12,18,0.8,C.plaster)
@@ -169,6 +198,10 @@ function Builder.Build()
 			gable.Parent = architecture
 		end
 	end
+	-- Close the narrow center seam left between the mirrored gable-end wedges.
+	for _,z in ipairs({-35.1,35.1}) do
+		part(architecture,z<0 and "FrontGableCenterInfill" or "RearGableCenterInfill",Vector3.new(1.2,17.1,1.2),CFrame.new(0,19.35,z),C.plasterDark,Enum.Material.Plaster)
+	end
 	block(architecture,"RidgeCap",0,28.7,0,2.4,0.7,78,Color3.fromRGB(29,33,34),Enum.Material.Metal)
 	for _,x in ipairs({-47.5,47.5}) do block(architecture,"Fascia",x,11.75,0,1.2,1.2,76,C.wood,Enum.Material.Wood) end
 
@@ -200,6 +233,20 @@ function Builder.Build()
 	door(interactive,"KitchenUtilityDoor",29,12,0,5,9.5)
 	door(interactive,"BedroomDoor",-12,22,90,5,9.5)
 	door(interactive,"UtilityDoor",12,22,90,5,9.5)
+	-- Interior door jambs make each threshold legible and hide the wall cut edges.
+	for _,name in ipairs({"LivingBedroomDoor","KitchenUtilityDoor","BedroomDoor","UtilityDoor"}) do
+		local model=interactive:FindFirstChild(name)
+		local leaf=model and model:FindFirstChild("DoorLeaf")
+		if leaf then
+			for _,side in ipairs({-1,1}) do
+				local pos=leaf.CFrame:PointToWorldSpace(Vector3.new(side*(leaf.Size.X/2+0.28),0,0))
+				part(architecture,name.."_Jamb"..side,Vector3.new(0.55,9.8,1.35),CFrame.new(pos.X,5.9,pos.Z)*leaf.CFrame.Rotation,C.wood,Enum.Material.Wood,nil,true)
+			end
+			local top=leaf.CFrame:PointToWorldSpace(Vector3.new(0,4.95,0))
+			part(architecture,name.."_Header",Vector3.new(leaf.Size.X+1.1,0.55,1.35),CFrame.new(top)*leaf.CFrame.Rotation,C.wood,Enum.Material.Wood,nil,true)
+		end
+	end
+
 	-- Windows: darkened glass, thick timber frames and mullions.
 	window(architecture,"LivingWindow",-29,-35,13,7,true)
 	window(architecture,"KitchenWindow",29,-35,13,7,true)
@@ -317,19 +364,22 @@ function Builder.Build()
 	-- Sparse, low-cost atmosphere and practical lighting.
 	local lighting=game:GetService("Lighting")
 	lighting.ClockTime=18.25
-	lighting.Brightness=3
-	lighting.Ambient=Color3.fromRGB(142,150,160)
-	lighting.OutdoorAmbient=Color3.fromRGB(158,169,181)
+	lighting.Brightness=3.2
+	lighting.Ambient=Color3.fromRGB(160,166,174)
+	lighting.OutdoorAmbient=Color3.fromRGB(151,162,176)
 	lighting.FogColor=Color3.fromRGB(45,57,66)
-	lighting.FogStart=80
-	lighting.FogEnd=280
+	lighting.FogStart=90
+	lighting.FogEnd=300
+	lighting.ExposureCompensation=0.45
+	lighting.EnvironmentDiffuseScale=0.22
+	lighting.EnvironmentSpecularScale=0.08
 	local atmosphere=lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-	atmosphere.Density=0.34
+	atmosphere.Density=0.3
 	atmosphere.Offset=0.12
 	atmosphere.Color=Color3.fromRGB(153,169,177)
 	atmosphere.Decay=Color3.fromRGB(56,66,76)
 	atmosphere.Glare=0.04
-	atmosphere.Haze=2.1
+	atmosphere.Haze=1.8
 	atmosphere.Parent=lighting
 	local cc=lighting:FindFirstChild("PhantomColorGrade") or Instance.new("ColorCorrectionEffect")
 	cc.Name="PhantomColorGrade"
@@ -348,7 +398,30 @@ function Builder.Build()
 	light(architecture,"FoyerLantern",Vector3.new(0,14,-24),Color3.fromRGB(164,171,161),0.32,18,false)
 	light(architecture,"HallLantern",Vector3.new(0,14,9),Color3.fromRGB(140,153,157),0.28,17,false)
 
-	house:SetAttribute("BuildVersion","Phase2-Blackthorn-RoofRepair-3")
+
+	-- Low-cost roof seams, corner timber and yard edge stones finish the exterior silhouette.
+	local detailFolder=Instance.new("Folder"); detailFolder.Name="DesignRepairDetails"; detailFolder.Parent=house
+	for _,roofName in ipairs({"Roof_West","Roof_East"}) do
+		local roof=architecture:FindFirstChild(roofName)
+		if roof then
+			for i=-4,4 do
+				local seam=Instance.new("Part"); seam.Name=roofName.."_Rib_"..tostring(i+5)
+				seam.Size=Vector3.new(0.18,0.09,74); seam.CFrame=roof.CFrame*CFrame.new(i*5,1.06,0)
+				seam.Anchored=true; seam.CanCollide=false; seam.CanTouch=false; seam.CanQuery=false
+				seam.CastShadow=false; seam.Material=Enum.Material.Metal; seam.Color=Color3.fromRGB(29,34,35); seam.Parent=detailFolder
+			end
+		end
+	end
+	for _,v in ipairs({{-46.2,-34.3},{46.2,-34.3},{-46.2,34.3},{46.2,34.3}}) do
+		part(detailFolder,"ExteriorCornerTimber",Vector3.new(0.7,10.4,0.7),CFrame.new(v[1],5.9,v[2]),Color3.fromRGB(55,43,36),Enum.Material.Wood,nil,false)
+	end
+	for i=1,8 do
+		local z=-82+i*8.5
+		local p=part(detailFolder,"YardEdgeStone",Vector3.new(2.4,0.22,1.4),CFrame.new((i%2==0 and -1 or 1)*54,0.12,z)*CFrame.Angles(0,math.rad(i*13),0),Color3.fromRGB(62,65,57),Enum.Material.Slate,nil,false)
+		p.CastShadow=false
+	end
+
+	house:SetAttribute("BuildVersion","Phase2-Blackthorn-HouseDesign-2")
 	house:SetAttribute("RoomCount",6)
 	house:SetAttribute("InteractivePromptCount",#house:GetDescendants())
 	return house

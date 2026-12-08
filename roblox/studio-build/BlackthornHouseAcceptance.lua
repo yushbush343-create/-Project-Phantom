@@ -37,6 +37,53 @@ assert(math.abs(math.abs(fascia.Position.X) - 47.5) < 0.02, "Fascia must sit at 
 assert(math.abs(house.Interactive.FrontDoor.DoorLeaf.Size.Y - 9.5) < 0.02, "Front door must fit below the eave line")
 assert(math.abs(architecture.FrontDoorFrame.Size.Y - 9.8) < 0.02, "Front door frame must fit the revised wall height")
 
+
+-- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-2", "Unexpected house build version")
+local windowCenters = {
+	{"LivingWindow", Vector3.new(-29,6.6,-35)},
+	{"KitchenWindow", Vector3.new(29,6.6,-35)},
+	{"BedroomWindow", Vector3.new(-47,6.6,22)},
+	{"UtilityWindow", Vector3.new(47,6.6,22)},
+	{"RearWindow", Vector3.new(0,6.6,35)},
+}
+for _, entry in ipairs(windowCenters) do
+	local pane = architecture:FindFirstChild(entry[1].."_Glass")
+	assert(pane and pane.Transparency >= 0.25, entry[1].." glass pane missing or opaque")
+	for _, wall in ipairs(architecture:GetChildren()) do
+		if wall:IsA("BasePart") and wall.Name:find("Wall") and not wall.Name:find("WaterDamage") then
+			local localPoint = wall.CFrame:PointToObjectSpace(entry[2])
+			local overlaps = math.abs(localPoint.X) < wall.Size.X/2-0.03
+				and math.abs(localPoint.Y) < wall.Size.Y/2-0.03
+				and math.abs(localPoint.Z) < wall.Size.Z/2-0.03
+			assert(not overlaps, entry[1].." aperture is blocked by "..wall.Name)
+		end
+	end
+end
+for _, name in ipairs({"FrontDoor","LivingBedroomDoor","KitchenUtilityDoor","BedroomDoor","UtilityDoor"}) do
+	local model = house.Interactive:FindFirstChild(name)
+	local leaf = model and model:FindFirstChild("DoorLeaf")
+	assert(leaf and model:GetAttribute("HingeSide") == "Left", name.." hinge metadata missing")
+	local hingeDistance = (model:GetPivot().Position-leaf.Position).Magnitude
+	assert(math.abs(hingeDistance-leaf.Size.X/2) < 0.05, name.." pivot must sit on the hinge edge")
+	local closedPivot = model:GetPivot()
+	model:PivotTo(closedPivot*CFrame.Angles(0,math.rad(30),0))
+	assert((model:GetPivot().Position-closedPivot.Position).Magnitude < 0.01, name.." hinge moved during swing")
+	model:PivotTo(closedPivot)
+end
+for _, name in ipairs({"LivingBedroomDoor","KitchenUtilityDoor","BedroomDoor","UtilityDoor"}) do
+	assert(architecture:FindFirstChild(name.."_Header"), name.." interior frame missing")
+end
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Include
+rayParams.FilterDescendantsInstances = {architecture}
+local frontGableHit = workspace:Raycast(Vector3.new(0,20,-39),Vector3.new(0,0,8),rayParams)
+local rearGableHit = workspace:Raycast(Vector3.new(0,20,39),Vector3.new(0,0,-8),rayParams)
+assert(frontGableHit and frontGableHit.Instance.Name == "FrontGableCenterInfill", "Front gable center seam is open")
+assert(rearGableHit and rearGableHit.Instance.Name == "RearGableCenterInfill", "Rear gable center seam is open")
+local designDetails = house:FindFirstChild("DesignRepairDetails")
+assert(designDetails and #designDetails:GetChildren() == 30, "Roof/yard design details incomplete")
+
 return {
 	passed = true,
 	rooms = house:GetAttribute("RoomCount"),

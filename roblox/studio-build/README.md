@@ -83,8 +83,19 @@ The builder is repeatable but replaces `workspace.BlackthornHouse` each time it 
 
 - BlackthornHouseArtPass.lua is an additive, deterministic ModuleScript for exterior construction detail and bespoke interior dressing. It creates/replaces only workspace.BlackthornHouse.ArtDirectionPass; it does not replace the working house or interaction models.
 - BlackthornHouseBuilder.lua invokes the art pass after creating the six-area house. Place both ModuleScripts under Workspace before running the builder.
-- BuildVersion: Phase2-Blackthorn-HouseDesign-8. ArtDirectionVersion: Blackthorn-Manor-ArtPass-1.
+- BuildVersion: Phase2-Blackthorn-HouseDesign-8. ArtDirectionVersion: Blackthorn-Manor-ArtPass-2.
 - The first art slice adds a masonry chimney/crown, plinths, half-timber gable studs, porch construction detail, gutters/downpipes, room-specific wainscot, ceiling joists, cabinet fronts/handles, sink/tap, backsplash, bed/headboard/curtain details, washer controls, utility pipework, and path edging.
 - Art-pass decorative BaseParts are non-colliding. The pass is idempotent: it replaces its own folder and keeps a stable part count on repeated runs.
-- Edit-mode checks pass for six rooms, five doors, seven prompts, 317 decorative BaseParts, and art-pass idempotency. Play traversal passes 6/6 routes; front-door prompt open/close and collision restoration pass.
-- The current art pass is a first implementation slice, not final visual acceptance. Room composition, lighting balance, physical mobile rendering, and target-device performance remain open.
+- Edit-mode checks pass for six rooms, five doors, seven prompts, 368 decorative BaseParts, and art-pass idempotency. Play traversal passes 6/6 routes; front-door prompt open/close and collision restoration pass.
+- ~~The first art pass was a first implementation slice; room composition and lighting balance remained open.~~ Physical mobile rendering and target-device performance remain open.
+
+
+## Blackthorn HouseDesign-8 — second storytelling and atmosphere pass — 2026-12-08
+
+- Updated `BlackthornHouseArtPass.lua` to `Blackthorn-Manor-ArtPass-2`; the pass remains additive, deterministic, idempotent, and non-colliding.
+- Added distinct room-story vignettes: stopped foyer clock and umbrella stand; family portraits, mantel keepsake, and books in the living room; interrupted tea setting in kitchen/dining; travel trunk and letter in bedroom; leak catch bucket and damp-wall trace in utility; selective porch ivy outside.
+- Rebalanced atmospheric depth (FogStart 120 / FogEnd 360, Atmosphere density 0.22 / haze 1.25) and existing practical lights. Dynamic-light budget remains four; no new dynamic lights were added.
+- Verified 368 decorative art-pass BaseParts, idempotency at the same count, zero decorative collisions, all five story-vignette anchors, and the four-light budget.
+- Play traversal passed all 6 routes. Flashlight pickup and beam activation passed. Closet hide and exit passed, restoring hidden/safe state.
+- CoreGui BulkPurchaseApp and PortalTeleportGUI timeout errors still appear during Play startup; Project Phantom server/client bootstrap and Blackthorn interactions started. These are editor/CoreGui warnings, not a clean Output claim.
+- Physical mobile/touch traversal, target-device performance, and final visual review on target hardware remain open. Do not claim mobile-ready.

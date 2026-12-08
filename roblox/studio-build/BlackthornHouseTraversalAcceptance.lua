@@ -16,12 +16,13 @@ for _, name in ipairs(doorNames) do
 end
 
 local routes = {
-	{name = "SpawnToFoyer", from = Vector3.new(0,3.2,-91), to = Vector3.new(0,3,-25)},
+	{name = "SpawnToFoyer", from = Vector3.new(0,3.2,-77), to = Vector3.new(0,3,-25)},
 	{name = "FoyerToLiving", from = Vector3.new(0,3,-25), to = Vector3.new(-40,3,-15)},
 	{name = "FoyerToKitchenDining", from = Vector3.new(0,3,-25), to = Vector3.new(40,3,-15)},
 	{name = "FoyerToHallway", from = Vector3.new(0,3,-25), to = Vector3.new(0,3,15)},
 	{name = "HallwayToBedroom", from = Vector3.new(0,3,15), to = Vector3.new(-42,3,15)},
 	{name = "HallwayToUtilityStorage", from = Vector3.new(0,3,15), to = Vector3.new(35,3,15)},
+	{name = "HallwayToHidingCloset", from = Vector3.new(0,3,15), to = house.Interactive.HidingCloset.ClosetPromptAnchor.Position},
 }
 
 local results = {}

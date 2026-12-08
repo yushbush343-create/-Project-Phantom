@@ -202,6 +202,23 @@ require(ceilingPass).Build()
 local afterCeilingParts = #house.RoomCeilings:GetDescendants()
 assert(beforeCeilingParts == afterCeilingParts, "Room ceiling pass must be idempotent")
 
+local vignette = house:FindFirstChild("ManorVignetteModels")
+assert(vignette and vignette:GetAttribute("DesignVersion") == "Blackthorn-Manor-Vignettes-1", "Manor vignette models missing")
+assert(house:GetAttribute("VignetteVersion") == "Blackthorn-Manor-Vignettes-1", "House vignette version is stale")
+local vignetteModels, vignetteParts = 0, 0
+for _, child in ipairs(vignette:GetChildren()) do
+	assert(child:IsA("Model"), "Vignette assemblies must be grouped as Models")
+	vignetteModels += 1
+end
+for _, item in ipairs(vignette:GetDescendants()) do
+	if item:IsA("BasePart") then
+		vignetteParts += 1
+		assert(item.Anchored and not item.CanCollide and not item.CanTouch and not item.CanQuery, "Vignette detail must be anchored and non-interactive: " .. item:GetFullName())
+	end
+end
+assert(vignetteModels == 5, "Expected five authored room-vignette models")
+assert(vignetteParts >= 80, "Room-vignette model details are incomplete")
+
 return {
 	passed = true,
 	rooms = house:GetAttribute("RoomCount"),
@@ -213,4 +230,6 @@ return {
 	buildVersion = house:GetAttribute("BuildVersion"),
 	artParts = artParts,
 	refinementParts = refinementParts,
+	vignetteModels = vignetteModels,
+	vignetteParts = vignetteParts,
 }

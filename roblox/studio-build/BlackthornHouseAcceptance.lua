@@ -47,7 +47,7 @@ assert(frontHeader and math.abs(frontHeader.Size.Y - 0.55) < 0.02, "Front entry 
 
 
 -- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
-assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-7", "Unexpected house build version")
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-8", "Unexpected house build version")
 local windowCenters = {
 	{"LivingWindow", Vector3.new(-29,6.6,-35)},
 	{"KitchenWindow", Vector3.new(29,6.6,-35)},
@@ -107,6 +107,21 @@ for _, name in ipairs({"FrontDoor","LivingBedroomDoor","KitchenUtilityDoor","Bed
 	assert(house.Interactive[name].DoorLeaf.CanCollide == true, name.." must block passage while closed")
 end
 
+-- Manor art-pass regressions: authored details remain additive and non-colliding.
+local art = house:FindFirstChild("ArtDirectionPass")
+assert(art and art:GetAttribute("DesignVersion") == "Blackthorn-Manor-ArtPass-1", "Manor art pass missing")
+local artParts = 0
+for _, item in ipairs(art:GetDescendants()) do
+	if item:IsA("BasePart") then
+		artParts += 1
+		assert(item.CanCollide == false, "Decorative art part must not collide: " .. item:GetFullName())
+	end
+end
+assert(artParts >= 250, "Manor art pass is missing its architectural dressing")
+assert(art:FindFirstChild("ExteriorCraft") and art.ExteriorCraft:FindFirstChild("ChimneyShaft"), "Chimney silhouette missing")
+assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot"), "Interior room detailing missing")
+assert(art.InteriorCraft:FindFirstChild("KitchenBacksplash"), "Kitchen material detailing missing")
+
 return {
 	passed = true,
 	rooms = house:GetAttribute("RoomCount"),
@@ -116,4 +131,5 @@ return {
 	fasciaBoards = fasciaCount,
 	descendants = #house:GetDescendants(),
 	buildVersion = house:GetAttribute("BuildVersion"),
+	artParts = artParts,
 }

@@ -266,11 +266,11 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 
 - Implemented the first additive slice of the approved Victorian country-manor redesign through Rust Studio MCP in Edit mode. Active branch only: True-Mergeable67.
 - Added Workspace.BlackthornHouseArtPass and integrated it into Workspace.BlackthornHouseBuilder. Tracked sources: roblox/studio-build/BlackthornHouseArtPass.lua and updated BlackthornHouseBuilder.lua. BuildVersion is Phase2-Blackthorn-HouseDesign-8; ArtDirectionVersion is Blackthorn-Manor-ArtPass-1.
-- New art: chimney/crown, stone plinths, half-timber gable studs, porch construction details, gutters/downpipes, room-specific wainscot, ceiling joists, kitchen cabinet faces/handles/sink/tap/backsplash, bed/headboard/curtain details, utility pipework, and path edging. All 263 art-pass BaseParts are non-colliding; art-pass rebuild is idempotent.
-- Updated BlackthornHouseAcceptance.lua; Edit acceptance passed: 6 rooms, 5 doors, 7 prompts, 4 gable wedges, 2 fascia boards, 263 art BaseParts, 588 house descendants.
+- New art: chimney/crown, stone plinths, half-timber gable studs, porch construction details, gutters/downpipes, room-specific wainscot fields, ceiling joists, sofa/chair/wardrobe joinery, kitchen cabinet faces/handles/sink/tap/backsplash, bed/headboard/curtain details, washer controls, utility pipework, and path edging. All 317 art-pass BaseParts are non-colliding; art-pass rebuild is idempotent.
+- Updated BlackthornHouseAcceptance.lua; Edit acceptance passed: 6 rooms, 5 doors, 7 prompts, 4 gable wedges, 2 fascia boards, 263 art BaseParts, 642 house descendants.
 - Play traversal acceptance passed 6/6 routes. Live front-door prompt open/close passed and collision state restored correctly.
-- Saved active place: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl. Backup: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (809,538 bytes; 680 place instances). Studio Edit mode, unsaved_changes=false.
+- Saved active place: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl. Backup: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-8.rbxlx (877,285 bytes; 734 place instances). Studio Edit mode, unsaved_changes=false.
 - File Sync is synced with zero changes. Workspace-authored scripts are intentionally not in the current File Sync mappings.
-- CoreGui PortalTeleportGUI / InspectAndBuy timeout errors remain; no Blackthorn-specific Play errors were observed.
+- CoreGui PortalTeleportGUI / InspectAndBuy / BulkPurchaseApp timeout errors remain; no Blackthorn-specific Play errors were observed.
 - Remaining: second-pass room composition/storytelling and lighting/material balance; physical mobile/touch traversal and performance; HouseDesign-8 closet/flashlight Play regression. Do not mark mobile-ready. Phase 3 remains paused.
 - Claude handoff remains read-only and was not modified.

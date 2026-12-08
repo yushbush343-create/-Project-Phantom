@@ -29,8 +29,8 @@ assert(workspace.Baseplate.Transparency == 1 and workspace.Baseplate.CanCollide 
 assert(house.Architecture.HouseNumberPlaque.SurfaceGui.TextLabel.Text == "BLACKTHORN HOUSE", "Exterior identity plaque missing")
 
 local architecture = house.Architecture
-assert(math.abs(architecture.WestWall.Position.Y + architecture.WestWall.Size.Y/2 - 10.8) < 0.02, "West wall must meet the roof eave")
-assert(math.abs(architecture.FrontWall_L.Position.Y + architecture.FrontWall_L.Size.Y/2 - 10.8) < 0.02, "Front wall must meet the gable base")
+assert(math.abs(architecture.WestWall_Above.Position.Y + architecture.WestWall_Above.Size.Y/2 - 10.8) < 0.02, "West wall must meet the roof eave")
+assert(math.abs(architecture.FrontWall_L_Above.Position.Y + architecture.FrontWall_L_Above.Size.Y/2 - 10.8) < 0.02, "Front wall must meet the gable base")
 local fascia = architecture:FindFirstChild("Fascia")
 assert(math.abs(fascia.Position.Y - 11.75) < 0.02, "Fascia height must align with roof eave")
 assert(math.abs(math.abs(fascia.Position.X) - 47.5) < 0.02, "Fascia must sit at the roof edge")

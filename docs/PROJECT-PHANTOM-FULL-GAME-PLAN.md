@@ -463,7 +463,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 ## Whole-house traversal and collision acceptance — 2026-12-08
 
-**Latest Studio build: `Phase2-Blackthorn-HouseDesign-6`.** The six-room layout and Blackthorn identity are preserved.
+~~Latest Studio build: `Phase2-Blackthorn-HouseDesign-6`.~~ **Latest Studio build: `Phase2-Blackthorn-HouseDesign-7`.** The six-room layout and Blackthorn identity are preserved.
 
 - [x] Replace the solid front-door frame panel with two jambs and a header so the front entrance is genuinely open.
 - [x] Align BedroomDoor and UtilityDoor leaf centers at Z=19.5 and adjust the rear partition segments to form clear doorway gaps.
@@ -473,6 +473,23 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - [x] Play-mode navmesh acceptance passes all six routes (spawn/foyer, living, kitchen/dining, hallway, bedroom, utility/storage). Repeatable script: `roblox/studio-build/BlackthornHouseTraversalAcceptance.lua`.
 - [x] Targeted R15 movement checks reached the safe bedroom and utility room positions; selected sequential movement reached foyer, living, kitchen/dining, hallway, and bedroom. Coarse waypoint smoothing can cut corners, so those ad-hoc MoveTo sweeps are not treated as a manual-player collision test.
 - [x] Studio performance sample: 293 BaseParts, 318 house descendants, 4 dynamic lights, 234 collidable parts, 262 shadow-casting parts, 240 physics FPS at saved quality level 1. Memory metric unavailable (API returned 0).
-- [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, final target-device lighting review, and prompt-driven Play retest of the new open-door collision toggle.
+- [x] Live ProximityPrompt door test: open disables leaf collision; close restores collision and action text.
+- [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, and final target-device lighting review.
 - **Runtime caveat:** Roblox CoreGui PortalTeleportGUI / InspectAndBuy timeouts remain; no Blackthorn-specific Output errors were observed.
 - Phase 3 ghost implementation remains paused until the house is accepted.
+
+
+## HouseDesign-7 plaque repair and interaction verification — 2026-12-08
+
+**Latest Studio build: `Phase2-Blackthorn-HouseDesign-7`.** The six-room layout remains unchanged.
+
+- [x] Move the Blackthorn identity plaque from the entry opening into the front gable above the header.
+- [x] Add a non-colliding timber plaque frame, metal face with readable `BLACKTHORN HOUSE` text, and two rivets.
+- [x] Update live builder module and tracked `BlackthornHouseBuilder.lua`; advance BuildVersion to HouseDesign-7.
+- [x] Add acceptance assertions for plaque label, placement, and non-collision.
+- [x] Edit acceptance passes: six rooms, five doors, seven prompts, five window apertures, five hinge pivots, four gable wedges, two fascia boards, nonblocking rugs, rear doorway alignment, and 30 roof/yard details. House: 321 descendants / 296 BaseParts.
+- [x] Play-mode navmesh acceptance passes 6/6 routes.
+- [x] Live ProximityPrompt open/close test passes: open door is non-colliding; closed door is collidable again and prompt action text changes correctly.
+- [x] Saved active place and backup: `place.rbxl` and `ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (469,728 bytes; 412 instances).
+- [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, and final target-device lighting review.
+- Roblox CoreGui PortalTeleportGUI / InspectAndBuy script timeouts remain; no Blackthorn-specific errors were observed. Phase 3 ghost implementation remains paused until house acceptance.

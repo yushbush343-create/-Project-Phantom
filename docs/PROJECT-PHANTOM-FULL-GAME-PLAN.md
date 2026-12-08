@@ -311,7 +311,7 @@ Use the installed UI UX Pro Max skill as a design reference, adapted to a first-
 
 - **Roblox Phase 1:** foundation scaffold, shared catalogs/config, server/client bootstraps, validated snapshot request, basic rate limiting, and status HUD are present under `roblox/`. Studio Play smoke test passed.
 - **Roblox Phase 2:** the local Studio place contains the six-area Blackthorn House, yard, outdoor spawn, five door interactions, closet hide/exit, and flashlight pickup. Edit-mode assertions and the first Play interaction checks passed; full traversal, mobile, and performance gates remain open.
-- **Saved artifact:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` is the separate 342-instance saved copy. The original Foundation file remains open in Studio with unsaved edits; File Sync is still attached to that original file.
+- ~~**Saved artifact:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` is the separate 342-instance saved copy. The original Foundation file remains open in Studio with unsaved edits; File Sync is still attached to that original file.~~ Historical first Phase 2 snapshot; see the latest HouseDesign-2 baseline below.
 - **Source boundary:** the current File Sync project maps four code/config folders. Workspace builder/interaction scripts are stored under `roblox/studio-build/` in Git but are not auto-synced by the current project mapping.
 - **Not implemented in Roblox:** ghost AI and hunts, evidence activity/confirmation, the full journal and diary-trait system, complete equipment/inventory, progression, persistence, multiplayer, full audio/scare direction, and publishing.
 - **Safety integration pending:** the closet sets `PhantomHidden` and `PhantomSafe`, but no Roblox ghost system exists yet to consume those attributes.
@@ -438,7 +438,7 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 
 ## Current house-first correction pass — 2026-12-08
 
-- Phase 2 remains the active priority before Phase 3. The latest live Studio build is Phase2-Blackthorn-RoofRepair-3.
+- ~~Phase 2 remains the active priority before Phase 3. The latest live Studio build is Phase2-Blackthorn-RoofRepair-3.~~ The latest live Studio build is `Phase2-Blackthorn-HouseDesign-2`.
 - Roof corrections: four front/rear gable infills, eave-aligned wall heights and fascia, slightly widened ridge cap, and adjusted door/window proportions.
 - The current design baseline passes the edit-mode roof/house acceptance assertions. A Play smoke test was affected by Roblox CoreGui timeouts under editor/device load; no clean runtime interaction retest is claimed.
 - Continue the Blackthorn visual-design audit before ghost-system implementation. Preserve the current saved place and do not treat the CoreGui timeout as a house-script failure without evidence.

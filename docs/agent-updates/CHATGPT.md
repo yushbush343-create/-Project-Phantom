@@ -182,7 +182,7 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Verification:** Edit-mode acceptance assertions passed (six areas, five doors, seven active prompts, outdoor spawn, authored ground, plaque). Play booted without Output errors/warnings. Door open/close, closet hide/exit, flashlight pickup, and respawn cleanup were exercised. The flashlight Tool has a SpotLight and activation wiring; beam activation itself was not separately tested.
 - **Saved copy:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at final save). The original Foundation place remains open and unsaved edits were preserved by saving a separate copy.
 - **File Sync:** still attached to the original Foundation place and the four existing source mappings; 22 instances matched, no pending changes. Workspace scripts are intentionally outside current mappings.
-- **Remaining:** full room collision walk-through, physical mobile testing/performance, beam activation, ghost AI/hunt integration, and publishing. The closet's `PhantomSafe` attribute is not yet consumed by ghost AI.
+- ~~**Remaining:** full room collision walk-through, physical mobile testing/performance, beam activation, ghost AI/hunt integration, and publishing.~~ Historical status before HouseDesign-6. Six Play-mode navmesh routes now pass; physical mobile/performance checks, ghost AI/hunt integration, and publishing remain open. The closet's `PhantomSafe` attribute is not yet consumed by ghost AI.
 - **Operator convention:** `-` means research only and stop; `+` means continue approved work, verify, update memo and Git, and cross out completed/outdated instructions.
 
 
@@ -200,8 +200,8 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 
 - User clarified that the reported house "errors" were visual design defects, especially the roof, not script errors. User authorized continuation with +.
 - Inspected the connected Rust Studio place from front, side, and isometric views. Found missing gable-end infill, wall tops intersecting the roof planes, floating fascia, and oversized door/window proportions.
-- Updated live Workspace.BlackthornHouseBuilder and the tracked builder source to build version Phase2-Blackthorn-RoofRepair-3: four oriented gable wedges, wall/eave alignment, fascia alignment, revised windows/shutters, and proportionate doors/frame.
-- Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline/door geometry assertions. House: 256 descendants; place: 346 instances.
+- ~~Updated live Workspace.BlackthornHouseBuilder and the tracked builder source to build version Phase2-Blackthorn-RoofRepair-3: four oriented gable wedges, wall/eave alignment, fascia alignment, revised windows/shutters, and proportionate doors/frame.~~ Superseded by HouseDesign-6.
+- ~~Edit-mode acceptance passed: 6 areas, 5 doors, 7 prompts, 4 gables, 2 fascia boards, and roofline/door geometry assertions. House: 256 descendants; place: 346 instances.~~ Historical RoofRepair-3 snapshot.
 - Play smoke test started, but Roblox CoreGui PortalTeleportGUI and InspectAndBuy built-in scripts timed out under device/editor load. No Blackthorn Output errors were found. Do not report the Play pass as clean; post-repair interactions remain to be retested.
 - Saved active project file at /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl and backup/share copy at /storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx.
 - Next priority: continue house visual inspection and run interaction checks when Studio is stable. Phase 3 remains on hold.
@@ -217,7 +217,7 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Edit acceptance:** passed — 6 rooms, 5 apertures, 5 hinge pivots, 4 interior frames, 4 gable wedges + 2 center infills, 2 fascia boards, 7 prompts, 30 exterior details; 316 house descendants.
 - **Play checks:** front door open/close passed; closet hide/exit passed with state restoration; flashlight pickup passed; clicking the equipped flashlight enabled its SpotLight beam. Roblox CoreGui built-in scripts still logged PortalTeleportGUI / InspectAndBuy timeouts; no Blackthorn-specific errors were observed.
 - **Saved active place:** `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. **Backup:** `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-6.rbxlx` (466,298 bytes; 409 instances).
-- **Still unverified:** full room-by-room collision traversal, physical mobile testing, target-device performance, and final lighting review on target hardware. Phase 3 remains paused.
+- ~~**Still unverified:** full room-by-room collision traversal, physical mobile testing, target-device performance, and final lighting review on target hardware.~~ Six Studio routes now pass; physical mobile/touch traversal, target-device performance, and final lighting review remain open. Phase 3 remains paused.
 - `-` remains research-only; `+` remains approval to continue and update memo/Git. Active branch remains `True-Mergeable67` only.
 
 

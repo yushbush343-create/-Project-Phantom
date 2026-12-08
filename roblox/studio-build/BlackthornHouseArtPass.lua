@@ -60,7 +60,7 @@ function Pass.Build()
 	if old then old:Destroy() end
 	local root = Instance.new("Folder")
 	root.Name = "ArtDirectionPass"
-	root:SetAttribute("DesignVersion", "Blackthorn-Manor-ArtPass-1")
+	root:SetAttribute("DesignVersion", "Blackthorn-Manor-ArtPass-2")
 	root.Parent = house
 
 	local exterior = Instance.new("Folder"); exterior.Name = "ExteriorCraft"; exterior.Parent = root
@@ -276,8 +276,78 @@ function Pass.Build()
 		part(interiors,"WasherDial",Vector3.new(0.42,0.42,0.18),CFrame.new(x,7.65,19.65),palette.agedMetal,Enum.Material.Metal,Enum.PartType.Cylinder)
 	end
 
+
+	-- Storytelling pass: each room gets one intentional, readable domestic-history vignette.
+	-- Foyer: a stopped clock and a place for wet-weather belongings.
+	local clockBack = part(interiors,"FoyerClockBack",Vector3.new(2.1,2.1,0.22),CFrame.new(0,8.1,-34.55),palette.timber,Enum.Material.Wood)
+	clockBack.CanQuery=false
+	local clockFace = part(interiors,"FoyerClockFace",Vector3.new(1.72,1.72,0.12),CFrame.new(0,8.1,-34.39),Color3.fromRGB(170,160,137),Enum.Material.SmoothPlastic,Enum.PartType.Cylinder)
+	clockFace.CFrame = CFrame.new(0,8.1,-34.39)*CFrame.Angles(math.rad(90),0,0)
+	box(interiors,"FoyerClockHandHour",Vector3.new(-0.16,8.18,-34.29),Vector3.new(0.12,0.62,0.06),palette.ink,Enum.Material.Metal,-24)
+	box(interiors,"FoyerClockHandMinute",Vector3.new(0.13,8.38,-34.28),Vector3.new(0.08,0.9,0.06),palette.ink,Enum.Material.Metal,8)
+	part(interiors,"FoyerUmbrellaStand",Vector3.new(1.05,1.65,1.05),CFrame.new(8.5,2.15,-24.5),palette.agedMetal,Enum.Material.Metal,Enum.PartType.Cylinder)
+	for i=1,3 do
+		box(interiors,"FoyerUmbrella",Vector3.new(8.05+i*0.32,3.6,-24.5),Vector3.new(0.12,3.2,0.12),Color3.fromRGB(49+i*4,55+i*3,53+i*2),Enum.Material.Wood,(i-2)*7)
+	end
+	-- Living room: two restrained family portraits, kept above the wainscot and clear of circulation.
+	for i,z in ipairs({-22,-13}) do
+		box(interiors,"LivingPortraitFrame",Vector3.new(-45.78,8.1,z),Vector3.new(0.28,3.7,2.8),palette.timber,Enum.Material.Wood)
+		box(interiors,"LivingFamilyPortrait",Vector3.new(-45.59,8.1,z),Vector3.new(0.08,3.25,2.35),Color3.fromRGB(91,91,79),Enum.Material.Fabric)
+		part(interiors,"PortraitSilhouetteHead",Vector3.new(0.62,0.62,0.18),CFrame.new(-45.48,8.75,z-0.25),Color3.fromRGB(58,56,49),Enum.Material.SmoothPlastic,Enum.PartType.Ball)
+		box(interiors,"PortraitSilhouetteShoulders",Vector3.new(-45.48,7.75,z-0.25),Vector3.new(0.18,1.05,1.15),Color3.fromRGB(58,56,49),Enum.Material.Fabric)
+	end
+	box(interiors,"MantelKeepsakeBase",Vector3.new(-17,9.48,2.45),Vector3.new(2.2,0.16,0.72),palette.agedMetal,Enum.Material.Metal)
+	box(interiors,"MantelKeepsakeFrame",Vector3.new(-17,10.1,2.55),Vector3.new(0.16,1.05,0.82),palette.timberEdge,Enum.Material.Wood,-4)
+	box(interiors,"LivingBookStackBottom",Vector3.new(-30,2.25,3.1),Vector3.new(2.4,0.28,1.6),Color3.fromRGB(75,58,46),Enum.Material.Fabric,-5)
+	box(interiors,"LivingBookStackTop",Vector3.new(-30.15,2.48,3.05),Vector3.new(2.0,0.18,1.5),Color3.fromRGB(87,78,61),Enum.Material.Fabric,4)
+	-- Kitchen/dining: a paused cup of tea and a half-cleared place setting.
+	part(interiors,"KitchenTeaSaucer",Vector3.new(0.92,0.12,0.92),CFrame.new(30.7,3.82,5.1),Color3.fromRGB(157,149,130),Enum.Material.CeramicTiles,Enum.PartType.Cylinder)
+	part(interiors,"KitchenInterruptedTea",Vector3.new(0.56,0.62,0.56),CFrame.new(30.7,4.15,5.1),Color3.fromRGB(157,149,130),Enum.Material.CeramicTiles,Enum.PartType.Cylinder)
+	box(interiors,"KitchenTeaSurface",Vector3.new(30.7,4.47,5.1),Vector3.new(0.46,0.035,0.46),Color3.fromRGB(48,43,35),Enum.Material.SmoothPlastic)
+	box(interiors,"KitchenFoldedCloth",Vector3.new(25.5,3.78,5.3),Vector3.new(2.6,0.08,1.8),Color3.fromRGB(111,105,89),Enum.Material.Fabric,11)
+	box(interiors,"KitchenRecipeBook",Vector3.new(25.1,3.91,5.25),Vector3.new(1.7,0.12,1.3),Color3.fromRGB(76,62,48),Enum.Material.Wood,-8)
+	-- Bedroom: a travel trunk and a private keepsake imply an interrupted departure.
+	box(interiors,"BedroomTravelTrunk",Vector3.new(-38.2,2.15,28.8),Vector3.new(5.2,2.0,3.4),Color3.fromRGB(62,51,42),Enum.Material.Wood)
+	box(interiors,"BedroomTrunkLid",Vector3.new(-38.2,3.25,28.8),Vector3.new(5.35,0.32,3.55),Color3.fromRGB(78,62,48),Enum.Material.Wood)
+	for _,x in ipairs({-40.0,-36.4}) do box(interiors,"BedroomTrunkStrap",Vector3.new(x,3.25,28.8),Vector3.new(0.22,2.0,3.58),palette.agedMetal,Enum.Material.Metal) end
+	box(interiors,"BedroomLetter",Vector3.new(-19.0,3.96,18.9),Vector3.new(1.25,0.06,0.9),Color3.fromRGB(177,165,137),Enum.Material.Fabric,-13)
+	box(interiors,"BedroomLetterFold",Vector3.new(-19.0,4.0,18.9),Vector3.new(0.05,0.025,0.9),Color3.fromRGB(115,103,81),Enum.Material.Fabric,-13)
+	-- Utility: a maintenance catch bucket sits under the damp pipe run.
+	part(interiors,"UtilityLeakCatchBucket",Vector3.new(1.35,1.25,1.35),CFrame.new(25.8,1.95,28.8),Color3.fromRGB(65,72,70),Enum.Material.Metal,Enum.PartType.Cylinder)
+	box(interiors,"UtilityBucketRim",Vector3.new(25.8,2.6,28.8),Vector3.new(1.48,0.14,1.48),palette.agedMetal,Enum.Material.Metal)
+	box(interiors,"UtilityDampWallPatch",Vector3.new(25.8,4.4,33.7),Vector3.new(3.8,4.2,0.12),Color3.fromRGB(65,70,64),Enum.Material.Slate)
+	box(interiors,"UtilityLeakDrip",Vector3.new(25.8,2.8,33.58),Vector3.new(0.18,2.7,0.08),Color3.fromRGB(54,68,66),Enum.Material.Slate)
+	-- Subtle exterior planting: a few asymmetrical ivy runs rooted at the porch bases.
+	for _,x in ipairs({-10.8,10.7}) do
+		for i=1,4 do
+			local y=2.7+i*1.45
+			local z=-46.0+(i%2==0 and 0.28 or -0.22)
+			box(yard,"PorchIvyStem",Vector3.new(x+(i%2)*0.24,y,z),Vector3.new(0.13,1.7,0.12),Color3.fromRGB(48,66,49),Enum.Material.Grass,(i%2==0 and 8 or -7))
+			part(yard,"PorchIvyLeaf",Vector3.new(0.52,0.22,0.36),CFrame.new(x+(i%2)*0.5,y+0.25,z-0.08)*CFrame.Angles(0,math.rad(i*31),math.rad(18)),Color3.fromRGB(58,77,55),Enum.Material.Grass,Enum.PartType.Ball)
+		end
+	end
+	-- Rebalance the existing four practicals and atmospheric depth; do not add dynamic lights.
+	local lighting=game:GetService("Lighting")
+	lighting.FogStart=120
+	lighting.FogEnd=360
+	lighting.Ambient=Color3.fromRGB(166,170,176)
+	lighting.OutdoorAmbient=Color3.fromRGB(158,169,180)
+	local atmosphere=lighting:FindFirstChildOfClass("Atmosphere")
+	if atmosphere then atmosphere.Density=0.22; atmosphere.Haze=1.25 end
+	local grade=lighting:FindFirstChild("PhantomColorGrade")
+	if grade and grade:IsA("ColorCorrectionEffect") then grade.Contrast=0.05; grade.Saturation=-0.12 end
+	local function tuneLight(name: string, brightness: number, range: number, color: Color3)
+		local fixture=house:FindFirstChild(name.."_Fixture",true)
+		local light=fixture and fixture:FindFirstChildOfClass("PointLight")
+		if light then light.Brightness=brightness; light.Range=range; light.Color=color end
+	end
+	tuneLight("PorchLantern",0.85,24,Color3.fromRGB(205,169,119))
+	tuneLight("FoyerLantern",0.48,21,Color3.fromRGB(190,180,150))
+	tuneLight("HallLantern",0.40,20,Color3.fromRGB(169,181,181))
+	tuneLight("KitchenPractical",0.78,23,Color3.fromRGB(205,183,139))
+
 	root:SetAttribute("PartCount", #root:GetDescendants())
-	house:SetAttribute("ArtDirectionVersion", "Blackthorn-Manor-ArtPass-1")
+	house:SetAttribute("ArtDirectionVersion", "Blackthorn-Manor-ArtPass-2")
 	return root
 end
 

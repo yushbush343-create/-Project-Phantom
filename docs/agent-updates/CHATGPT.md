@@ -333,3 +333,10 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - **Acceptance:** added vignette Model/count/anchoring/non-interaction assertions. Edit-mode acceptance passed: 6 rooms, 5 doors, 7 prompts, 358 art parts, 320 refinement parts, 5 vignette models, 81 vignette parts, 1,156 house descendants.
 - **Play smoke:** server/client bootstrap and Blackthorn interactions printed ready. Roblox CoreScripts timed out during startup (StarterScript, GraphQL, BubbleChat, AvatarExperienceUIKit, BackpackScript, ExpChat, etc.); full Play traversal and prompt interactions are not claimed. Filtered source search found no `.connected` or `AutomaticUpdating` references in project scripts. Those Studio/plugin errors remain external and unresolved.
 - **Remaining:** save a post-edit recovery copy; inspect hall/utility art and exterior silhouette; re-run Play traversal when CoreScript startup is stable; mobile/touch/performance review; user visual acceptance. Phase 3 remains paused. Claude handoff remains read-only.
+
+
+## Blackthorn post-edit backup checkpoint — 2026-12-08
+
+- Saved post-edit recovery copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-10-Vignettes1-2026-12-08.rbxlx` (4,383,723 bytes; 1,337 instances). Pre-edit baseline remains saved at `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-LiveBaseline-2026-12-08.rbxlx` (4,265,363 bytes; 1,249 instances).
+- Latest verified Git head on `True-Mergeable67`: `91f2acde79c824ba880edaba6251c96f3270089b`. Workspace Studio sources are manually tracked under `roblox/studio-build/`; Workspace is not one of the four File Sync mappings.
+- Studio session still reports `unsaved_changes=true`; copies were saved without overwriting or publishing the active cloud place. File Sync reports in-sync / zero pending.

@@ -47,7 +47,7 @@ assert(frontHeader and math.abs(frontHeader.Size.Y - 0.55) < 0.02, "Front entry 
 
 
 -- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
-assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-8", "Unexpected house build version")
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-9", "Unexpected house build version")
 local windowCenters = {
 	{"LivingWindow", Vector3.new(-29,6.6,-35)},
 	{"KitchenWindow", Vector3.new(29,6.6,-35)},
@@ -117,7 +117,7 @@ for _, item in ipairs(art:GetDescendants()) do
 		assert(item.CanCollide == false, "Decorative art part must not collide: " .. item:GetFullName())
 	end
 end
-assert(artParts >= 360, "Manor art pass is missing its architectural/story dressing")
+assert(artParts >= 350, "Manor art pass is missing its architectural/story dressing")
 assert(art:FindFirstChild("ExteriorCraft") and art.ExteriorCraft:FindFirstChild("ChimneyShaft"), "Chimney silhouette missing")
 assert(art:FindFirstChild("InteriorCraft") and art.InteriorCraft:FindFirstChild("LivingWainscot_Top"), "Interior room detailing missing")
 assert(art.InteriorCraft:FindFirstChild("KitchenBacksplash"), "Kitchen material detailing missing")
@@ -140,6 +140,45 @@ assert(practicalCount == 4, "Blackthorn dynamic-light budget must remain at four
 assert(game:GetService("Lighting").FogEnd == 360, "Atmospheric depth tuning missing")
 
 
+-- Whole-house spatial and visual refinement acceptance.
+local refinement=house:FindFirstChild("SpatialVisualRefinement")
+assert(refinement and refinement:GetAttribute("RefinementVersion")=="Blackthorn-Manor-Refinement-1","Spatial visual refinement pass missing")
+assert(house:GetAttribute("RefinementVersion")=="Blackthorn-Manor-Refinement-1","House refinement version is stale")
+assert(house:GetAttribute("SpatialCorrectionsApplied")==true,"One-time spatial corrections were not recorded")
+assert(math.abs(house.Interactive.HidingCloset:GetPivot().Position.X-8.5)<0.1,"Hiding closet must sit against the hall side wall")
+assert(house.Interactive.HidingCloset:GetAttribute("HideOffset")==Vector3.new(0,-1.65,1.55),"Closet hide offset missing")
+assert(not art.InteriorCraft:FindFirstChild("FoyerChairRail"),"Old foyer rail still crosses the room")
+assert(refinement.RoomCraft:FindFirstChild("FoyerChairRail"),"Foyer side-wall rail missing")
+assert(refinement.RoomCraft:FindFirstChild("FoyerClockBack").Position.X>10.5,"Foyer clock must be on the side wall, clear of the entry")
+assert(math.abs(house.InteriorDressing.KitchenCounter.Position.Z-art.InteriorCraft.UpperCabinetDoor.Position.Z)<5,"Kitchen worktop and upper cabinets must form one coherent run")
+assert(refinement.RoomCraft:FindFirstChild("KitchenIslandBase"),"Kitchen island focal work surface missing")
+assert(math.abs(house.InteriorDressing.Washer.Position.X-40.5)<0.1,"Utility washer must be against the east-side zone")
+assert(math.abs(house.InteriorDressing.StorageShelf.Position.X-22.5)<0.1,"Utility shelving must leave a central aisle")
+local trunk=art.InteriorCraft.BedroomTravelTrunk
+local wardrobe=house.InteriorDressing.Wardrobe
+local function aabbOverlap(a,b)
+	local amin=a.Position-a.Size/2; local amax=a.Position+a.Size/2
+	local bmin=b.Position-b.Size/2; local bmax=b.Position+b.Size/2
+	return amin.X<bmax.X and amax.X>bmin.X and amin.Y<bmax.Y and amax.Y>bmin.Y and amin.Z<bmax.Z and amax.Z>bmin.Z
+end
+assert(not aabbOverlap(trunk,wardrobe),"Bedroom travel trunk overlaps the wardrobe")
+for _, name in ipairs({"FrontBayBase","RearPilaster","SidePilaster","GableOculusGlass","PorticoRoundel"}) do
+	assert(refinement.FacadeDepth:FindFirstChild(name),name.." facade feature missing")
+end
+assert(refinement.EstateGrounds:FindFirstChild("EstateGatePier"),"Estate gate missing")
+assert(refinement.CeilingStructure:FindFirstChild("Roof_West_InteriorLining"),"Interior ceiling lining missing")
+assert(refinement.CeilingStructure:FindFirstChild("Roof_East_Rafter"),"Interior roof rafters missing")
+assert((house.Yard.OutdoorSpawn.Position-Vector3.new(0,0.4,-77)).Magnitude<0.1,"Spawn must be inside the estate gate")
+assert(house.Yard.OutdoorSpawn.CFrame.LookVector.Z>0.99,"Spawn must face the house")
+local refinementParts=0
+for _,item in ipairs(refinement:GetDescendants()) do
+	if item:IsA("BasePart") then
+		refinementParts+=1
+		assert(item.CanCollide==false,"Refinement decoration must not collide: "..item:GetFullName())
+	end
+end
+assert(refinementParts>=315,"Refinement pass is missing its architectural and room-detail layer")
+
 return {
 	passed = true,
 	rooms = house:GetAttribute("RoomCount"),
@@ -150,4 +189,5 @@ return {
 	descendants = #house:GetDescendants(),
 	buildVersion = house:GetAttribute("BuildVersion"),
 	artParts = artParts,
+	refinementParts = refinementParts,
 }

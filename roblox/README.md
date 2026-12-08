@@ -27,6 +27,6 @@ Do not use a destructive sync or delete-extra mode against an existing place dur
 - Every client request is untrusted. Validate action names, payload shape, rate, player state, ownership, and spatial context on the server.
 - DataStore access must remain server-only. Persistence is introduced only after the profile schema and Studio test experience are ready.
 
-## Current status
+## Studio connection note\n\nThe initial hierarchy has been mirrored into a local Roblox Studio baseplate and smoke-tested. The Rojo Studio plugin was not loaded at scaffold time, so File Sync is not attached; install/connect the plugin and start the pinned Rojo server to enable live source sync.\n\n## Current status
 
 Phase 1 foundation scaffolding only. No ghost AI, evidence gameplay, house map, inventory, or progression has been ported yet. The Studio place must be separately saved and tested before any system is marked implemented.

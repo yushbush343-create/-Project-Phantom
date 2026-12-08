@@ -35,11 +35,15 @@ local fascia = architecture:FindFirstChild("Fascia")
 assert(math.abs(fascia.Position.Y - 11.75) < 0.02, "Fascia height must align with roof eave")
 assert(math.abs(math.abs(fascia.Position.X) - 47.5) < 0.02, "Fascia must sit at the roof edge")
 assert(math.abs(house.Interactive.FrontDoor.DoorLeaf.Size.Y - 9.5) < 0.02, "Front door must fit below the eave line")
-assert(math.abs(architecture.FrontDoorFrame.Size.Y - 9.8) < 0.02, "Front door frame must fit the revised wall height")
+assert(not architecture:FindFirstChild("FrontDoorFrame"), "Legacy solid front-door frame panel must be removed")
+assert(architecture:FindFirstChild("FrontDoorFrame_Left"), "Front left entry jamb missing")
+assert(architecture:FindFirstChild("FrontDoorFrame_Right"), "Front right entry jamb missing")
+local frontHeader = architecture:FindFirstChild("FrontDoorFrame_Header")
+assert(frontHeader and math.abs(frontHeader.Size.Y - 0.55) < 0.02, "Front entry header missing or malformed")
 
 
 -- Regression checks for real window apertures, hinge-axis doors, gable closure and added details.
-assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-2", "Unexpected house build version")
+assert(house:GetAttribute("BuildVersion") == "Phase2-Blackthorn-HouseDesign-6", "Unexpected house build version")
 local windowCenters = {
 	{"LivingWindow", Vector3.new(-29,6.6,-35)},
 	{"KitchenWindow", Vector3.new(29,6.6,-35)},
@@ -83,6 +87,21 @@ assert(frontGableHit and frontGableHit.Instance.Name == "FrontGableCenterInfill"
 assert(rearGableHit and rearGableHit.Instance.Name == "RearGableCenterInfill", "Rear gable center seam is open")
 local designDetails = house:FindFirstChild("DesignRepairDetails")
 assert(designDetails and #designDetails:GetChildren() == 30, "Roof/yard design details incomplete")
+
+
+-- Walkability regressions: doors are aligned to the partition gaps and floor dressing is non-blocking.
+assert(math.abs(house.Interactive.BedroomDoor.DoorLeaf.Position.Z - 19.5) < 0.02, "Bedroom door must be centered in its opening")
+assert(math.abs(house.Interactive.UtilityDoor.DoorLeaf.Position.Z - 19.5) < 0.02, "Utility door must be centered in its opening")
+assert(math.abs(architecture.WestPartitionRearA.Position.Z + architecture.WestPartitionRearA.Size.Z/2 - 16.2) < 0.02, "West rear partition A opening edge drifted")
+assert(math.abs(architecture.WestPartitionRearB.Position.Z - architecture.WestPartitionRearB.Size.Z/2 - 24) < 0.02, "West rear partition B opening edge drifted")
+assert(math.abs(architecture.EastPartitionRearA.Position.Z + architecture.EastPartitionRearA.Size.Z/2 - 16.2) < 0.02, "East rear partition A opening edge drifted")
+assert(math.abs(architecture.EastPartitionRearB.Position.Z - architecture.EastPartitionRearB.Size.Z/2 - 24) < 0.02, "East rear partition B opening edge drifted")
+for _, name in ipairs({"FoyerRunner","LivingRug","BedroomRug"}) do
+	assert(house.InteriorDressing[name].CanCollide == false, name.." must remain decorative/non-colliding")
+end
+for _, name in ipairs({"FrontDoor","LivingBedroomDoor","KitchenUtilityDoor","BedroomDoor","UtilityDoor"}) do
+	assert(house.Interactive[name].DoorLeaf.CanCollide == true, name.." must block passage while closed")
+end
 
 return {
 	passed = true,

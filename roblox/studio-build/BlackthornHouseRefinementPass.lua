@@ -383,15 +383,38 @@ function Pass.Build()
 
 	-- Tune existing practicals in place; the four-light budget is unchanged.
 	local lighting=game:GetService("Lighting")
-	lighting.ClockTime=17.65
-	lighting.Brightness=3.2
-	lighting.Ambient=Color3.fromRGB(181,177,163)
-	lighting.OutdoorAmbient=Color3.fromRGB(158,169,166)
-	lighting.ExposureCompensation=0.58
-	lighting.FogStart=120
+	lighting.ClockTime=18.35
+	lighting.Brightness=2.8
+	lighting.Ambient=Color3.fromRGB(97,99,102)
+	lighting.OutdoorAmbient=Color3.fromRGB(69,79,87)
+	lighting.FogColor=Color3.fromRGB(33,43,54)
+	lighting.FogStart=110
 	lighting.FogEnd=360
+	lighting.GlobalShadows=true
+	lighting.ShadowSoftness=0.28
+	lighting.ExposureCompensation=0.30
 	local atmosphere=lighting:FindFirstChildOfClass("Atmosphere")
-	if atmosphere then atmosphere.Density=0.20; atmosphere.Haze=1.05 end
+	if atmosphere then
+		atmosphere.Density=0.22
+		atmosphere.Haze=1.18
+		atmosphere.Color=Color3.fromRGB(122,140,156)
+		atmosphere.Decay=Color3.fromRGB(38,48,64)
+		atmosphere.Glare=0.02
+		atmosphere.Offset=0.10
+	end
+	local grade=lighting:FindFirstChild("PhantomColorGrade")
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		grade.Brightness=-0.02
+		grade.Contrast=0.10
+		grade.Saturation=-0.13
+		grade.TintColor=Color3.fromRGB(214,222,232)
+	end
+	local bloom=lighting:FindFirstChild("PhantomBloom")
+	if bloom and bloom:IsA("BloomEffect") then
+		bloom.Intensity=0.19
+		bloom.Size=22
+		bloom.Threshold=1.65
+	end
 	local fixtures = {
 		{ "PorchLantern", Vector3.new(0,10.5,-45), 1.35, 28, Color3.fromRGB(222,181,121) },
 		{ "FoyerLantern", Vector3.new(-29,9.8,-4), 1.25, 28, Color3.fromRGB(219,190,143) },

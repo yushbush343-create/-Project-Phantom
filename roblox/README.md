@@ -28,7 +28,7 @@ This folder contains the Roblox-native implementation. The older browser prototy
 
 ## Current Studio snapshot — 2026-12-08
 
-- Phase 1 foundation and Phase 2 Blackthorn House are implemented in the connected Studio place; the latest environment build is Phase2-Blackthorn-RoofRepair-3.
+- Phase 1 foundation and Phase 2 Blackthorn House are implemented in the connected Studio place; the latest environment build is `Phase2-Blackthorn-HouseDesign-2`.
 - Blackthorn contains six readable areas, an outdoor approach/yard, five interactive doors, a hiding closet, and an outdoor flashlight pickup.
 - Original Phase 2 door/closet/flashlight interactions were exercised before the roof repair. Edit-mode acceptance passes for 6 rooms, 5 real window apertures, 5 hinge-edge door pivots, 4 interior door frames, 4 gable wedges plus 2 center infills, 2 fascia boards, 7 prompts, and 30 exterior detail parts. Play checks passed for door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation. Roblox CoreGui PortalTeleportGUI / InspectAndBuy scripts still timed out; no Blackthorn-specific errors were observed.
 - Active project file: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. Backup/share copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx` (406 total place instances).

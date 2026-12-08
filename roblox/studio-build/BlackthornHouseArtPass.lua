@@ -237,6 +237,45 @@ function Pass.Build()
 		box(interiors,"BacksplashJoint",Vector3.new(29,y,-5.61),Vector3.new(25.2,0.07,0.04),palette.ink,Enum.Material.Slate)
 	end
 
+
+	-- Recessed-looking panel fields sit behind the wainscot frames, not on top of the trim.
+	for _, z in ipairs({-27,-18,-9,0,9}) do
+		box(interiors,"LivingWainscotField",Vector3.new(-46.02,4.0,z),Vector3.new(0.12,4.65,6.45),Color3.fromRGB(67,57,48),Enum.Material.WoodPlanks)
+		box(interiors,"KitchenWainscotField",Vector3.new(46.02,4.0,z),Vector3.new(0.12,4.65,6.45),Color3.fromRGB(67,57,48),Enum.Material.WoodPlanks)
+	end
+	for _, x in ipairs({-42,-32,-22}) do
+		box(interiors,"BedroomWainscotField",Vector3.new(x,4.0,34.02),Vector3.new(7.65,4.65,0.12),Color3.fromRGB(67,57,48),Enum.Material.WoodPlanks)
+	end
+	for _, x in ipairs({18,28,38}) do
+		box(interiors,"UtilityWainscotField",Vector3.new(x,4.0,34.02),Vector3.new(7.65,4.65,0.12),Color3.fromRGB(67,57,48),Enum.Material.WoodPlanks)
+	end
+
+	-- Furniture construction details: feet, arms, chair rails, wardrobe doors and hardware.
+	for _, x in ipairs({-37,-25}) do
+		for _, z in ipairs({-6.3,-3.7}) do
+			box(interiors,"SofaFoot",Vector3.new(x,1.55,z),Vector3.new(0.48,0.72,0.48),palette.timber,Enum.Material.Wood)
+		end
+	end
+	box(interiors,"SofaLeftArm",Vector3.new(-38.6,3.5,-4.8),Vector3.new(1.0,2.1,3.2),Color3.fromRGB(67,68,62),Enum.Material.Fabric)
+	box(interiors,"SofaRightArm",Vector3.new(-23.4,3.5,-4.8),Vector3.new(1.0,2.1,3.2),Color3.fromRGB(67,68,62),Enum.Material.Fabric)
+	for _, x in ipairs({22,28,34}) do
+		for _, z in ipairs({2.0,8.0}) do
+			box(interiors,"DiningChairBackRail",Vector3.new(x,4.6,z+0.9),Vector3.new(2.2,0.28,0.28),palette.timberEdge,Enum.Material.Wood)
+			for _, offset in ipairs({-0.65,0,0.65}) do
+				box(interiors,"DiningChairSpindle",Vector3.new(x+offset,4.25,z+0.9),Vector3.new(0.14,1.1,0.14),palette.timber,Enum.Material.Wood)
+			end
+		end
+	end
+	box(interiors,"WardrobeDoorLeft",Vector3.new(-44.55,8,24.38),Vector3.new(0.16,12.8,2.2),palette.timberEdge,Enum.Material.Wood)
+	box(interiors,"WardrobeDoorRight",Vector3.new(-44.55,8,27.62),Vector3.new(0.16,12.8,2.2),palette.timberEdge,Enum.Material.Wood)
+	for _, z in ipairs({25.5,26.5}) do
+		box(interiors,"WardrobeHandle",Vector3.new(-44.35,8,z),Vector3.new(0.14,0.9,0.14),palette.agedMetal,Enum.Material.Metal)
+	end
+	box(interiors,"WasherControlPanel",Vector3.new(29,7.65,19.82),Vector3.new(5.8,0.75,0.2),palette.ink,Enum.Material.Metal)
+	for _, x in ipairs({27.2,29,30.8}) do
+		part(interiors,"WasherDial",Vector3.new(0.42,0.42,0.18),CFrame.new(x,7.65,19.65),palette.agedMetal,Enum.Material.Metal,Enum.PartType.Cylinder)
+	end
+
 	root:SetAttribute("PartCount", #root:GetDescendants())
 	house:SetAttribute("ArtDirectionVersion", "Blackthorn-Manor-ArtPass-1")
 	return root

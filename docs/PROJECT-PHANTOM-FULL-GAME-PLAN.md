@@ -455,7 +455,8 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - [x] Retune ambient visibility/fog slightly without adding dynamic lights.
 - [x] Edit-mode assertions pass for six rooms, five windows, five hinge pivots, four interior frames, four gable wedges, two center infills, two fascia boards, seven prompts, and 30 detail parts.
 - [x] Play interaction checks pass for front door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation.
-- [ ] Complete full room-by-room collision traversal, physical mobile testing, and target-device performance profiling.
+- [x] Studio Play-mode navmesh acceptance passes all six safe room routes; targeted R15 movement checks reached the safe bedroom and utility positions.
+- [ ] Physical mobile/touch traversal, target-device performance profiling, and final target-device lighting review.
 - **Runtime caveat:** Roblox CoreGui `PortalTeleportGUI` / `InspectAndBuy` script timeouts still occur during Play startup. No Blackthorn-specific errors were observed.
 - Phase 3 ghost implementation remains paused until the house is accepted.
 

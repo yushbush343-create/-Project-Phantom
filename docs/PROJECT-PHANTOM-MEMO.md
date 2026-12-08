@@ -36,7 +36,7 @@ The player must be able to make an educated identification from partial evidence
 
 ## Current Roblox Studio baseline — partial implementation verified
 
-- **Verified Roblox implementation:** Phase 1 foundation plus the Phase 2 Blackthorn House environment and its first interactions are implemented in the local Studio place. The saved Phase 2 copy is `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx`.
+- ~~**Verified Roblox implementation:** Phase 1 foundation plus the first Phase 2 Blackthorn House environment and interactions; saved copy `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx`.~~ Superseded by the current saved baseline `Phase2-Blackthorn-HouseDesign-2`.
 - **Legacy implementation:** ~~The prior browser/Vite/Three.js/Web Audio and Android WebView implementation, including its desktop/mobile controls, HUD, house, ghost AI, journal, equipment, evidence, progression, and browser/Android CI status.~~ Treat the old status details below as historical records, not proof of Roblox functionality.
 - **Design retained:** The three initial ghost concepts (Revenant, Wraith, Echo), the broader ghost roster, evidence vocabulary, diary-trait rules, equipment, investigation flow, maps, progression, and challenge framework remain design targets unless explicitly superseded.
 - **Roblox verification standard:** Do not mark a system complete until its Roblox scripts/assets are inspected and the relevant behavior is exercised in Roblox Studio (including client/server behavior where applicable). Record the exact tested place/version and remaining limitations.
@@ -534,7 +534,7 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - Server interaction script validates player distance. Door open/close was exercised; closet hide/exit was exercised, including restoration of player visibility, movement, and closet collision; respawning while hidden restores the closet and clears the player's hidden attribute.
 - Flashlight pickup was exercised and grants a Tool with a Handle and SpotLight. Beam activation is wired to Tool.Activated but has not been separately verified in a real player session.
 - Edit-mode acceptance assertions passed: six areas, five doors, seven active prompts, outdoor spawn, authored ground, and exterior plaque. Play mode started with no Output errors or warnings; server/client foundation bootstraps and the Blackthorn interaction script reported ready.
-- Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at the final save). The original `ProjectPhantom-Foundation.rbxlx` remains the open Studio file and still has unsaved edits; the Phase 2 copy was saved separately to preserve it.
+- ~~Saved copy: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-Phase2.rbxlx` (342 total place instances; 385,918 bytes at the final save). The original `ProjectPhantom-Foundation.rbxlx` remains the open Studio file and still has unsaved edits; the Phase 2 copy was saved separately to preserve it.~~ Historical first environment snapshot; current active project and backup paths are recorded in the latest whole-house repair section.
 - File Sync remains attached to the original Foundation place and maps four existing code/config folders. The Workspace builder and interaction scripts are Studio-authored and are tracked as source snapshots under `roblox/studio-build/`; they are not auto-applied by File Sync.
 - **Not complete:** full room-by-room collision traversal, furniture snag checks, mobile hardware/touch testing, performance profiling, flashlight beam activation, ghost AI/hunt integration, and publishing. `PhantomHidden` and `PhantomSafe` are set by the closet; future ghost AI must explicitly honor them. No published experience or persistence test is claimed.
 
@@ -548,12 +548,12 @@ Before any of the 24 entities is implemented, its design entry must define: lore
   - Brought wall/partition tops to the roof eave line (10.8 studs above the ground reference).
   - Aligned the two fascia boards to the roof eaves at X = ±47.5, Y = 11.75, and widened the ridge cap slightly.
   - Rescaled and lowered exterior windows/shutters and brought the front door/frame and all five doors into proportion with the revised wall height.
-  - Set build version to Phase2-Blackthorn-RoofRepair-3.
+  - ~~Set build version to Phase2-Blackthorn-RoofRepair-3.~~ Superseded by `Phase2-Blackthorn-HouseDesign-2`.
 - Edit-mode acceptance passed: six areas, five doors, seven prompts, four gable infills, two fascia boards, wall/eave alignment, door/frame proportions, and the existing exterior plaque/ground/spawn checks. House has 256 descendants; place has 346 total instances.
-- Play smoke-test caveat: Play launched, but the client reported Roblox CoreGui built-in script timeouts (PortalTeleportGUI and InspectAndBuy) while the device/editor was under load. No Output entries containing Blackthorn were found. This is not recorded as a clean Play run; door/closet/flashlight interactions were not re-exercised after the geometry rebuild.
+- ~~Play smoke-test caveat: Play launched, but the client reported Roblox CoreGui built-in script timeouts (PortalTeleportGUI and InspectAndBuy) while the device/editor was under load. No Output entries containing Blackthorn were found. This is not recorded as a clean Play run; door/closet/flashlight interactions were not re-exercised after the geometry rebuild.~~ Later HouseDesign-2 Play checks passed for door open/close, closet hide/exit, flashlight pickup, and flashlight beam activation; CoreGui timeouts remain.
 - Saved active project place: /storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl.
 - Saved share/backup copy: /storage/emulated/0/Download/ProjectPhantom-Blackthorn-RoofRepair.rbxlx (346 instances).
-- ~~The earlier Phase 2-only save path ProjectPhantom-Blackthorn-Phase2.rbxlx is the latest place copy.~~ It is superseded by the RoofRepair copy above.
+- ~~The earlier Phase 2-only save path ProjectPhantom-Blackthorn-Phase2.rbxlx is the latest place copy.~~ ~~It is superseded by the RoofRepair copy above.~~ The RoofRepair copy was subsequently superseded by `ProjectPhantom-Blackthorn-HouseDesign-2.rbxlx`.
 - Next: inspect the remaining exterior/interior design details and perform a low-load Play interaction pass. Keep Phase 3/ghost AI paused until the house design pass is accepted.
 
 

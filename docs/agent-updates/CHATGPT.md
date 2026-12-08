@@ -248,3 +248,16 @@ This file is maintained by ChatGPT. Updates are append-only; do not rewrite earl
 - Saved active place: `/storage/emulated/0/-Project-Phantom-True-Mergeable67/place.rbxl`. Backup: `/storage/emulated/0/Download/ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (470,358 bytes; 412 instances). Studio reports no unsaved changes after save.
 - Studio sample: 296 BaseParts, 234 collidable, 261 shadow-casting, 4 dynamic lights, 7 prompts, 5 doors. Not a mobile benchmark. CoreGui PortalTeleportGUI / InspectAndBuy timeouts persist; no Blackthorn-specific errors were observed.
 - Remaining: physical mobile/touch traversal, target-device performance and lighting review. Phase 3 remains paused until house acceptance.
+
+
+## Approved Blackthorn architectural redesign — 2026-12-08
+
+- User approved a high-effort exterior + interior redesign of Blackthorn House. Design target is a grounded, inhabited-but-abandoned Victorian country manor—not generic horror prop spam or an AI-template asset scatter.
+- Preserve the six-area floor plan, five interactive doors, closet hide/exit, flashlight pickup, prompts, navigation routes, and mobile-conscious performance budget.
+- Exterior target: coherent Victorian roof/ridge/eaves/chimney; deep window reveals and layered trim; masonry plinth; timber/plaster facade; believable porch/steps; integrated gable plaque; gutters/downpipes; selective vegetation; navigable path and fence construction.
+- Material language: smoke-dark stained timber, desaturated slate, aged lime plaster, soot-dark masonry, oxidized iron, faded textiles, restrained aged-brass accents. Wear follows plausible causes rather than uniform brown tint or random decals.
+- Room identities: foyer/hall (paneling, console/mirror/runner); living (fireplace focal point and curated family-history details); kitchen/dining (coherent cabinetry/appliances and interrupted domestic life); bedroom (layered bedding, wardrobe, curtains, personal history); utility (washer/storage/pipes and damp damage); yard (vegetation, path, fence, porch transition).
+- Lighting remains within a low dynamic-light budget; prioritize window direction, existing practicals, value contrast and low-cost emissive details. Keep routes readable.
+- Anti-slop rules: no random prop spam, repeated clutter clusters, generic occult scatter, arbitrary blood, floating trim, or unnecessary decorative collision. New geometry must preserve doors, prompts, closet access, pickup and traversal clearances.
+- Acceptance: Edit structural checks, six-route Play traversal, door/closet/flashlight regressions, Output review, saved place + backup, honest mobile/performance caveats. Physical device testing remains open.
+- Baseline at approval: `Phase2-Blackthorn-HouseDesign-7`; Studio rechecked in Edit mode, 412 instances, no unsaved changes. Active branch remains `True-Mergeable67` only. Claude handoff is read-only.

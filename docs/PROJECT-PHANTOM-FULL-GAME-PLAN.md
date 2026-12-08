@@ -490,6 +490,6 @@ Each category receives its own evidence vocabulary and dedicated Challenge tools
 - [x] Edit acceptance passes: six rooms, five doors, seven prompts, five window apertures, five hinge pivots, four gable wedges, two fascia boards, nonblocking rugs, rear doorway alignment, and 30 roof/yard details. House: 321 descendants / 296 BaseParts.
 - [x] Play-mode navmesh acceptance passes 6/6 routes.
 - [x] Live ProximityPrompt open/close test passes: open door is non-colliding; closed door is collidable again and prompt action text changes correctly.
-- [x] Saved active place and backup: `place.rbxl` and `ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (469,728 bytes; 412 instances).
+- [x] Saved active place and backup: `place.rbxl` and `ProjectPhantom-Blackthorn-HouseDesign-7.rbxlx` (470,358 bytes; 412 instances).
 - [ ] Physical mobile/touch traversal, target-device frame-time/memory/thermal profiling, and final target-device lighting review.
 - Roblox CoreGui PortalTeleportGUI / InspectAndBuy script timeouts remain; no Blackthorn-specific errors were observed. Phase 3 ghost implementation remains paused until house acceptance.

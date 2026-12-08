@@ -444,6 +444,10 @@ function Builder.Build()
 		if ceilingPass and ceilingPass:IsA("ModuleScript") then
 			require(ceilingPass).Build()
 		end
+		local vignettePass = workspace:FindFirstChild("BlackthornManorVignettePass")
+		if vignettePass and vignettePass:IsA("ModuleScript") then
+			require(vignettePass).Build()
+		end
 
 	return house
 end

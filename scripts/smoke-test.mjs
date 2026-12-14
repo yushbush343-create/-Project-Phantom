@@ -38,8 +38,10 @@ try {
   await desktop.locator('#close-journal').click();
 
   const startZ = await desktop.evaluate(() => projectPhantom.camera.position.z);
-  await desktop.keyboard.down('KeyW'); await desktop.waitForTimeout(700); await desktop.keyboard.up('KeyW');
-  assert.ok((await desktop.evaluate(() => projectPhantom.camera.position.z)) < startZ, 'desktop keyboard moves the investigator');
+  await desktop.keyboard.down('KeyW');
+  try {
+    await desktop.waitForFunction(z => projectPhantom.camera.position.z < z, startZ, { timeout: 7000 });
+  } finally { await desktop.keyboard.up('KeyW'); }
 
   await desktop.close();
   const mobile = await browser.newPage({ ...devices['iPhone 13'] });

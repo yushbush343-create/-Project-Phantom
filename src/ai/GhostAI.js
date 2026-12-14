@@ -4,6 +4,7 @@ import { GridNavigator } from "./GridNavigator.js";
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
 const HOUSE_SCALE = 1.2;
+const FIRST_ENTRY_GRACE = 5.5;
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7).multiplyScalar(HOUSE_SCALE),
   new THREE.Vector3(1.15, 0, -3.45).multiplyScalar(HOUSE_SCALE),
@@ -16,6 +17,7 @@ export class GhostAI {
     this.game = game;
     this.state = "manifest";
     this.stateTime = 0;
+    this.entryGraceTime = 0;
     this.waypoint = 0;
     this.noiseTarget = null;
     this.noiseTimer = 0;
@@ -218,13 +220,17 @@ export class GhostAI {
     this.trailCooldown = Math.max(0, this.trailCooldown - dt);
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     const player = this.game.camera.position;
+    const previousX = this.group.position.x, previousZ = this.group.position.z;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
     const inside = !this.game.isHiding && Math.abs(player.x) < 6.7*HOUSE_SCALE && player.z < 5.05*HOUSE_SCALE && player.z > -6.7*HOUSE_SCALE;
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {
-      if (this.stateTime > this.tuning.manifestDelay) {
+      // Yard preparation still counts toward the old timer, but cannot
+      // leave a fresh investigator walking into a hunt at the doorway.
+      if (inside) this.entryGraceTime += dt;
+      if (inside && this.entryGraceTime >= FIRST_ENTRY_GRACE && this.stateTime > this.tuning.manifestDelay) {
         this.group.visible = true;
         this.game.session?.emitActivity?.('state:manifest', this.group.position);
         this.setState("patrol");
@@ -283,10 +289,13 @@ export class GhostAI {
 
     if (this.group.visible) {
       const activityDistance = Math.hypot(this.group.position.x - this.lastActivityPosition.x, this.group.position.z - this.lastActivityPosition.z);
-      if (activityDistance >= 1.15 && this.activityCooldown <= 0) {
-        this.game.session?.emitActivity?.('movement', this.group.position);
-        this.lastActivityPosition.copy(this.group.position);
-        this.activityCooldown = 2.5;
+      const movedThisFrame = previousX !== this.group.position.x || previousZ !== this.group.position.z;
+      if (movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
+        const disturbance = this.game.session?.emitMovementActivity?.(this.group.position);
+        if (disturbance) this.lastActivityPosition.copy(this.group.position);
+        // An outdoor or out-of-room movement doesn't spend the opportunity.
+        // Check again on real movement rather than skipping a whole hunt stride.
+        this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       const trailDistance = Math.hypot(this.group.position.x - this.lastTrailPosition.x, this.group.position.z - this.lastTrailPosition.z);
       if (trailDistance >= 2.3 && this.trailCooldown <= 0) {
@@ -307,7 +316,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.state = "manifest"; this.stateTime = 0; this.waypoint = 0;
+    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null; this.appearanceTime = 0;
     this.huntSightTime = 0; this.investigateReached = false;

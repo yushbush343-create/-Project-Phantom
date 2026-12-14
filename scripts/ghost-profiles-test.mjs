@@ -12,7 +12,12 @@ try {
   await page.evaluate(() => localStorage.setItem('project-phantom-profile-v1', JSON.stringify({ownedTools:['emf-reader','uv-light','thermometer','motion-sensor','spirit-box','rf-detector','writing-book','residue-sampler'],xp:1000,credits:0})));
   await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   await page.locator("#menu-play").click();
-    await page.locator("#begin-case").click();await page.evaluate(()=>{projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();});
+    await page.locator("#begin-case").click();await page.evaluate(()=>{
+      projectPhantom.stop();projectPhantom.renderer.setPixelRatio(.5);projectPhantom.onResize();
+      // A profile-behavior fixture needs the two run-only specialist tools;
+      // the retired permanent ownedTools save field no longer unlocks them.
+      projectPhantom.session.progression.runPurchases = ['rf-detector','residue-sampler'];
+    });
   const results = [];
   for(let index=0;index<ENTITIES.length;index++) {
    const key=ENTITIES[index].profile;
@@ -63,7 +68,7 @@ try {
     };
     const wraithLinger=lingerFor('wraith')==='investigate';
     const ordinaryLinger=lingerFor('revenant')==='investigate';
-    a.setProfile('echo');a.reset();a.group.visible=true;a.group.position.set(0,0,0);
+    a.setProfile('echo');a.reset();a.group.visible=true;a.group.position.set(0,0,3.9); // Clear foyer; (0,0) now sits inside the coffee table collider.
     a.lastKnownPosition=a.group.position.clone();a.hasLineOfSight=()=>false;g.camera.position.set(10,1.65,10);a.setState('search');
     for(let i=0;i<70;i++)a.update(.05);
     const echoSweep=a.searchSweepStarted===true && a.group.position.distanceTo(a.lastKnownPosition)>.5;

@@ -2,6 +2,7 @@ import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
 import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
+import { DisplacedObject } from '../world/DisplacedObject.js';
 
 const FIELD_TOOLS = [
   { id: 'emf-reader', label: 'EMF READER' }, { id: 'uv-light', label: 'UV LIGHT' },
@@ -25,6 +26,7 @@ export class Session {
     this.phase = 'menu';
     this.found = new Set();
     this.activity = new EvidenceActivity();
+    this.displaced = new DisplacedObject(game);
     this.progression = new Progression();
     this.caseId = this.createCaseId();
     this.inventory = new Inventory();
@@ -172,7 +174,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Start with the flashlight at the amber-marked rack. Take up to four tools; a backpack expands capacity to eight slots.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight and Motion Sensor from the racks. If you hear a scrape inside, check what shifted and scan nearby. Your pack holds four tools, or eight with a backpack.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -206,6 +208,51 @@ export class Session {
     if (this.phase !== 'playing') return null;
     return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason, EVIDENCE);
   }
+  emitMovementActivity(position) {
+    if (this.phase !== 'playing') return null;
+    const record = this.displaced.tryMovement(position, anchor => this.emitActivity('movement', anchor));
+    if (record) this.scrapeAt(this.displaced.anchor);
+    return record;
+  }
+  scrapeAt(position) {
+    if (!this.audio || this.muted) return;
+    const { context, master } = this.audio;
+    if (context.state !== 'running') return;
+    const player = this.game.camera.position;
+    const dx = position.x - player.x, dz = position.z - player.z;
+    const distance = Math.hypot(dx,dz);
+    if (distance > 11) return;
+    const yaw = this.game.controls.yaw;
+    const pan = (dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance);
+    const now = context.currentTime;
+    if (!this.scrapeBuffer) {
+      this.scrapeBuffer = context.createBuffer(1, Math.ceil(context.sampleRate*.50), context.sampleRate);
+      const samples = this.scrapeBuffer.getChannelData(0);
+      let noise = 0x1264, grit = 0;
+      for (let i=0; i<samples.length; i++) {
+        noise = (Math.imul(noise,1664525)+1013904223)>>>0;
+        grit = .52*grit + .48*(noise/2147483648 - 1);
+        samples[i] = grit*(.52+.48*Math.sin(i/context.sampleRate*87));
+      }
+    }
+    const source=context.createBufferSource(), filter=context.createBiquadFilter(), gain=context.createGain();
+    const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
+    source.buffer=this.scrapeBuffer;
+    filter.type='bandpass';
+    filter.frequency.setValueAtTime(850,now);
+    filter.frequency.exponentialRampToValueAtTime(360,now+.44);
+    const volume=.50/(1+.12*distance*distance);
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(volume,now+.025);
+    gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
+    gain.gain.exponentialRampToValueAtTime(volume*.55,now+.37);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.49);
+    source.connect(filter);filter.connect(gain);
+    if(stereo){stereo.pan.value=Math.max(-1,Math.min(1,pan));gain.connect(stereo);stereo.connect(master);}
+    else gain.connect(master);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();stereo?.disconnect();};
+    source.start(now);
+  }
   scan() {
     if (this.phase !== 'playing') return;
     if (!this.activeTool) {
@@ -214,7 +261,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, 5);
-    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8);
+    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p));
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
@@ -313,7 +360,7 @@ export class Session {
   reset() {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.activity.clear(); this.displaced.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
@@ -327,6 +374,7 @@ export class Session {
     this.updateHUD(); this.briefing();
   }
   update(dt) {
+    this.displaced.update(dt);
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

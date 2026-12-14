@@ -212,6 +212,15 @@ export function createHouse(scene) {
   for (const x of [-1.2,1.2]) box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2);
   for (const x of [-.67,.06,.79]) box(.65,.10,.67,mat.linen,x,.68,-1.13).rotation.y=.022*Math.sign(x);
   box(1.7,0.08,1.0,mat.faded,0,0.48,0.45);
+  const displacedBook = new THREE.Group();
+  displacedBook.name = "LivingRoomLedger";
+  displacedBook.position.set(-.46,.524,.53);
+  displacedBook.rotation.y = -.08;
+  group.add(displacedBook);
+  box(.34,.024,.25,mat.dark,0,.013,0,displacedBook);
+  box(.318,.045,.23,mat.paper,0,.044,0,displacedBook);
+  box(.36,.024,.25,mat.rust,0,.078,0,displacedBook);
+  box(.25,.003,.021,mat.paper,0,.091,.045,displacedBook);
   for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
   box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55);
   box(0.9,0.08,0.06,mat.trim,-1.5,2.15,-6.84);
@@ -446,5 +455,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

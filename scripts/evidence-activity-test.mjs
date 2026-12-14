@@ -54,6 +54,14 @@ assert.equal(boundary.scan({ x: 0, z: 0 }, 'emf-reader', catalog, 2.8).status, '
 assert.equal(boundary.scan({ x: 0, z: 0 }, 'thermometer', catalog, 2.8).status, 'found',
   'A trace exactly at maximum range can be confirmed');
 
+const screened = new EvidenceActivity();
+screened.emit({ x: 1, z: 0 }, ['displaced'], 'movement', catalog);
+assert.equal(screened.scan({ x: 0, z: 0 }, 'motion-sensor', catalog, 2.8, () => false).status, 'none',
+  'A blocked location cannot be confirmed through a wall');
+assert.equal(screened.pendingCount, 1, 'A blocked scan does not consume the record');
+assert.equal(screened.scan({ x: 0, z: 0 }, 'motion-sensor', catalog, 2.8, () => true).status, 'found',
+  'Moving to an unobstructed location exposes the same record');
+
 activity.clear();
 assert.equal(activity.pendingCount, 0);
 assert.equal(activity.confirmedKeys.size, 0);

@@ -36,13 +36,13 @@ export class EvidenceActivity {
     return { ...record };
   }
 
-  scan(position, toolId, catalog, radius = 2.6) {
+  scan(position, toolId, catalog, radius = 2.6, canScan = () => true) {
     let nearest = null, nearestDistance = radius;
     let matching = null, matchingDistance = radius;
     for (const record of this.records) {
       if (record.consumed) continue;
       const distance = Math.hypot(position.x - record.x, position.z - record.z);
-      if (distance > radius) continue;
+      if (distance > radius || !canScan(record)) continue;
       if (!nearest || distance < nearestDistance) {
         nearest = record;
         nearestDistance = distance;

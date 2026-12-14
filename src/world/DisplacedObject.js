@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const ROOM_INFLUENCE = 3.65;
+const ROOM_INFLUENCE = 5.65; // The length of the open living area; walls still block it.
 const SHIFT_SECONDS = .72;
 
 /** One physical disturbance in the opening room, driven only by real movement. */

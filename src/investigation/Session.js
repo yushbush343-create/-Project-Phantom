@@ -3,6 +3,7 @@ import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
+import { ColdSpot } from '../world/ColdSpot.js';
 
 const FIELD_TOOLS = [
   { id: 'emf-reader', label: 'EMF READER' }, { id: 'uv-light', label: 'UV LIGHT' },
@@ -27,6 +28,7 @@ export class Session {
     this.found = new Set();
     this.activity = new EvidenceActivity();
     this.displaced = new DisplacedObject(game);
+    this.coldSpot = new ColdSpot(game);
     this.progression = new Progression();
     this.caseId = this.createCaseId();
     this.inventory = new Inventory();
@@ -174,7 +176,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight and Motion Sensor from the racks. If you hear a scrape inside, check what shifted and scan nearby. Your pack holds four tools, or eight with a backpack.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging from the inside can mean the entity passed close by. Scan nearby with the right instrument.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -207,6 +209,10 @@ export class Session {
   emitActivity(reason, position = this.game.ghostAI.group.position) {
     if (this.phase !== 'playing') return null;
     return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason, EVIDENCE);
+  }
+  emitPatrolActivity(position) {
+    if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('cold')) return null;
+    return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
   }
   emitMovementActivity(position) {
     if (this.phase !== 'playing') return null;
@@ -261,7 +267,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, 5);
-    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p));
+    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p) && this.coldSpot.canScan(record, p));
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
@@ -322,7 +328,7 @@ export class Session {
       : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
     const choices = ENTITIES.map((entity, i) => {
       const possible = this.found.size > 0 && this.found.size <= entity.evidence.length && Array.from(this.found).every(key => entity.evidence.includes(key));
-      return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : '—'}</b></button>`;
+      return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : this.found.size ? 'RULED OUT' : '—'}</b></button>`;
     }).join('');
     const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
     this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). Tap a suspect to review your report. You can still collect more evidence.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
@@ -399,7 +405,7 @@ export class Session {
   reset() {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.activity.clear(); this.displaced.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
@@ -414,6 +420,7 @@ export class Session {
   }
   update(dt) {
     this.displaced.update(dt);
+    this.coldSpot.update(dt);
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

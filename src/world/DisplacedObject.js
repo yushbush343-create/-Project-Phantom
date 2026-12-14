@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TraceSightline } from './TraceSightline.js';
 
 const ROOM_INFLUENCE = 5.65; // The length of the open living area; walls still block it.
 const SHIFT_SECONDS = .72;
@@ -13,8 +14,7 @@ export class DisplacedObject {
     this.offset = new THREE.Vector3(.86, 0, .10);
     this.anchor = new THREE.Vector3();
     this.listener = new THREE.Vector3();
-    this.direction = new THREE.Vector3();
-    this.ray = new THREE.Raycaster();
+    this.sightline = new TraceSightline(game.house);
     this.reset();
   }
 
@@ -28,19 +28,6 @@ export class DisplacedObject {
     this.prop.parent.localToWorld(this.anchor);
   }
 
-  clearLine(from, to) {
-    this.direction.subVectors(to, from);
-    const distance = this.direction.length();
-    if (distance < .05) return true;
-    this.ray.set(from, this.direction.multiplyScalar(1/distance));
-    this.ray.far = distance - .04;
-    const { occluders, door } = this.game.house;
-    if (this.ray.intersectObjects(occluders, false).length) return false;
-    if (!door) return true;
-    door.updateWorldMatrix(true, true);
-    return this.ray.intersectObject(door, true).length === 0;
-  }
-
   tryMovement(position, emit) {
     const player = this.game.camera.position;
     // Do not place the only noticeable movement trace while the investigator
@@ -49,7 +36,7 @@ export class DisplacedObject {
         Math.abs(player.x) >= 8.04 || player.z >= 6.06 || player.z <= -8.04) return null;
     if (Math.hypot(position.x-this.anchor.x, position.z-this.anchor.z) > ROOM_INFLUENCE) return null;
     this.listener.copy(position); this.listener.y = this.anchor.y;
-    if (!this.clearLine(this.listener, this.anchor)) return null;
+    if (!this.sightline.clear(this.listener, this.anchor)) return null;
     const record = emit(this.anchor);
     if (!record) return null;
     this.recordId = record.id;
@@ -58,7 +45,7 @@ export class DisplacedObject {
   }
 
   canScan(record, player) {
-    return record.id !== this.recordId || this.clearLine(player, this.anchor);
+    return record.id !== this.recordId || this.sightline.clear(player, this.anchor);
   }
 
   update(dt) {

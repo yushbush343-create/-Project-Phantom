@@ -79,6 +79,27 @@ try {
   assert.equal(personality.ordinaryLinger,false,'other ghosts do not share Wraith sound fixation');
   assert.equal(personality.echoSweep,true,'Echo sweeps around the last-known position');
   assert.ok(results[0].displacement > results[1].displacement + .05, 'Revenant closes distance faster than Wraith');
+  // Controlled patrol-entry fixture for specialist profiles; the separate
+  // touch playtest leaves the ghost identity, state and simulation alone.
+  const patrolClues = await page.evaluate(() => {
+    const g=projectPhantom, s=g.session, a=g.ghostAI;
+    return [0,1,2].map(index=>{
+      s.setEntity(index);
+      s.activity.clear();
+      s.coldSpot.reset();
+      a.reset();
+      g.camera.position.set(0,1.65,2);
+      a.setState('patrol');
+      const record=s.activity.records.find(item=>item.key==='cold');
+      return {profile:a.profileKey, cold:!!record, pane:s.coldSpot.pane.visible,
+        anchored:!!record && record.x===s.coldSpot.anchor.x && record.z===s.coldSpot.anchor.z};
+    });
+  });
+  assert.deepEqual(patrolClues,[
+    {profile:'revenant', cold:true, pane:true, anchored:true},
+    {profile:'wraith', cold:true, pane:true, anchored:true},
+    {profile:'echo', cold:false, pane:false, anchored:false}
+  ], 'Actual patrol event routes Cold spot to compatible ghosts only');
   const connection = await page.evaluate(() => {
     const s=projectPhantom.session, a=projectPhantom.ghostAI;
     s.finish('wrong');s.reset();

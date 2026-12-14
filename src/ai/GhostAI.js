@@ -150,7 +150,8 @@ export class GhostAI {
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.stateTime = 0;
-    this.game.session?.emitActivity?.('state:' + next, this.group.position);
+    if (next === 'patrol') this.game.session?.emitPatrolActivity?.(this.group.position);
+    else this.game.session?.emitActivity?.('state:' + next, this.group.position);
     this.path = []; this.pathTimer = 0; this.pathTarget = null;
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;

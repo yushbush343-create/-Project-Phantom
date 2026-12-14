@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
+const coldRun = process.env.COLD_SPOT === '1' && !baseline;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
 const runs = Number(process.env.DISCOVERY_RUNS ?? 3);
 const attempt = Number(process.env.DISCOVERY_START ?? 1);
@@ -76,12 +77,14 @@ for (let run = attempt; run < attempt + runs; run++) {
       await joystick(Math.min(.28,Math.abs(offset)/210),{side:Math.sign(offset),forward:0});
     }
   }
-  let enteredAt=null, outsideSeconds=null, discovered=null, stage='loading';
+  let enteredAt=null, outsideSeconds=null, discovered=null, coldDiscovered=null, stage='loading';
   const diagnostic = () => page.evaluate(() => {
     const g=projectPhantom,s=g.session,p=g.camera.position;
     return {position:[p.x,p.z], elapsed:g.elapsed, profile:s.entityIndex,
       ghost:g.ghostAI.state, ghostPosition:[g.ghostAI.group.position.x,g.ghostAI.group.position.z], phased:s.phase, found:[...s.found],
       disturbance: s.displaced ? { active:s.displaced.active, age:s.displaced.age, bookX:s.displaced.prop.position.x } : null,
+      cold:s.activity.records.filter(r=>r.key==='cold').map(({consumed})=>consumed),
+      condensation:s.coldSpot?.pane.visible,
       displaced:s.activity.records.filter(r=>r.key==='displaced').map(({x,z,consumed})=>({x,z,consumed}))};
   });
   try {
@@ -94,6 +97,12 @@ for (let run = attempt; run < attempt + runs; run++) {
     stage='left rack: opposite wall';
     await turn(1.85); await joystick(3.55); // Cross the yard, parallel to the frontage.
     await pickup('MOTION SENSOR',1.64,0); await snap('02-motion-sensor-rack');
+    if (coldRun) {
+      stage='thermometer on the upper bay';
+      await turn(0); await joystick(.84); await joystick(.34,{side:-1,forward:0});
+      await pickup('THERMOMETER',1.65,.51); await snap('02b-thermometer-rack');
+      await turn(0); await joystick(.34,{side:1,forward:0}); await joystick(.84,{forward:-1});
+    }
     if(run===3){while(await elapsed()<25)await nap(160);}
     outsideSeconds=await elapsed();
     stage='front door';
@@ -180,13 +189,47 @@ for (let run = attempt; run < attempt + runs; run++) {
     stage='journal and natural restart';
     await tap('#journal-button');
     assert.match(await ui('.evidence-row.found'),/displaced objects/i);
+    if (coldRun) {
+      assert.equal(await page.locator('.entity-choice:enabled').count(),3,'The ledger alone fits every suspect');
+      await tap('#close-journal');
+      stage='look at fogged photograph, left of the ledger';
+      await turn(.49,-.44);
+      const frame=await page.screenshot({path:`${out}/${run}-06b-fogged-glass.png`,timeout:11000,scale:'css'});
+      const wetPixels=await page.evaluate(async encoded=>{
+        const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+        const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');
+        ctx.drawImage(bitmap,0,0);
+        const {data}=ctx.getImageData(365,136,178,125);
+        let count=0;
+        for(let i=0;i<data.length;i+=4){
+          const [r,g,b]=[data[i],data[i+1],data[i+2]];
+          if(b>100 && b-r>12 && g-r>9 && Math.abs(b-g)<15)count++;
+        }
+        return count;
+      },frame.toString('base64'));
+      assert.ok(wetPixels>180,`Photograph condensation must be visible (cool pixels: ${wetPixels})`);
+      await tap('#scan-button'); // Motion sensor is still held.
+      assert.match(await ui('#scan-feedback'),/wrong instrument.*thermometer/is);
+      assert.deepEqual((await diagnostic()).cold,[false],'Wrong instrument did not consume Cold spot');
+      await tap('[data-inventory-slot="2"]');
+      await tap('#scan-button');
+      assert.match(await ui('#scan-feedback'),/evidence confirmed.*cold spot/is);
+      coldDiscovered=Date.now()-enteredAt;
+      await snap('06c-cold-scan');
+      await tap('#scan-button');
+      assert.equal(await page.evaluate(()=>projectPhantom.session.found.size),2,'Second thermometer scan awards no duplicate');
+      await tap('#journal-button');
+      assert.equal(await page.locator('.evidence-row.found').count(),2);
+      assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Revenant','The Wraith']);
+      assert.match(await ui('.entity-choice:disabled'),/The Echo.*RULED OUT/is);
+    }
     await snap('07-journal');
     const shown=await diagnostic();
     await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
     assert.equal(await page.locator('#replay-case').isVisible(),false,'Opening a possible match must not end the investigation');
     await snap('08-review-identification');
     await tap('#cancel-identification');
-    assert.match(await ui('.evidence-row.found'),/displaced objects/i);
+    assert.match(await page.locator('.evidence-row.found').first().innerText(),/displaced objects/i);
     await tap('#close-journal');
     assert.equal(await page.locator('#scan-button').isVisible(),true,'Player can return to the field without filing a report');
     await tap('#journal-button');
@@ -196,11 +239,12 @@ for (let run = attempt; run < attempt + runs; run++) {
     const reset=await diagnostic();
     assert.equal(reset.found.length,0);
     assert.equal(reset.displaced.length,0);
+    if(coldRun){assert.deepEqual(reset.cold,[]);assert.equal(reset.condensation,false);}
     assert.equal(reset.disturbance.active,false);
     assert.ok(Math.abs(reset.disturbance.bookX+.46)<.001,'The ledger returned to its original place');
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({run,baseline,profile:['Revenant','Wraith','Echo'][shown.profile],discoverySeconds:Math.round(discovered/1000),
-      outsidePreparationSeconds:Math.round(outsideSeconds),beforeX:startX,afterX:movedX,wrong,reset:'pass'}));
+    console.log(JSON.stringify({run,baseline,coldRun,profile:['Revenant','Wraith','Echo'][shown.profile],discoverySeconds:Math.round(discovered/1000),
+      coldSeconds:coldDiscovered===null?null:Math.round(coldDiscovered/1000),outsidePreparationSeconds:Math.round(outsideSeconds),beforeX:startX,afterX:movedX,wrong,reset:'pass'}));
   } catch(e) {
     failed++;
     console.log(JSON.stringify({run,baseline,stage,message:e.message,diagnostic:await diagnostic().catch(()=>null),errors}));

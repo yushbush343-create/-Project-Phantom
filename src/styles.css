@@ -139,3 +139,6 @@
 .session-overlay[data-view=journal] .journal-actions[hidden]{display:none}
 .identification-review{display:flex;flex-direction:column;min-height:0}
 .identification-review .journal-actions button{flex:1;min-width:0}
+
+/* Keep deduction status legible in short landscape journals. */
+.journal-body .entity-choice b{flex:none;margin-left:8px;font-size:.63rem;white-space:nowrap}

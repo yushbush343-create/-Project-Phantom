@@ -221,6 +221,51 @@ export function createHouse(scene) {
   box(.318,.045,.23,mat.paper,0,.044,0,displacedBook);
   box(.36,.024,.25,mat.rust,0,.078,0,displacedBook);
   box(.25,.003,.021,mat.paper,0,.091,.045,displacedBook);
+  // A family photograph shares the table with the ledger. Only its glass changes.
+  const photo = new THREE.Group();
+  photo.name = "LivingRoomPhotograph";
+  photo.position.set(-.62,.71,.34);
+  photo.rotation.set(-.17,.13,0);
+  group.add(photo);
+  box(.44,.36,.035,mat.trim,0,0,0,photo);
+  box(.37,.29,.008,mat.board,0,0,.020,photo);
+  box(.25,.10,.004,mat.dark,-.018,-.071,.026,photo);
+  box(.08,.14,.004,mat.faded,-.038,.011,.027,photo);
+  box(.055,.105,.004,mat.chalk,.052,-.015,.027,photo);
+
+  const moisture = document.createElement('canvas');
+  moisture.width = 128; moisture.height = 96;
+  const wet = moisture.getContext('2d');
+  let seed = 431;
+  const random = () => {seed = (Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for (let i=0;i<50;i++) {
+    const x=random()*128, y=random()*96, r=5+random()*24;
+    const halo=wet.createRadialGradient(x,y,0,x,y,r);
+    halo.addColorStop(0,'rgba(195,222,225,.41)');
+    halo.addColorStop(1,'rgba(147,183,189,0)');
+    wet.fillStyle=halo;wet.fillRect(x-r,y-r,2*r,2*r);
+  }
+  for (let i=0;i<54;i++) {
+    const x=random()*128,y=9+random()*75,r=.4+random()*1.3;
+    wet.fillStyle='rgba(230,240,237,.45)';
+    wet.beginPath();wet.ellipse(x,y,r*.7,r,0,0,Math.PI*2);wet.fill();
+    if(i%7===0) {
+      const trail=wet.createLinearGradient(x,y,x,y+19);
+      trail.addColorStop(0,'rgba(235,242,235,.15)');
+      trail.addColorStop(1,'rgba(235,242,235,.72)');
+      wet.strokeStyle=trail;wet.lineWidth=.9;
+      wet.beginPath();wet.moveTo(x,y);wet.quadraticCurveTo(x-1,y+11,x+.2,y+19);wet.stroke();
+    }
+  }
+  const wetMap = new THREE.CanvasTexture(moisture);
+  wetMap.colorSpace = THREE.SRGBColorSpace;
+  const coldPane = new THREE.Mesh(new THREE.PlaneGeometry(.37,.29),new THREE.MeshBasicMaterial({
+    map:wetMap,transparent:true,opacity:0,depthWrite:false
+  }));
+  coldPane.name = "PhotographCondensation";
+  coldPane.position.z = .031;
+  coldPane.visible = false;
+  photo.add(coldPane);
   for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
   box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55);
   box(0.9,0.08,0.06,mat.trim,-1.5,2.15,-6.84);
@@ -455,5 +500,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

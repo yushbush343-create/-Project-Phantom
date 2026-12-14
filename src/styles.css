@@ -97,7 +97,7 @@
 .settings-body .toggle-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff19;padding:11px 0;margin:0}
 .hud-settings button:focus-visible,.journal-actions button:focus-visible{outline:2px solid #d1e4d4;outline-offset:-3px}
 .touch-glyph,.touch-briefing{display:none}
-.equipment-bearing{display:inline-flex;align-items:center;justify-self:start;gap:5px;color:#f1cf97;background:#221c13e0;border:1px solid #c999596e;padding:4px 7px;letter-spacing:.09em;font-size:.58rem}
+.equipment-bearing{display:inline-flex;align-items:center;justify-self:start;gap:7px;color:#ffe3ad;background:#251b10f2;border:1px solid #dcaf69;padding:5px 8px;letter-spacing:.08em;font-size:.64rem;font-weight:750}
 .equipment-bearing[hidden]{display:none}
 .equipment-bearing i{display:inline-block;font-size:.94rem;line-height:1;font-style:normal}
 .session-overlay[data-view=journal] .case-panel{display:flex;flex-direction:column;max-height:100%;overflow:hidden;padding:0}
@@ -119,3 +119,18 @@
   .case-strip{top:max(56px,calc(env(safe-area-inset-top) + 48px))}
 }
 @media(pointer:coarse) and (max-height:430px){.hud-actions{gap:3px}.hud-actions .hud-button{min-height:40px}}
+
+/* Keep the candidate list, not the report masthead, above the fold on phones. */
+@media (orientation:landscape) and (max-height:500px) {
+  .session-overlay[data-view=journal] {padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  .session-overlay[data-view=journal] .panel-topline {display:none}
+  .journal-body .case-kicker {margin:8px 0 4px}
+  .journal-body h2 {font-size:2rem}
+  .journal-body .case-lead {max-width:none;margin:5px 0 11px;font-size:.76rem;line-height:1.35}
+  .journal-body .journal-columns {grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:16px}
+  .journal-body .section-label {margin-bottom:6px}
+  .journal-body .entity-choice {min-height:44px;padding:6px 9px;margin-bottom:4px}
+  .journal-body .evidence-row {min-height:44px;padding:6px 0}
+  .journal-body .entity-choice small {margin-top:2px}
+  .journal-body .journal-scroll-hint {display:none}
+}

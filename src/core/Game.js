@@ -202,6 +202,10 @@ export class Game {
     this.heldEquipment = this.heldModels.get(itemId) ?? null;
     if (this.heldEquipment) this.heldAnchor.add(this.heldEquipment);
   }
+  flashlightAtRack() {
+    const pickup = this.house.flashlightPickup;
+    return pickup.position.distanceToSquared(pickup.userData.spawnPosition) < .1;
+  }
   updateEquipmentBearing() {
     const pickup=this.house.flashlightPickup;
     const visible=this.session?.phase==="playing"&&!this.hasFlashlight&&pickup.visible&&!this.isHiding;
@@ -209,11 +213,14 @@ export class Game {
     if (!visible) return;
     const p=this.camera.position, target=pickup.getWorldPosition(this.rackWorldPosition);
     const dx=target.x-p.x, dz=target.z-p.z;
-    const angle=Math.atan2(dx,-dz)+this.controls.yaw;
-    this.equipmentBearing.firstElementChild.style.transform=`rotate(${angle}rad)`;
-    const atRack=pickup.position.distanceToSquared(pickup.userData.spawnPosition)<.1;
-    const name=atRack?"FIELD RACK":"FLASHLIGHT";
-    this.equipmentBearing.lastElementChild.textContent=`${name} · ${Math.max(1,Math.round(Math.hypot(dx,dz)))} m`;
+    const distance = Math.hypot(dx,dz);
+    const atRack = this.flashlightAtRack();
+    const atFeet = !atRack && distance < .75;
+    const angle = atFeet ? Math.PI : Math.atan2(dx,-dz)+this.controls.yaw;
+    this.equipmentBearing.firstElementChild.style.transform = `rotate(${angle}rad)`;
+    const name = atRack ? "FIELD RACK" : "FLASHLIGHT";
+    this.equipmentBearing.lastElementChild.textContent =
+      `${name} · ${atFeet ? "AT YOUR FEET" : Math.max(1,Math.round(distance))+" m"}`;
   }
   onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.16:.23),w<h?-.19:-.265,-.71);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}

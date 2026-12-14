@@ -31,6 +31,24 @@ try {
     return { carried: g.hasFlashlight, held: g.heldEquipment?.userData?.itemId, marker: !document.querySelector('#equipment-bearing').hidden };
   });
   assert.deepEqual(metrics, { carried: true, held: 'flashlight', marker: false });
+  await page.evaluate(() => projectPhantom.camera.position.set(0, 1.65, 3.2));
+  await page.locator('#drop-item-button').tap();
+  assert.match(await page.locator('#case-objective').innerText(), /recover the dropped flashlight/i);
+  assert.match(await page.locator('#equipment-bearing').innerText(), /at your feet/i);
+  await page.evaluate(() => {
+    projectPhantom.camera.position.z += 2;
+    projectPhantom.updateEquipmentBearing();
+  });
+  assert.match(await page.locator('#equipment-bearing').innerText(), /flashlight.*2 m/i);
+  await page.evaluate(() => {
+    const g = projectPhantom;
+    g.camera.lookAt(0, 1.03, 3.2);
+    g.scene.updateMatrixWorld(true); // The render loop is paused in this test.
+  });
+  await page.locator('#interact-button').tap();
+  assert.equal(await page.evaluate(() => projectPhantom.hasFlashlight), true, 'The dropped flashlight can be picked up with Interact');
+  assert.match(await page.locator('#case-objective').innerText(), /observe entity activity/i);
+
   await page.setViewportSize({width:393,height:852});
   await page.evaluate(() => projectPhantom.session.addEquipment('thermometer'));
   assert.equal(await page.evaluate(() => projectPhantom.heldEquipment.userData.itemId), 'thermometer');
@@ -47,6 +65,18 @@ try {
   await page.setViewportSize({width:915,height:401});
   await page.locator('#journal-button').tap();
   assert.ok(await withinViewport('#close-journal'), 'Journal return is visible without scrolling');
+  const fullyVisibleCards = () => page.locator('.journal-body').evaluate(el => {
+    const body = el.getBoundingClientRect();
+    return [...el.querySelectorAll('.entity-choice')].filter(card => {
+      const r = card.getBoundingClientRect();
+      return r.top >= body.top && r.bottom <= body.bottom;
+    }).length;
+  });
+  assert.ok(await fullyVisibleCards() >= 3, 'Three candidate cards fit without scrolling at 915×401');
+  await page.setViewportSize({width:844,height:390});
+  assert.ok(await fullyVisibleCards() >= 2, 'At least two full cards fit on a shorter landscape display');
+  assert.ok(await withinViewport('#close-journal'), 'Return stays onscreen at 844×390');
+
   assert.equal(await page.locator('.entity-choice:disabled').first().evaluate(el => getComputedStyle(el).opacity), '1', 'Unselectable profiles stay readable');
   await page.locator('#close-journal').tap();
   assert.equal(await page.evaluate(() => projectPhantom.session.phase), 'playing');

@@ -229,7 +229,11 @@ export class Session {
   updateHUD() {
     const total = ENTITIES[this.entityIndex].evidence.length;
     this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-    this.objective.textContent = this.found.size ? 'Review evidence and identify the entity' : !this.game.hasFlashlight ? 'Pick up the flashlight at the field rack' : 'Observe entity activity and scan its traces';
+    const flashlightObjective = this.game.flashlightAtRack()
+      ? 'Pick up the flashlight at the field rack'
+      : 'Recover the dropped flashlight';
+    this.objective.textContent = this.found.size ? 'Review evidence and identify the entity'
+      : this.game.hasFlashlight ? 'Observe entity activity and scan its traces' : flashlightObjective;
   }
   message(title, detail) {
     this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
@@ -259,7 +263,7 @@ export class Session {
       return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : '—'}</b></button>`;
     }).join('');
     const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
-    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Evidence is created by the entity's activity, not fixed locations. Confirmed signals narrow the possible identities. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     this.content.querySelector('#close-journal').focus({ preventScroll:true });
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });

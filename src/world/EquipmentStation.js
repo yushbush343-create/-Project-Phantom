@@ -20,11 +20,11 @@ export const EQUIPMENT_BAYS = Object.freeze([
 const mat=(color,roughness=.88,metalness=.08,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
 function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;}
 function cylinder(parent,rt,rb,height,material,x,y,z,rotation=[Math.PI/2,0,0],segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,height,segments),material);m.position.set(x,y,z);m.rotation.set(...rotation);parent.add(m);return m;}
-function labelTexture(text){
+function labelTexture(text, highlighted=false){
  if(typeof document==='undefined')return null;
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#b9aa8d';ctx.fillRect(0,0,512,128);ctx.fillStyle='#3b352d';ctx.fillRect(8,8,496,112);
- ctx.fillStyle='#cfc2a4';ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,470);
+ const ctx=canvas.getContext('2d');ctx.fillStyle=highlighted?'#694c28':'#b9aa8d';ctx.fillRect(0,0,512,128);ctx.fillStyle=highlighted?'#eac78a':'#3b352d';ctx.fillRect(8,8,496,112);
+ ctx.fillStyle=highlighted?'#24190f':'#cfc2a4';ctx.font=highlighted?'bold 50px sans-serif':'bold 38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,470);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }
 function buildTool(p,id,m){
@@ -109,6 +109,16 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
  const guide=new THREE.Mesh(new THREE.PlaneGeometry(1.10,.24),guideMat);guide.position.z=.047;routeMarker.add(guide);
  const pipMat=new THREE.MeshBasicMaterial({color:0xf0b85d});
  for(const x of [-.63,.63])box(routeMarker,.055,.22,.06,pipMat,x,0,.02);
+ // A reflective direction plate bolted to the existing right porch post.
+ // It faces the approach; the equipment wall itself faces across the yard.
+ const wayfinder=new THREE.Group();wayfinder.name='FieldRackWayfinder';
+ wayfinder.position.set(1.75,1.49,6.93);houseGroup.add(wayfinder);
+ box(wayfinder,1.16,.32,.045,m.woodDark,0,0,0);
+ const wayfinderMap=labelTexture('FIELD RACK  →',true);
+ const wayfinderFace=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),
+  new THREE.MeshBasicMaterial({color:wayfinderMap?0xffffff:0xeac78a,map:wayfinderMap,toneMapped:false}));
+ wayfinderFace.position.z=.025;wayfinder.add(wayfinderFace);
+ for(const x of [-.49,.49])box(wayfinder,.018,.018,.012,m.metal,x,0,.028);
  const colliders=[[-6.29,-6.01,5.42,10.78],[6.01,6.29,5.42,10.78]];
  function setRunPurchases(runPurchases=[]){
   const purchased=new Set(Array.isArray(runPurchases)?runPurchases:[]);

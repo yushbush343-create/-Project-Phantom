@@ -516,3 +516,10 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 - [x] Journal: leave ghost profiles readable and keep Return and Audio visible while profiles scroll.
 - [x] Test maintenance: restore the exterior script and give the equipment fixture a representative flashlight mesh.
 - [ ] Confirm real Android WebView behavior and sustained frame rate on the target Tecno Spark 10 Pro.
+
+## APK branch: touch playtest follow-up (2026-12-14)
+
+- Flashlight guidance now distinguishes the rack from a dropped tool; the marker points down and says “at your feet” when nearby.
+- The right porch post carries a reflective direction plate to the field rack. It uses the existing post and adds no light or collision.
+- Short landscape journal layouts reserve more space for ghost candidates, with Return and Audio pinned.
+- Browser regression covers dropping and recovering the flashlight, along with the landscape candidate list. Actual Tecno performance is not yet verified.

@@ -43,11 +43,11 @@ export class EvidenceActivity {
       if (record.consumed) continue;
       const distance = Math.hypot(position.x - record.x, position.z - record.z);
       if (distance > radius) continue;
-      if (distance < nearestDistance) {
+      if (!nearest || distance < nearestDistance) {
         nearest = record;
         nearestDistance = distance;
       }
-      if (catalog[record.key]?.tool === toolId && distance < matchingDistance) {
+      if (catalog[record.key]?.tool === toolId && (!matching || distance < matchingDistance)) {
         matching = record;
         matchingDistance = distance;
       }

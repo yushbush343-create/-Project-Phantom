@@ -208,6 +208,10 @@ export class Session {
   }
   scan() {
     if (this.phase !== 'playing') return;
+    if (!this.activeTool) {
+      this.message('NO INSTRUMENT EQUIPPED', 'Equip an investigation instrument from the equipment racks before scanning.');
+      return;
+    }
     const p = this.game.camera.position;
     this.game.emitNoise(p, 5);
     const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8);
@@ -216,8 +220,18 @@ export class Session {
       return;
     }
     if (result.status === 'wrong-tool') {
-      const required = this.tools.find(tool => tool.id === result.requiredTool)?.label ?? 'a specialist instrument';
-      this.message('WRONG INSTRUMENT', 'This activity requires the ' + required + '. Switch tools with T or the TOOL button.');
+      const required = FIELD_TOOLS.find(tool => tool.id === result.requiredTool);
+      if (!required) {
+        this.message('WRONG INSTRUMENT', 'Try another investigation instrument.');
+        return;
+      }
+      const carried = this.inventory.slots.includes(required.id);
+      const pickup = this.game.equipmentPickups.find(item => item.userData.itemId === required.id);
+      const atRack = pickup?.position.distanceToSquared(pickup.userData.spawnPosition) < .1;
+      const next = carried
+        ? (this.game.touchUI.matches ? 'Tap TOOL or its inventory slot to equip it.' : 'Press T or select its inventory slot to equip it.')
+        : (atRack ? 'Pick it up at the equipment rack.' : 'Recover it where you dropped it.');
+      this.message('WRONG INSTRUMENT', `This activity requires the ${required.label}. ${next}`);
       return;
     }
     this.found.add(result.key);

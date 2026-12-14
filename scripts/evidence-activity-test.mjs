@@ -47,6 +47,13 @@ assert.equal(duplicate.status, 'wrong-tool', 'the consumed clue is gone; a disti
 assert.equal(activity.emit({ x: 1, z: 2 }, signature, 'state:patrol', catalog), null,
   'confirmed evidence cannot be emitted again');
 
+const boundary = new EvidenceActivity();
+boundary.emit({ x: 2.8, z: 0 }, ['cold'], 'state:patrol', catalog);
+assert.equal(boundary.scan({ x: 0, z: 0 }, 'emf-reader', catalog, 2.8).status, 'wrong-tool',
+  'A trace exactly at maximum range is detectable with the wrong tool');
+assert.equal(boundary.scan({ x: 0, z: 0 }, 'thermometer', catalog, 2.8).status, 'found',
+  'A trace exactly at maximum range can be confirmed');
+
 activity.clear();
 assert.equal(activity.pendingCount, 0);
 assert.equal(activity.confirmedKeys.size, 0);

@@ -523,3 +523,10 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 - The right porch post carries a reflective direction plate to the field rack. It uses the existing post and adds no light or collision.
 - Short landscape journal layouts reserve more space for ghost candidates, with Return and Audio pinned.
 - Browser regression covers dropping and recovering the flashlight, along with the landscape candidate list. Actual Tecno performance is not yet verified.
+
+## APK branch: investigation scan follow-up (2026-12-14)
+
+- Scanning with no tool now tells the player to equip an investigation instrument.
+- A wrong-instrument result names the required tool even if it is not in inventory, distinguishes a rack pickup from a dropped tool, and gives the appropriate touch or keyboard instruction when the tool is carried.
+- Evidence exactly at the maximum scan radius is now included. Invalid scans still cannot consume clues.
+- Browser regression covers empty hands, missing/carried/dropped tools, and successful scans on both input types.

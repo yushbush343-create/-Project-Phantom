@@ -183,6 +183,15 @@ for (let run = attempt; run < attempt + runs; run++) {
     await snap('07-journal');
     const shown=await diagnostic();
     await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
+    assert.equal(await page.locator('#replay-case').isVisible(),false,'Opening a possible match must not end the investigation');
+    await snap('08-review-identification');
+    await tap('#cancel-identification');
+    assert.match(await ui('.evidence-row.found'),/displaced objects/i);
+    await tap('#close-journal');
+    assert.equal(await page.locator('#scan-button').isVisible(),true,'Player can return to the field without filing a report');
+    await tap('#journal-button');
+    await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
+    await tap('#submit-identification');
     await tap('#replay-case');
     const reset=await diagnostic();
     assert.equal(reset.found.length,0);

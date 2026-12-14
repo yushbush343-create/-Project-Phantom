@@ -65,7 +65,7 @@ export class Session {
         const slot = Number(event.code.slice(5)) - 1;
         if (slot >= 0 && slot < 8) this.selectSlot(slot);
       }
-      if (event.code === 'Escape' && this.phase === 'playing') this.journal();
+      if (event.code === 'Escape' && (this.phase === 'playing' || this.closeIdentificationReview)) this.journal();
     });
     this.overlay.hidden = true;
   }
@@ -302,6 +302,7 @@ export class Session {
     this.feedbackTime = 4;
   }
   journal() {
+    if (this.closeIdentificationReview) { this.closeIdentificationReview(); return; }
     if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; document.querySelector('#journal-button').focus({ preventScroll:true }); return; }
     if (this.phase !== 'playing') return;
     this.phase = 'journal';
@@ -324,11 +325,49 @@ export class Session {
       return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : '—'}</b></button>`;
     }).join('');
     const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
-    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). Tap a suspect to review your report. You can still collect more evidence.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     this.content.querySelector('#close-journal').focus({ preventScroll:true });
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
-    this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.finish(Number(button.dataset.entity) === this.entityIndex ? 'success' : 'wrong')));
+    this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.reviewIdentification(button)));
+  }
+  reviewIdentification(button) {
+    if (this.phase !== 'journal' || this.closeIdentificationReview || button.disabled) return;
+    const index = Number(button.dataset.entity);
+    const suspect = ENTITIES[index];
+    if (!suspect) return;
+    const body = this.content.querySelector('.journal-body');
+    const actions = this.content.querySelector('.journal-actions');
+    const scrollTop = body.scrollTop;
+    body.hidden = actions.hidden = true;
+    const review = document.createElement('div');
+    review.className = 'identification-review';
+    review.innerHTML = `<div class="journal-body"><div class="case-kicker"><span class="live-dot"></span> FINAL REPORT</div>
+      <h2 id="review-title" tabindex="-1">File as <em>${suspect.name}</em>?</h2>
+      <p class="case-lead">${this.found.size} of ${suspect.evidence.length} clues confirmed. Filing ends this investigation. You can go back and keep looking.</p></div>
+      <div class="journal-actions"><button class="case-secondary" id="cancel-identification">← BACK TO JOURNAL</button>
+      <button class="case-primary" id="submit-identification">FILE REPORT</button></div>`;
+    this.content.appendChild(review);
+    const panel = this.panel;
+    panel.setAttribute('aria-labelledby', 'review-title');
+    review.querySelector('#review-title').focus({ preventScroll: true });
+    this.closeIdentificationReview = (restore = true) => {
+      review.remove();
+      body.hidden = actions.hidden = false;
+      panel.setAttribute('aria-labelledby', 'session-title');
+      this.closeIdentificationReview = null;
+      if (restore) {
+        body.scrollTop = scrollTop;
+        button.focus({ preventScroll: true });
+      }
+    };
+    review.querySelector('#cancel-identification').addEventListener('click', () => this.closeIdentificationReview());
+    review.querySelector('#submit-identification').addEventListener('click', () => {
+      this.closeIdentificationReview(false);
+      this.finish(index === this.entityIndex ? 'success' : 'wrong');
+      this.content.querySelector('#session-title').tabIndex = -1;
+      this.content.querySelector('#session-title').focus({ preventScroll: true });
+    });
   }
   finish(result) {
     this.phase = 'result';

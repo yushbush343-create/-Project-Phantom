@@ -58,6 +58,8 @@ try {
       assert.equal(await page.locator('.evidence-row.found').count(), 1, 'a single activity can produce one confirmed clue');
       assert.equal(await page.locator(`[data-entity="${index}"]`).isEnabled(), true, 'partial evidence permits an early identification');
       await page.locator(`[data-entity="${index}"]`).click();
+      assert.equal(await page.locator("#replay-case").isVisible(), false, "Tapping a suspect should not immediately complete the case");
+      await page.locator("#submit-identification").click();
       assert.ok(await page.getByText('INVESTIGATION COMPLETE').isVisible());
       await page.locator('#replay-case').click();
       assert.equal(await page.evaluate(() => projectPhantom.session.found.size), 0, 'replay clears evidence');

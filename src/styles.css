@@ -134,3 +134,8 @@
   .journal-body .entity-choice small {margin-top:2px}
   .journal-body .journal-scroll-hint {display:none}
 }
+
+/* Reviewing a report keeps journal actions visible without ending the case. */
+.session-overlay[data-view=journal] .journal-actions[hidden]{display:none}
+.identification-review{display:flex;flex-direction:column;min-height:0}
+.identification-review .journal-actions button{flex:1;min-width:0}

@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const baseline = process.env.BASELINE === '1';
+const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
+const runs = Number(process.env.DISCOVERY_RUNS ?? 3);
+const attempt = Number(process.env.DISCOVERY_START ?? 1);
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined, args:
+  ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
+let failed = 0;
+
+try {
+for (let run = attempt; run < attempt + runs; run++) {
+  const page = await browser.newPage({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.8});
+  const input = await page.context().newCDPSession(page);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const touch = (type,x,y) => input.send('Input.dispatchTouchEvent',{type,
+    touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+  const tap = selector => page.locator(selector).tap({timeout:5500});
+  const snap = name => page.screenshot({path:`${out}/${run}-${name}.png`,timeout:11000,scale:"css"});
+  const ui = selector => page.locator(selector).innerText({timeout:5000});
+  const elapsed = () => page.evaluate(() => projectPhantom.elapsed);
+  // Times normalize the duration of held touch gestures across slow software renderers.
+  // Steering is preplanned against landmarks; no world coordinates, ghost state or
+  // evidence positions are read by the driver. Pickup aiming uses the visible prompt.
+  let yaw = 0, pitch = 0;
+  const turn = async (heading, elevation=0) => {
+    let dx=(yaw-heading)/.004, dy=(pitch-elevation)/.004;
+    while(Math.abs(dx)>.1 || Math.abs(dy)>.1){
+      const x=Math.sign(dx)*Math.min(Math.abs(dx),240), y=Math.sign(dy)*Math.min(Math.abs(dy),90);
+      await touch('touchStart',460,176);await touch('touchMove',460+x,176+y);await touch('touchEnd');
+      dx-=x;dy-=y;
+    }
+    yaw=heading;pitch=elevation;
+    await nap(95);
+  };
+  const joystick = async (seconds,{side=0,forward=1}={}) => {
+    const box=await page.locator('#move-stick').boundingBox();
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    await touch('touchStart',x,y);await touch('touchMove',x+side*box.width*.37,y-forward*box.width*.37);
+    const start=await elapsed();
+    const until=Date.now()+Math.max(7000, seconds*6500);
+    try { while(await elapsed()<start+seconds && Date.now()<until)await nap(33); }
+    finally { await touch('touchEnd'); }
+  };
+  const prompt = async () => {await nap(400);return ui('#runtime-status');};
+  const pickup = async (label, heading, elevation) => {
+    for (const [offset, lift] of [[0,0],[.16,0],[-.16,0],[.32,0],[-.32,0],[.48,0],[-.48,0],[0,.2],[0,-.2],[.4,.2],[-.4,.2],[.4,-.2],[-.4,-.2]]) {
+      await turn(heading+offset,elevation+lift);
+      if ((await prompt()).includes('PICK UP '+label)) {await tap('#interact-button');return;}
+    }
+    throw new Error('Could not aim at '+label+' on its rack');
+  };
+  // Align using pixels of the visible maroon runner, like centering the red
+  // rug in the open doorway. No scene projection or position feeds steering.
+  async function alignRunner() {
+    for(let step=0;step<3;step++){
+      const frame=await page.screenshot({timeout:11000,scale:"css"});
+      const offset=await page.evaluate(async encoded=>{
+        const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+        const canvas=new OffscreenCanvas(bitmap.width,bitmap.height), ctx=canvas.getContext('2d');
+        ctx.drawImage(bitmap,0,0);const {data}=ctx.getImageData(0,0,bitmap.width,bitmap.height);
+        const xs=[];
+        for(let y=285;y<329;y+=2)for(let x=270;x<660;x+=2){
+          const i=(y*bitmap.width+x)*4, r=data[i],g=data[i+1],b=data[i+2];
+          if(r-g>8 && b>g+1 && r-b>3 && r>18 && r<85)xs.push(x);
+        }
+        xs.sort((a,b)=>a-b);
+        return xs.length>20 ? xs[Math.floor(xs.length/2)]-bitmap.width/2 : 0;
+      }, frame.toString('base64'));
+      if(Math.abs(offset)<13)break;
+      await joystick(Math.min(.28,Math.abs(offset)/210),{side:Math.sign(offset),forward:0});
+    }
+  }
+  let enteredAt=null, outsideSeconds=null, discovered=null, stage='loading';
+  const diagnostic = () => page.evaluate(() => {
+    const g=projectPhantom,s=g.session,p=g.camera.position;
+    return {position:[p.x,p.z], elapsed:g.elapsed, profile:s.entityIndex,
+      ghost:g.ghostAI.state, ghostPosition:[g.ghostAI.group.position.x,g.ghostAI.group.position.z], phased:s.phase, found:[...s.found],
+      disturbance: s.displaced ? { active:s.displaced.active, age:s.displaced.age, bookX:s.displaced.prop.position.x } : null,
+      displaced:s.activity.records.filter(r=>r.key==='displaced').map(({x,z,consumed})=>({x,z,consumed}))};
+  });
+  try {
+    await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
+    await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    await tap('#menu-play');await tap('#begin-case');
+    stage='right rack: amber porch sign';
+    await turn(-.83); await joystick(2.32); // Diagonal beside the porch.
+    await pickup('FLASHLIGHT',-1.59,.42); await snap('01-flashlight-rack');
+    stage='left rack: opposite wall';
+    await turn(1.85); await joystick(3.55); // Cross the yard, parallel to the frontage.
+    await pickup('MOTION SENSOR',1.64,0); await snap('02-motion-sensor-rack');
+    if(run===3){while(await elapsed()<25)await nap(160);}
+    outsideSeconds=await elapsed();
+    stage='front door';
+    // Walk up from the left equipment wall and sidestep along the visible
+    // frontage. Stop when the same Interact prompt a player sees appears.
+    await turn(0); await joystick(.74);
+    let doorPrompt=false;
+    for(let step=0;step<12;step++){
+      if((await prompt()).trim()==='INTERACT'){
+        await tap('#interact-button'); doorPrompt=true; break;
+      }
+      await joystick(.21,{side:1,forward:0});
+    }
+    assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
+    assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
+    await alignRunner();
+    await joystick(1.32); enteredAt=Date.now();
+    assert.ok(await page.evaluate(()=>projectPhantom.camera.position.z<6.06 && projectPhantom.house.door.userData.open), 'Crossed the actual front threshold through the open door'); 
+    await tap('#flashlight-button');
+    await snap('03-foyer');
+    stage='first investigation';
+    // Probe by watching the living-room coffee table and listening, not by
+    // using debug coordinates. Look slightly down so the tabletop is in frame.
+    await turn(0,-.12);
+    if(baseline) {
+      const before=await diagnostic();
+      const until=Date.now()+18000;
+      while(Date.now()<until) {
+        if(await page.locator('#replay-case').isVisible())break;
+        await nap(400);
+      }
+      if(!await page.locator('#replay-case').isVisible()) {
+        await tap('[data-inventory-slot="0"]'); await tap('#scan-button');
+        await tap('[data-inventory-slot="1"]'); await tap('#scan-button');
+      }
+      await snap('04-no-visible-clue');
+      console.log(JSON.stringify({run,baseline,outsidePreparationSeconds:outsideSeconds, elapsedInFoyer:before.elapsed,entered:before.position,baselineAfter:await diagnostic(),
+        note:'Observed the living room via normal controls; baseline has no localized Displaced Objects cue.'}));
+      continue;
+    }
+    await tap('[data-inventory-slot="0"]'); // An unsuitable tool, with the beam still lit.
+    await turn(0,-.20);
+    const ledger = async (name=null) => {
+      const frame=await page.screenshot({path:name?`${out}/${run}-${name}.png`:undefined,timeout:11000,scale:"css"});
+      return page.evaluate(async encoded=>{
+        const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+        const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');
+        ctx.drawImage(bitmap,0,0);
+        const crop=ctx.getImageData(320,193,273,91),red=[];
+        for(let y=0;y<crop.height;y++)for(let x=0;x<crop.width;x++){
+          const i=(y*crop.width+x)*4, r=crop.data[i],g=crop.data[i+1],b=crop.data[i+2];
+          if(r>99 && r<190 && r-g>22 && g-b>8)red.push(x+320);
+        }
+        red.sort((a,b)=>a-b);
+        return red.length>45?red[Math.floor(red.length*.5)]:null;
+      },frame.toString('base64'));
+    };
+    const startX=await ledger('04-ledger-before');
+    assert.notEqual(startX,null,'The brown ledger was visible in the flashlight beam');
+    let movedX=null;
+    const deadline=enteredAt+175000;
+    while(Date.now()<deadline){
+      assert.equal(await page.locator('#replay-case').isVisible(),false,'Caught before a perceivable disturbance');
+      const x=await ledger();
+      if(x!==null && x-startX>38){movedX=x;break;}
+      await nap(350);
+    }
+    assert.notEqual(movedX,null,'The ledger must visibly slide right in the rendered scene before approaching');
+    await snap('05-ledger-shifted');
+    stage='scan near the visibly moved book';
+    await joystick(.45);
+    await tap('#scan-button');
+    const wrong=await ui('#scan-feedback');
+    assert.doesNotMatch(wrong,/evidence confirmed/i);
+    assert.ok(await page.evaluate(()=>projectPhantom.session.activity.records.some(r=>r.key==='displaced'&&!r.consumed)),'Wrong tool leaves the natural trace unconsumed');
+    await tap('[data-inventory-slot="1"]');
+    await tap('#scan-button');
+    assert.match(await ui('#scan-feedback'),/evidence confirmed.*displaced objects/is);
+    discovered=Date.now()-enteredAt;
+    assert.ok(discovered<180000,'Confirm the first clue within three minutes of entry');
+    await snap('06-first-clue');
+    await tap('#scan-button');
+    assert.equal(await page.evaluate(()=>projectPhantom.session.found.size),1,'Second scan awards no duplicate');
+    stage='journal and natural restart';
+    await tap('#journal-button');
+    assert.match(await ui('.evidence-row.found'),/displaced objects/i);
+    await snap('07-journal');
+    const shown=await diagnostic();
+    await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
+    await tap('#replay-case');
+    const reset=await diagnostic();
+    assert.equal(reset.found.length,0);
+    assert.equal(reset.displaced.length,0);
+    assert.equal(reset.disturbance.active,false);
+    assert.ok(Math.abs(reset.disturbance.bookX+.46)<.001,'The ledger returned to its original place');
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({run,baseline,profile:['Revenant','Wraith','Echo'][shown.profile],discoverySeconds:Math.round(discovered/1000),
+      outsidePreparationSeconds:Math.round(outsideSeconds),beforeX:startX,afterX:movedX,wrong,reset:'pass'}));
+  } catch(e) {
+    failed++;
+    console.log(JSON.stringify({run,baseline,stage,message:e.message,diagnostic:await diagnostic().catch(()=>null),errors}));
+    await snap('failure').catch(()=>{});
+  } finally {await page.close();}
+}
+} finally {await browser.close();}
+if(failed)process.exitCode=1;

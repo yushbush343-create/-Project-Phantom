@@ -12,12 +12,12 @@ scene.updateMatrixWorld(true);
 const game = { camera: { position: new THREE.Vector3(.7,1.6,8) }, house:{displacedBook:book,occluders:[wall]}, isHiding:false };
 const d = new DisplacedObject(game), activity=new EvidenceActivity();
 const emit=position=>activity.emit(position,['displaced'],'movement',EVIDENCE);
-const ghost = new THREE.Vector3(.4,0,1);
+const ghost = new THREE.Vector3(.4,0,-4.2); // Natural motion at the far end of the same open room.
 assert.equal(d.tryMovement(ghost,emit),null,'No first disturbance is spent while the player is outside');
 game.camera.position.set(.5,1.6,2);
 assert.equal(d.tryMovement(new THREE.Vector3(2.6,0,0),emit),null,'Ghost movement across a wall cannot move the table prop');
 const record=d.tryMovement(ghost,emit);
-assert.ok(record,'Subsequent reachable ghost movement can cause the disturbance');
+assert.ok(record,'Subsequent ghost movement across the open room can cause the disturbance');
 assert.equal(d.tryMovement(ghost,emit),null,'One event does not create duplicate unconfirmed records');
 d.update(1);
 assert.ok(book.getWorldPosition(new THREE.Vector3()).distanceTo(d.anchor)<1e-6);

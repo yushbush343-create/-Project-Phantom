@@ -530,3 +530,21 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 - A wrong-instrument result names the required tool even if it is not in inventory, distinguishes a rack pickup from a dropped tool, and gives the appropriate touch or keyboard instruction when the tool is carried.
 - Evidence exactly at the maximum scan radius is now included. Invalid scans still cannot consume clues.
 - Browser regression covers empty hands, missing/carried/dropped tools, and successful scans on both input types.
+
+## APK branch: first natural evidence discovery (2026-12-14)
+
+- Gameplay implementation: `9958412e4fa815f774a95ea000a4e34fa45274b0` on `Mergeable67-Chatbbt`, built on the scanner fix `4115935`.
+- Baseline: touch play collected both instruments and entered the foyer. The natural movement trace stayed invisible at the rear of the house. A late-entry baseline reached the foyer after roughly 32 simulated seconds and was caught about 1.3 simulated seconds later without finding the clue. Early harness attempts that missed the door were not counted as investigation results.
+- Actual ghost movement in the living room can slide a ledger across the coffee table with a short directional scrape. The ledger stays put, and its final position is the scan location. An initial playtest confirmed the clue in 17 seconds; a second patrol route failed to come close enough. The final build covers movement across the open living area while still rejecting movement through a wall. No waypoint, marker, lighting effect, or automatic evidence is used.
+- The first manifestation waits for at least 5.5 seconds of indoor time as well as the existing timer. The yard cannot spend the opening opportunity; post-manifestation patrol, hunt, search, and cooldown still follow the previous rules.
+- The physical trace cannot be scanned through walls or doors. The wrong instrument leaves it unconfirmed; the Motion Sensor confirms it once. Replay restores the book and clears evidence.
+- Production web build and the scanner, opening, inventory, evidence, ghost navigation, and ghost-profile regressions passed. Profile fixture setup now uses run-only specialist purchases and a clear foyer location instead of an old save field and a blocked point.
+- Phone verification remains open: test frame pacing, touch, audio direction, ledger visibility, and thermal behavior during a 10–15 minute Tecno Spark 10 Pro investigation. The signed preview is a separate install; browser verification is not physical-device verification.
+- Final natural discovery regression (`scripts/natural-discovery-test.mjs`): three clean Chromium profiles at 915 × 401 logical pixels, using on-screen buttons, joystick, and camera drags. The test follows the rendered runner and waits for visible movement of the ledger; it does not steer from world coordinates or inject clues. The timed interval is from arrival in the foyer to confirmation.
+  - Run 1: Revenant, 11 simulated seconds of yard preparation, confirmed in 42 wall-clock seconds.
+  - Run 2: Revenant, 11 simulated seconds of yard preparation, confirmed in 40 wall-clock seconds.
+  - Run 3: Revenant, 25 simulated seconds of yard preparation, confirmed in 21 wall-clock seconds.
+  - All three: the Flashlight did not consume the trace; the Motion Sensor confirmed it; a repeat scan added nothing; the journal recorded it; replay cleared evidence and restored the ledger. Fresh progression only admitted Revenant in these runs; the Wraith and Echo still passed their separate behavior regression.
+  - Earlier failed attempts: some fixed-angle test routes missed the doorway, and one narrower-range build never produced a visible disturbance despite a hunt. Those failures are not counted among the three final passes. The browser used software rendering; these times are not phone-performance measurements.
+- Reproduce with a production build on port 5173 and `node scripts/natural-discovery-test.mjs` (Playwright Chromium installed). Optional `DISCOVERY_OUTPUT` controls the screenshot directory.
+- Android preview APK SHA-256: `5b4a58671978bbf532b2e2390fbd95778ad65faf5b8435118c52944366af6ec0`. APK signature and bundled assets verified; no physical Android run.

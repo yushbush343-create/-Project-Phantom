@@ -10,8 +10,13 @@ export class HUD {
     this.bind();this.apply();this.applyGraphics();
   }
   bind(){
-    document.querySelector("#hud-customize").addEventListener("click",()=>{ this.panel.hidden=!this.panel.hidden; if(!this.panel.hidden) this.game.controls.resetInput(); });
-    document.querySelector("#hud-close").addEventListener("click",()=>this.panel.hidden=true);
+    document.querySelector("#hud-customize").addEventListener("click", event => this.setPanel(this.panel.hidden, event.currentTarget));
+    document.querySelector("#hud-close").addEventListener("click", () => this.setPanel(false));
+    this.panel.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      this.setPanel(false);
+    });
     const scale=document.querySelector("#hud-scale"),opacity=document.querySelector("#hud-opacity");
     const sensitivity=document.querySelector("#look-sensitivity"),stickSize=document.querySelector("#stick-size");
     scale.value=this.settings.scale;opacity.value=this.settings.opacity;
@@ -25,6 +30,20 @@ export class HUD {
     document.querySelectorAll("[data-graphics-preset]").forEach(el=>el.addEventListener("click",()=>this.setGraphicsPreset(el.dataset.graphicsPreset)));
     document.querySelector("#hud-reset").addEventListener("click",()=>{this.settings={...defaults};scale.value=1;opacity.value=.9;sensitivity.value=1;stickSize.value=118;this.game.controls.resetInput();this.panel.querySelectorAll("[data-hud-toggle]").forEach(el=>el.checked=this.settings[el.dataset.hudToggle]);this.apply();});
     this.updateGraphicsSelection();
+  }
+  setPanel(open, trigger) {
+    this.panel.hidden = !open;
+    document.querySelector("#home-screen").inert = open;
+    this.root.inert = open;
+    if (open) {
+      this.panelTrigger = trigger;
+      this.game.controls.resetInput();
+      this.panel.querySelector(".settings-body").scrollTop = 0;
+      this.panel.querySelector("#hud-close").focus({ preventScroll: true });
+    } else {
+      this.panelTrigger?.focus({ preventScroll: true });
+      this.panelTrigger = null;
+    }
   }
   setGraphicsPreset(value){
     if(!Object.hasOwn(GRAPHICS_PRESETS,value))return;

@@ -104,3 +104,18 @@
   .inventory-slot{flex:0 0 44px;width:44px;min-width:44px;height:48px}
   .inventory-drop{flex:0 0 44px;min-width:44px;height:48px}
 }
+
+/* Let slots scroll independently, while Drop always retains a clear hit target. */
+.inventory-slots{display:flex;gap:inherit;min-width:0;overflow-x:auto;scrollbar-width:none}
+.inventory-slots::-webkit-scrollbar{display:none}
+.inventory-slots .inventory-slot{flex:none}
+.inventory-slots:focus-visible{outline:2px solid #c4d8c5;outline-offset:2px}
+.inventory-drop{flex:none}
+@media(pointer:coarse){
+  .game-hud{--touch-actions-width:clamp(96px,25vw,122px)}
+  .inventory-bar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(190px,calc(env(safe-area-inset-bottom) + 175px));width:max-content;transform:none;max-width:calc(100% - var(--touch-actions-width) - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)) - 12px);overflow:visible}
+  .inventory-slots{touch-action:pan-x}
+}
+@media(pointer:coarse) and (min-width:680px){
+  .inventory-bar{left:50%;transform:translateX(-50%);max-width:calc(100% - 2 * max(168px,calc(env(safe-area-inset-right) + 142px)));bottom:max(18px,env(safe-area-inset-bottom))}
+}

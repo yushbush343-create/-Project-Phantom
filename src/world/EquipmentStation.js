@@ -63,7 +63,7 @@ function makePickup(bay,houseGroup,flashlightPickup,m){
  pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay,.62);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
  pickup.userData={interactionType:'equipment',itemId:bay.id,specialist:!bay.starter,stationBay:bay.wall,spawnPosition:pickup.position.clone()};
  if(bay.id!=='flashlight'){
-  box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);buildTool(pickup,bay.id,m);
+  box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);const device=new THREE.Group();device.name="PickupToolModel";buildTool(device,bay.id,m);pickup.add(device);
   const target=new THREE.Mesh(new THREE.SphereGeometry(.46,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));target.position.set(0,.92,.02);pickup.add(target);
  }else{
   const target=pickup.children.find(child=>child.geometry?.type==='SphereGeometry');if(target)target.position.set(0,.86,.02);
@@ -93,17 +93,27 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
  }
  const pickups=EQUIPMENT_BAYS.map(bay=>{
   const pickup=makePickup(bay,houseGroup,flashlightPickup,m);
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.66,.16),new THREE.MeshBasicMaterial({color:C.label,map:labelTexture(bay.label)??undefined}));
+  const texture=labelTexture(bay.label);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.66,.16),new THREE.MeshBasicMaterial({color:C.label,...(texture ? {map:texture} : {})}));
   const platePosition=transformBayPosition(bay,.78);plate.position.set(platePosition.x,bay.y-.31,platePosition.z);plate.rotation.y=platePosition.rotation;houseGroup.add(plate);pickup.userData.labelPlate=plate;
   const number=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.035),m.metal);const numberPosition=transformBayPosition({...bay,x:bay.x-.28},.79);number.position.set(numberPosition.x,bay.y-.31,numberPosition.z);number.rotation.y=numberPosition.rotation;number.name='Bay-'+String(EQUIPMENT_BAYS.indexOf(bay)+1).padStart(2,'0');houseGroup.add(number);
   const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));const pipPosition=transformBayPosition({...bay,x:bay.x+.3},.8);pip.position.set(pipPosition.x,bay.y-.31,pipPosition.z);houseGroup.add(pip);
   return pickup;
  });
+ const flashlight=pickups.find(p=>p.userData.itemId==='flashlight');
+ const routeMarker=new THREE.Group();routeMarker.name='FlashlightGuide';houseGroup.add(routeMarker);
+ routeMarker.position.copy(flashlight.position);routeMarker.position.y+=1.02;routeMarker.rotation.y=flashlight.rotation.y;
+ const guideMap=labelTexture('FLASHLIGHT');
+ const guideMat=new THREE.MeshBasicMaterial({color:0xe8b671,side:THREE.DoubleSide,...(guideMap?{map:guideMap}:{})});
+ box(routeMarker,1.18,.30,.075,m.woodDark,0,0,0);
+ const guide=new THREE.Mesh(new THREE.PlaneGeometry(1.10,.24),guideMat);guide.position.z=.047;routeMarker.add(guide);
+ const pipMat=new THREE.MeshBasicMaterial({color:0xf0b85d});
+ for(const x of [-.63,.63])box(routeMarker,.055,.22,.06,pipMat,x,0,.02);
  const colliders=[[-6.29,-6.01,5.42,10.78],[6.01,6.29,5.42,10.78]];
  function setRunPurchases(runPurchases=[]){
   const purchased=new Set(Array.isArray(runPurchases)?runPurchases:[]);
   for(const pickup of pickups){const bay=EQUIPMENT_BAYS.find(item=>item.id===pickup.userData.itemId);pickup.visible=Boolean(bay?.starter||purchased.has(bay?.id));if(pickup.userData.spawnPosition)pickup.position.copy(pickup.userData.spawnPosition);if(pickup.userData.labelPlate)pickup.userData.labelPlate.visible=pickup.visible;}
  }
  setRunPurchases([]);
- return {group,pickups,setRunPurchases,colliders};
+ return {group,pickups,setRunPurchases,colliders,routeMarker};
 }

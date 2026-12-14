@@ -2,10 +2,10 @@ import * as THREE from "three";
 
 export function createLighting(scene) {
   // Lift midtones enough to read surfaces while keeping corners deliberately subdued.
-  const ambient = new THREE.HemisphereLight(0xcbdbe2, 0x49443b, 1.85);
+  const ambient = new THREE.HemisphereLight(0xc6d2dc, 0x514338, 1.47);
   scene.add(ambient);
 
-  const moon = new THREE.DirectionalLight(0xc6d7e2, 1.12);
+  const moon = new THREE.DirectionalLight(0xadbfd9, .92);
   moon.position.set(-7, 12, -4);
   moon.castShadow = false;
   scene.add(moon);
@@ -20,11 +20,11 @@ export function createLighting(scene) {
   hallway.position.set(0.1, 2.25, 2.25);
   scene.add(hallway);
 
-  const kitchen = new THREE.PointLight(0xd0e3da, 1.55, 10, 1.8);
+  const kitchen = new THREE.PointLight(0xb8d8cf, 2.12, 8, 1.8);
   kitchen.position.set(-5.0, 2.35, -3.9);
   scene.add(kitchen);
 
-  const bedroom = new THREE.PointLight(0xb4c6e6, 1.4, 9, 1.8);
+  const bedroom = new THREE.PointLight(0x9fb6e3, 1.64, 8, 1.8);
   bedroom.position.set(4.8, 2.25, -3.2);
   scene.add(bedroom);
 
@@ -32,7 +32,7 @@ export function createLighting(scene) {
   bathroom.position.set(-5.55, 2.55, 4.55);
   scene.add(bathroom);
 
-  const entryGlow = new THREE.PointLight(0xb5d7e5, 1.5, 13, 1.65);
+  const entryGlow = new THREE.PointLight(0xffc286, 2.2, 10, 1.65);
   entryGlow.position.set(0, 2.4, 5.0);
   scene.add(entryGlow);
 

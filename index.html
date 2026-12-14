@@ -36,7 +36,7 @@
 </section>
 <div id="game-hud" class="game-hud" hidden>
 <div class="hud-top"><div class="hud-brand" id="hud-brand">PHANTOM <span>FIELD TEST 0.2</span></div><div class="hud-status" id="hud-status"><i></i><span id="runtime-status">SYSTEM ONLINE</span></div></div>
-<div class="hud-center" id="crosshair">+</div><div class="case-strip" id="case-strip"><span class="case-label">CASE 01 / BLACKTHORN HOUSE</span><strong id="case-objective">Locate the disturbances</strong><span id="case-progress">EVIDENCE 00 / 05</span></div><div class="inventory-bar" id="inventory-bar" aria-label="Field equipment inventory">
+<div class="hud-center" id="crosshair">+</div><div class="case-strip" id="case-strip"><span class="case-label">CASE 01 / BLACKTHORN HOUSE</span><strong id="case-objective">Locate the disturbances</strong><span id="case-progress">EVIDENCE 00 / 05</span><span id="equipment-bearing" class="equipment-bearing" hidden><i aria-hidden="true">↑</i><span>FIELD RACK</span></span></div><div class="inventory-bar" id="inventory-bar" aria-label="Field equipment inventory"><div class="inventory-slots" tabindex="0" aria-label="Equipment slots">
 <button class="inventory-slot" type="button" data-inventory-slot="0" aria-label="Select inventory slot 1"><kbd data-slot-number>1</kbd><span data-slot-name>EMPTY</span></button>
 <button class="inventory-slot" type="button" data-inventory-slot="1" aria-label="Select inventory slot 2"><kbd data-slot-number>2</kbd><span data-slot-name>EMPTY</span></button>
 <button class="inventory-slot" type="button" data-inventory-slot="2" aria-label="Select inventory slot 3"><kbd data-slot-number>3</kbd><span data-slot-name>EMPTY</span></button>
@@ -45,13 +45,13 @@
 <button class="inventory-slot" type="button" data-inventory-slot="5" aria-label="Select inventory slot 6" hidden><kbd data-slot-number>6</kbd><span data-slot-name>EMPTY</span></button>
 <button class="inventory-slot" type="button" data-inventory-slot="6" aria-label="Select inventory slot 7" hidden><kbd data-slot-number>7</kbd><span data-slot-name>EMPTY</span></button>
 <button class="inventory-slot" type="button" data-inventory-slot="7" aria-label="Select inventory slot 8" hidden><kbd data-slot-number>8</kbd><span data-slot-name>EMPTY</span></button>
-<button class="inventory-drop" id="drop-item-button" type="button" disabled>DROP</button>
+</div><button class="inventory-drop" id="drop-item-button" type="button" disabled>DROP</button>
 </div><div id="scan-feedback" class="scan-feedback" aria-live="polite"></div><div id="threat-vignette" class="threat-vignette"></div>
-<div class="hud-actions"><button id="flashlight-button" class="hud-button">◉ <span>FLASHLIGHT</span></button><button id="interact-button" class="hud-button">E <span>INTERACT</span></button><button id="tool-button" class="hud-button">◈ <span>TOOL: <b id="tool-label">EMF READER</b></span></button><button id="scan-button" class="hud-button">⌁ <span>SCAN</span></button><button id="journal-button" class="hud-button">▤ <span>JOURNAL</span></button><button id="hud-customize" class="hud-button customize-button">☷ <span>HUD</span></button></div>
+<div class="hud-actions"><button id="flashlight-button" class="hud-button">◉ <span>FLASHLIGHT</span></button><button id="interact-button" class="hud-button"><span class="desktop-key">E </span><span class="touch-glyph" aria-hidden="true">◇ </span><span>INTERACT</span></button><button id="tool-button" class="hud-button">◈ <span>TOOL: <b id="tool-label">EMF READER</b></span></button><button id="scan-button" class="hud-button">⌁ <span>SCAN</span></button><button id="journal-button" class="hud-button">▤ <span>JOURNAL</span></button><button id="hud-customize" class="hud-button customize-button">☷ <span>HUD</span></button></div>
 <div class="touch-controls"><div id="move-stick" class="move-stick" aria-label="Movement joystick"><div id="move-knob" class="move-knob"></div></div><div class="look-hint">DRAG TO LOOK</div></div>
 </div>
-<aside id="hud-settings" class="hud-settings" hidden aria-label="HUD customization">
-<div class="settings-head"><div><small>FIELD INTERFACE</small><h2>FIELD SETTINGS</h2></div><button id="hud-close" aria-label="Close">×</button></div>
+<aside id="hud-settings" class="hud-settings" hidden role="dialog" aria-modal="true" aria-labelledby="hud-settings-title">
+<div class="settings-head"><div><small>FIELD INTERFACE</small><h2 id="hud-settings-title">FIELD SETTINGS</h2></div><button id="hud-close" aria-label="Close">×</button></div><div class="settings-body">
 <div class="settings-section-label">HUD PRESETS</div>
 <div class="preset-row"><button data-hud-preset="compact">COMPACT</button><button data-hud-preset="standard">STANDARD</button><button data-hud-preset="cinematic">CINEMATIC</button></div>
 <section class="graphics-section" aria-labelledby="graphics-heading">
@@ -70,7 +70,7 @@
 <label class="toggle-row"><span>Brand label</span><input type="checkbox" data-hud-toggle="brand"/></label>
 <label class="toggle-row"><span>Status display</span><input type="checkbox" data-hud-toggle="status"/></label>
 <label class="toggle-row"><span>Center crosshair</span><input type="checkbox" data-hud-toggle="crosshair"/></label>
-<button id="hud-reset" class="reset-button">RESET DEFAULTS</button>
+<button id="hud-reset" class="reset-button">RESET DEFAULTS</button></div>
 </aside>
 <section id="session-overlay" class="session-overlay" aria-live="polite">
 <div class="case-panel" role="dialog" aria-modal="true" aria-labelledby="session-title">

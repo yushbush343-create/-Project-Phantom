@@ -503,3 +503,16 @@ Before any of the 24 entities is implemented, its design entry must define: lore
 - **Verification not confirmed:** GitHub Actions reported failure for both screenshot/smoke and Android build workflows on the latest attempts. The connected GitHub job-log endpoint returned no downloadable logs, so the failing step cannot be isolated here. No passing CI, APK build, or screenshot artifact is claimed for this correction. No real-device test has been performed.
 - Next validation needed: inspect the failed job logs in GitHub Actions, resolve the reported step, then rerun the full desktop/mobile suite and Android APK build.
 - 2026-12-07 13:05 UTC+08:00 (Claude): CI runs on `f754087` and `5121000` did not start: GitHub reports failed account payments or an exceeded spending limit. Those failures are billing, not code; equipment-wall relocation commits are therefore unverified. Both workflows now cancel superseded runs (`concurrency`) to save Actions minutes.
+
+## APK branch: browser audit fixes (2026-12-14)
+
+Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox branch or the investigation roster.
+
+- [x] Landscape Settings: safe-area height limit, independently scrollable settings, always-visible close.
+- [x] Touch HUD: reserve a separate action rail and keep Drop fixed while slots scroll, including with an eight-slot backpack.
+- [x] Onboarding: first objective points to a marked rack and changes when the player takes the flashlight; show touch-specific prompts.
+- [x] Held equipment: render the actual selected device silhouette with a gloved grip; hide it in the closet or whenever no tool is selected.
+- [x] Blackthorn visuals: worn woven runner, stopped hall clock, more distinct room lighting and physically shaped place settings.
+- [x] Journal: leave ghost profiles readable and keep Return and Audio visible while profiles scroll.
+- [x] Test maintenance: restore the exterior script and give the equipment fixture a representative flashlight mesh.
+- [ ] Confirm real Android WebView behavior and sustained frame rate on the target Tecno Spark 10 Pro.

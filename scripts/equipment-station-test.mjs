@@ -16,6 +16,7 @@ assert.ok(EQUIPMENT_BAYS.every(bay => ['instruments', 'recording'].includes(bay.
 
 const houseGroup = new THREE.Group();
 const flashlightPickup = new THREE.Group();
+flashlightPickup.add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.6)));
 flashlightPickup.userData = { interactionType: 'flashlight', itemId: 'flashlight' };
 const station = createEquipmentStation({ houseGroup, flashlightPickup });
 

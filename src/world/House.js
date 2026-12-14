@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { addFoyerLandmark, foyerRunnerMaterial } from "./HouseDetails.js";
 
 // Shared materials and low-poly primitives keep this environment practical on mobile.
 export function createHouse(scene) {
@@ -122,7 +123,7 @@ export function createHouse(scene) {
 
   // Floor inlays establish a foyer runner and distinct room zones with almost no geometry cost.
   box(2.8,0.018,1.35,mat.dark,0,0.012,4.55);
-  box(1.35,0.018,3.35,mat.faded,0,0.014,2.95);
+  box(1.35,0.018,3.35,foyerRunnerMaterial(),0,0.014,2.95).name="WornWovenRunner";
   box(2.35,0.018,2.65,mat.dark,-5.05,0.014,-3.0);
   box(2.15,0.018,2.65,mat.faded,4.75,0.014,-3.05);
   box(2.5,0.018,2.1,mat.metal,-5.55,0.014,4.45);
@@ -209,6 +210,7 @@ export function createHouse(scene) {
   box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2);
   box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68);
   for (const x of [-1.2,1.2]) box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2);
+  for (const x of [-.67,.06,.79]) box(.65,.10,.67,mat.linen,x,.68,-1.13).rotation.y=.022*Math.sign(x);
   box(1.7,0.08,1.0,mat.faded,0,0.48,0.45);
   for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
   box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55);
@@ -319,11 +321,19 @@ export function createHouse(scene) {
   box(0.34,0.6,0.07,mat.stain,1.75,1.42,5.28,foyer);
   for (const [x,r] of [[1.25,0.3],[1.55,-0.5]]) box(0.14,0.1,0.3,mat.dark,x,0.05,5.1,foyer).rotation.y=r;
 
+  addFoyerLandmark(foyer,box);
+
   // Kitchen: a table still set for a meal nobody finished, with one chair pushed back.
   const dining = new THREE.Group(); dining.name = "KitchenDining"; group.add(dining);
   box(1.3,0.07,0.8,mat.faded,-5.55,0.75,-1.95,dining);
   for (const [x,z] of [[-6.1,-2.3],[-5.0,-2.3],[-6.1,-1.6],[-5.0,-1.6]]) box(0.07,0.72,0.07,mat.trim,x,0.36,z,dining);
-  for (const x of [-5.85,-5.25]) box(0.3,0.02,0.3,mat.chalk,x,0.8,-1.95,dining);
+  for (const x of [-5.85,-5.25]) {
+    const plate=new THREE.Mesh(new THREE.CylinderGeometry(.148,.122,.023,14),mat.chalk);
+    plate.position.set(x,.8,-1.95);dining.add(plate);
+    const center=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.008,14),mat.paper);
+    center.position.set(x,.814,-1.95);dining.add(center);
+    box(.015,.018,.135,mat.metal,x+.19,.80,-1.95,dining).rotation.y=.1;
+  }
   box(0.12,0.12,0.12,mat.rust,-5.55,0.85,-1.95,dining);
   box(0.46,0.06,0.46,mat.faded,-4.65,0.45,-1.95,dining);
   const chairBack = box(0.06,0.55,0.46,mat.trim,-4.43,0.75,-1.95,dining); chairBack.rotation.z = -0.18;

@@ -227,7 +227,7 @@ async function start() {
     });
     document.querySelector("#store-close").addEventListener("click", () => { store.hidden = true; });
     document.querySelector("#store-return").addEventListener("click", () => { store.hidden = true; });
-    document.querySelector("#menu-settings").addEventListener("click", () => { game.hud.panel.hidden = false; });
+    document.querySelector("#menu-settings").addEventListener("click", event => game.hud.setPanel(true, event.currentTarget));
     document.querySelector("#menu-howto").addEventListener("click", () => {
       help.hidden = false;
       help.querySelector("[data-menu-help-title]").textContent = "FIELD MANUAL";

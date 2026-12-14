@@ -54,7 +54,7 @@ export class Session {
       if (event.deltaY) this.cycleTool(event.deltaY > 0 ? 1 : -1);
     }, { passive: true });
     window.addEventListener('keydown', event => {
-      if (event.repeat) return;
+      if (event.repeat || !this.game.hud.panel.hidden) return;
       if (event.code === 'KeyQ') this.scan();
       if (event.code === 'KeyT') this.cycleTool();
       if (event.code === 'KeyJ') this.journal();
@@ -85,6 +85,7 @@ export class Session {
       this.activeTool = null;
       this.toolIndex = -1;
       this.toolLabel.textContent = 'EMPTY';
+      this.game.setHeldEquipment(null);
     }
     this.updateInventoryHUD();
   }
@@ -125,6 +126,7 @@ export class Session {
       this.game.flashlightBeamCore.visible = false;
     }
     this.refreshTools();
+    this.updateHUD();
     this.message('EQUIPMENT DROPPED', itemId.replaceAll('-', ' ').toUpperCase() + ' returned to the floor.');
     return true;
   }
@@ -147,6 +149,7 @@ export class Session {
     if (index < 0) return false;
     this.toolIndex = index;
     this.activeTool = toolId;
+    this.game.setHeldEquipment(toolId);
     const slot = this.inventory.slots.indexOf(toolId);
     if (slot >= 0) this.inventory.select(slot);
     this.toolLabel.textContent = this.tools[index].label;
@@ -161,15 +164,17 @@ export class Session {
   }
   briefing() {
     this.phase = 'briefing';
+    this.overlay.dataset.view = 'briefing';
+    this.overlay.scrollTop = 0;
     this.panel.scrollTop = 0;
     this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Collect up to four tools from the field station. Drop and replace equipment when you need a different instrument. A backpack will expand capacity to eight slots.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.message('INVESTIGATION ACTIVE', 'Collect equipment from the field station. Four slots are standard; collect your purchased backpack to expand to eight. Drop and replace tools as needed.'); });
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Start with the flashlight at the amber-marked rack. Take up to four tools; a backpack expands capacity to eight slots.</p></div></div>
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
@@ -224,7 +229,7 @@ export class Session {
   updateHUD() {
     const total = ENTITIES[this.entityIndex].evidence.length;
     this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-    this.objective.textContent = this.found.size ? 'Review evidence and identify the entity' : 'Observe entity activity and scan its traces';
+    this.objective.textContent = this.found.size ? 'Review evidence and identify the entity' : !this.game.hasFlashlight ? 'Pick up the flashlight at the field rack' : 'Observe entity activity and scan its traces';
   }
   message(title, detail) {
     this.feedback.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
@@ -232,9 +237,11 @@ export class Session {
     this.feedbackTime = 4;
   }
   journal() {
-    if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; return; }
+    if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; document.querySelector('#journal-button').focus({ preventScroll:true }); return; }
     if (this.phase !== 'playing') return;
     this.phase = 'journal';
+    this.overlay.dataset.view = 'journal';
+    this.overlay.scrollTop = 0;
     this.panel.scrollTop = 0;
     this.game.controls.resetInput();
     if (document.pointerLockElement) document.exitPointerLock();
@@ -252,13 +259,16 @@ export class Session {
       return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : '—'}</b></button>`;
     }).join('');
     const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Evidence is created by the entity's activity, not fixed locations. Confirmed signals narrow the possible identities. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES AND CONTROLS</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Evidence is created by the entity's activity, not fixed locations. Confirmed signals narrow the possible identities. The house is quiet while this journal is open.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). You may identify before collecting every signal.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
+    this.content.querySelector('#close-journal').focus({ preventScroll:true });
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
     this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.finish(Number(button.dataset.entity) === this.entityIndex ? 'success' : 'wrong')));
   }
   finish(result) {
     this.phase = 'result';
+    this.overlay.dataset.view = 'result';
+    this.overlay.scrollTop = 0;
     this.panel.scrollTop = 0;
     this.game.controls.resetInput();
     this.overlay.hidden = false;
@@ -288,7 +298,7 @@ export class Session {
     this.found.clear(); this.activity.clear(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
-    this.game.isHiding=false;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
+    this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

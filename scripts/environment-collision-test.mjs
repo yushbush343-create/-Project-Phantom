@@ -103,9 +103,12 @@ try {
   check('flashlight cannot be used before pickup', flashlightLocked);
   const flashlightInteraction = await page.evaluate(() => {
     const game = projectPhantom;
-    game.camera.position.copy(game.house.spawn);
-    game.controls.yaw = 0; game.controls.pitch = 0;
-    game.camera.rotation.order = 'YXZ'; game.camera.rotation.y = 0; game.camera.rotation.x = 0;
+    // The flashlight lives on the outdoor recording rack, not in front of the door.
+    const pickup = game.house.flashlightPickup;
+    const target = pickup.getWorldPosition(game.camera.position.clone());
+    target.y += .60;
+    game.camera.position.set(target.x - 1.45, 1.65, target.z);
+    game.camera.lookAt(target);
     game.interact();
     return game.hasFlashlight && !game.house.flashlightPickup.visible;
   });

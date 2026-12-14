@@ -9,6 +9,7 @@ import { HUD } from "./HUD.js";
 import { GhostAI } from "../ai/GhostAI.js";
 import { Session } from "../investigation/Session.js";
 import { createEquipmentStation } from "../world/EquipmentStation.js";
+import { createHeldEquipment } from "./HeldEquipment.js";
 
 export class Game {
   constructor(canvas) {
@@ -63,6 +64,14 @@ export class Game {
     this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
     this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
 
+    this.heldAnchor = new THREE.Group();
+    this.camera.add(this.heldAnchor);
+    this.heldModels = new Map();
+    this.equipmentBearing = document.querySelector("#equipment-bearing");
+    this.rackWorldPosition = new THREE.Vector3();
+    this.equipmentBearingTime = 0;
+    this.touchUI = window.matchMedia("(pointer: coarse)");
+
     this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.equipmentPickups];this.bindActions();
     this.session=new Session(this);
     this.equipmentStation.setRunPurchases(this.session.progression.runPurchases);
@@ -70,7 +79,7 @@ export class Game {
   }
   bindActions(){
     const toggle=()=>{
-      if (this.session && this.session.phase !== "playing") return;
+      if (this.session && (this.session.phase !== "playing" || !this.hud.panel.hidden)) return;
       if(!this.hasFlashlight){document.querySelector('#runtime-status').textContent='FLASHLIGHT NOT FOUND';return;}
       const enabled=!this.flashlight.visible;
       this.flashlight.visible=enabled;
@@ -79,7 +88,7 @@ export class Game {
       this.flashlightBeamCore.visible=enabled;
       document.querySelector("#runtime-status").textContent=enabled?"FLASHLIGHT ON":"SYSTEM ONLINE";
     };
-    const interact=()=>{ if (!this.session || this.session.phase === "playing") this.interact(); };
+    const interact=()=>{ if (!this.session || (this.session.phase === "playing" && this.hud.panel.hidden)) this.interact(); };
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
@@ -93,7 +102,9 @@ export class Game {
     pickup.visible=false;
     if(itemId==="flashlight"){
       this.hasFlashlight=true;
-      document.querySelector("#runtime-status").textContent="FLASHLIGHT ACQUIRED · PRESS F";
+      document.querySelector("#runtime-status").textContent=this.touchUI.matches?"FLASHLIGHT ACQUIRED":"FLASHLIGHT ACQUIRED · PRESS F";
+      this.session.updateHUD();
+      this.updateEquipmentBearing();
     }else{
       document.querySelector("#runtime-status").textContent="EQUIPMENT ACQUIRED · "+itemId.replaceAll("-"," ").toUpperCase();
     }
@@ -115,11 +126,13 @@ export class Game {
       this.flashlightBeamMid.visible=false;
       this.flashlightBeamCore.visible=false;
     }
+    this.updateEquipmentBearing();
   }
   enterCloset(){
     if(this.isHiding)return;
     this.preHidePosition=this.camera.position.clone();this.preHideYaw=this.controls.yaw;this.preHidePitch=this.controls.pitch;
     this.isHiding=true;
+    this.heldAnchor.visible=false;
     this.camera.position.copy(this.house.closet.userData.hidePosition);
     this.controls.yaw=Math.PI;this.controls.pitch=0;this.camera.rotation.order='YXZ';this.camera.rotation.y=Math.PI;this.camera.rotation.x=0;this.camera.updateMatrixWorld(true);
     this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;this.controls.resetInput();
@@ -127,7 +140,7 @@ export class Game {
   }
   exitCloset(){
     if(!this.isHiding)return;
-    this.isHiding=false;this.camera.position.copy(this.house.closet.userData.exitPosition);
+    this.isHiding=false;this.heldAnchor.visible=true;this.camera.position.copy(this.house.closet.userData.exitPosition);
     this.controls.yaw=this.preHideYaw;this.controls.pitch=this.preHidePitch;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.preHideYaw;this.camera.rotation.x=this.preHidePitch;
     this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;
     document.querySelector("#runtime-status").textContent="YOU LEFT THE CLOSET";
@@ -165,19 +178,44 @@ export class Game {
     if(hits.length&&hits[0].distance<3.1){
       let target=hits[0].object;
       while(target&&!target.userData?.interactionType)target=target.parent;
+      const key=this.touchUI.matches?"":"E · ";
       if(target?.userData?.interactionType==="equipment"){
         const label=target.userData.itemId.replaceAll("-"," ").toUpperCase();
-        prompt="E · PICK UP "+label;
-      }else if(target?.userData?.interactionType==="closet")prompt="E · ENTER HIDING PLACE";
-      else if(target?.userData?.interactionType==="flashlight")prompt="E · PICK UP FLASHLIGHT";
-      else prompt="E · INTERACT";
+        prompt=key+"PICK UP "+label;
+      }else if(target?.userData?.interactionType==="closet")prompt=key+"ENTER HIDING PLACE";
+      else if(target?.userData?.interactionType==="flashlight")prompt=key+"PICK UP FLASHLIGHT";
+      else prompt=key+"INTERACT";
     }
     if(prompt!==this.lastInteractionPrompt){
       document.querySelector("#runtime-status").textContent=prompt||"SYSTEM ONLINE";
       this.lastInteractionPrompt=prompt;
     }
   }
-  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);}
+  setHeldEquipment(itemId) {
+    this.heldAnchor.clear();
+    this.heldEquipment = null;
+    if (!itemId) return;
+    if (!this.heldModels.has(itemId)) {
+      const pickup = this.equipmentPickups.find(p => p.userData.itemId === itemId);
+      if (pickup) this.heldModels.set(itemId, createHeldEquipment(pickup, itemId));
+    }
+    this.heldEquipment = this.heldModels.get(itemId) ?? null;
+    if (this.heldEquipment) this.heldAnchor.add(this.heldEquipment);
+  }
+  updateEquipmentBearing() {
+    const pickup=this.house.flashlightPickup;
+    const visible=this.session?.phase==="playing"&&!this.hasFlashlight&&pickup.visible&&!this.isHiding;
+    this.equipmentBearing.hidden=!visible;
+    if (!visible) return;
+    const p=this.camera.position, target=pickup.getWorldPosition(this.rackWorldPosition);
+    const dx=target.x-p.x, dz=target.z-p.z;
+    const angle=Math.atan2(dx,-dz)+this.controls.yaw;
+    this.equipmentBearing.firstElementChild.style.transform=`rotate(${angle}rad)`;
+    const atRack=pickup.position.distanceToSquared(pickup.userData.spawnPosition)<.1;
+    const name=atRack?"FIELD RACK":"FLASHLIGHT";
+    this.equipmentBearing.lastElementChild.textContent=`${name} · ${Math.max(1,Math.round(Math.hypot(dx,dz)))} m`;
+  }
+  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.16:.23),w<h?-.19:-.265,-.71);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
   tick(){
     if(!this.running)return;this.frameId=window.requestAnimationFrame(this.tick);
@@ -185,7 +223,9 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.updateInteractionPrompt(dt);this.atmosphere?.update(dt);this.environment?.update(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.updateInteractionPrompt(dt);
+    this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
+    if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);

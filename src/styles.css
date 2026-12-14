@@ -86,3 +86,36 @@
 @media(max-width:700px){.home-screen{padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#050a0bf2,#050a0bb8 72%,#050a0b8a),linear-gradient(0deg,#050a0bd9,transparent 45%)}.home-content{align-items:flex-start;flex-direction:column;gap:30px;padding:6vh 0 4vh}.home-copy h1{font-size:clamp(3.25rem,13vw,5.4rem);margin:22px 0 14px}.home-description{max-width:360px;font-size:.82rem}.home-actions{display:grid;grid-template-columns:1fr 1fr;width:min(420px,100%);gap:8px;margin-top:24px}.menu-primary{grid-column:1/-1}.menu-primary,.menu-secondary{min-width:0;min-height:48px}.home-case{width:min(340px,100%);flex-basis:auto;padding:12px 0 0;border-left:0;border-top:1px solid #a8c6b34c}.home-case strong{font-size:1.3rem}.home-case p{margin:8px 0 10px}.home-case-foot{padding-top:7px}.home-build{font-size:.45rem;text-align:right}.home-bottom{font-size:.43rem;letter-spacing:.1em}.home-bottom span:nth-child(2){display:none}}
 @media(max-height:650px) and (min-width:701px){.home-content{padding:3vh 0}.home-copy h1{font-size:clamp(3rem,7vw,5.4rem);margin:15px 0}.home-actions{margin-top:18px}.home-case p{margin:9px 0 12px}}
 @media(prefers-reduced-motion:reduce){.menu-primary,.menu-secondary,.menu-primary b{transition:none}}
+
+/* Keep dialog controls out of the scroll region on every screen height. */
+.hud-settings:not([hidden]){display:flex;flex-direction:column;max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));overflow:hidden;padding:0}
+.hud-settings .settings-head{flex:0 0 auto;margin:0;padding:12px 16px;border-bottom:1px solid #b0cbbe38}
+.hud-settings .settings-head button{width:48px;min-height:44px;cursor:pointer}
+.settings-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 18px}
+.settings-body>label{display:block;color:#b6c8c5;font-size:.65rem;letter-spacing:.09em;margin:14px 0}
+.settings-body input[type=range]{display:block;width:100%;margin-top:10px;accent-color:#9bb8be}
+.settings-body .toggle-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff19;padding:11px 0;margin:0}
+.hud-settings button:focus-visible,.journal-actions button:focus-visible{outline:2px solid #d1e4d4;outline-offset:-3px}
+.touch-glyph,.touch-briefing{display:none}
+.equipment-bearing{display:inline-flex;align-items:center;justify-self:start;gap:5px;color:#f1cf97;background:#221c13e0;border:1px solid #c999596e;padding:4px 7px;letter-spacing:.09em;font-size:.58rem}
+.equipment-bearing[hidden]{display:none}
+.equipment-bearing i{display:inline-block;font-size:.94rem;line-height:1;font-style:normal}
+.session-overlay[data-view=journal] .case-panel{display:flex;flex-direction:column;max-height:100%;overflow:hidden;padding:0}
+.session-overlay[data-view=journal] .panel-topline{padding:13px clamp(16px,4vw,32px);flex:none}
+.session-overlay[data-view=journal] #session-content{display:flex;flex-direction:column;min-height:0}
+.journal-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 clamp(16px,4vw,32px) 12px}
+.journal-body .case-kicker{margin-top:16px}
+.journal-body .entity-choice:disabled{opacity:1;color:#bfd0c6;background:#152520;border-color:#829e8e48}
+.journal-body .entity-choice small{color:#a9bdb3}
+.journal-body .entity-choice .entity-tell{color:#b9c9b8}
+.session-overlay[data-view=journal] .journal-actions{flex:none;margin:0;padding:8px clamp(16px,4vw,32px) 10px;background:#0b1617;border-top:1px solid #a4c2b84a}
+.session-overlay[data-view=journal] .journal-actions button{margin:0;min-height:44px}
+@media(pointer:coarse){
+  .desktop-key,.desktop-briefing{display:none}
+  .touch-glyph{display:inline}
+  .touch-briefing{display:flex}
+  .hud-actions{width:var(--touch-actions-width);align-items:stretch}
+  .hud-actions .hud-button{min-width:0;min-height:44px;padding:6px 5px;line-height:1.15;overflow-wrap:anywhere}
+  .case-strip{top:max(56px,calc(env(safe-area-inset-top) + 48px))}
+}
+@media(pointer:coarse) and (max-height:430px){.hud-actions{gap:3px}.hud-actions .hud-button{min-height:40px}}

@@ -24,5 +24,9 @@ export const GHOST_PROFILES = Object.freeze({
   poltergeist: {
     tuning: { huntSpeed: 1.68, patrolSpeed: .94, sightGrace: 1.3 },
     appearance: { width: 1.22, hoodWidth: .90, armLength: 1.06, robe: 0x343238, hood: 0x403738, arm: 0x413737, face: 0xb6a18c, aura: 0x948377, eyes: 0xf1c694, halo: false }
+  },
+  seamstress: {
+    tuning: { patrolSpeed:.85, huntSpeed:1.74, detectionRange:5.85, investigateRange:5.3, sightGrace:1.28, hearingMultiplier:.9 },
+    appearance: { width:.91, hoodWidth:.86, armLength:1.12, robe:0x3b292d, hood:0x493437, arm:0x3c2b2c, face:0x9e837c, aura:0x967374, eyes:0xe6aaa1, halo:false }
   }
 });

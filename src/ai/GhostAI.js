@@ -14,6 +14,9 @@ const WAYPOINTS = [
 ];
 
 const FOYER_PATROL = [WAYPOINTS[0],new THREE.Vector3(-.75,0,4.18).multiplyScalar(HOUSE_SCALE),...WAYPOINTS.slice(1)];
+// Keep clear of the rear closet and leave the sewing doorway traversable.
+const SEAMSTRESS_PATROL = [[4.10,-8.02],[5.48,-7.96],[3.47,-9.19],[3.19,-7.73],[3.20,-5.66]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 
 export class GhostAI {
   constructor(game) {
@@ -40,7 +43,7 @@ export class GhostAI {
     this.group = this.createGhost();
     this.game.scene.add(this.group);
     this.setProfile("revenant");
-    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE);
+    this.group.position.copy(this.waypoints[0]);
     this.lastActivityPosition.copy(this.group.position);
     this.group.visible = false;
   }
@@ -108,7 +111,7 @@ export class GhostAI {
     const profile = GHOST_PROFILES[key];
     if (!profile) throw new Error(`Unknown ghost profile: ${key}`);
     this.profileKey = key;
-    this.waypoints = key === "poltergeist" ? FOYER_PATROL : WAYPOINTS;
+    this.waypoints = key === "poltergeist" ? FOYER_PATROL : key === "seamstress" ? SEAMSTRESS_PATROL : WAYPOINTS;
     this.tuning = { ...BASE_TUNING, ...profile.tuning };
     this.appearance = profile.appearance;
     const { robe, hood, head, arms, aura, halo, eyeMaterial } = this.group.userData.parts;
@@ -308,6 +311,8 @@ export class GhostAI {
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
+      if (this.profileKey === "seamstress" && this.state !== "hunt")
+        this.game.session?.emitThreadActivity?.(this.group.position,dt);
     }
     if (this.state === "hunt") {
       this.group.position.y = Math.sin(this.stateTime * 7) * 0.055;
@@ -324,7 +329,7 @@ export class GhostAI {
     this.huntSightTime = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
-    this.group.position.set(-0.8*HOUSE_SCALE, 0, -3.7*HOUSE_SCALE); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
+    this.group.position.copy(this.waypoints[0]); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }
 

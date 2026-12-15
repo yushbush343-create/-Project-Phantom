@@ -36,7 +36,7 @@ export class EvidenceActivity {
     return { ...record };
   }
 
-  scan(position, toolId, catalog, radius = 2.6, canScan = () => true) {
+  scan(position, toolId, catalog, radius = 2.6, canScan = () => true, preferredKey = null) {
     let nearest = null, nearestDistance = radius;
     let matching = null, matchingDistance = radius;
     for (const record of this.records) {
@@ -47,7 +47,10 @@ export class EvidenceActivity {
         nearest = record;
         nearestDistance = distance;
       }
-      if (catalog[record.key]?.tool === toolId && (!matching || distance < matchingDistance)) {
+      // An explicitly aimed physical trace can take priority, but only
+      // after the same range, occlusion, and instrument checks.
+      if (catalog[record.key]?.tool === toolId && (!matching ||
+          (matching.key !== preferredKey && (record.key === preferredKey || distance < matchingDistance)))) {
         matching = record;
         matchingDistance = distance;
       }

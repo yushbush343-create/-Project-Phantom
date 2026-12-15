@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createSewingCurtain } from "./SewingCurtain.js";
 import { batchDecor } from "./BatchDecor.js";
 import { WING_WALLS, WING_BACK, WING_HALF, REAR_WALL_Z, REAR_PORTALS, CROSS_PORTAL } from "./BlackthornLayout.js";
 
@@ -134,6 +135,7 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
     box(.43,.026,.115,new THREE.MeshBasicMaterial({color}),x,2.949,z,interior);
   }
 
+  const sewingCurtain=createSewingCurtain(sewing,box,mat,props);
   batchDecor(laundry);batchDecor(sewing);batchDecor(architecture);batchDecor(exterior);batchDecor(interior);
-  return {interior,exterior,props:[[-3.30,-1.56,-11.1,-10.48]]};
+  return {interior,exterior,sewingCurtain,props:[[-3.30,-1.56,-11.1,-10.48]]};
 }

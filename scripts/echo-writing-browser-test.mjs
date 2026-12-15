@@ -25,7 +25,7 @@ try{
   });
   assert.equal(initial.starter,0);
   assert.equal(initial.bought,true);
-  assert.ok([2,3].includes(initial.chosen), "At Clearance 4, Echo and Poltergeist can both enter the specialist-ready pool");
+  assert.ok([2,3,5].includes(initial.chosen), "At Clearance 4, Echo, Poltergeist and Seamstress can enter the specialist-ready pool");
   await tap('#begin-case');
   const result=await page.evaluate(()=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;

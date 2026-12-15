@@ -14,7 +14,7 @@ for (const [key, item] of Object.entries(EVIDENCE)) assert.ok(fieldTools.has(ite
 for (let previous = -1; previous < ENTITIES.length; previous++) {
   const possible = new Set();
   for (let i = 0; i < 100; i++) {
-    const chosen = selectEntity(previous, () => i / 100, null, 3);
+    const chosen = selectEntity(previous, () => i / 100, null, Math.max(...ENTITIES.map(e=>e.minClearance??1)));
     assert.notEqual(chosen, previous);
     possible.add(chosen);
   }

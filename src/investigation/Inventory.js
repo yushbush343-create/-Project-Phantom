@@ -2,14 +2,15 @@ export const BASE_INVENTORY_SLOTS = 4;
 export const BACKPACK_INVENTORY_SLOTS = 8;
 
 export class Inventory {
-  constructor({ backpack = false } = {}) {
+  constructor({ backpack = false, baseCapacity = BASE_INVENTORY_SLOTS } = {}) {
+    this.baseCapacity = baseCapacity === 5 ? 5 : BASE_INVENTORY_SLOTS;
     this.backpack = Boolean(backpack);
     this.slots = Array(this.capacity).fill(null);
     this.selectedSlot = -1;
   }
 
   get capacity() {
-    return this.backpack ? BACKPACK_INVENTORY_SLOTS : BASE_INVENTORY_SLOTS;
+    return this.backpack ? BACKPACK_INVENTORY_SLOTS : this.baseCapacity;
   }
 
   get count() {
@@ -49,17 +50,18 @@ export class Inventory {
   setBackpack(enabled) {
     const next = Boolean(enabled);
     if (next === this.backpack) return true;
-    if (!next && this.slots.slice(BASE_INVENTORY_SLOTS).some(Boolean)) return false;
+    if (!next && this.slots.slice(this.baseCapacity).some(Boolean)) return false;
     this.backpack = next;
-    if (next) this.slots.push(...Array(BACKPACK_INVENTORY_SLOTS - BASE_INVENTORY_SLOTS).fill(null));
-    else this.slots.length = BASE_INVENTORY_SLOTS;
+    if (next) this.slots.push(...Array(BACKPACK_INVENTORY_SLOTS - this.baseCapacity).fill(null));
+    else this.slots.length = this.baseCapacity;
     if (this.selectedSlot >= this.capacity || !this.slots[this.selectedSlot]) this.selectedSlot = this.slots.findIndex(Boolean);
     return true;
   }
 
-  reset() {
+  reset(baseCapacity = this.baseCapacity) {
+    this.baseCapacity = baseCapacity === 5 ? 5 : BASE_INVENTORY_SLOTS;
     this.backpack = false;
-    this.slots = Array(BASE_INVENTORY_SLOTS).fill(null);
+    this.slots = Array(this.baseCapacity).fill(null);
     this.selectedSlot = -1;
   }
 }

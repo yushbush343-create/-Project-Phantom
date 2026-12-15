@@ -1,4 +1,5 @@
 import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
+import { STANDARD_SCAN_RANGE } from '../progression/FieldClasses.js';
 import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
@@ -37,8 +38,9 @@ export class Session {
     this.wraithTrail = new WraithTrail(game);
     this.automaticWriting = new AutomaticWriting(game);
     this.progression = new Progression();
+    this.caseClass = this.progression.equippedClass;
     this.caseId = this.createCaseId();
-    this.inventory = new Inventory();
+    this.inventory = new Inventory({baseCapacity:this.caseClass.baseCapacity});
     this.tools = [];
     this.toolIndex = -1;
     this.activeTool = null;
@@ -104,7 +106,7 @@ export class Session {
     if (itemId === 'backpack') {
       if (!this.inventory.setBackpack(true)) return { ok: false, reason: 'capacity' };
       this.updateInventoryHUD();
-      this.message('BACKPACK EQUIPPED','Carrying capacity increased from four to eight slots for this investigation.');
+      this.message('BACKPACK EQUIPPED','Carrying capacity increased to eight slots for this investigation.');
       return { ok: true, backpack: true };
     }
     if (!FIELD_TOOLS.some(tool => tool.id === itemId)) return { ok: false, reason: 'unknown' };
@@ -181,7 +183,7 @@ export class Session {
     this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
-      <h1 id="session-title">The house<br><em>remembers.</em></h1>
+      <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS</p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
@@ -282,7 +284,13 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, 5);
-    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p) && this.coldSpot.canScan(record, p) && this.wraithTrail.canScan(record, p, this.activeTool) && this.automaticWriting.canScan(record, p));
+    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting];
+    const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
+      const physical = physicalTraces.some(trace=>trace.recordId===record.id);
+      if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
+      return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) &&
+        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p);
+    });
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
@@ -464,7 +472,8 @@ export class Session {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
-    this.inventory.reset();
+    this.caseClass = this.progression.equippedClass;
+    this.inventory.reset(this.caseClass.baseCapacity);
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);

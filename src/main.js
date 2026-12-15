@@ -1,3 +1,4 @@
+import { FIELD_CLASSES } from './progression/FieldClasses.js';
 import "./styles.css";
 import "./progression.css";
 import { Game } from "./core/Game.js";
@@ -24,6 +25,10 @@ async function start() {
     const help = document.querySelector("#menu-help");
     const store = document.querySelector("#menu-store");
     const storeItems = document.querySelector("#store-items");
+    const classNote = document.querySelector("#store-class-note");
+    const storeRentalSpend = document.querySelector("#store-case-spend").parentElement;
+    const storeTabs = [...document.querySelectorAll("[data-store-tab]")];
+    let storeCategory = "equipment";
     const progression = game.session.progression;
     const credits = value => value.toLocaleString("en-US");
 
@@ -41,8 +46,46 @@ async function start() {
       document.querySelector("#store-case-spend").textContent = credits(progression.runRentalSpend);
     }
 
+    function renderClasses() {
+      storeItems.innerHTML = FIELD_CLASSES.map(item=>{
+        const owned=progression.ownsClass(item.id), equipped=progression.equippedClass.id===item.id;
+        const locked=!owned&&progression.level<item.level;
+        const poor=!owned&&!locked&&progression.credits<item.price;
+        const action=equipped?"EQUIPPED":owned?"EQUIP":locked?"LEVEL LOCKED":poor?"NEED CREDITS":"BUY PERMANENTLY";
+        const detail=equipped?"ACTIVE FOR NEXT CASE":owned?(item.price===0?"FREE BY DEFAULT":"PERMANENTLY OWNED"):
+          "LEVEL " + item.level + " · " + credits(item.price) + " CREDITS";
+        return `<article class="supply-card class-card ${owned?"is-owned":locked?"is-locked":""}" data-class="${item.id}">
+          <div class="supply-card-top"><span>${item.role}</span><b>${equipped?"EQUIPPED":owned?"OWNED":locked?"LOCKED":"AVAILABLE"}</b></div>
+          <div class="supply-glyph" aria-hidden="true">${item.glyph}</div>
+          <h3>${item.name}</h3><p>${item.description}</p>
+          <div class="supply-card-foot"><span>${detail}</span>
+          <button type="button" data-class-action="${item.id}" aria-label="${action}: ${item.name}" ${equipped||locked||poor?"disabled":""}>${action}</button></div></article>`;
+      }).join("");
+      storeItems.querySelectorAll("[data-class-action]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const id=button.dataset.classAction;
+          const result=progression.ownsClass(id)?progression.equipClass(id):progression.buyClass(id);
+          if(!result.ok){button.textContent=result.reason==="active-case"?"AVAILABLE BETWEEN CASES":"UNAVAILABLE";return;}
+          renderStore();
+          const next=storeItems.querySelector(`[data-class-action="${id}"]`);
+          (next&&!next.disabled?next:storeTabs.find(tab=>tab.classList.contains("active")))?.focus({preventScroll:true});
+        });
+      });
+    }
+
     function renderStore() {
       refreshProfileUI();
+      for(const tab of storeTabs) {
+        const selected=tab.dataset.storeTab===storeCategory;
+        tab.classList.toggle("active",selected);
+        tab.setAttribute("aria-pressed",String(selected));
+      }
+      const showClasses=storeCategory==="classes";
+      store.dataset.view=storeCategory;
+      classNote.hidden=!showClasses;
+      storeRentalSpend.hidden=showClasses;
+      storeItems.classList.toggle("class-items",showClasses);
+      if(showClasses){renderClasses();return;}
       storeItems.innerHTML = TOOL_CATALOG.map(tool => {
         const starter = Boolean(tool.starter);
         const purchased = progression.runPurchases.includes(tool.id);
@@ -70,6 +113,12 @@ async function start() {
         });
       });
     }
+
+    for(const tab of storeTabs)tab.addEventListener("click",()=>{
+      storeCategory=tab.dataset.storeTab;
+      renderStore();
+      storeItems.scrollTop=0;
+    });
 
     game.refreshProfileUI = refreshProfileUI;
     refreshProfileUI();
@@ -223,6 +272,7 @@ async function start() {
       game.session.reset();
     });
     document.querySelector("#menu-open-store").addEventListener("click", () => {
+      storeCategory="equipment";
       renderStore();
       store.hidden = false;
     });
@@ -232,7 +282,7 @@ async function start() {
     document.querySelector("#menu-howto").addEventListener("click", () => {
       help.hidden = false;
       help.querySelector("[data-menu-help-title]").textContent = "FIELD MANUAL";
-      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues nine free starter tools every investigation. Carry four at a time, select them from the inventory slots, and drop tools to make room for others. RF Detector and Residue Sampler are temporary specialist purchases; credits, XP, and clearance persist. The Backpack is optional. Rentals expire when the case ends, and the report shows the cost already paid.";
+      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues nine free starter tools every investigation. Carry four tools normally, or five as Quartermaster. The Backpack raises either to eight. Select a slot to equip its tool or drop it to make room. RF Detector and Residue Sampler are temporary specialist purchases; credits, XP, and clearance persist. The Backpack is optional. Rentals expire when the case ends, and the report shows the cost already paid.";
     });
     document.querySelector("#menu-credits").addEventListener("click", () => {
       help.hidden = false;

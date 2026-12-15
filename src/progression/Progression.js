@@ -1,3 +1,5 @@
+import { DEFAULT_FIELD_CLASS, fieldClass, findFieldClass } from './FieldClasses.js';
+
 export const XP_LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900];
 
 export const TOOL_CATALOG = [
@@ -33,10 +35,17 @@ function levelForXP(xp) {
 function safeProfile(raw) {
   const xp = Number.isFinite(raw?.xp) && raw.xp >= 0 ? Math.floor(raw.xp) : 0;
   const credits = Number.isFinite(raw?.credits) && raw.credits >= 0 ? Math.floor(raw.credits) : 0;
+  const level = levelForXP(xp);
+  const ownedClasses = Array.isArray(raw?.ownedClasses)
+    ? [...new Set(raw.ownedClasses.filter(id=>{const plan=findFieldClass(id);return plan?.price>0&&plan.level<=level;}))]
+    : [];
+  const equippedClassId = ownedClasses.includes(raw?.equippedClassId) ? raw.equippedClassId : DEFAULT_FIELD_CLASS.id;
   return {
     xp,
     credits,
-    level: levelForXP(xp),
+    level,
+    ownedClasses,
+    equippedClassId,
     rewardedCases: Array.isArray(raw?.rewardedCases) ? raw.rewardedCases.filter(id => typeof id === 'string').slice(-250) : []
   };
 }
@@ -48,6 +57,7 @@ export class Progression {
     }
     this.storage = storage;
     this.profile = this.load();
+    this.caseActive = false;
     const pending = this.loadRunLoadout();
     this.runPurchases = pending.ids;
     this.runCosts = pending.costs;
@@ -102,7 +112,34 @@ export class Progression {
   }
 
   beginInvestigation() {
+    this.caseActive = true;
     try { this.storage?.setItem(ACTIVE_RUN_KEY, 'true'); } catch { /* The run remains playable without session persistence. */ }
+  }
+
+  get equippedClass() { return fieldClass(this.profile.equippedClassId); }
+  ownsClass(id) { return id === DEFAULT_FIELD_CLASS.id || this.profile.ownedClasses.includes(id); }
+
+  buyClass(id) {
+    const item = findFieldClass(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (this.ownsClass(id)) return {ok:false,reason:'owned'};
+    if (this.level<item.level) return {ok:false,reason:'level'};
+    if (this.credits<item.price) return {ok:false,reason:'credits'};
+    this.profile.credits -= item.price;
+    this.profile.ownedClasses.push(id);
+    this.save();
+    return {ok:true,item};
+  }
+
+  equipClass(id) {
+    const item = findFieldClass(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (!this.ownsClass(id) || this.level<item.level) return {ok:false,reason:'not-owned'};
+    this.profile.equippedClassId = id;
+    this.save();
+    return {ok:true,item};
   }
 
   get level() { return this.profile.level; }
@@ -180,6 +217,7 @@ export class Progression {
   }
 
   endInvestigation() {
+    this.caseActive = false;
     const expired = [...this.runPurchases];
     this.runPurchases = [];
     this.runCosts = {};

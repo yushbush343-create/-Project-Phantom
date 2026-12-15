@@ -5,7 +5,8 @@ import { chromium } from 'playwright';
 const baseline = process.env.BASELINE === '1';
 const echoEarn = process.env.ECHO_EARN === '1' && !baseline;
 const echoCase = process.env.ECHO_CASE === '1' && !baseline;
-const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase) && !baseline;
+const classCampaign = process.env.CLASS_CAMPAIGN === '1' && !baseline;
+const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase || classCampaign) && !baseline;
 const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
@@ -21,7 +22,8 @@ const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,device
 const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
 try {
 for (let run = attempt; run < attempt + runs; run++) {
-  const wraithCase = wraithCampaign && !echoEarn && !echoCase && run >= 3;
+  const classCase = classCampaign && run >= 3;
+  const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && run >= 3;
   const page = campaign ? await campaign.newPage() : await browser.newPage(mobile);
   const input = await page.context().newCDPSession(page);
   const errors = [];
@@ -99,6 +101,21 @@ for (let run = attempt; run < attempt + runs; run++) {
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(classCase){
+      stage='buy and equip Scout from legitimately earned clearance';
+      await tap('#menu-open-store');
+      assert.match(await ui('#store-level'),/LEVEL 02/);
+      assert.equal((await ui('#store-credits')).trim(),'320');
+      await tap('[data-store-tab="classes"]');
+      assert.match(await ui('[data-class-action="scout"]'),/BUY PERMANENTLY/i);
+      await tap('[data-class-action="scout"]');
+      assert.equal((await ui('#store-credits')).trim(),'200');
+      assert.match(await ui('[data-class-action="scout"]'),/^EQUIP$/i);
+      await tap('[data-class-action="scout"]');
+      assert.match(await ui('[data-class-action="scout"]'),/EQUIPPED/i);
+      await snap('00-scout-purchased');
+      await tap('#store-close');
+    }
     if(echoCase){
       stage='buy the earned Residue Sampler';
       await tap('#menu-open-store');
@@ -122,7 +139,9 @@ for (let run = attempt; run < attempt + runs; run++) {
       await snap('00b-detector-purchased');
       await tap('#store-close');
     }
-    await tap('#menu-play');await tap('#begin-case');
+    await tap('#menu-play');
+    if(classCase)assert.match(await ui('.brief-field-class'),/Scout/i);
+    await tap('#begin-case');
     stage='right rack: amber porch sign';
     await turn(-.83); await joystick(2.32); // Diagonal beside the porch.
     await pickup('FLASHLIGHT',-1.59,.42); await snap('01-flashlight-rack');
@@ -147,7 +166,7 @@ for (let run = attempt; run < attempt + runs; run++) {
         await turn(0);await joystick(.34,{side:1,forward:0});await joystick(.29,{forward:-1});
       }
     }
-    if(run===3 && !wraithCase && !echoCase){while(await elapsed()<25)await nap(160);}
+    if(run===3 && !wraithCase && !echoCase && !classCase){while(await elapsed()<25)await nap(160);}
     outsideSeconds=await elapsed();
     stage='front door';
     // Walk up from the left equipment wall and sidestep along the visible
@@ -441,9 +460,11 @@ for (let run = attempt; run < attempt + runs; run++) {
     await tap('#submit-identification');
     if(wraithCampaign){
       assert.match(await ui('#session-title'),/case closed/i);
+      if(classCase)assert.equal(await ui('[data-case-spend]'),'0','Owned classes are not charged as a rental');
       await tap('#return-base');
+      if(classCase)assert.ok(await page.evaluate(()=>projectPhantom.session.progression.ownsClass('scout')),'Finishing keeps permanent ownership');
       if((run===2||echoEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
-      console.log(JSON.stringify({run,earned:true,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
+      console.log(JSON.stringify({run,earned:true,classCase,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
       continue;
     }
     await tap('#replay-case');

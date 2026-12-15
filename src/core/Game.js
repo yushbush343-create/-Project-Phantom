@@ -234,7 +234,7 @@ export class Game {
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
-    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,5.8);this.footstepDistance=0;}
+    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.session.caseClass.footstepRadius);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     // Show the pitched roof only after the investigator leaves the interior.
     const outside=Math.abs(this.camera.position.x)>8.46||this.camera.position.z>6.84;

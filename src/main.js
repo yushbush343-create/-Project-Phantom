@@ -1,3 +1,4 @@
+import { FIELD_PERKS } from './progression/FieldPerks.js';
 import { FIELD_CLASSES } from './progression/FieldClasses.js';
 import "./styles.css";
 import "./progression.css";
@@ -46,28 +47,34 @@ async function start() {
       document.querySelector("#store-case-spend").textContent = credits(progression.runRentalSpend);
     }
 
-    function renderClasses() {
-      storeItems.innerHTML = FIELD_CLASSES.map(item=>{
-        const owned=progression.ownsClass(item.id), equipped=progression.equippedClass.id===item.id;
+    function renderPermanentLoadout(perks) {
+      const kind = perks ? "perk" : "class";
+      const catalog = perks ? FIELD_PERKS : FIELD_CLASSES;
+      const owns = id => perks ? progression.ownsPerk(id) : progression.ownsClass(id);
+      const selected = perks ? progression.equippedPerk : progression.equippedClass;
+      storeItems.innerHTML = catalog.map(item=>{
+        const owned=owns(item.id), equipped=selected.id===item.id;
         const locked=!owned&&progression.level<item.level;
         const poor=!owned&&!locked&&progression.credits<item.price;
         const action=equipped?"EQUIPPED":owned?"EQUIP":locked?"LEVEL LOCKED":poor?"NEED CREDITS":"BUY PERMANENTLY";
         const detail=equipped?"ACTIVE FOR NEXT CASE":owned?(item.price===0?"FREE BY DEFAULT":"PERMANENTLY OWNED"):
           "LEVEL " + item.level + " · " + credits(item.price) + " CREDITS";
-        return `<article class="supply-card class-card ${owned?"is-owned":locked?"is-locked":""}" data-class="${item.id}">
+        return `<article class="supply-card class-card ${owned?"is-owned":locked?"is-locked":""}" data-${kind}="${item.id}">
           <div class="supply-card-top"><span>${item.role}</span><b>${equipped?"EQUIPPED":owned?"OWNED":locked?"LOCKED":"AVAILABLE"}</b></div>
           <div class="supply-glyph" aria-hidden="true">${item.glyph}</div>
           <h3>${item.name}</h3><p>${item.description}</p>
           <div class="supply-card-foot"><span>${detail}</span>
-          <button type="button" data-class-action="${item.id}" aria-label="${action}: ${item.name}" ${equipped||locked||poor?"disabled":""}>${action}</button></div></article>`;
+          <button type="button" data-${kind}-action="${item.id}" aria-label="${action}: ${item.name}" ${equipped||locked||poor?"disabled":""}>${action}</button></div></article>`;
       }).join("");
-      storeItems.querySelectorAll("[data-class-action]").forEach(button=>{
+      storeItems.querySelectorAll(`[data-${kind}-action]`).forEach(button=>{
         button.addEventListener("click",()=>{
-          const id=button.dataset.classAction;
-          const result=progression.ownsClass(id)?progression.equipClass(id):progression.buyClass(id);
+          const id=button.getAttribute(`data-${kind}-action`);
+          const result=perks
+            ? (owns(id)?progression.equipPerk(id):progression.buyPerk(id))
+            : (owns(id)?progression.equipClass(id):progression.buyClass(id));
           if(!result.ok){button.textContent=result.reason==="active-case"?"AVAILABLE BETWEEN CASES":"UNAVAILABLE";return;}
           renderStore();
-          const next=storeItems.querySelector(`[data-class-action="${id}"]`);
+          const next=storeItems.querySelector(`[data-${kind}-action="${id}"]`);
           (next&&!next.disabled?next:storeTabs.find(tab=>tab.classList.contains("active")))?.focus({preventScroll:true});
         });
       });
@@ -80,12 +87,16 @@ async function start() {
         tab.classList.toggle("active",selected);
         tab.setAttribute("aria-pressed",String(selected));
       }
-      const showClasses=storeCategory==="classes";
+      const showPerks=storeCategory==="perks";
+      const permanent=showPerks||storeCategory==="classes";
       store.dataset.view=storeCategory;
-      classNote.hidden=!showClasses;
-      storeRentalSpend.hidden=showClasses;
-      storeItems.classList.toggle("class-items",showClasses);
-      if(showClasses){renderClasses();return;}
+      classNote.hidden=!permanent;
+      classNote.textContent=showPerks
+        ? "Reach the clearance level to buy a perk. Pay once, then equip one perk alongside your class, or choose None."
+        : "Reach the clearance level to buy a class. Buy it once, then equip one owned class before each case.";
+      storeRentalSpend.hidden=permanent;
+      storeItems.classList.toggle("class-items",permanent);
+      if(permanent){renderPermanentLoadout(showPerks);return;}
       storeItems.innerHTML = TOOL_CATALOG.map(tool => {
         const starter = Boolean(tool.starter);
         const purchased = progression.runPurchases.includes(tool.id);

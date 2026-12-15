@@ -1,3 +1,4 @@
+import { DEFAULT_FIELD_PERK, fieldPerk, findFieldPerk } from './FieldPerks.js';
 import { DEFAULT_FIELD_CLASS, fieldClass, findFieldClass } from './FieldClasses.js';
 
 export const XP_LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1850, 2350, 2900];
@@ -40,12 +41,18 @@ function safeProfile(raw) {
     ? [...new Set(raw.ownedClasses.filter(id=>{const plan=findFieldClass(id);return plan?.price>0&&plan.level<=level;}))]
     : [];
   const equippedClassId = ownedClasses.includes(raw?.equippedClassId) ? raw.equippedClassId : DEFAULT_FIELD_CLASS.id;
+  const ownedPerks = Array.isArray(raw?.ownedPerks)
+    ? [...new Set(raw.ownedPerks.filter(id=>{const plan=findFieldPerk(id);return plan?.price>0&&plan.level<=level;}))]
+    : [];
+  const equippedPerkId = ownedPerks.includes(raw?.equippedPerkId) ? raw.equippedPerkId : DEFAULT_FIELD_PERK.id;
   return {
     xp,
     credits,
     level,
     ownedClasses,
     equippedClassId,
+    ownedPerks,
+    equippedPerkId,
     rewardedCases: Array.isArray(raw?.rewardedCases) ? raw.rewardedCases.filter(id => typeof id === 'string').slice(-250) : []
   };
 }
@@ -138,6 +145,32 @@ export class Progression {
     if (this.caseActive) return {ok:false,reason:'active-case'};
     if (!this.ownsClass(id) || this.level<item.level) return {ok:false,reason:'not-owned'};
     this.profile.equippedClassId = id;
+    this.save();
+    return {ok:true,item};
+  }
+
+  get equippedPerk() { return fieldPerk(this.profile.equippedPerkId); }
+  ownsPerk(id) { return id === DEFAULT_FIELD_PERK.id || this.profile.ownedPerks.includes(id); }
+
+  buyPerk(id) {
+    const item = findFieldPerk(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (this.ownsPerk(id)) return {ok:false,reason:'owned'};
+    if (this.level<item.level) return {ok:false,reason:'level'};
+    if (this.credits<item.price) return {ok:false,reason:'credits'};
+    this.profile.credits -= item.price;
+    this.profile.ownedPerks.push(id);
+    this.save();
+    return {ok:true,item};
+  }
+
+  equipPerk(id) {
+    const item = findFieldPerk(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (!this.ownsPerk(id) || this.level<item.level) return {ok:false,reason:'not-owned'};
+    this.profile.equippedPerkId = id;
     this.save();
     return {ok:true,item};
   }

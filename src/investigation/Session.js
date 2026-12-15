@@ -39,6 +39,7 @@ export class Session {
     this.automaticWriting = new AutomaticWriting(game);
     this.progression = new Progression();
     this.caseClass = this.progression.equippedClass;
+    this.casePerk = this.progression.equippedPerk;
     this.caseId = this.createCaseId();
     this.inventory = new Inventory({baseCapacity:this.caseClass.baseCapacity});
     this.tools = [];
@@ -183,7 +184,7 @@ export class Session {
     this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
-      <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS</p>
+      <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span></p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
@@ -283,7 +284,7 @@ export class Session {
       return;
     }
     const p = this.game.camera.position;
-    this.game.emitNoise(p, 5);
+    this.game.emitNoise(p, this.casePerk.scanNoise);
     const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting];
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
@@ -473,7 +474,9 @@ export class Session {
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
     this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
+    this.casePerk = this.progression.equippedPerk;
     this.inventory.reset(this.caseClass.baseCapacity);
+    this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
     this.game.camera.position.copy(this.game.house.spawn);
@@ -501,6 +504,6 @@ export class Session {
     const threat = !this.game.isHiding && ghost.state === 'hunt' ? Math.max(0, 1 - distance / 5) : 0;
     this.vignette.style.opacity = String(threat * .85);
     if (!this.game.isHiding && ghost.state === 'hunt' && distance < .7 && ghost.hasLineOfSight(p)) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);
-    if (this.contactTime > 1.4) this.finish('caught');
+    if (this.contactTime > this.casePerk.contactSeconds) this.finish('caught');
   }
 }

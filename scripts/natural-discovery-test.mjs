@@ -109,13 +109,27 @@ for (let run = attempt; run < attempt + runs; run++) {
     stage='front door';
     // Walk up from the left equipment wall and sidestep along the visible
     // frontage. Stop when the same Interact prompt a player sees appears.
-    await turn(0); await joystick(.74);
+    await turn(0);
+    // With three rack pickups the approach can line up with a porch post.
+    // Sidestep along the front path, a little farther from the façade.
+    await joystick(coldRun ? .20 : .74);
     let doorPrompt=false;
     for(let step=0;step<12;step++){
       if((await prompt()).trim()==='INTERACT'){
         await tap('#interact-button'); doorPrompt=true; break;
       }
       await joystick(.21,{side:1,forward:0});
+    }
+    if(coldRun && !doorPrompt) {
+      // If the door never offered Interact from the yard, move slightly in
+      // and look for the visible prompt on the return pass along the porch.
+      await joystick(.17);
+      for(let step=0;step<12;step++){
+        if((await prompt()).trim()==='INTERACT'){
+          await tap('#interact-button'); doorPrompt=true; break;
+        }
+        await joystick(.21,{side:-1,forward:0});
+      }
     }
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');

@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
+const blackthornArt = process.env.BLACKTHORN_ART === '1' && !baseline;
 const polterCase = process.env.POLTER_CASE === '1' && !baseline;
 const polterEarn = process.env.POLTER_EARN === '1' && !baseline;
 const echoEarn = process.env.ECHO_EARN === '1' && !baseline;
@@ -245,7 +246,7 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
     await alignRunner();
-    if(skillCampaign || polterEarn || polterCase){
+    if(skillCampaign || polterEarn || polterCase || blackthornArt){
       // Center the visible runner again near the porch, before crossing.
       await joystick(.72);
       await alignRunner();
@@ -479,18 +480,18 @@ for (let run = attempt; run < attempt + runs; run++) {
     await turn(0,-.20);
     const ledger = async (name=null) => {
       const frame=await page.screenshot({path:name?`${out}/${run}-${name}.png`:undefined,timeout:11000,scale:"css"});
-      return page.evaluate(async encoded=>{
+      return page.evaluate(async ({encoded,art})=>{
         const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
         const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');
         ctx.drawImage(bitmap,0,0);
-        const crop=ctx.getImageData(320,193,273,91),red=[];
+        const crop=ctx.getImageData(320,193,273,art?56:91),red=[];
         for(let y=0;y<crop.height;y++)for(let x=0;x<crop.width;x++){
           const i=(y*crop.width+x)*4, r=crop.data[i],g=crop.data[i+1],b=crop.data[i+2];
           if(r>99 && r<190 && r-g>22 && g-b>8)red.push(x+320);
         }
         red.sort((a,b)=>a-b);
         return red.length>45?red[Math.floor(red.length*.5)]:null;
-      },frame.toString('base64'));
+      },{encoded:frame.toString('base64'),art:blackthornArt});
     };
     const startX=await ledger('04-ledger-before');
     assert.notEqual(startX,null,'The brown ledger was visible in the flashlight beam');

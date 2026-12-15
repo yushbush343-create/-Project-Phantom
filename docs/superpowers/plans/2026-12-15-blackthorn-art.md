@@ -6,4 +6,4 @@
 - [x] Capture repeatable baseline views and scene metrics. Identify actual visual defects.
 - [x] Implement room-specific surfaces, house-number and porch, rain-aged facade, and verge dressing. Batch repeated details.
 - [x] Correct defects without moving evidence, camera route, or interactive geometry.
-- [ ] Inspect matching after views and scene budgets, run normal touch and ghost regressions, package the exact verified bundle, and update the roadmap.
+- [x] Inspect matching after views and scene budgets, run normal touch and ghost regressions, package the exact verified bundle, and update the roadmap.

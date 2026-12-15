@@ -98,6 +98,7 @@ for (let run = attempt; run < attempt + runs; run++) {
     return {position:[p.x,p.z], elapsed:g.elapsed, profile:s.entityIndex,
       ghost:g.ghostAI.state, ghostPosition:[g.ghostAI.group.position.x,g.ghostAI.group.position.z], phased:s.phase, found:[...s.found],
       disturbance: s.displaced ? { active:s.displaced.active, age:s.displaced.age, bookX:s.displaced.prop.position.x } : null,
+      foyer:s.foyerGrid?{record:s.foyerGrid.recordId,shift:s.foyerGrid.shift,visible:s.foyerGrid.pattern.visible}:null,
       cold:s.activity.records.filter(r=>r.key==='cold').map(({consumed})=>consumed),
       condensation:s.coldSpot?.pane.visible,
       writing:s.automaticWriting ? {shown:s.automaticWriting.ink.visible,record:s.automaticWriting.recordId,age:s.automaticWriting.age} : null,
@@ -262,9 +263,11 @@ for (let run = attempt; run < attempt + runs; run++) {
         hunted=true;
       } catch {}
       if(hunted){
-        await joystick(.97,{forward:-1});
+        // Let a real chase reach the foyer. Retreat on the game's proximity warning.
+        await page.waitForFunction(()=>/ENTITY IS NEARBY/i.test(document.querySelector('#runtime-status').textContent),null,{timeout:10000}).catch(()=>{});
+        await joystick(1.08,{forward:-1});
         await page.locator('#hud-status[data-threat="cooldown"]').waitFor({state:'visible',timeout:55000});
-        await joystick(.97);
+        await joystick(.92);
       }
       stage='look for a break in the grid on the foyer console';
       await turn(0);await joystick(.42,{side:-1,forward:0});
@@ -274,16 +277,21 @@ for (let run = attempt; run < attempt + runs; run++) {
         return page.evaluate(async encoded=>{
           const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
           const cv=new OffscreenCanvas(bitmap.width,bitmap.height), ctx=cv.getContext('2d');
-          ctx.drawImage(bitmap,0,0);const {data}=ctx.getImageData(180,145,550,150);
+          ctx.drawImage(bitmap,0,0);const {data}=ctx.getImageData(220,125,420,156);
           let pixels=0;
           for(let i=0;i<data.length;i+=4) if(data[i+1]>=140 && data[i+1]>data[i]+25 && data[i+1]>data[i+2]+14)pixels++;
           return pixels;
         },frame.toString('base64'));
       };
-      for(const heading of [2.08,1.88,2.27,2.52]){
-        await turn(heading,-.15);
-        if(await green()>36)break;
+      let aimed=false;
+      for(const heading of [2.79,2.56,2.34,2.12,1.92]){
+        await turn(heading,-.12);
+        if(await green()>55){aimed=true;break;}
       }
+      assert.ok(aimed,'Projected grid must appear above the foyer console');
+      // Approach the visible projection slightly so the player's scan is in reach.
+      await joystick(.24);
+      await tap('#flashlight-button');
       const samples=[];
       let flicker=false;
       for(let step=0;step<33;step++){

@@ -651,3 +651,18 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 - Signed separate preview **Phantom Loadout Playtest** (`com.projectphantom.game.preview.loadout`, 0.1.7-loadout), SHA-256 `0ab6110c4e2086f29e9d152d144965258cf267df499e8487baddd79c72f3853e`. APK signing and embedded web assets verified. No physical Tecno test or Actions/Codespaces/Codex run.
 
 - A normal-touch Echo case starting from a controlled Level 4 browser profile bought the Sampler through Field Supply, naturally found Automatic Writing in 55 seconds, and filed with the expected +140 / −120 / +20 breakdown. Replay passed. No ghost state or clue was injected during that run. The final packaged receipt layout was separately checked on the last exact bundle. Implementation: `65ce7ae7c0aa2a9ccb38ac524e94552eba52ab89`.
+
+## Android/Web phase 7b proposal: first investigation classes
+
+**Status:** proposed, not implemented, on `Mergeable67-Chatbbt` only. The Classes tab is still a placeholder. Proposed first pass: unlock by clearance, not another one-case rental. Choose one class before entering the property; retain the choice for the next case, but do not switch during an active case. The default preserves current gameplay.
+
+| Class | Unlock | One effect |
+| --- | ---: | --- |
+| Field Investigator | Level 1, default | Current carry, footstep noise, and scanner range. |
+| Scout | Level 2 | Quieter walking: ordinary footstep noise radius 5.8 → 4.6. Interact, scanners, and ghost sight/hunt behavior stay unchanged. |
+| Analyst | Level 3 | Scan established physical clues from up to 3.1 instead of 2.8 units. Walls, door occlusion, UV aim, and correct-instrument requirements still apply. Other signals keep their current range. |
+| Quartermaster | Level 4 | One extra base slot (five instead of four). The existing optional Backpack still caps capacity at eight; the two effects do not stack. |
+
+**Scope:** enable Classes in Field Supply, explain unlocks and effects, persist the equipped class (migrate existing profiles to default without changing credits or XP), and show the active choice in briefing. Leave Perks, Skills, Maps, class pricing, and multiplayer for later. No class changes evidence signatures, rewards, specialist eligibility, or ghost AI tuning.
+
+**Acceptance:** Test locked options, persistence, no mid-case switching, and restoring the default. Test Scout's walking-only radius, Analyst's limited extra reach with actual walls and wrong tools still rejected, and Quartermaster's five/eight-slot behaviors through pickup, drop, and replay. Verify existing starter and specialist cases still file correctly. Do not cross off 7b until touch UI and gameplay checks pass.

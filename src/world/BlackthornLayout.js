@@ -21,7 +21,7 @@ export function inHouse(x,z) {
 }
 
 export const CLOSET_PLANS = [
-  {name:"HidingCloset",x:1.30,front:3.25,width:1.64,depth:1.64},
+  {name:"HidingCloset",x:1.30,front:3.25,width:1.34,depth:1.64},
   {name:"LaundryCloset",x:-5.05,front:-9.15,width:1.9,depth:1.9},
   {name:"SewingCloset",x:5.05,front:-9.15,width:1.9,depth:1.9}
 ];

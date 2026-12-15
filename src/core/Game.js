@@ -185,10 +185,12 @@ export class Game {
       if(type==="equipment"){this.collectEquipment(target.userData.itemId,target);return;}
       if(type==="flashlight"){this.collectFlashlight();return;}
       const door=this.house.door,p=this.camera.position;
-      if(door.userData.open&&Math.abs(p.x)<1.38&&Math.abs(p.z-6.38)<.58){
+      const opening=!door.userData.open;
+      const inClosingBuffer=!opening&&Math.abs(p.x)<1.38&&Math.abs(p.z-6.38)<.58;
+      if(inClosingBuffer || this.controls.frontDoorOverlaps(p.x,p.z,opening)){
         document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE DOOR";return;
       }
-      door.userData.open=!door.userData.open;
+      door.userData.open=opening;
       door.rotation.y=door.userData.open?-Math.PI/2:0;
       document.querySelector("#runtime-status").textContent=door.userData.open?"DOOR OPEN":"DOOR CLOSED";
     }else document.querySelector("#runtime-status").textContent="NOTHING IN REACH";

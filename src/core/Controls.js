@@ -2,6 +2,12 @@ import * as THREE from "three";
 import { PLAY_REAR_LIMIT } from "../world/BlackthornLayout.js";
 import { intersects } from "../world/WalkInClosets.js";
 
+// Closed leaf spans the threshold; the open leaf rests along the left jamb.
+const FRONT_DOOR_BOUNDS = [
+  [-.78, .78, 5.26, 5.38],
+  [-.90, -.66, 5.30, 6.88]
+].map(rect => rect.map(value => value * 1.2));
+
 // One pointer owns each control. Releasing/cancelling either one never affects
 // the other, so moving and looking can be used at the same time on a phone.
 export class Controls {
@@ -167,6 +173,9 @@ export class Controls {
     if(dz)this.tryMove(p.x,p.z + dz,dt);
     this.game.camera.rotation.order = "YXZ"; this.game.camera.rotation.y = this.yaw; this.game.camera.rotation.x = this.pitch;
   }
+  frontDoorOverlaps(x, z, open) {
+    return intersects(FRONT_DOOR_BOUNDS[open ? 1 : 0], x, z, this.radius);
+  }
   tryMove(x, z, inputDt=0) {
     const p = this.game.camera.position, r = this.radius;
     if (x < -9.3+r || x > 9.3-r || z < PLAY_REAR_LIMIT+r || z > 14.9-r) return;
@@ -179,11 +188,7 @@ export class Controls {
       if(leaves.some(bounds=>intersects(bounds,x,z,r)))return;
     }
     const door = this.game.house?.door;
-    if (door) {
-      // Closed leaf spans the threshold; the open leaf rests along the left jamb.
-      const bounds = door.userData.open ? [-.90, -.66, 5.30, 6.88].map(v=>v*1.2) : [-.78, .78, 5.26, 5.38].map(v=>v*1.2);
-      if (x+r > bounds[0] && x-r < bounds[1] && z+r > bounds[2] && z-r < bounds[3]) return;
-    }
+    if (door && this.frontDoorOverlaps(x, z, door.userData.open)) return;
     p.x = x; p.z = z;
   }
   dispose() { this.resetInput(); this.listeners.abort(); }

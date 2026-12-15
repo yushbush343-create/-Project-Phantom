@@ -53,6 +53,8 @@
 /* Threat state remains readable without covering the playable view. */
 .hud-status[data-threat="hunt"]{color:#f4c5b8;background:#321815e8;border-color:#de8b77a6}
 .hud-status[data-threat="hunt"] i{background:#eaa18b;box-shadow:0 0 10px #d37f6a}
+.hud-status[data-threat="warning"]{color:#ffe0a2;background:#332617f2;border-color:#e0af67b5}
+.hud-status[data-threat="warning"] i{background:#ffd085;box-shadow:0 0 7px #e5a957}
 .hud-status[data-threat="search"]{color:#e5d2a5;background:#292216e8;border-color:#c1a47582}
 .hud-status[data-threat="search"] i{background:#d9bd8a;box-shadow:0 0 8px #c8aa78}
 

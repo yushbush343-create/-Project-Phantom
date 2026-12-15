@@ -6,6 +6,8 @@ import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 import { HOUSE_SCALE, WING_BACK, inHouse } from "../world/BlackthornLayout.js";
 import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
+const HUNT_WARNING_RETRY = .65;
+const HUNT_WARNING_STATUS = "FABRIC RIPS · TAKE COVER";
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7).multiplyScalar(HOUSE_SCALE),
   new THREE.Vector3(1.15, 0, -3.45).multiplyScalar(HOUSE_SCALE),
@@ -33,7 +35,7 @@ export class GhostAI {
     this.direction = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.lastKnownPosition = null;
-    this.huntSightTime = 0; this.investigateReached = false;
+    this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null;
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     this.activityCooldown = 0;
@@ -126,7 +128,7 @@ export class GhostAI {
   }
 
   hear(position, radius = 6) {
-    if (["hunt", "manifest", "search", "cooldown"].includes(this.state)) return;
+    if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
@@ -156,11 +158,15 @@ export class GhostAI {
     if (!this.group.visible) this.group.position.y = 0;
     this.stateTime = 0;
     if (next === 'patrol') this.game.session?.emitPatrolActivity?.(this.group.position);
-    else this.game.session?.emitActivity?.('state:' + next, this.group.position);
+    else if (next !== 'warning') this.game.session?.emitActivity?.('state:' + next, this.group.position);
     this.path = []; this.pathTimer = 0; this.pathTarget = null;
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;
-    if (next === "hunt") {
+    if (next === "warning") {
+      this.setStatus(HUNT_WARNING_STATUS);
+    } else if (next === "hunt") {
+      this.hasHunted = true;
+      this.warningRange = 0;
       this.huntSightTime = 0;
       this.statusCooldown = 0;
       this.setStatus("ENTITY HUNTING");
@@ -186,7 +192,17 @@ export class GhostAI {
 
   setStatus(message) {
     const status = document.querySelector("#runtime-status");
-    if (status) status.textContent = message;
+    if (status && status.textContent !== message) status.textContent = message;
+  }
+
+  requestHunt(player, range) {
+    if (this.tuning.firstHuntWarning > 0 && !this.hasHunted) {
+      this.warningRange = range;
+      this.setState("warning");
+    } else {
+      this.lastKnownPosition = player.clone();
+      this.setState("hunt");
+    }
   }
 
   isBlocked(x, z) {
@@ -229,6 +245,7 @@ export class GhostAI {
     this.stateTime += dt;
     this.activityCooldown = Math.max(0, this.activityCooldown - dt);
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
+    this.warningRetry = Math.max(0, this.warningRetry - dt);
     const player = this.game.camera.position;
     const previousX = this.group.position.x, previousZ = this.group.position.z;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
@@ -245,8 +262,8 @@ export class GhostAI {
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
-      if (visible && distance < this.tuning.detectionRange) {
-        this.lastKnownPosition=player.clone(); this.setState("hunt");
+      if (visible && distance < this.tuning.detectionRange && !this.warningRetry) {
+        this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
       }
@@ -256,8 +273,22 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
+      if(visible && distance<this.tuning.investigateRange && !this.warningRetry) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
+    } else if (this.state === "warning") {
+      // Hold the public cue above transient pickup/interaction messages. This
+      // state cannot chase, reveal the model, or deal contact damage.
+      this.setStatus(HUNT_WARNING_STATUS);
+      if (this.stateTime >= this.tuning.firstHuntWarning) {
+        if (visible && distance < this.warningRange) {
+          this.lastKnownPosition = player.clone();
+          this.setState("hunt");
+        } else {
+          this.warningRange = 0;
+          this.warningRetry = HUNT_WARNING_RETRY;
+          this.setState("patrol");
+        }
+      }
     } else if (this.state === "hunt") {
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
@@ -311,7 +342,7 @@ export class GhostAI {
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
-      if (this.profileKey === "seamstress" && this.state !== "hunt")
+      if (this.profileKey === "seamstress" && this.state !== "hunt" && this.state !== "warning")
         this.game.session?.emitThreadActivity?.(this.group.position,dt);
     }
     if (this.state === "hunt") {
@@ -326,7 +357,7 @@ export class GhostAI {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
-    this.huntSightTime = 0; this.investigateReached = false;
+    this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
     this.group.position.copy(this.waypoints[0]); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;

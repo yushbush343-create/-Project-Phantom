@@ -259,6 +259,39 @@ export class Session {
     oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
     oscillator.start(); oscillator.stop(context.currentTime + duration);
   }
+  cueHuntWarning() {
+    if (!this.audio || this.muted) return;
+    const { context, master } = this.audio;
+    if (context.state !== 'running') return;
+    if (!this.huntWarningBuffer) {
+      // Two close, dry tears. This is a centered warning, not a positional
+      // clue; the softer cloth tug still uses the separate scrape source.
+      const duration=.38;
+      const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);
+      const data=buffer.getChannelData(0);
+      let seed=0x6487,previous=0;
+      const rip=(t,start,end)=>{
+        const phase=(t-start)/(end-start);
+        return phase>0&&phase<1 ? Math.sin(Math.PI*phase)**.55 * (1-phase*.60) : 0;
+      };
+      for(let i=0;i<data.length;i++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const x=seed/2147483648-1, t=i/context.sampleRate;
+        const grain=(.65+.35*Math.sin(2*Math.PI*(116*t+155*t*t)));
+        data[i]=(x-.71*previous)*grain*(rip(t,0,.12)+.72*rip(t,.15,.33))*.32;
+        previous=x;
+      }
+      this.huntWarningBuffer=buffer;
+    }
+    const source=context.createBufferSource(), filter=context.createBiquadFilter();
+    const now=context.currentTime;
+    source.buffer=this.huntWarningBuffer;
+    filter.type='bandpass';filter.Q.value=.72;
+    filter.frequency.setValueAtTime(2450,now);filter.frequency.exponentialRampToValueAtTime(590,now+.32);
+    source.connect(filter);filter.connect(master);
+    source.onended=()=>{source.disconnect();filter.disconnect();};
+    source.start(now);
+  }
   emitActivity(reason, position = this.game.ghostAI.group.position) {
     if (this.phase !== 'playing') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
@@ -586,6 +619,7 @@ export class Session {
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;
+    if (ghost.state === 'warning' && this.lastGhostState !== 'warning') this.cueHuntWarning();
     if (ghost.state === 'hunt' && this.lastGhostState !== 'hunt') this.cue(120, 1.2);
     if (ghost.state === 'search' && this.lastGhostState === 'hunt') this.cue(205, .6);
     this.lastGhostState = ghost.state;

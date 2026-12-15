@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { ENTITIES,EVIDENCE,caseRoster,entityEligible,evidenceVariants,rollGhostCase,selectEntity } from '../src/investigation/CaseFiles.js';
 import { EvidenceActivity } from '../src/investigation/EvidenceActivity.js';
+import { STANDARD_SCAN_RANGE } from '../src/progression/FieldClasses.js';
 import { STARTER_TOOLS } from '../src/progression/Progression.js';
 import { GHOST_PROFILES,BASE_TUNING } from '../src/ai/GhostProfiles.js';
 
@@ -25,4 +26,11 @@ activity.emit({x:1.5,z:0},seam.evidence,'fabric-tension',EVIDENCE);
 assert.equal(activity.scan({x:0,z:0},'uv-light',EVIDENCE,2.6,()=>true,'thread').key,'thread',
   'an aimed visible thread clue wins over a closer anonymous UV reading');
 assert.equal(activity.scan({x:0,z:0},'uv-light',EVIDENCE).key,'imprint');
+const atDistance=new EvidenceActivity();
+atDistance.emit({x:1,z:0},seam.evidence,'state:manifest',EVIDENCE);
+atDistance.emit({x:3.55,z:0},seam.evidence,'fabric-tension',EVIDENCE);
+assert.ok(3.55>STANDARD_SCAN_RANGE && 3.55<4.65,'UV visibility and scan range deliberately differ');
+assert.equal(atDistance.scan({x:0,z:0},'uv-light',EVIDENCE,STANDARD_SCAN_RANGE,()=>true,'thread').key,'imprint');
+assert.equal(atDistance.scan({x:1,z:0},'uv-light',EVIDENCE,STANDARD_SCAN_RANGE,()=>true,'thread').key,'thread');
+
 console.log('PASS: normal clearance and starter instruments, unique Thread Imprint, unchanged recovery');

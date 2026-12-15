@@ -75,6 +75,7 @@ try {
      a.hear(g.camera.position,6);
      const silentInvestigate=a.state==='investigate'&&!a.group.visible;
      a.hasLineOfSight=()=>true;advance(.05);
+     if (profile==='seamstress') advance(1.55);
      const huntVisible=a.state==='hunt'&&a.group.visible;
      a.hasLineOfSight=()=>false;advance(a.tuning.sightGrace+.10);
      const searchHidden=a.state==='search'&&!a.group.visible;

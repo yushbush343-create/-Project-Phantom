@@ -5,7 +5,7 @@ export const BASE_TUNING = Object.freeze({
   patrolSpeed: .78, investigateSpeed: 1.05, huntSpeed: 1.9,
   sightGrace: 1.5, searchDuration: 6, cooldownDuration: 10, replanInterval: .75,
   hearingMultiplier: 1, huntAcceleration: 0, huntAccelerationTime: 1.2, huntAccelerationDecay: 1.8,
-  investigateLinger: .35, searchSweepRadius: 0, searchSweepDelay: 1.8
+  firstHuntWarning: 0, investigateLinger: .35, searchSweepRadius: 0, searchSweepDelay: 1.8
 });
 
 export const GHOST_PROFILES = Object.freeze({
@@ -26,7 +26,7 @@ export const GHOST_PROFILES = Object.freeze({
     appearance: { width: 1.22, hoodWidth: .90, armLength: 1.06, robe: 0x343238, hood: 0x403738, arm: 0x413737, face: 0xb6a18c, aura: 0x948377, eyes: 0xf1c694, halo: false }
   },
   seamstress: {
-    tuning: { patrolSpeed:.85, huntSpeed:1.74, detectionRange:5.85, investigateRange:5.3, sightGrace:1.28, hearingMultiplier:.9 },
+    tuning: { patrolSpeed:.85, huntSpeed:1.74, detectionRange:5.85, investigateRange:5.3, sightGrace:1.28, hearingMultiplier:.9, firstHuntWarning:1.5 },
     appearance: { width:.91, hoodWidth:.86, armLength:1.12, robe:0x3b292d, hood:0x493437, arm:0x3c2b2c, face:0x9e837c, aura:0x967374, eyes:0xe6aaa1, halo:false }
   }
 });

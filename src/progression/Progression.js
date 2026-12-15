@@ -1,3 +1,4 @@
+import { DEFAULT_FIELD_SKILL, fieldSkill, findFieldSkill } from './FieldSkills.js';
 import { DEFAULT_FIELD_PERK, fieldPerk, findFieldPerk } from './FieldPerks.js';
 import { DEFAULT_FIELD_CLASS, fieldClass, findFieldClass } from './FieldClasses.js';
 
@@ -45,6 +46,10 @@ function safeProfile(raw) {
     ? [...new Set(raw.ownedPerks.filter(id=>{const plan=findFieldPerk(id);return plan?.price>0&&plan.level<=level;}))]
     : [];
   const equippedPerkId = ownedPerks.includes(raw?.equippedPerkId) ? raw.equippedPerkId : DEFAULT_FIELD_PERK.id;
+  const ownedSkills = Array.isArray(raw?.ownedSkills)
+    ? [...new Set(raw.ownedSkills.filter(id=>{const plan=findFieldSkill(id);return plan?.price>0&&plan.level<=level;}))]
+    : [];
+  const equippedSkillId = ownedSkills.includes(raw?.equippedSkillId) ? raw.equippedSkillId : DEFAULT_FIELD_SKILL.id;
   return {
     xp,
     credits,
@@ -53,6 +58,8 @@ function safeProfile(raw) {
     equippedClassId,
     ownedPerks,
     equippedPerkId,
+    ownedSkills,
+    equippedSkillId,
     rewardedCases: Array.isArray(raw?.rewardedCases) ? raw.rewardedCases.filter(id => typeof id === 'string').slice(-250) : []
   };
 }
@@ -171,6 +178,32 @@ export class Progression {
     if (this.caseActive) return {ok:false,reason:'active-case'};
     if (!this.ownsPerk(id) || this.level<item.level) return {ok:false,reason:'not-owned'};
     this.profile.equippedPerkId = id;
+    this.save();
+    return {ok:true,item};
+  }
+
+  get equippedSkill() { return fieldSkill(this.profile.equippedSkillId); }
+  ownsSkill(id) { return id === DEFAULT_FIELD_SKILL.id || this.profile.ownedSkills.includes(id); }
+
+  buySkill(id) {
+    const item = findFieldSkill(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (this.ownsSkill(id)) return {ok:false,reason:'owned'};
+    if (this.level<item.level) return {ok:false,reason:'level'};
+    if (this.credits<item.price) return {ok:false,reason:'credits'};
+    this.profile.credits -= item.price;
+    this.profile.ownedSkills.push(id);
+    this.save();
+    return {ok:true,item};
+  }
+
+  equipSkill(id) {
+    const item = findFieldSkill(id);
+    if (!item) return {ok:false,reason:'missing'};
+    if (this.caseActive) return {ok:false,reason:'active-case'};
+    if (!this.ownsSkill(id) || this.level<item.level) return {ok:false,reason:'not-owned'};
+    this.profile.equippedSkillId = id;
     this.save();
     return {ok:true,item};
   }

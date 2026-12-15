@@ -147,7 +147,7 @@ export class Game {
   }
   interact(){
     if(this.isHiding){this.exitCloset();return;}
-    this.emitNoise(this.camera.position,8);
+    this.emitNoise(this.camera.position,this.session?.interactNoise ?? 8);
     this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
     const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);

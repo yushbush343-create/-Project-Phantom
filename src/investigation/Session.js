@@ -40,6 +40,9 @@ export class Session {
     this.progression = new Progression();
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
+    this.caseSkill = this.progression.equippedSkill;
+    this.skillUsed = false;
+    this.skillRemaining = 0;
     this.caseId = this.createCaseId();
     this.inventory = new Inventory({baseCapacity:this.caseClass.baseCapacity});
     this.tools = [];
@@ -59,6 +62,9 @@ export class Session {
       else this.audio.context.resume().catch(() => {});
     });
     document.querySelector('#tool-button').addEventListener('click', () => this.cycleTool());
+    this.skillButton = document.querySelector('#skill-button');
+    this.skillLabel = this.skillButton.querySelector('span');
+    this.skillButton.addEventListener('click', () => this.activateSkill());
     document.querySelector('#scan-button').addEventListener('click', () => this.scan());
     document.querySelector('#journal-button').addEventListener('click', () => this.journal());
     document.querySelectorAll('[data-inventory-slot]').forEach(button => button.addEventListener('click', () => this.selectSlot(Number(button.dataset.inventorySlot))));
@@ -69,6 +75,7 @@ export class Session {
     }, { passive: true });
     window.addEventListener('keydown', event => {
       if (event.repeat || !this.game.hud.panel.hidden) return;
+      if (event.code === 'KeyR') this.activateSkill();
       if (event.code === 'KeyQ') this.scan();
       if (event.code === 'KeyT') this.cycleTool();
       if (event.code === 'KeyJ') this.journal();
@@ -184,11 +191,41 @@ export class Session {
     this.game.controls.resetInput();
     this.overlay.hidden = false;
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
-      <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span></p>
+      <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span> · <span class="brief-field-skill">SKILL <strong>${this.caseSkill.name}</strong></span></p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
       <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.</p></div></div>
-      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
-    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
+      <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · R SKILL · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
+    this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.refreshSkillButton(); this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
+  }
+  get focusedListening() { return this.caseSkill.id === 'focused-listening' && this.skillRemaining > 0; }
+  get interactNoise() { return this.caseSkill.id === 'soft-touch' && this.skillRemaining > 0 ? 4 : 8; }
+  refreshSkillButton() {
+    const phase = this.skillRemaining > 0 ? 'active' : this.skillUsed ? 'spent' : 'ready';
+    const available = this.caseSkill.duration > 0 && this.phase === 'playing';
+    this.skillButton.hidden = !available;
+    this.skillButton.disabled = !available || phase !== 'ready';
+    if (this.skillButton.dataset.skillState !== phase) this.skillButton.dataset.skillState = phase;
+    const label = phase === 'active' ? `SKILL · ${Math.ceil(this.skillRemaining)}s` : phase === 'spent' ? 'SKILL · SPENT' : 'USE SKILL';
+    if (this.skillLabel.textContent !== label) {
+      this.skillLabel.textContent = label;
+      this.skillButton.setAttribute('aria-label', `${this.caseSkill.name}: ${label}`);
+    } else if (phase === 'ready') {
+      const name = `${this.caseSkill.name}: ${label}`;
+      if (this.skillButton.getAttribute('aria-label') !== name) this.skillButton.setAttribute('aria-label',name);
+    }
+    this.skillButton.title = `${this.caseSkill.name} (R)`;
+  }
+  updateSkillAudio() {
+    if (this.audio) this.audio.ambientMix.gain.setTargetAtTime(this.focusedListening ? .38 : 1, this.audio.context.currentTime, .04);
+  }
+  activateSkill() {
+    if (this.phase !== 'playing' || !this.game.hud.panel.hidden || document.hidden || this.skillUsed || !this.caseSkill.duration) return false;
+    this.skillUsed = true;
+    this.skillRemaining = this.caseSkill.duration;
+    this.updateSkillAudio();
+    this.refreshSkillButton();
+    this.message(this.caseSkill.name.toUpperCase(), `Active for ${this.caseSkill.duration} seconds. One use per case.`);
+    return true;
   }
   startAudio() {
     if (this.audio) { this.audio.context.resume().catch(() => {}); return; }
@@ -197,10 +234,11 @@ export class Session {
       if (!AudioContext) return;
       const context = new AudioContext();
       const gain = context.createGain(); gain.gain.value = .022;
-      const master = context.createGain(); master.gain.value = this.muted ? 0 : 1; gain.connect(master); master.connect(context.destination);
+      const master = context.createGain(); master.gain.value = this.muted ? 0 : 1;
+      const ambientMix = context.createGain(); gain.connect(ambientMix); ambientMix.connect(master); master.connect(context.destination);
       const tone = context.createOscillator(); tone.type = 'sine'; tone.frequency.value = 55; tone.connect(gain); tone.start();
       const lfo = context.createOscillator(); const modulation = context.createGain(); lfo.frequency.value = .12; modulation.gain.value = .009; lfo.connect(modulation); modulation.connect(gain.gain); lfo.start();
-      this.audio = { context, gain, master, tone, lfo, modulation };
+      this.audio = { context, gain, ambientMix, master, tone, lfo, modulation };
     } catch { /* The investigation remains playable without audio. */ }
   }
   cue(frequency, duration = .35) {
@@ -265,7 +303,7 @@ export class Session {
     filter.type='bandpass';
     filter.frequency.setValueAtTime(850,now);
     filter.frequency.exponentialRampToValueAtTime(360,now+.44);
-    const volume=.50/(1+.12*distance*distance);
+    const volume=(this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+.025);
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
@@ -437,6 +475,9 @@ export class Session {
   }
   finish(result) {
     this.phase = 'result';
+    this.skillRemaining = 0;
+    this.updateSkillAudio();
+    this.refreshSkillButton();
     this.overlay.dataset.view = 'result';
     this.overlay.scrollTop = 0;
     this.panel.scrollTop = 0;
@@ -475,6 +516,11 @@ export class Session {
     this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
+    this.caseSkill = this.progression.equippedSkill;
+    this.skillUsed = false;
+    this.skillRemaining = 0;
+    this.updateSkillAudio();
+    this.skillButton.hidden = true;
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
@@ -489,6 +535,11 @@ export class Session {
     this.updateHUD(); this.briefing();
   }
   update(dt) {
+    if (this.skillRemaining > 0) {
+      this.skillRemaining = Math.max(0, this.skillRemaining - dt);
+      if (!this.skillRemaining) this.updateSkillAudio();
+      this.refreshSkillButton();
+    }
     this.displaced.update(dt);
     this.coldSpot.update(dt);
     this.wraithTrail.update(this.activeTool);

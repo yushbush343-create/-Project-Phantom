@@ -1,3 +1,4 @@
+import { FIELD_SKILLS } from './progression/FieldSkills.js';
 import { FIELD_PERKS } from './progression/FieldPerks.js';
 import { FIELD_CLASSES } from './progression/FieldClasses.js';
 import "./styles.css";
@@ -47,13 +48,14 @@ async function start() {
       document.querySelector("#store-case-spend").textContent = credits(progression.runRentalSpend);
     }
 
-    function renderPermanentLoadout(perks) {
-      const kind = perks ? "perk" : "class";
-      const catalog = perks ? FIELD_PERKS : FIELD_CLASSES;
-      const owns = id => perks ? progression.ownsPerk(id) : progression.ownsClass(id);
-      const selected = perks ? progression.equippedPerk : progression.equippedClass;
+    function renderPermanentLoadout(kind) {
+      const [catalog, selected, owns, buy, equip] = ({
+        class: [FIELD_CLASSES, progression.equippedClass, progression.ownsClass, progression.buyClass, progression.equipClass],
+        perk: [FIELD_PERKS, progression.equippedPerk, progression.ownsPerk, progression.buyPerk, progression.equipPerk],
+        skill: [FIELD_SKILLS, progression.equippedSkill, progression.ownsSkill, progression.buySkill, progression.equipSkill]
+      })[kind];
       storeItems.innerHTML = catalog.map(item=>{
-        const owned=owns(item.id), equipped=selected.id===item.id;
+        const owned=owns.call(progression,item.id), equipped=selected.id===item.id;
         const locked=!owned&&progression.level<item.level;
         const poor=!owned&&!locked&&progression.credits<item.price;
         const action=equipped?"EQUIPPED":owned?"EQUIP":locked?"LEVEL LOCKED":poor?"NEED CREDITS":"BUY PERMANENTLY";
@@ -69,9 +71,7 @@ async function start() {
       storeItems.querySelectorAll(`[data-${kind}-action]`).forEach(button=>{
         button.addEventListener("click",()=>{
           const id=button.getAttribute(`data-${kind}-action`);
-          const result=perks
-            ? (owns(id)?progression.equipPerk(id):progression.buyPerk(id))
-            : (owns(id)?progression.equipClass(id):progression.buyClass(id));
+          const result=(owns.call(progression,id)?equip:buy).call(progression,id);
           if(!result.ok){button.textContent=result.reason==="active-case"?"AVAILABLE BETWEEN CASES":"UNAVAILABLE";return;}
           renderStore();
           const next=storeItems.querySelector(`[data-${kind}-action="${id}"]`);
@@ -88,15 +88,18 @@ async function start() {
         tab.setAttribute("aria-pressed",String(selected));
       }
       const showPerks=storeCategory==="perks";
-      const permanent=showPerks||storeCategory==="classes";
+      const showSkills=storeCategory==="skills";
+      const permanent=showSkills||showPerks||storeCategory==="classes";
       store.dataset.view=storeCategory;
       classNote.hidden=!permanent;
-      classNote.textContent=showPerks
+      classNote.textContent=showSkills
+        ? "Clearance lets you buy a skill once. Equip one alongside your class and perk. Use it once per case."
+        : showPerks
         ? "Reach the clearance level to buy a perk. Pay once, then equip one perk alongside your class, or choose None."
         : "Reach the clearance level to buy a class. Buy it once, then equip one owned class before each case.";
       storeRentalSpend.hidden=permanent;
       storeItems.classList.toggle("class-items",permanent);
-      if(permanent){renderPermanentLoadout(showPerks);return;}
+      if(permanent){renderPermanentLoadout(showSkills?"skill":showPerks?"perk":"class");return;}
       storeItems.innerHTML = TOOL_CATALOG.map(tool => {
         const starter = Boolean(tool.starter);
         const purchased = progression.runPurchases.includes(tool.id);

@@ -154,17 +154,22 @@
 @media(max-width:520px){.class-items .class-card{min-height:190px}}
 
 @media (orientation:landscape) and (max-height:500px) {
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-header{padding-bottom:6px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-header h2{font-size:1.65rem;margin:3px 0}
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-header p{display:none}
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-progress{padding:7px 0;gap:5px 12px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-tabs{padding:6px 0 8px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .store-class-note{font-size:.68rem;margin-bottom:5px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .class-card{min-height:176px;padding:8px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .class-card .supply-glyph{margin:6px 0;font-size:1rem;width:27px;height:27px}
-  .menu-store:is([data-view=classes],[data-view=perks]) .class-card p{margin:5px 0}
-  .menu-store:is([data-view=classes],[data-view=perks]) .class-card .supply-card-foot{gap:5px;padding-top:5px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-header{padding-bottom:6px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-header h2{font-size:1.65rem;margin:3px 0}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-header p{display:none}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-progress{padding:7px 0;gap:5px 12px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-tabs{padding:6px 0 8px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .store-class-note{font-size:.68rem;margin-bottom:5px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .class-card{min-height:176px;padding:8px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .class-card .supply-glyph{margin:6px 0;font-size:1rem;width:27px;height:27px}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .class-card p{margin:5px 0}
+  .menu-store:is([data-view=classes],[data-view=perks],[data-view=skills]) .class-card .supply-card-foot{gap:5px;padding-top:5px}
 }
 @media (orientation:landscape) and (min-width:800px) and (max-height:500px) {
   .store-items.class-items{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+#skill-button[hidden]{display:none}
+#skill-button:not([disabled]){border-color:#c1a77183;color:#f2dfad}
+#skill-button[data-skill-state=active]{border-color:#bca26d;background:#423923df;color:#ffe6aa}
+#skill-button[data-skill-state=spent]{color:#a3ada8}

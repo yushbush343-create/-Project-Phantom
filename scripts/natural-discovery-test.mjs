@@ -5,9 +5,10 @@ import { chromium } from 'playwright';
 const baseline = process.env.BASELINE === '1';
 const echoEarn = process.env.ECHO_EARN === '1' && !baseline;
 const echoCase = process.env.ECHO_CASE === '1' && !baseline;
+const skillCampaign = process.env.SKILL_CAMPAIGN === '1' && !baseline;
 const perkCampaign = process.env.PERK_CAMPAIGN === '1' && !baseline;
 const classCampaign = process.env.CLASS_CAMPAIGN === '1' && !baseline;
-const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase || classCampaign || perkCampaign) && !baseline;
+const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase || classCampaign || perkCampaign || skillCampaign) && !baseline;
 const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
@@ -23,9 +24,10 @@ const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,device
 const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
 try {
 for (let run = attempt; run < attempt + runs; run++) {
+  const skillCase = skillCampaign && run >= 3;
   const perkCase = perkCampaign && run >= 3;
   const classCase = classCampaign && run >= 3;
-  const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && !perkCampaign && run >= 3;
+  const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && !perkCampaign && !skillCampaign && run >= 3;
   const page = campaign ? await campaign.newPage() : await browser.newPage(mobile);
   const input = await page.context().newCDPSession(page);
   const errors = [];
@@ -103,6 +105,22 @@ for (let run = attempt; run < attempt + runs; run++) {
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(skillCase){
+      stage='buy and equip Focused Listening using earned credits';
+      await tap('#menu-open-store');
+      assert.match(await ui('#store-level'),/LEVEL 02/);
+      assert.equal((await ui('#store-credits')).trim(),'320');
+      await tap('[data-store-tab="skills"]');
+      const button='[data-skill-action="focused-listening"]';
+      assert.match(await ui(button),/BUY PERMANENTLY/i);
+      await tap(button);
+      assert.equal((await ui('#store-credits')).trim(),'220');
+      assert.match(await ui(button),/^EQUIP$/i);
+      await tap(button);
+      assert.match(await ui(button),/EQUIPPED/i);
+      await snap('00-focused-listening-purchased');
+      await tap('#store-close');
+    }
     if(perkCase){
       stage='buy and equip Quiet Scan using earned credits';
       await tap('#menu-open-store');
@@ -158,6 +176,7 @@ for (let run = attempt; run < attempt + runs; run++) {
       await tap('#store-close');
     }
     await tap('#menu-play');
+    if(skillCase)assert.match(await ui('.brief-field-skill'),/Focused Listening/i);
     if(perkCase)assert.match(await ui('.brief-field-perk'),/Quiet Scan/i);
     if(classCase)assert.match(await ui('.brief-field-class'),/Scout/i);
     await tap('#begin-case');
@@ -185,7 +204,7 @@ for (let run = attempt; run < attempt + runs; run++) {
         await turn(0);await joystick(.34,{side:1,forward:0});await joystick(.29,{forward:-1});
       }
     }
-    if(run===3 && !wraithCase && !echoCase && !classCase && !perkCase){while(await elapsed()<25)await nap(160);}
+    if(run===3 && !wraithCase && !echoCase && !classCase && !perkCase && !skillCase){while(await elapsed()<25)await nap(160);}
     outsideSeconds=await elapsed();
     stage='front door';
     // Walk up from the left equipment wall and sidestep along the visible
@@ -392,6 +411,11 @@ for (let run = attempt; run < attempt + runs; run++) {
     const startX=await ledger('04-ledger-before');
     assert.notEqual(startX,null,'The brown ledger was visible in the flashlight beam');
     let movedX=null;
+    if(skillCase){
+      await tap('#skill-button');
+      assert.match(await ui('#skill-button'),/SKILL · 1[12]s/);
+      await snap('04b-focused-listening-active');
+    }
     const deadline=enteredAt+175000;
     while(Date.now()<deadline){
       assert.equal(await page.locator('#replay-case').isVisible(),false,'Caught before a perceivable disturbance');
@@ -479,13 +503,15 @@ for (let run = attempt; run < attempt + runs; run++) {
     await tap('#submit-identification');
     if(wraithCampaign){
       assert.match(await ui('#session-title'),/case closed/i);
+      if(skillCase)assert.equal(await ui('[data-case-spend]'),'0','Owned skills are not rentals');
       if(perkCase)assert.equal(await ui('[data-case-spend]'),'0','Owned perks are not rentals');
       if(classCase)assert.equal(await ui('[data-case-spend]'),'0','Owned classes are not charged as a rental');
       await tap('#return-base');
+      if(skillCase)assert.equal(await page.evaluate(()=>projectPhantom.session.progression.equippedSkill.id),'focused-listening');
       if(perkCase)assert.equal(await page.evaluate(()=>projectPhantom.session.progression.equippedPerk.id),'quiet-scan');
       if(classCase)assert.ok(await page.evaluate(()=>projectPhantom.session.progression.ownsClass('scout')),'Finishing keeps permanent ownership');
       if((run===2||echoEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
-      console.log(JSON.stringify({run,earned:true,classCase,perkCase,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
+      console.log(JSON.stringify({run,earned:true,classCase,perkCase,skillCase,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
       continue;
     }
     await tap('#replay-case');

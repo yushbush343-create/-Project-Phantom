@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir,writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { CLOSET_PLANS,HOUSE_SCALE } from '../src/world/BlackthornLayout.js';
 const out=process.env.WING_OUT||'/tmp/blackthorn-wing';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,
@@ -53,28 +54,39 @@ try{
   const toggle=()=>page.locator('#interact-button').tap();
   const viewThroughDoor=()=>page.evaluate(()=>{
     const g=projectPhantom,p=g.camera.position;
-    const from=p.clone(),to=p.clone();to.z+=2;
+    const from=p.clone(),to=p.clone().addScaledVector(g.camera.getWorldDirection(p.clone()),2);
     return g.session.displaced.sightline.clear(from,to);
   });
-  const centers=[[1.30,3.25],[-5.05,-9.15],[5.05,-9.15]].map(coords=>coords.map(v=>v*1.2));
-  for(const [i,[x,front]] of centers.entries()){
-    await fixture(x,front+.72);
+  const foyerOnly=process.env.WING_FOYER_ONLY==='1';
+  const closetPlans=foyerOnly?CLOSET_PLANS.slice(0,1):CLOSET_PLANS;
+  for(const [i,plan] of closetPlans.entries()){
+    const {yaw=0}=plan, x=plan.x*HOUSE_SCALE, z=plan.z*HOUSE_SCALE;
+    const sx=Math.sin(yaw),sz=Math.cos(yaw);
+    const place=(depth)=>fixture(x+sx*depth,z+sz*depth,yaw);
+    const depthOf=p=>(p.x-x)*sx+(p.z-z)*sz;
+    await place(.72);
     await walk(.90);
-    assert.ok((await state(i)).z>front+.32,'closed leaf is physical');
-    await fixture(x,front+.72);
+    assert.ok(depthOf(await state(i))>.32,'closed leaf is physical');
+    await place(.72);
     await toggle();
     assert.equal((await state(i)).open,true);
-    await fixture(x,front);assert.equal((await state(i)).safe,false,'threshold is not shelter');
+    if(i===0){
+      // The original entry is still a straight path beside the rotated closet.
+      await fixture(0,5.46,0);await walk(2.35);
+      assert.ok((await state(i)).z<3.36,'foyer runner remains traversable');
+      assert.equal((await state(i)).safe,false,'walking along runner is not hiding');
+    }
+    await place(0);assert.equal((await state(i)).safe,false,'threshold is not shelter');
     await toggle();assert.equal((await state(i)).open,true,'threshold cannot be shut on occupant');
     await walk(1.29);
-    assert.ok((await state(i)).z<front-.98,'touch reached the back half of the closet');
+    assert.ok(depthOf(await state(i))<-.98,'touch reached the back half of the closet');
     assert.equal((await state(i)).safe,true);
     const before=await state(i);
     await walk(.23,1,0);
-    assert.ok(Math.abs((await state(i)).x-before.x)>.12,'can move inside');
+    const after=await state(i);
+    assert.ok(Math.hypot(after.x-before.x,after.z-before.z)>.12,'can move inside');
     await turn(180);
-    near(Math.abs((await state(i)).yaw),Math.PI,.07);
-    // Keep the camera directed out through the threshold. A screenshot verifies it is a usable view.
+    near((await state(i)).yaw,yaw+Math.PI,.07);
     if(i===0)await page.screenshot({path:`${out}/Foyer-Closet-Open.png`});
     assert.equal((await state(i)).open,true,'door remains open without input');
     assert.ok(await viewThroughDoor(),'the open door preserves the sightline');
@@ -82,14 +94,14 @@ try{
     assert.equal(await viewThroughDoor(),false,'the closed door physically blocks the sightline');
     if(i===0)await page.screenshot({path:`${out}/Foyer-Closet-Closed.png`});
     await toggle(); assert.equal((await state(i)).open,true,'reopen from inside');
-    const safe=await page.evaluate(({x,front,i})=>{
+    const safe=await page.evaluate(({x,z,sx,sz,i})=>{
       const g=projectPhantom, ai=g.ghostAI;
-      ai.group.position.set(x,0,front+.70); ai.group.visible=true; ai.setState('hunt');
+      ai.group.position.set(x+sx*.70,0,z+sz*.70); ai.group.visible=true; ai.setState('hunt');
       let entered=false;
       for(let step=0;step<22;step++){
         ai.moveToward(g.camera.position,2,.10);
         const p=ai.group.position,[l,r,b,f]=g.house.closets[i].ghostBounds;
-        entered||=p.x>l && p.x<r && p.z>b && p.z<front && p.z<f;
+        entered||=p.x>l && p.x<r && p.z>b && p.z<f && (p.x-x)*sx+(p.z-z)*sz<0;
       }
       const blocked=ai.isBlocked(g.camera.position.x,g.camera.position.z);
       g.session.contactTime=0; g.session.update(1);
@@ -97,13 +109,14 @@ try{
       const result={safe,blocked,entered,hidden:g.isHiding,contact:g.session.contactTime,player:g.camera.position.toArray(),ghost:ai.group.position.toArray()};
       ai.setState('cooldown');ai.stateTime=-1000;g.session.contactTime=0;
       return result;
-    },{x,front,i});
+    },{x,z,sx,sz,i});
     assert.ok(safe.safe && safe.blocked && !safe.entered,'ghost cannot enter or catch player through open doorway: '+JSON.stringify(safe));
     await walk(2.44);
     assert.equal((await state(i)).safe,false,'walking back out restores exposure');
-    assert.ok((await state(i)).z>front+.12,JSON.stringify(await state(i)));
+    assert.ok(depthOf(await state(i))>.12,JSON.stringify(await state(i)));
     console.log('PASS physical touch closet',i+1);
   }
+  if(!foyerOnly){
   const cross = [
     [-3.23,-6.13,0,1.55], [3.23,-6.13,0,1.55],
     [-1.04,-8.77,-Math.PI/2,2.47],
@@ -149,6 +162,7 @@ try{
     });
   });
   assert.ok(navigation,'ghost can pursue players into both rear rooms');
+  }
   const exposed=await page.evaluate(()=>{
     const g=projectPhantom,ai=g.ghostAI,p=g.camera.position;
     ai.group.position.set(p.x,0,p.z+.25);ai.group.visible=true;ai.setState('hunt');

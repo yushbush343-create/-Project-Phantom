@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { HOUSE_SCALE, REAR_SOLID, WING_WALLS } from "./BlackthornLayout.js";
+import { blackthornOverheadTextures, dressBlackthornArchitecture } from "./BlackthornTrim.js";
 import { addBlackthornWing } from "./BlackthornWing.js";
 import { createWalkInClosets } from "./WalkInClosets.js";
 import { createBlackthornArt, dressBlackthornRooms } from "./BlackthornArt.js";
@@ -35,6 +36,7 @@ export function createHouse(scene) {
     return texture;
   }
   const wallTexture = surfaceTexture("wall"), woodTexture = surfaceTexture("wood");
+  const overhead=blackthornOverheadTextures();
   const mat = {
     plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, map: wallTexture, roughness: 0.96 }),
     dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x868779, map: wallTexture, roughness: 1 }),
@@ -46,11 +48,12 @@ export function createHouse(scene) {
     faded: new THREE.MeshStandardMaterial({ color: 0x87785f, roughness: 1 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x424b4c, roughness: 0.72, metalness: 0.28 }),
     board: new THREE.MeshStandardMaterial({ color: 0x454037, roughness: 1 }),
-    roof: new THREE.MeshStandardMaterial({ color: 0x2b3332, roughness: 1 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0xb3b8aa, map: overhead.roof, roughness: 1 }),
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
     chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0x706b60, roughness: 1 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0x938c7c, map: overhead.ceiling, roughness: 1 }),
+    closetWood: new THREE.MeshStandardMaterial({ color: 0x4f4032, map: woodTexture, roughness: 1 }),
     tile: new THREE.MeshStandardMaterial({ color: 0x777f7b, roughness: 0.82 }),
     mirror: new THREE.MeshStandardMaterial({ color: 0x9aaeb0, metalness: 0.62, roughness: 0.2 }),
     linen: new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 }),
@@ -170,7 +173,13 @@ export function createHouse(scene) {
     art.panel(group,10,2.00,1.35,x,1.85,5.724,0,"Recessed frontage window");
     box(2.31,.108,.23,mat.faded,x,1.08,5.73);
     box(2.16,.15,.074,mat.board,x,1.76,5.788).rotation.z=side*.15;
-    box(1.77,.106,.067,mat.trim,x+side*.07,2.03,5.79).rotation.z=-side*.12;
+    if(side<0){
+      box(1.29,.104,.067,mat.trim,x-.19,2.04,5.79).rotation.z=-.19;
+      box(.33,.095,.066,mat.board,x+.70,1.89,5.795).rotation.z=-.30;
+    } else {
+      box(1.98,.141,.073,mat.board,x+.04,2.11,5.793).rotation.z=-.18;
+      box(.79,.092,.064,mat.trim,x-.62,1.49,5.789).rotation.z=.22;
+    }
   }
   art.panel(group,6,12.97,3.06,-7.116,1.54,-.5,-Math.PI/2,"West weatherboards");
   art.panel(group,6,12.97,3.06,7.116,1.54,-.5,Math.PI/2,"East weatherboards");
@@ -210,10 +219,10 @@ export function createHouse(scene) {
   }
 
   // Living room: sofa, coffee table, rug and a crooked family portrait.
-  box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2);
-  box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68);
-  for (const x of [-1.2,1.2]) box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2);
-  for (const x of [-.67,.06,.79]) box(.65,.10,.67,mat.linen,x,.68,-1.13).rotation.y=.022*Math.sign(x);
+  art.finish(box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2),14);
+  art.finish(box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68),14);
+  for (const x of [-1.2,1.2]) art.finish(box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2),14);
+  for (const x of [-.67,.06,.79]) art.finish(box(.65,.10,.67,mat.linen,x,.68,-1.13),14).rotation.y=.022*Math.sign(x);
   box(1.7,0.08,1.0,mat.faded,0,0.48,0.45);
   const displacedBook = new THREE.Group();
   displacedBook.name = "LivingRoomLedger";
@@ -547,6 +556,8 @@ export function createHouse(scene) {
     tuft.updateMatrix();dryVerge.setMatrixAt(i,tuft.matrix);
   }
   group.add(dryVerge);
+
+  dressBlackthornArchitecture(group,roofGroup,box,art,mat);
 
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);

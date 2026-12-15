@@ -622,3 +622,23 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 - On the exact preview’s packaged web assets, the naturally earned profile bought the sampler at full price and rolled Echo. The tester picked up the field book, broke sight at the porch during the hunt, waited out the search, re-entered, saw the marked register, and copied it in **75 seconds from first entry**. The Journal left only Echo, the correct report was filed, and a replay cleared the ink and record. A second complete run using the same earned profile and an intentional step closer to the register confirmed the clue in **48 seconds** and also filed and reset.
 - Reproduce against a production build on port 5173: `ECHO_EARN=1 WRAITH_STATE_OUT=/tmp/echo-earned.json DISCOVERY_RUNS=5 node scripts/natural-discovery-test.mjs`, then `ECHO_CASE=1 WRAITH_STATE_IN=/tmp/echo-earned.json DISCOVERY_RUNS=1 DISCOVERY_START=6 node scripts/natural-discovery-test.mjs`. The saved profile comes from ordinary play; it does not inject levels, tools, clues, or ghost identity.
+
+## Android/Web phase 7: specialist economy and loadout review
+
+**Audit complete; balance changes pending approval.** The phase remains open. Work on `Mergeable67-Chatbbt` only.
+
+Current gross payout for a correct identification is 120 credits plus 20 per confirmed clue. The last natural Wraith and Echo cases each filed correctly with one confirmed clue. The following is net after the required one-case specialist instrument, before optional gear:
+
+| Confirmed clues | Gross correct payout | Wraith: RF Detector (180) | Echo: Residue Sampler (400) |
+| --- | ---: | ---: | ---: |
+| 1 | 140 | −40 | −260 |
+| 2 | 160 | −20 | −240 |
+| 5 | 220 | +40 | −180 |
+
+The RF Detector only breaks even at three clues; the Residue Sampler never breaks even on the current maximum. The result screen shows gross earned credits but does not account for the instrument bought at Field Supply. The current four-slot carry limit and optional eight-slot backpack are not the cause of those required costs.
+
+**Recommended first pass:** RF Detector **100** credits; Residue Sampler **120** credits. Keep existing Level 2/4 gates, nine starter tools, temporary purchases, reward math, and the approved 250-credit optional Backpack. A correct one-clue report would net +40/+20 before optional gear; a two-clue report would net +60/+40. Failed reports still cost money. Display gross earnings, the actual gear spend, and net in the result without charging gear a second time; clearly label the purchase as single-case and the backpack as optional. Do not start classes, perks, or skills in this pass.
+
+**Alternative:** Keep 180/400 upfront and apply a correct-case rebate of 80/280 respectively. Correct-case net would match the recommendation, but entry would still require more cash and a failed Echo run would still lose its large upfront fee.
+
+**Acceptance after approval:** Verify the existing clearance gates, deducted purchase price, paid versus starter rack visibility, 4/8-slot handling, gross and net accuracy for success and failure, no double charges or duplicate settlement, one-case expiry, readable landscape/portrait UI, and ordinary touch progression. Preserve all evidence and ghost behavior. Cross this phase off only once the chosen balance and UI are verified.

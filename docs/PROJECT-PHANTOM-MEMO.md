@@ -674,3 +674,15 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 - Signed separate preview **Phantom Classes Playtest** (`com.projectphantom.game.preview.classes`, 0.1.8-classes), SHA-256 `7f542383c306d4d1acf4365a051b2ca6163ae2512b176260db5e0a9cccd7de65`. APK v2/v3 and matching web bundle verified. No physical Tecno test, paid CI, Codespaces or OpenAI Codex job.
 
 - A fresh touch-only campaign solved two ordinary cases to earn Level 2 and 320 credits, bought Scout for 120 through Field Supply, then equipped it separately. The next normal investigation confirmed Displaced Objects and Cold Spot in 18 and 23 seconds from foyer entry, filed correctly, and showed zero class rental fee. Owned Scout persisted after the case. Reproduce with `CLASS_CAMPAIGN=1 node scripts/natural-discovery-test.mjs` on the production build. Code: `f71062af847ce05381f2db1385adf3b59bc2531f`.
+
+## Android/Web phase 7c proposal: first field perks
+
+**Status: awaiting approval.** Offer a choice of one passive perk or None alongside any class. Clearance unlocks the option to buy, not ownership. Pay once in Field Supply, equip separately before a case, and lock the choice until the case ends. Existing profiles start with None and keep their credits, research XP, and class. A perk never takes an inventory slot.
+
+| Perk | Clearance / credits | Proposed effect |
+| --- | --- | --- |
+| Quiet Scan | 2 / 90 | Only the scanner's ghost-hearing radius drops from 5 m to 4 m; footstep and interaction noise are unchanged. |
+| Long Beam | 3 / 135 | Flashlight reach grows from 22 m to 25 m using the existing light; no extra lights, wider beam, or change to UV. |
+| Steady Nerves | 4 / 180 | Takes 1.7 s instead of 1.4 s of sustained close, visible hunt contact to get caught; no change to ghost routes, speed, or hiding. |
+
+Keep Skills, new ghosts and maps, and multiplayer out of this phase. Preserve class effects, rental prices, rewards, evidence validity, and specialist eligibility. Before crossing this step off, isolate and test each effect, verify clearance/payment/separate equip, persistence, and the active-case lock, then complete a normal touch case with an earned perk and run opening, class, rental, and evidence regressions. Report browser and physical Android validation separately.

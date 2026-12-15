@@ -560,7 +560,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 ## Android/Web phase roadmap checkpoint (2026-12-15 PH)
 
-**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay: `9e0fc1c` plus the documented touch-route follow-up. Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
+**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay: `afbf872` (Phase 7c). Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
 
 1. ~~**Blackthorn House playable foundation.** Touch controls, equipment racks and inventory, house traversal, hunts, and closet hiding.~~ **Done for the current browser prototype.**
 2. ~~**First natural clue and report review.** Find Displaced Objects without a waypoint; read suspects without ending the case until File Report.~~ **Browser-tested.**
@@ -568,7 +568,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
 5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
 6. ~~**Echo’s first full case.** Earn the Residue Sampler, copy Automatic Writing, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
-7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** ~~**7b: Make classes permanently purchasable and equip one per case.**~~ **Touch-tested.** **Next: 7c, perks.** Keep perks and skills as separate steps.
+7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** ~~**7b: Make classes permanently purchasable and equip one per case.**~~ **Touch-tested.** ~~**7c: Add permanently purchasable perks and equip one or none.**~~ **Touch-tested.** **Next: 7d, Skills.**
 8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
 9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
 
@@ -677,7 +677,7 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 
 ## Android/Web phase 7c proposal: first field perks
 
-**Status: awaiting approval.** Offer a choice of one passive perk or None alongside any class. Clearance unlocks the option to buy, not ownership. Pay once in Field Supply, equip separately before a case, and lock the choice until the case ends. Existing profiles start with None and keep their credits, research XP, and class. A perk never takes an inventory slot.
+**Status: approved and verified in Chromium.** Offer a choice of one passive perk or None alongside any class. Clearance unlocks the option to buy, not ownership. Pay once in Field Supply, equip separately before a case, and lock the choice until the case ends. Existing profiles start with None and keep their credits, research XP, and class. A perk never takes an inventory slot.
 
 | Perk | Clearance / credits | Proposed effect |
 | --- | --- | --- |
@@ -686,3 +686,10 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 | Steady Nerves | 4 / 180 | Takes 1.7 s instead of 1.4 s of sustained close, visible hunt contact to get caught; no change to ghost routes, speed, or hiding. |
 
 Keep Skills, new ghosts and maps, and multiplayer out of this phase. Preserve class effects, rental prices, rewards, evidence validity, and specialist eligibility. Before crossing this step off, isolate and test each effect, verify clearance/payment/separate equip, persistence, and the active-case lock, then complete a normal touch case with an earned perk and run opening, class, rental, and evidence regressions. Report browser and physical Android validation separately.
+
+### Phase 7c verification
+
+- Gameplay and UI: `afbf872183ad57d5f2bf32fe7905eecf52d7f841`. One optional perk and one class can be equipped together; neither counts as a rental or an inventory item. Clearance allows purchase only. Ownership and equipment persist separately, and an active case locks the selection. No changes to Skills, specialist rentals, payouts, evidence or roster.
+- Fresh Chromium touch campaign: two successful starter cases earned Level 2 and 320 credits. The third case used Quiet Scan after buying it for 90 and equipping it separately (230 credits left in Supply). The player confirmed Displaced Objects and Cold Spot at 17 and 21 seconds from foyer entry, filed the correct report, paid zero rental credits, and retained the perk. Starter cases confirmed both clues in 35/42 and 19/23 seconds. No clue or profile injection on this route. Reproduce with `PERK_CAMPAIGN=1 node scripts/natural-discovery-test.mjs` against the production build.
+- Controlled Chromium regression against the exact packaged web bundle verified persistent ownership and separate equip, scanner hearing radius 4 m without muting Interact, flashlight distance 25 m with baseline restored on switching away, 1.7 s hunt contact tolerance versus 1.4 s baseline, case lock and reverting to None. Existing class, progression UI, rental receipt, inventory, case file, field readability, mobile controls, scanner, Echo and Wraith checks passed.
+- Signed separate-install **Phantom Perks Playtest**, `com.projectphantom.game.preview.perks`, 0.1.9-perks, SHA-256 `86226e89ea203478b08feac54ad12f11dbccc6680413100e9eb5d7776bc5cf75`. APK v2/v3 and exact embedded production assets verified. Physical Android testing remains open. No Codex, Codespaces or paid CI jobs were started.

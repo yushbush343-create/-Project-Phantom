@@ -7,4 +7,4 @@
 - [x] Pin migration, clearance, affordability, purchase, selection, and case-lock behavior in the progression regression.
 - [x] Add an immutable catalog, persistent ownership, selection, and a transparent Field Supply Perks tab.
 - [x] Snapshot the perk on case reset and use its values for scanner noise, existing flashlight distance, and hunt contact tolerance.
-- [ ] Verify each effect in Chromium and run a clean touch campaign that buys a perk using case earnings. Run existing regressions and package the verified production bundle.
+- [x] Verify each effect in Chromium and run a clean touch campaign that buys a perk using case earnings. Run existing regressions and package the verified production bundle.

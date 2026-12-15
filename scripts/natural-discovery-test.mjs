@@ -213,6 +213,9 @@ for (let run = attempt; run < attempt + runs; run++) {
       },frame.toString('base64'));
       assert.ok(pigment>30,`Fresh burgundy writing should be visible in the folio (${pigment} pixels)`);
       stage='copy fresh writing with the field book';
+      // Walk toward the lit register: the clue must still be within the
+      // standard instrument range, not scanned from the other end of the hall.
+      await joystick(.24);
       await tap('#scan-button');
       const scan=await ui('#scan-feedback');
       assert.match(scan,/evidence confirmed.*automatic writing/is);

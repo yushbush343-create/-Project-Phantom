@@ -560,15 +560,15 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 ## Android/Web phase roadmap checkpoint (2026-12-15 PH)
 
-**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay and notes: `8d9cca5`. Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
+**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay: `9e0fc1c` plus the documented touch-route follow-up. Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
 
 1. ~~**Blackthorn House playable foundation.** Touch controls, equipment racks and inventory, house traversal, hunts, and closet hiding.~~ **Done for the current browser prototype.**
 2. ~~**First natural clue and report review.** Find Displaced Objects without a waypoint; read suspects without ending the case until File Report.~~ **Browser-tested.**
 3. ~~**Second clue: Cold Spot.** Find condensation, confirm it with the Thermometer, and narrow suspects from three to two.~~ **Browser-tested.**
 4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
 5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
-6. **Next: Echo’s first full case.** Make the existing Automatic Writing clue discoverable. Prove the ordinary specialist unlock, clue discovery, journal deduction, filing, and replay. Not started.
-7. **Rewards and loadouts.** Review specialist-case costs versus payouts, then tackle classes, perks, and skills one at a time.
+6. ~~**Echo’s first full case.** Earn the Residue Sampler, copy Automatic Writing, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
+7. **Next: rewards and loadouts.** Review specialist-case costs versus payouts, then tackle classes, perks, and skills one at a time.
 8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
 9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
 
@@ -612,3 +612,13 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 - On the exact packaged web assets, a normal touch run used the earned RF Detector, rolled Wraith, watched from the open doorway, retreated when the hunt started, found the visible purple prints, and confirmed the clue in 48 seconds from first entry. Ordinary light hid the prints. The journal left only Wraith, the correct report was filed, and replay removed the trail. The final gameplay/test commit is `4c47d04dc14f925bfe02e5713b70937a15559691`.
 - Reproduce with the production build at port 5173 and `WRAITH_CAMPAIGN=1 node scripts/natural-discovery-test.mjs`. The optional `WRAITH_STATE_OUT` after the second earned case and `WRAITH_STATE_IN` for a third-case retry preserve earned local storage; they do not grant XP, change ghost identity, or inject clues.
+## Android/Web phase: Echo’s Automatic Writing (2026-12-15 PH)
+
+- When Echo genuinely searches near the foyer after losing sight of the investigator, the visitor register develops dark burgundy ink. It starts blank, the inscription takes about a second, and the Writing Book can copy it at normal scan range with a clear line. The angled register is readable from the hall. No ghost stats, prices, evidence signatures, equipment or rank gates changed.
+- Ordinary touch progression: five starter cases with Displaced Objects and Cold Spot yielded 450 XP, Level 4, and 800 credits. Field Supply deducted the existing 400-credit one-run Residue Sampler price. Normal selection admitted Echo without a forced identity or injected field evidence.
+- The early pilot produced writing but showed that the flat register was hard to read. Tilting it and increasing the ink contrast resolved the visual issue. A later pilot correctly rejected copying from beyond the 2.8 m scan range; the playtest approaches the folio rather than changing that limit.
+- The local evidence fixture exercised real GhostAI search-event routing, blocked the clue for Revenant and Wraith, rejected a through-wall attempt and the wrong tool, verified one confirmed clue and a cleared replay. The Wraith, UV strides, ledger, Cold Spot, evidence-state and progression regressions passed. Production build passed.
+- Signed separate preview **Phantom Echo Playtest** (`com.projectphantom.game.preview.echo`, 0.1.6-echo), SHA-256 `2638b16ccabe6324ef52fc8e9d240146278e6772b83942df39a59c80954da952`. APK v2/v3 verifies and its web bundle matches the locally tested production build. Physical Tecno performance remains unverified. No GitHub Actions, Codespaces, or Codex job was started.
+
+- On the exact preview’s packaged web assets, the naturally earned profile bought the sampler at full price and rolled Echo. The tester picked up the field book, broke sight at the porch during the hunt, waited out the search, re-entered, saw the marked register, and copied it in **75 seconds from first entry**. The Journal left only Echo, the correct report was filed, and a replay cleared the ink and record.
+- Reproduce against a production build on port 5173: `ECHO_EARN=1 WRAITH_STATE_OUT=/tmp/echo-earned.json DISCOVERY_RUNS=5 node scripts/natural-discovery-test.mjs`, then `ECHO_CASE=1 WRAITH_STATE_IN=/tmp/echo-earned.json DISCOVERY_RUNS=1 DISCOVERY_START=6 node scripts/natural-discovery-test.mjs`. The saved profile comes from ordinary play; it does not inject levels, tools, clues, or ghost identity.

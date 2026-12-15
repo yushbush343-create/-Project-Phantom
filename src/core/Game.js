@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { SETTINGS } from "./Settings.js";
 import { createEnvironment } from "../world/Environment.js";
 import { createLighting } from "../world/Lighting.js";
+import { MovableFurniture } from "../world/MovableFurniture.js";
 import { createHouse } from "../world/House.js";
 import { HOUSE_SCALE, WING_BACK, WING_HALF } from "../world/BlackthornLayout.js";
 import { createAtmosphere } from "../world/Atmosphere.js";
@@ -11,6 +12,8 @@ import { GhostAI } from "../ai/GhostAI.js";
 import { Session } from "../investigation/Session.js";
 import { createEquipmentStation } from "../world/EquipmentStation.js";
 import { createHeldEquipment } from "./HeldEquipment.js";
+
+const SPRINT_NOISE_RADIUS=8.4; // Scout reduces walking noise only.
 
 export class Game {
   constructor(canvas) {
@@ -26,7 +29,7 @@ export class Game {
   }
   async init(){
     this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentStation=createEquipmentStation({houseGroup:this.house.group,flashlightPickup:this.house.flashlightPickup});this.equipmentPickups=this.equipmentStation.pickups;this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.hud=new HUD(this);
+    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.furniture=new MovableFurniture(this,this.house.movableFurniture);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -237,11 +240,11 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.furniture.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
-    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.session.caseClass.footstepRadius);this.footstepDistance=0;}
+    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.controls.isRunning?SPRINT_NOISE_RADIUS:this.session.caseClass.footstepRadius);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     this.updateArchitectureVisibility();
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);

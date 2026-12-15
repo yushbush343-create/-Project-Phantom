@@ -16,6 +16,12 @@ export class Controls {
     this.pitch = 0;
     this.speed = 3.1;
     this.radius = 0.34;
+    this.runSpeed = 4.85;
+    this.runReserve = 1;
+    this.runExhausted = false;
+    this.isRunning = false;
+    this.runPointer = null;
+    this.runButton = document.querySelector("#run-button");
     this.touchSensitivity = 1;
     this.stick = document.querySelector("#move-stick");
     this.knob = document.querySelector("#move-knob");
@@ -32,12 +38,12 @@ export class Controls {
       [-1.55,1.55,-2.0,-1.48],[-1.55,1.55,-0.1,0.12],
       [-6.45,-3.75,-4.25,-3.35], [3.45,5.65,-4.35,-1.15],[-1.7,1.7,-1.9,-1.0],
       [-6.1,-4.1,1.0,2.0], [6.3,7.0,-0.2,1.4], [-6.8,-4.6,3.7,5.2],
-      // Remaining large props: coffee table, overturned chair, bathroom sink and bedside cabinet.
-      [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05], [6.3,6.95,-3.7,-2.5],
-      // Room identity props: foyer console, kitchen dining table and chair, east-hall study desk and chair.
-      [-2.8,-1.6,4.9,5.4], [1.77,2.10,4.29,4.83], [-6.25,-4.4,-2.45,-1.45], [5.3,6.9,2.4,3.8],
-      // Living-room dressing: piano and stool, armchair, floor lamp.
-      [-1.05,0.65,-6.9,-5.45], [-2.45,-1.55,-0.1,0.7], [1.8,2.2,-1.5,-1.1],
+      // Remaining fixed props: coffee table, bathroom sink and bedside cabinet.
+      [-0.92,0.92,-0.12,1.02], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05], [6.3,6.95,-3.7,-2.5],
+      // Fixed room identity props: foyer console, kitchen dining table and east-hall study desk.
+      [-2.8,-1.6,4.9,5.4], [1.77,2.10,4.29,4.83], [-6.25,-4.90,-2.45,-1.45], [6.06,6.9,2.4,3.8],
+      // Fixed living-room dressing: piano, stool and floor lamp.
+      [-1.05,0.65,-6.9,-5.45], [1.8,2.2,-1.5,-1.1],
       [0.33,0.83,8.0,8.7]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;
@@ -51,6 +57,17 @@ export class Controls {
   bind() {
     const { signal } = this.listeners;
     const canvas = this.game.canvas;
+    const run=this.runButton;
+    run.addEventListener("pointerdown",event=>{
+      if(!this.inputEnabled() || this.runPointer!==null || event.button!==0)return;
+      event.preventDefault();
+      this.runPointer=event.pointerId;
+      run.setPointerCapture(event.pointerId);
+    },{signal});
+    const releaseRun=event=>{
+      if(this.runPointer===event.pointerId)this.runPointer=null;
+    };
+    for(const type of ["pointerup","pointercancel","lostpointercapture"])run.addEventListener(type,releaseRun,{signal});
     window.addEventListener("keydown", event => {
       if (!this.inputEnabled() || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       this.keys.add(event.code);
@@ -121,26 +138,49 @@ export class Controls {
   }
   resetInput() {
     const stickPointer = this.stickPointer, lookPointer = this.lookPointer;
+    const runPointer=this.runPointer;
+    this.runPointer=null;this.isRunning=false;
+    if(runPointer!==null && this.runButton.hasPointerCapture(runPointer))this.runButton.releasePointerCapture(runPointer);
+    this.renderRun();
     this.clearStick(); this.lookPointer = null; this.lastLook = null; this.keys.clear();
     if (stickPointer !== null && this.stick.hasPointerCapture(stickPointer)) this.stick.releasePointerCapture(stickPointer);
     if (lookPointer !== null && this.game.canvas.hasPointerCapture(lookPointer)) this.game.canvas.releasePointerCapture(lookPointer);
+  }
+  resetRun(){
+    this.runReserve=1;this.runExhausted=false;this.isRunning=false;
+    this.renderRun();
+  }
+  renderRun(){
+    this.runButton.style.setProperty("--run-reserve",this.runReserve.toFixed(2));
+    this.runButton.dataset.runState=this.isRunning?"active":this.runExhausted?"recovering":"ready";
   }
   clampPitch() { this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35); }
   update(dt) {
     const forward = (this.keys.has("KeyW") || this.keys.has("ArrowUp") ? 1 : 0) - (this.keys.has("KeyS") || this.keys.has("ArrowDown") ? 1 : 0) - this.move.y;
     const side = (this.keys.has("KeyD") || this.keys.has("ArrowRight") ? 1 : 0) - (this.keys.has("KeyA") || this.keys.has("ArrowLeft") ? 1 : 0) + this.move.x;
     const len = Math.max(1, Math.hypot(forward, side)), f = forward / len, s = side / len;
+    const wantsRun=this.runPointer!==null || this.keys.has("ShiftLeft") || this.keys.has("ShiftRight");
+    if(this.runExhausted && !wantsRun && this.runReserve>=.27)this.runExhausted=false;
+    this.isRunning=wantsRun && Math.hypot(f,s)>.27 && !this.runExhausted && this.runReserve>0;
+    this.runReserve=THREE.MathUtils.clamp(this.runReserve+dt*(this.isRunning?-1/3.8:1/5.1),0,1);
+    if(this.runReserve===0)this.runExhausted=true;
+    this.renderRun();
+    const speed=this.isRunning?this.runSpeed:this.speed;
     // The camera looks down its local -Z axis; movement must use the same yaw.
-    const dx = (-Math.sin(this.yaw) * f + Math.cos(this.yaw) * s) * this.speed * dt;
-    const dz = (-Math.cos(this.yaw) * f - Math.sin(this.yaw) * s) * this.speed * dt;
+    const dx = (-Math.sin(this.yaw) * f + Math.cos(this.yaw) * s) * speed * dt;
+    const dz = (-Math.cos(this.yaw) * f - Math.sin(this.yaw) * s) * speed * dt;
     const p = this.game.camera.position;
-    this.tryMove(p.x + dx, p.z); this.tryMove(p.x, p.z + dz);
+    if(dx)this.tryMove(p.x + dx,p.z,dt);
+    if(dz)this.tryMove(p.x,p.z + dz,dt);
     this.game.camera.rotation.order = "YXZ"; this.game.camera.rotation.y = this.yaw; this.game.camera.rotation.x = this.pitch;
   }
-  tryMove(x, z) {
+  tryMove(x, z, inputDt=0) {
     const p = this.game.camera.position, r = this.radius;
     if (x < -9.3+r || x > 9.3-r || z < PLAY_REAR_LIMIT+r || z > 14.9-r) return;
-    for (const [minX, maxX, minZ, maxZ] of this.colliders) if (x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ) return;
+    for(const bounds of this.colliders)if(intersects(bounds,x,z,r)){
+      if(inputDt>0)this.game.furniture?.playerContact(bounds,x-p.x,z-p.z,this.isRunning,inputDt);
+      return;
+    }
     for(const closet of this.game.house.closets) {
       const leaves=closet.open ? closet.openBounds : [closet.closedBounds];
       if(leaves.some(bounds=>intersects(bounds,x,z,r)))return;

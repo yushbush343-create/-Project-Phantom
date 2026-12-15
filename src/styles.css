@@ -166,3 +166,10 @@
   .session-overlay[data-view=journal] .journal-actions{gap:5px;padding-inline:8px}
   .session-overlay[data-view=journal] .journal-actions button{padding-inline:7px;font-size:.55rem;letter-spacing:.05em}
 }
+
+/* Leave the right-side action stack and inventory in their tested positions. */
+.run-button{--run-reserve:1;position:absolute;right:calc(max(16px,env(safe-area-inset-right)) + var(--touch-actions-width,122px) + 12px);bottom:max(22px,env(safe-area-inset-bottom));width:57px;height:48px;min-height:44px;padding:6px;display:grid;place-content:center;gap:5px;touch-action:none;user-select:none;-webkit-user-select:none;color:#e5d7b8;border-color:#b29b685c;background:#171611df;pointer-events:auto}
+.run-button i{justify-self:center;width:31px;height:3px;background:linear-gradient(to right,#ccb077 calc(var(--run-reserve)*100%),#ffffff24 calc(var(--run-reserve)*100%))}
+.run-button[data-run-state=active]{border-color:#cdb27a;background:#3c3220ed}
+.run-button[data-run-state=recovering]{color:#c3b5a1;border-color:#7b6851a0}
+@media(pointer:coarse) and (orientation:portrait){.run-button{height:46px;width:53px;right:calc(max(12px,env(safe-area-inset-right)) + var(--touch-actions-width,122px) + 9px)}}

@@ -258,11 +258,13 @@ export class GhostAI {
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
         this.huntSightTime += dt;
+        this.game.furniture?.ghostContact(this,"hunt",true);
         const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
         const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp;
         this.moveToward(player,huntSpeed,dt);
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
+        this.game.furniture?.ghostContact(this,"hunt");
         this.lostSightTime+=dt;
         this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
         if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed,dt);

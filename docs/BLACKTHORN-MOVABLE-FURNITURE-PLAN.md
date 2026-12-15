@@ -1,8 +1,8 @@
 # Blackthorn movable furniture: gameplay proposal
-Status: awaiting implementation approval. Android/Web branch `Mergeable67-Chatbbt` only; baseline `82dd496`. This is a follow-up to Phase 8c, not a roster or map expansion.
+Status: built and browser-tested; physical Android playtest open. Android/Web branch `Mergeable67-Chatbbt` only; baseline `82dd496`. This is a follow-up to Phase 8c, not a roster or map expansion.
 
 ## Player movement
-- Start with the overturned chair, kitchen chair, living-room armchair and study chair. Improve the movable seating's readable silhouettes and worn finish. Aim at nearby furniture, tap **Interact** to grab or release, and use the existing joystick to push or pull. Small chairs slide more readily than the armchair. Release when out of reach or when another game mode interrupts interaction.
+- Start with the overturned chair, kitchen chair, living-room armchair study chair, and a small foyer stool. Contact moves furniture; no separate grab interaction. The small chairs slide more readily than the armchair. Hold **Run** on touch or Shift on desktop for a short, louder sprint.
 - Keep mesh, player collision and ghost navigation in sync. Each movable has a clear floor zone; reject movement into walls, an occupied body, furniture, doorways or closet entrances. No mandatory path can become barricaded. Keep the evidence tables and built-in closets fixed. Reset positions and held state on replay.
 - Movement can make a localized scrape and be heard, but ordinary player movement does not generate a ghost clue.
 
@@ -14,5 +14,10 @@ Status: awaiting implementation approval. Android/Web branch `Mergeable67-Chatbb
 - Require range, sight and per-ghost cooldown. No pushing a chair through walls, hitting the player, or moving furniture from outside the house. Ordinary prop motion remains distinct from the planned Kinetic Manifestation evidence. Moving a chair sets no evidence flag, award, or new signature; the existing natural ledger, cold spot, UV, writing and projector paths stay unchanged.
 
 ## Acceptance
-- In Chromium on simulated touch, grab, push, pull and release a light chair and move a heavier armchair; walk around their new positions and reopen or enter nearby doors and closets. Verify rule-of-room limits and that replay restores furniture.
+- In Chromium on simulated touch, shoulder a light chair while walking and running and verify that the heavier armchair responds less; walk around their new positions and reopen or enter nearby doors and closets. Verify rule-of-room limits and that replay restores furniture.
 - Exercise Poltergeist interaction and hunt movement and the Revenant's accelerated-hunt bump; verify idle, Wraith and Echo restrictions and no movement through obstructions. Verify player scrapes never become evidence, and rerun the natural opening, scanner and existing ghost regressions. Build an in-place signed Android preview. Record Chromium and physical-device results separately.
+
+## Approved adjustment: contact and running
+Replace the proposed grab/release control with automatic physical contact, per the follow-up. Walking nudges eligible furniture a short distance; running can move it farther and can start a heavy piece at a glancing angle that would not move it at walking speed. Hold Run on mobile (or Shift on desktop) while moving. Running uses a short rechargeable reserve and makes footsteps louder. Keep the agreed ghost-specific behavior and evidence separation.
+
+Implementation order: register selected furniture with shared, bounded floor colliders; add hold-to-run input and recharge; feed player contact and genuine ghost events into the same collision-checked motion; verify mobile multi-touch, desktop input, ghost gates, and case reset.

@@ -11,6 +11,7 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const occluders = [];
+  const movableFurniture=[];
   const art = createBlackthornArt();
   // Restrained, repeatable surface variation adds age without extra meshes or image downloads.
   function surfaceTexture(kind) {
@@ -318,7 +319,9 @@ export function createHouse(scene) {
   box(0.72,0.12,0.72,mat.faded,0,0,0,chair);
   box(0.72,0.72,0.12,mat.trim,0,0.38,-0.3,chair);
   for (const x of [-0.28,0.28]) for (const z of [-0.28,0.28]) box(0.08,0.7,0.08,mat.trim,x,-0.32,z,chair);
+  chair.name="MovableOverturnedChair";
   group.add(chair);
+  movableFurniture.push({mesh:chair,bounds:[-4.95,-3.90,-.08,.985],travel:[-.52,.34,-.59,0]});
   box(0.5,0.025,0.34,mat.paper,-4.6,0.035,-2.5).rotation.y=0.2;
   box(0.5,0.025,0.34,mat.paper,-4.0,0.04,-2.35).rotation.y=-0.3;
   box(0.42,0.55,0.07,mat.trim,1.8,2.1,-6.78);
@@ -450,6 +453,13 @@ export function createHouse(scene) {
   for (const [x,r] of [[1.25,0.3],[1.55,-0.5]]) box(0.14,0.1,0.3,mat.dark,x,0.05,5.1,foyer).rotation.y=r;
 
   addFoyerLandmark(foyer,box);
+  const foyerStool=new THREE.Group();foyerStool.name="MovableFoyerStool";
+  foyerStool.position.set(-2.26,0,3.88);foyer.add(foyerStool);
+  art.finish(box(.49,.07,.37,mat.faded,0,.46,0,foyerStool),14);
+  for(const x of [-.19,.19])for(const z of [-.132,.132])box(.054,.43,.05,mat.trim,x,.215,z,foyerStool);
+  for(const z of [-.132,.132])box(.42,.035,.042,mat.board,0,.16,z,foyerStool);
+  movableFurniture.push({mesh:foyerStool,bounds:[-2.51,-2.01,3.69,4.07],travel:[-.49,.30,-.23,.49]});
+
 
   // Kitchen: a table still set for a meal nobody finished, with one chair pushed back.
   const dining = new THREE.Group(); dining.name = "KitchenDining"; group.add(dining);
@@ -463,9 +473,14 @@ export function createHouse(scene) {
     box(.015,.018,.135,mat.metal,x+.19,.80,-1.95,dining).rotation.y=.1;
   }
   box(0.12,0.12,0.12,mat.rust,-5.55,0.85,-1.95,dining);
-  box(0.46,0.06,0.46,mat.faded,-4.65,0.45,-1.95,dining);
-  const chairBack = box(0.06,0.55,0.46,mat.trim,-4.43,0.75,-1.95,dining); chairBack.rotation.z = -0.18;
-  for (const [x,z] of [[-4.85,-2.15],[-4.85,-1.75],[-4.45,-2.15],[-4.45,-1.75]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,dining);
+  const kitchenChair=new THREE.Group();kitchenChair.name="MovableKitchenChair";
+  kitchenChair.position.set(-4.65,0,-1.95);dining.add(kitchenChair);
+  art.finish(box(.46,.07,.46,mat.faded,0,.45,0,kitchenChair),14);
+  const chairBack=box(.074,.53,.46,mat.trim,.215,.74,0,kitchenChair);
+  chairBack.rotation.z=-.13;
+  for(const zz of [-.155,.155]) box(.04,.36,.049,mat.faded,.258,.80,zz,kitchenChair);
+  for(const [x,z] of [[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]])box(.05,.42,.05,mat.trim,x,.21,z,kitchenChair);
+  movableFurniture.push({mesh:kitchenChair,bounds:[-4.89,-4.34,-2.19,-1.71],travel:[0,.46,-.29,.67]});
 
   // Living room: a silent upright piano closes the long sightline from the front door,
   // an armchair completes the conversation group around the table, and a dead floor lamp stands by the sofa.
@@ -479,9 +494,13 @@ export function createHouse(scene) {
   box(0.45,0.35,0.02,mat.paper,-0.2,1.42,-6.82,livingRoom).rotation.z = 0.06;
   box(0.5,0.06,0.4,mat.faded,-0.2,0.5,-5.7,livingRoom).rotation.y = 0.3;
   box(0.08,0.45,0.08,mat.trim,-0.2,0.25,-5.7,livingRoom);
-  box(0.8,0.4,0.8,mat.fabric,-2.0,0.3,0.3,livingRoom);
-  box(0.16,0.85,0.8,mat.fabric,-2.38,0.72,0.3,livingRoom);
-  for (const z of [-0.04,0.64]) box(0.8,0.55,0.14,mat.fabric,-2.0,0.5,z,livingRoom);
+  const armchair=new THREE.Group();armchair.name="MovableArmchair";
+  armchair.position.set(-2,0,.3);livingRoom.add(armchair);
+  art.finish(box(.80,.40,.80,mat.fabric,0,.30,0,armchair),14);
+  art.finish(box(.16,.85,.80,mat.fabric,-.38,.72,0,armchair),14);
+  for(const z of [-.34,.34])art.finish(box(.8,.55,.14,mat.fabric,0,.50,z,armchair),14);
+  art.finish(box(.68,.11,.57,mat.linen,.025,.552,0,armchair),14);
+  movableFurniture.push({mesh:armchair,bounds:[-2.47,-1.55,-.11,.72],travel:[-.58,0,-.13,.46],heavy:true});
   box(0.3,0.04,0.3,mat.metal,2.0,0.02,-1.3,livingRoom);
   box(0.04,1.55,0.04,mat.metal,2.0,0.8,-1.3,livingRoom);
   box(0.36,0.3,0.36,mat.paper,2.0,1.65,-1.3,livingRoom).rotation.z = 0.08;
@@ -493,9 +512,14 @@ export function createHouse(scene) {
   for (const z of [2.55,3.65]) box(0.6,0.68,0.4,mat.trim,6.45,0.34,z,study);
   box(0.3,0.012,0.22,mat.paper,6.4,0.79,2.9,study).rotation.y = 0.35;
   box(0.26,0.012,0.2,mat.paper,6.5,0.79,3.4,study).rotation.y = -0.2;
-  box(0.46,0.06,0.46,mat.fabric,5.65,0.45,3.1,study);
-  const studyBack = box(0.06,0.55,0.46,mat.trim,5.43,0.75,3.1,study); studyBack.rotation.z = 0.12;
-  for (const [x,z] of [[5.85,2.9],[5.85,3.3],[5.45,2.9],[5.45,3.3]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,study);
+  const studyChair=new THREE.Group();studyChair.name="MovableStudyChair";
+  studyChair.position.set(5.65,0,3.1);study.add(studyChair);
+  art.finish(box(.47,.07,.47,mat.fabric,0,.45,0,studyChair),14);
+  const studyBack=box(.074,.53,.46,mat.trim,-.225,.74,0,studyChair);
+  studyBack.rotation.z=.10;
+  for(const z of [-.16,.16])box(.039,.35,.048,mat.faded,-.258,.80,z,studyChair);
+  for(const [x,z] of [[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]])box(.05,.42,.05,mat.trim,x,.21,z,studyChair);
+  movableFurniture.push({mesh:studyChair,bounds:[5.34,5.90,2.84,3.36],travel:[-.83,0,-.48,.51]});
   box(0.04,0.8,1.1,mat.board,6.84,1.7,3.1,study);
   art.panel(study,12,.96,.66,6.815,1.7,3.1,-Math.PI/2,"Study postcards");
   dressBlackthornRooms(group,art);
@@ -562,5 +586,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

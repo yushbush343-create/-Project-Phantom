@@ -196,7 +196,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span> · <span class="brief-field-skill">SKILL <strong>${this.caseSkill.name}</strong></span></p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.${this.caseClearance >= 3 ? " If furniture rattles by the entrance, aim the Laser Projector at the console." : ""}</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Hold Run (Shift on desktop) for a short, louder sprint. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.${this.caseClearance >= 3 ? " If furniture rattles by the entrance, aim the Laser Projector at the console." : ""}</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · R SKILL · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.refreshSkillButton(); this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -272,7 +272,10 @@ export class Session {
   emitFoyerRattle(position,dt) {
     if (this.phase !== 'playing' || ENTITIES[this.entityIndex].profile !== 'poltergeist') return null;
     const record=this.foyerGrid.tryLinger(position,dt,anchor=>this.emitActivity('foyer-rattle',anchor));
-    if(record) this.scrapeAt(this.foyerGrid.anchor,true);
+    if(record){
+      this.scrapeAt(this.foyerGrid.anchor,true);
+      this.game.furniture?.ghostContact(this.game.ghostAI,"foyer-rattle");
+    }
     return record;
   }
   emitTrailMovement(position) {
@@ -535,7 +538,7 @@ export class Session {
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
-    this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
+    this.game.isHiding=false;this.game.controls.resetRun();this.game.furniture.reset();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

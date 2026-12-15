@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { UvSteps, uvFootprintsExposed } from '../src/world/UvSteps.js';
+
+const steps = new UvSteps();
+assert.equal(steps.move(-1,7),null,'no outdoor trace');
+assert.equal(steps.move(-1,2),null);
+assert.equal(steps.move(-.8,2),null,'small movements do not stamp overlapping prints');
+assert.equal(steps.move(-.5,2),null);
+assert.equal(steps.move(0,2),null);
+const path=steps.move(.5,2);
+assert.deepEqual(path.map(p=>[p.x,p.z]),[[-.5,2],[0,2],[.5,2]],'three real strides');
+steps.reset();
+assert.equal(steps.move(-1,2),null);
+assert.equal(steps.move(1,2),null,'a jump between rooms must start a new path');
+assert.equal(steps.move(1.5,2),null);
+assert.equal(steps.move(3,2),null);
+assert.equal(steps.move(1.5,2),null,'leaving the passage drops the old sampling run');
+assert.equal(uvFootprintsExposed('flashlight',false,true),false);
+assert.equal(uvFootprintsExposed('uv-light',true,true),false);
+assert.equal(uvFootprintsExposed('uv-light',false,false),false);
+assert.equal(uvFootprintsExposed('uv-light',false,true),true);
+console.log('PASS: real strides, indoor bounds, discontinuities, hide and UV equipment gates');

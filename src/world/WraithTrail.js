@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+import { TraceSightline } from './TraceSightline.js';
+import { UvSteps, uvFootprintsExposed } from './UvSteps.js';
+
+const GROUND = .048;
+const UV_REACH = 6.5;
+const UV_HALF_ANGLE_COS = .64;
+
+function printMaterial() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  let seed = 42;
+  const rand = () => { seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(32,38,15,25,-.22,0,Math.PI*2);
+  ctx.ellipse(27,92,10,15,.16,0,Math.PI*2);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(164,127,219,.58)';
+  ctx.fillRect(0,0,64,128);
+  for (let y=23; y<100; y+=8) {
+    ctx.fillStyle = 'rgba(210,181,248,.72)';
+    ctx.fillRect(16,y,34,2);
+  }
+  for (let i=0; i<165; i++) {
+    const x=rand()*64, y=rand()*128, r=.4+rand()*2.2;
+    ctx.clearRect(x,y,r,r);
+  }
+  ctx.restore();
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, opacity:.82});
+}
+
+export class WraithTrail {
+  constructor(game) {
+    this.game = game;
+    this.steps = new UvSteps();
+    this.anchor = new THREE.Vector3();
+    this.forward = new THREE.Vector3();
+    this.direction = new THREE.Vector3();
+    this.sightline = new TraceSightline(game.house);
+    this.group = new THREE.Group();
+    this.group.name = 'WraithUvFootprints';
+    const material = printMaterial();
+    const geometry = new THREE.PlaneGeometry(.27,.49).rotateX(-Math.PI/2);
+    this.prints = Array.from({length:3},()=>{
+      const mesh = new THREE.Mesh(geometry,material);
+      this.group.add(mesh);
+      return mesh;
+    });
+    game.scene.add(this.group);
+    this.reset();
+  }
+
+  reset() {
+    this.steps.reset();
+    this.recordId = null;
+    this.group.visible = false;
+  }
+
+  tryMovement(position, emit) {
+    const player = this.game.camera.position;
+    if (this.recordId !== null) return null;
+    if (this.game.isHiding || Math.abs(player.x)>=8.04 || player.z>=6.06 || player.z<=-8.04) {
+      this.steps.reset();
+      return null;
+    }
+    const path = this.steps.move(position.x, position.z);
+    if (!path) return null;
+    const center = path[1];
+    this.anchor.set(center.x,GROUND,center.z);
+    const record = emit(this.anchor);
+    if (!record) return null;
+    this.recordId = record.id;
+    path.forEach(({x,z,side,yaw},i)=>{
+      const mesh = this.prints[i];
+      mesh.position.set(x+.11*side*Math.cos(yaw),GROUND,z-.11*side*Math.sin(yaw));
+      mesh.rotation.y = yaw + .12*side;
+      mesh.scale.x = side;
+    });
+    return record;
+  }
+
+  inBeam(player) {
+    this.direction.subVectors(this.anchor,player);
+    if (this.direction.lengthSq() > UV_REACH*UV_REACH) return false;
+    this.game.camera.getWorldDirection(this.forward);
+    return this.direction.normalize().dot(this.forward) >= UV_HALF_ANGLE_COS;
+  }
+
+  update(tool) {
+    this.group.visible = this.recordId !== null && tool === 'uv-light' && !this.game.isHiding &&
+      this.inBeam(this.game.camera.position);
+  }
+
+  canScan(record,player,tool) {
+    if (record.id !== this.recordId) return true;
+    if (tool === 'uv-light' && !uvFootprintsExposed(tool,this.game.isHiding,this.inBeam(player))) return false;
+    return this.sightline.clear(player,this.anchor);
+  }
+}

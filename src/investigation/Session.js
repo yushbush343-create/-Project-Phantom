@@ -4,6 +4,7 @@ import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
 import { ColdSpot } from '../world/ColdSpot.js';
+import { WraithTrail } from '../world/WraithTrail.js';
 import { JournalNotes } from './JournalNotes.js';
 import { notebookMarkup, personalConflict } from './JournalNotesView.js';
 
@@ -32,6 +33,7 @@ export class Session {
     this.activity = new EvidenceActivity();
     this.displaced = new DisplacedObject(game);
     this.coldSpot = new ColdSpot(game);
+    this.wraithTrail = new WraithTrail(game);
     this.progression = new Progression();
     this.caseId = this.createCaseId();
     this.inventory = new Inventory();
@@ -179,7 +181,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging from the inside can mean the entity passed close by. Scan nearby with the right instrument.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. The UV Light can reveal marks that ordinary light misses. Scan nearby with the right instrument.</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -216,6 +218,10 @@ export class Session {
   emitPatrolActivity(position) {
     if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('cold')) return null;
     return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
+  }
+  emitTrailMovement(position) {
+    if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('ultraviolet')) return null;
+    return this.wraithTrail.tryMovement(position, anchor => this.emitActivity('movement:trail', anchor));
   }
   emitMovementActivity(position) {
     if (this.phase !== 'playing') return null;
@@ -270,7 +276,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, 5);
-    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p) && this.coldSpot.canScan(record, p));
+    const result = this.activity.scan(p, this.activeTool, EVIDENCE, 2.8, record => this.displaced.canScan(record, p) && this.coldSpot.canScan(record, p) && this.wraithTrail.canScan(record, p, this.activeTool));
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
@@ -444,7 +450,7 @@ export class Session {
   reset() {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
@@ -460,6 +466,7 @@ export class Session {
   update(dt) {
     this.displaced.update(dt);
     this.coldSpot.update(dt);
+    this.wraithTrail.update(this.activeTool);
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

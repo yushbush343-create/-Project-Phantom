@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
 const coldRun = process.env.COLD_SPOT === '1' && !baseline;
+const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
 const runs = Number(process.env.DISCOVERY_RUNS ?? 3);
 const attempt = Number(process.env.DISCOVERY_START ?? 1);
@@ -224,6 +225,19 @@ for (let run = attempt; run < attempt + runs; run++) {
       assert.match(await ui('.entity-choice:disabled'),/The Echo.*RULED OUT/is);
     }
     await snap('07-journal');
+    if(notesRun){
+      stage='mark a personal clue and cross out a suspect';
+      await tap('#journal-notes');
+      await tap('[data-evidence-note="whisper"]');
+      assert.match(await ui('[data-evidence-note="whisper"]'),/Observed/i);
+      await tap('[data-suspect-note="wraith"]');
+      assert.equal(await page.locator('[data-suspect-note="wraith"]').getAttribute('aria-pressed'),'true');
+      await snap('07b-notebook');
+      await tap('#journal-notes');
+      assert.match(await ui('[data-entity="1"]'),/CROSSED OUT/);
+      assert.equal(await page.locator('.evidence-row.found').count(),2);
+      await snap('07c-deduction');
+    }
     const shown=await diagnostic();
     await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
     assert.equal(await page.locator('#replay-case').isVisible(),false,'Opening a possible match must not end the investigation');
@@ -242,8 +256,13 @@ for (let run = attempt; run < attempt + runs; run++) {
     if(coldRun){assert.deepEqual(reset.cold,[]);assert.equal(reset.condensation,false);}
     assert.equal(reset.disturbance.active,false);
     assert.ok(Math.abs(reset.disturbance.bookX+.46)<.001,'The ledger returned to its original place');
+    if(notesRun){
+      await tap('#begin-case');await tap('#journal-button');await tap('#journal-notes');
+      assert.match(await ui('[data-evidence-note="whisper"]'),/Unknown/i);
+      assert.equal(await page.locator('[data-suspect-note="wraith"]').getAttribute('aria-pressed'),'false');
+    }
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({run,baseline,coldRun,profile:['Revenant','Wraith','Echo'][shown.profile],discoverySeconds:Math.round(discovered/1000),
+    console.log(JSON.stringify({run,baseline,coldRun,notesRun,profile:['Revenant','Wraith','Echo'][shown.profile],discoverySeconds:Math.round(discovered/1000),
       coldSeconds:coldDiscovered===null?null:Math.round(coldDiscovered/1000),outsidePreparationSeconds:Math.round(outsideSeconds),beforeX:startX,afterX:movedX,wrong,reset:'pass'}));
   } catch(e) {
     failed++;

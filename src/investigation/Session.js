@@ -4,6 +4,8 @@ import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
 import { ColdSpot } from '../world/ColdSpot.js';
+import { JournalNotes } from './JournalNotes.js';
+import { notebookMarkup, personalConflict } from './JournalNotesView.js';
 
 const FIELD_TOOLS = [
   { id: 'emf-reader', label: 'EMF READER' }, { id: 'uv-light', label: 'UV LIGHT' },
@@ -26,6 +28,7 @@ export class Session {
     this.vignette = document.querySelector('#threat-vignette');
     this.phase = 'menu';
     this.found = new Set();
+    this.notes = new JournalNotes();
     this.activity = new EvidenceActivity();
     this.displaced = new DisplacedObject(game);
     this.coldSpot = new ColdSpot(game);
@@ -318,6 +321,10 @@ export class Session {
     this.game.controls.resetInput();
     if (document.pointerLockElement) document.exitPointerLock();
     this.overlay.hidden = false;
+    this.renderJournal();
+  }
+  renderJournal(view = 'case', focus = '#close-journal', scrollTop = 0, clearing = false) {
+    const onNotes = view === 'notes';
     const total = ENTITIES[this.entityIndex].evidence.length;
     const evidence = this.found.size
       ? Array.from(this.found).map((key, i) => {
@@ -326,14 +333,44 @@ export class Session {
           return `<div class="evidence-row found"><span class="evidence-index">0${i + 1}</span><div><strong>${item.name}</strong><small>FIELD CONFIRMED · ${tool}</small></div><b>✓</b></div>`;
         }).join('')
       : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
-    const choices = ENTITIES.map((entity, i) => {
-      const possible = this.found.size > 0 && this.found.size <= entity.evidence.length && Array.from(this.found).every(key => entity.evidence.includes(key));
-      return `<button class="entity-choice" data-entity="${i}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${possible ? 'POSSIBLE MATCH' : this.found.size ? 'RULED OUT' : '—'}</b></button>`;
+    const positions = ENTITIES.map(entity=>this.notes.assess(entity,this.found));
+    const choices = ENTITIES.map((entity,i) => {
+      const { verifiedConflict, noteConflict, crossed } = positions[i];
+      const possible = this.found.size > 0 && !verifiedConflict;
+      const status = verifiedConflict ? 'RULED OUT' : crossed ? 'CROSSED OUT' : noteConflict ? 'NOTES CONFLICT' : possible ? 'POSSIBLE MATCH' : '—';
+      return `<button class="entity-choice" data-entity="${i}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
     }).join('');
-    const candidateCount = ENTITIES.filter(entity => this.found.size > 0 && Array.from(this.found).every(key => entity.evidence.includes(key))).length;
-    this.content.innerHTML = `<div class="journal-body" tabindex="0" aria-label="Evidence and entity profiles"><div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${this.found.size === 0 ? 'Confirm at least one signal before making an identification.' : candidateCount + ' possible identity match(es). Tap a suspect to review your report. You can still collect more evidence.'}</p></div></div></div><div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    const shortlist = positions.filter(item=>!item.verifiedConflict&&!item.noteConflict&&!item.crossed).length;
+    const caseHint = this.notes.hasMarks ? shortlist + ' on your shortlist. Your notes do not prevent filing a scanner-compatible guess.'
+      : this.found.size === 0 ? 'Confirm at least one signal before making an identification.'
+      : shortlist + ' possible identity match(es). Tap a suspect to review your report.';
+    const caseFile = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${caseHint}</p></div></div>`;
+    const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing) : caseFile;
+    this.content.innerHTML = `<div class="journal-body ${onNotes ? 'notebook-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : 'Evidence and entity profiles'}">${page}</div>
+      <div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
-    this.content.querySelector('#close-journal').focus({ preventScroll:true });
+    const body = this.content.querySelector('.journal-body');
+    body.scrollTop = scrollTop;
+    const target = this.content.querySelector(focus);
+    (target && !target.disabled ? target : this.content.querySelector('#journal-notes')).focus({ preventScroll:true });
+    this.content.querySelector('#journal-notes').addEventListener('click', () => this.renderJournal(onNotes ? 'case' : 'notes','#journal-notes'));
+    if (onNotes) {
+      const refresh = (target, confirming=false) => this.renderJournal('notes',target,body.scrollTop,confirming);
+      body.querySelectorAll('[data-evidence-note]').forEach(button=>button.addEventListener('click',()=>{
+        const key=button.dataset.evidenceNote;
+        this.notes.cycle(key);
+        refresh(`[data-evidence-note="${key}"]`);
+      }));
+      body.querySelectorAll('[data-suspect-note]').forEach(button=>button.addEventListener('click',()=>{
+        const profile=button.dataset.suspectNote;
+        this.notes.toggle(profile);
+        refresh(`[data-suspect-note="${profile}"]`);
+      }));
+      body.querySelector('#undo-note')?.addEventListener('click',()=>{this.notes.undo();refresh('#undo-note');});
+      body.querySelector('#clear-notes')?.addEventListener('click',()=>refresh('#keep-notes',true));
+      body.querySelector('#keep-notes')?.addEventListener('click',()=>refresh('#clear-notes'));
+      body.querySelector('#confirm-clear-notes')?.addEventListener('click',()=>{this.notes.clear();refresh('#undo-note');});
+    }
     this.content.querySelector('#toggle-audio').addEventListener('click', event => { this.muted = !this.muted; if (this.audio) this.audio.master.gain.value = this.muted ? 0 : 1; try { localStorage.setItem('phantom-muted', String(this.muted)); } catch {} event.currentTarget.textContent = `AUDIO: ${this.muted ? 'OFF' : 'ON'}`; });
     this.content.querySelectorAll('[data-entity]').forEach(button => button.addEventListener('click', () => this.reviewIdentification(button)));
   }
@@ -342,6 +379,8 @@ export class Session {
     const index = Number(button.dataset.entity);
     const suspect = ENTITIES[index];
     if (!suspect) return;
+    const position = this.notes.assess(suspect,this.found);
+    const warning = [position.crossed ? 'You crossed this suspect out.' : '',personalConflict(this.notes,position)].filter(Boolean).join(' ');
     const body = this.content.querySelector('.journal-body');
     const actions = this.content.querySelector('.journal-actions');
     const scrollTop = body.scrollTop;
@@ -350,7 +389,7 @@ export class Session {
     review.className = 'identification-review';
     review.innerHTML = `<div class="journal-body"><div class="case-kicker"><span class="live-dot"></span> FINAL REPORT</div>
       <h2 id="review-title" tabindex="-1">File as <em>${suspect.name}</em>?</h2>
-      <p class="case-lead">${this.found.size} of ${suspect.evidence.length} clues confirmed. Filing ends this investigation. You can go back and keep looking.</p></div>
+      <p class="case-lead">${this.found.size} of ${suspect.evidence.length} clues confirmed. Filing ends this investigation. You can go back and keep looking.</p>${warning ? `<p class="notes-warning"><strong>PERSONAL NOTES</strong> ${warning} You can still file this report.</p>` : ''}</div>
       <div class="journal-actions"><button class="case-secondary" id="cancel-identification">← BACK TO JOURNAL</button>
       <button class="case-primary" id="submit-identification">FILE REPORT</button></div>`;
     this.content.appendChild(review);
@@ -405,7 +444,7 @@ export class Session {
   reset() {
     this.caseId = this.createCaseId();
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.inventory.reset();
     this.refreshTools();
     this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;

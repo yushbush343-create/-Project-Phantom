@@ -408,8 +408,15 @@ export function createHouse(scene) {
   ink.visible=false;
   folio.add(ink);
   const writingFolio={folio,ink};
-  box(0.2,0.22,0.2,mat.rust,-2.55,0.92,5.15,foyer);
-  for (const [dx,tilt] of [[-0.04,-0.35],[0.03,0.2],[0.08,0.5]]) { const stem=box(0.018,0.38,0.018,mat.stain,-2.55+dx,1.22,5.15,foyer); stem.rotation.z=tilt; }
+  const vase=new THREE.Group(); vase.name="FoyerVase";
+  vase.position.set(-2.55,.81,5.15); foyer.add(vase);
+  box(.20,.22,.20,mat.rust,0,.11,0,vase);
+  for (const [dx,tilt] of [[-.04,-.35],[.03,.2],[.08,.5]]) {
+    const stem=box(.018,.38,.018,mat.stain,dx,.41,0,vase); stem.rotation.z=tilt;
+  }
+  const projectorAnchor=new THREE.Object3D();
+  projectorAnchor.position.set(-2.36,1.15,5.28); foyer.add(projectorAnchor);
+
   box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
   for (const x of [1.15,1.45,1.75]) box(0.05,0.1,0.07,mat.metal,x,1.72,5.3,foyer);
   box(0.4,0.85,0.08,mat.fabric,1.15,1.3,5.28,foyer);
@@ -541,5 +548,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, writingFolio, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

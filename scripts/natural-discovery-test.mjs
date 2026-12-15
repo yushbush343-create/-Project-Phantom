@@ -3,22 +3,24 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
+const polterCase = process.env.POLTER_CASE === '1' && !baseline;
+const polterEarn = process.env.POLTER_EARN === '1' && !baseline;
 const echoEarn = process.env.ECHO_EARN === '1' && !baseline;
 const echoCase = process.env.ECHO_CASE === '1' && !baseline;
 const skillCampaign = process.env.SKILL_CAMPAIGN === '1' && !baseline;
 const perkCampaign = process.env.PERK_CAMPAIGN === '1' && !baseline;
 const classCampaign = process.env.CLASS_CAMPAIGN === '1' && !baseline;
-const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase || classCampaign || perkCampaign || skillCampaign) && !baseline;
+const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase || classCampaign || perkCampaign || skillCampaign || polterEarn || polterCase) && !baseline;
 const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
-const runs = Number(process.env.DISCOVERY_RUNS ?? (skillCampaign ? 5 : 3));
+const runs = Number(process.env.DISCOVERY_RUNS ?? (polterEarn ? 6 : polterCase ? 4 : skillCampaign ? 5 : 3));
 const attempt = Number(process.env.DISCOVERY_START ?? 1);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined, args:
   ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
-let failed = 0, skillPassed = false;
+let failed = 0, skillPassed = false, polterReady = false, polterSolved = false;
 
 const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.8};
 const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
@@ -27,7 +29,7 @@ for (let run = attempt; run < attempt + runs; run++) {
   let skillCase = false;
   const perkCase = perkCampaign && run >= 3;
   const classCase = classCampaign && run >= 3;
-  const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && !perkCampaign && !skillCampaign && run >= 3;
+  const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && !perkCampaign && !skillCampaign && !polterEarn && !polterCase && run >= 3;
   const page = campaign ? await campaign.newPage() : await browser.newPage(mobile);
   const input = await page.context().newCDPSession(page);
   const errors = [];
@@ -105,6 +107,7 @@ for (let run = attempt; run < attempt + runs; run++) {
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(polterCase) assert.match(await ui('#profile-level'),/LVL 0[3-9]|LVL 10/, 'Clearance is earned before the Poltergeist route');
     if(skillCampaign)skillCase=(await ui('#profile-level')).trim()==='LVL 02';
     if(skillCase){
       stage='buy and equip Focused Listening using earned credits';
@@ -184,6 +187,12 @@ for (let run = attempt; run < attempt + runs; run++) {
     stage='right rack: amber porch sign';
     await turn(-.83); await joystick(2.32); // Diagonal beside the porch.
     await pickup('FLASHLIGHT',-1.59,.42); await snap('01-flashlight-rack');
+    if(polterCase){
+      stage='Laser Projector on the recording rack';
+      await turn(0);await joystick(.46,{forward:-1});
+      await pickup('LASER PROJECTOR',-1.59,.49);await snap('01b-projector-rack');
+      await turn(0);await joystick(.46);
+    }
     if(echoCase){
       stage='Writing Book on the recording rack';
       await turn(0);await joystick(.91,{forward:-1});
@@ -235,7 +244,7 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
     await alignRunner();
-    if(skillCampaign){
+    if(skillCampaign || polterEarn || polterCase){
       // Center the visible runner again near the porch, before crossing.
       await joystick(.72);
       await alignRunner();
@@ -245,6 +254,66 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(await page.evaluate(()=>projectPhantom.camera.position.z<6.06 && projectPhantom.house.door.userData.open), 'Crossed the actual front threshold through the open door'); 
     await tap('#flashlight-button');
     await snap('03-foyer');
+    if(polterCase){
+      stage='listen near the foyer and retreat from a visible hunt';
+      let hunted=false;
+      try {
+        await page.locator('#hud-status[data-threat="hunt"]').waitFor({state:'visible',timeout:32000});
+        hunted=true;
+      } catch {}
+      if(hunted){
+        await joystick(.97,{forward:-1});
+        await page.locator('#hud-status[data-threat="cooldown"]').waitFor({state:'visible',timeout:55000});
+        await joystick(.97);
+      }
+      stage='look for a break in the grid on the foyer console';
+      await turn(0);await joystick(.42,{side:-1,forward:0});
+      await tap('[data-inventory-slot="1"]');
+      const green=async()=>{
+        const frame=await page.screenshot({timeout:11000,scale:'css'});
+        return page.evaluate(async encoded=>{
+          const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+          const cv=new OffscreenCanvas(bitmap.width,bitmap.height), ctx=cv.getContext('2d');
+          ctx.drawImage(bitmap,0,0);const {data}=ctx.getImageData(180,145,550,150);
+          let pixels=0;
+          for(let i=0;i<data.length;i+=4) if(data[i+1]>=140 && data[i+1]>data[i]+25 && data[i+1]>data[i+2]+14)pixels++;
+          return pixels;
+        },frame.toString('base64'));
+      };
+      for(const heading of [2.08,1.88,2.27,2.52]){
+        await turn(heading,-.15);
+        if(await green()>36)break;
+      }
+      const samples=[];
+      let flicker=false;
+      for(let step=0;step<33;step++){
+        samples.push(await green());
+        if(Math.max(...samples)>45 && Math.max(...samples)-Math.min(...samples)>38){flicker=true;break;}
+        await nap(210);
+      }
+      assert.ok(flicker,`Visible foyer grid did not flicker: ${samples.join(',')}`);
+      await snap('04-projected-grid');
+      await tap('[data-inventory-slot="0"]');await tap('#scan-button');
+      await tap('#journal-button');
+      assert.equal(await page.locator('.evidence-row.found').filter({hasText:'Laser Grid Interruption'}).count(),0);
+      await tap('#close-journal');
+      await tap('[data-inventory-slot="1"]');await tap('#scan-button');
+      assert.match(await ui('#scan-feedback'),/EVIDENCE CONFIRMED.*LASER GRID INTERRUPTION/is);
+      await snap('05-grid-confirmed');
+      await tap('#scan-button');
+      await tap('#journal-button');
+      assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Poltergeist']);
+      assert.equal(await page.locator('.evidence-row.found').filter({hasText:'Laser Grid Interruption'}).count(),1);
+      await snap('06-journal-grid');
+      await tap('.entity-choice:enabled');await tap('#submit-identification');
+      assert.match(await ui('#session-title'),/case closed/i);
+      const seconds=Math.round((Date.now()-enteredAt)/1000);
+      await tap('#replay-case');
+      assert.deepEqual(await page.evaluate(()=>{const s=projectPhantom.session,f=s.foyerGrid;return [f.recordId,f.pattern.visible,f.vase.position.equals(f.rest),s.found.size];}),[null,false,true,0]);
+      assert.deepEqual(errors,[]);
+      console.log(JSON.stringify({run,polterCase:true,gridSeconds:seconds,hunted,repeat:'blocked',replay:'clear'}));
+      polterSolved=true;break;
+    }
     if(echoCase){
       stage='draw the hunt and break sight at the open front door';
       await tap('[data-inventory-slot="1"]');
@@ -517,9 +586,10 @@ for (let run = attempt; run < attempt + runs; run++) {
       if(skillCase)assert.equal(await page.evaluate(()=>projectPhantom.session.progression.equippedSkill.id),'focused-listening');
       if(perkCase)assert.equal(await page.evaluate(()=>projectPhantom.session.progression.equippedPerk.id),'quiet-scan');
       if(classCase)assert.ok(await page.evaluate(()=>projectPhantom.session.progression.ownsClass('scout')),'Finishing keeps permanent ownership');
-      if((run===2||echoEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
+      if((run===2||echoEarn||polterEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
       console.log(JSON.stringify({run,earned:true,classCase,perkCase,skillCase,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
       if(skillCase){skillPassed=true;break;}
+      if(polterEarn && (await ui('#profile-level')).trim()==='LVL 03'){polterReady=true;break;}
       continue;
     }
     await tap('#replay-case');
@@ -544,4 +614,4 @@ for (let run = attempt; run < attempt + runs; run++) {
   } finally {await page.close();}
 }
 } finally {await browser.close();}
-if(skillCampaign ? !skillPassed : failed)process.exitCode=1;
+if(polterEarn ? !polterReady : polterCase ? !polterSolved : skillCampaign ? !skillPassed : failed)process.exitCode=1;

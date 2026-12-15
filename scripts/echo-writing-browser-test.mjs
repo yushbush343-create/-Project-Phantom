@@ -23,7 +23,9 @@ try{
     s.reset();
     return {starter,bought:bought.ok,chosen:s.entityIndex};
   });
-  assert.deepEqual(initial,{starter:0,bought:true,chosen:2});
+  assert.equal(initial.starter,0);
+  assert.equal(initial.bought,true);
+  assert.ok([2,3].includes(initial.chosen), "At Clearance 4, Echo and Poltergeist can both enter the specialist-ready pool");
   await tap('#begin-case');
   const result=await page.evaluate(()=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;

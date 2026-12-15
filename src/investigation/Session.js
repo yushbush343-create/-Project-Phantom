@@ -1,4 +1,4 @@
-import { EVIDENCE, ENTITIES, selectEntity } from './CaseFiles.js';
+import { EVIDENCE, ENTITIES, caseRoster, selectEntity } from './CaseFiles.js';
 import { STANDARD_SCAN_RANGE } from '../progression/FieldClasses.js';
 import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
@@ -7,6 +7,7 @@ import { DisplacedObject } from '../world/DisplacedObject.js';
 import { ColdSpot } from '../world/ColdSpot.js';
 import { WraithTrail } from '../world/WraithTrail.js';
 import { AutomaticWriting } from '../world/AutomaticWriting.js';
+import { FoyerGrid } from '../world/FoyerGrid.js';
 import { JournalNotes } from './JournalNotes.js';
 import { notebookMarkup, personalConflict } from './JournalNotesView.js';
 
@@ -37,7 +38,9 @@ export class Session {
     this.coldSpot = new ColdSpot(game);
     this.wraithTrail = new WraithTrail(game);
     this.automaticWriting = new AutomaticWriting(game);
+    this.foyerGrid = new FoyerGrid(game);
     this.progression = new Progression();
+    this.caseClearance = this.progression.level;
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -49,7 +52,7 @@ export class Session {
     this.toolIndex = -1;
     this.activeTool = null;
     this.toolLabel = document.querySelector('#tool-label');
-    this.setEntity(selectEntity(-1, Math.random, this.progression.ownedTools));
+    this.setEntity(selectEntity(-1, Math.random, this.progression.ownedTools, this.caseClearance));
     this.refreshTools();
     this.feedbackTime = 0;
     this.contactTime = 0;
@@ -94,8 +97,8 @@ export class Session {
   setEntity(index) {
     const owned = this.progression.ownedTools;
     const candidate = ENTITIES[index];
-    const compatible = candidate && candidate.evidence.every(key => owned.includes(EVIDENCE[key]?.tool));
-    this.entityIndex = compatible ? index : selectEntity(-1, Math.random, owned);
+    const compatible = candidate && this.caseClearance >= (candidate.minClearance ?? 1) && candidate.evidence.every(key => owned.includes(EVIDENCE[key]?.tool));
+    this.entityIndex = compatible ? index : selectEntity(-1, Math.random, owned, this.caseClearance);
     this.game.ghostAI.setProfile(ENTITIES[this.entityIndex].profile);
   }
   refreshTools() {
@@ -193,7 +196,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span> · <span class="brief-field-skill">SKILL <strong>${this.caseSkill.name}</strong></span></p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.${this.caseClearance >= 3 ? " If furniture rattles by the entrance, aim the Laser Projector at the console." : ""}</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · R SKILL · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.refreshSkillButton(); this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -266,6 +269,12 @@ export class Session {
     if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('writing')) return null;
     return this.automaticWriting.trySearch(position, anchor => this.emitActivity('writing-disturbance', anchor));
   }
+  emitFoyerRattle(position,dt) {
+    if (this.phase !== 'playing' || ENTITIES[this.entityIndex].profile !== 'poltergeist') return null;
+    const record=this.foyerGrid.tryLinger(position,dt,anchor=>this.emitActivity('foyer-rattle',anchor));
+    if(record) this.scrapeAt(this.foyerGrid.anchor,true);
+    return record;
+  }
   emitTrailMovement(position) {
     if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('ultraviolet')) return null;
     return this.wraithTrail.tryMovement(position, anchor => this.emitActivity('movement:trail', anchor));
@@ -276,7 +285,7 @@ export class Session {
     if (record) this.scrapeAt(this.displaced.anchor);
     return record;
   }
-  scrapeAt(position) {
+  scrapeAt(position,rattle=false) {
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -301,9 +310,9 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(850,now);
-    filter.frequency.exponentialRampToValueAtTime(360,now+.44);
-    const volume=(this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(rattle?1380:850,now);
+    filter.frequency.exponentialRampToValueAtTime(rattle?620:360,now+.44);
+    const volume=(rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+.025);
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
@@ -323,12 +332,12 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting];
+    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting,this.foyerGrid];
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
       if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
       return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) &&
-        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p);
+        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool);
     });
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
@@ -392,19 +401,20 @@ export class Session {
           return `<div class="evidence-row found"><span class="evidence-index">0${i + 1}</span><div><strong>${item.name}</strong><small>FIELD CONFIRMED · ${tool}</small></div><b>✓</b></div>`;
         }).join('')
       : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
-    const positions = ENTITIES.map(entity=>this.notes.assess(entity,this.found));
-    const choices = ENTITIES.map((entity,i) => {
+    const roster=caseRoster(this.caseClearance);
+    const positions = roster.map(({entity})=>this.notes.assess(entity,this.found));
+    const choices = roster.map(({entity,index},i) => {
       const { verifiedConflict, noteConflict, crossed } = positions[i];
       const possible = this.found.size > 0 && !verifiedConflict;
       const status = verifiedConflict ? 'RULED OUT' : crossed ? 'CROSSED OUT' : noteConflict ? 'NOTES CONFLICT' : possible ? 'POSSIBLE MATCH' : '—';
-      return `<button class="entity-choice" data-entity="${i}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
+      return `<button class="entity-choice" data-entity="${index}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
     }).join('');
     const shortlist = positions.filter(item=>!item.verifiedConflict&&!item.noteConflict&&!item.crossed).length;
     const caseHint = this.notes.hasMarks ? shortlist + ' on your shortlist. Your notes do not prevent filing a scanner-compatible guess.'
       : this.found.size === 0 ? 'Confirm at least one signal before making an identification.'
       : shortlist + ' possible identity match(es). Tap a suspect to review your report.';
     const caseFile = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${caseHint}</p></div></div>`;
-    const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing) : caseFile;
+    const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing,roster) : caseFile;
     this.content.innerHTML = `<div class="journal-body ${onNotes ? 'notebook-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : 'Evidence and entity profiles'}">${page}</div>
       <div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
@@ -437,7 +447,7 @@ export class Session {
     if (this.phase !== 'journal' || this.closeIdentificationReview || button.disabled) return;
     const index = Number(button.dataset.entity);
     const suspect = ENTITIES[index];
-    if (!suspect) return;
+    if (!suspect || (suspect.minClearance ?? 1)>this.caseClearance) return;
     const position = this.notes.assess(suspect,this.found);
     const warning = [position.crossed ? 'You crossed this suspect out.' : '',personalConflict(this.notes,position)].filter(Boolean).join(' ');
     const body = this.content.querySelector('.journal-body');
@@ -512,8 +522,9 @@ export class Session {
   }
   reset() {
     this.caseId = this.createCaseId();
-    this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools));
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.caseClearance = this.progression.level;
+    this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -544,6 +555,7 @@ export class Session {
     this.coldSpot.update(dt);
     this.wraithTrail.update(this.activeTool);
     this.automaticWriting.update(dt);
+    this.foyerGrid.update(dt,this.activeTool);
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, EVIDENCE, caseRoster, selectEntity } from '../src/investigation/CaseFiles.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
+assert.equal(caseRoster(2).length,3);
+assert.equal(caseRoster(3).length,4);
+const pol=ENTITIES.findIndex(x=>x.profile==='poltergeist');
+assert.equal(selectEntity(0,()=>.99,STARTER_TOOLS,2),0);
+assert.equal(selectEntity(0,()=>.01,STARTER_TOOLS,3),pol);
+assert.equal(selectEntity(pol,()=>.99,STARTER_TOOLS,3),0);
+assert.notEqual(selectEntity(0,()=>.99,STARTER_TOOLS.filter(x=>x!=='laser-projector'),3),pol);
+assert.equal(ENTITIES[pol].evidence.length,5);
+assert.deepEqual(ENTITIES.filter(e=>e.evidence.includes('grid')).map(e=>e.profile),['poltergeist']);
+assert.equal(EVIDENCE.grid.tool,'laser-projector');
+assert.ok(GHOST_PROFILES.poltergeist.tuning.huntSpeed<GHOST_PROFILES.revenant.tuning.huntSpeed);
+console.log('PASS: Clearance 3 pool, existing starter/specialist gates, no repeat, five-clue signature and slower hunt');

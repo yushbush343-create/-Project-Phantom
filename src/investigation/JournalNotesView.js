@@ -1,4 +1,4 @@
-import { EVIDENCE, ENTITIES } from './CaseFiles.js';
+import { EVIDENCE, caseRoster } from './CaseFiles.js';
 
 const MARK_LABEL = { unknown:'Unknown', observed:'Observed', excluded:'Ruled out' };
 
@@ -10,16 +10,17 @@ export function personalConflict(notes, position) {
     : `Your notes rule out ${name}, which this suspect can leave.`;
 }
 
-export function notebookMarkup(notes, found, tools, clearing) {
-  const marks = Object.entries(EVIDENCE).map(([key,item]) => {
+export function notebookMarkup(notes, found, tools, clearing, available = caseRoster()) {
+  const evidence = new Set(available.flatMap(({entity})=>entity.evidence));
+  const marks = Object.entries(EVIDENCE).filter(([key])=>evidence.has(key)).map(([key,item]) => {
     const mark=notes.mark(key), label=MARK_LABEL[mark];
     const tool=tools.find(entry=>entry.id===item.tool)?.label ?? '';
     return `<button type="button" class="notebook-row" data-evidence-note="${key}" data-mark="${mark}" aria-label="${item.name}: ${label}. Cycle personal mark.">
       <span><strong>${item.name}</strong><small>${tool}${found.has(key) ? ' · FIELD CONFIRMED' : ''}</small></span><b>${label}</b></button>`;
   }).join('');
-  const positions=ENTITIES.map(entity=>notes.assess(entity,found));
+  const positions=available.map(({entity})=>notes.assess(entity,found));
   const shortlist=positions.filter(item=>!item.crossed&&!item.noteConflict&&!item.verifiedConflict).length;
-  const roster=ENTITIES.map((entity,i)=>{
+  const roster=available.map(({entity},i)=>{
     const position=positions[i];
     const reason=position.verifiedConflict ? 'Field evidence: ' + EVIDENCE[position.verifiedConflict].name + ' does not match.'
       : personalConflict(notes,position) || 'No evidence conflict.';
@@ -29,7 +30,7 @@ export function notebookMarkup(notes, found, tools, clearing) {
   const actions=clearing
     ? `<div class="notebook-confirm"><span>Clear your marks and cross-outs? Scanner evidence stays.</span><button id="keep-notes">Keep notes</button><button id="confirm-clear-notes">Clear notes</button></div>`
     : `<div class="notebook-tools"><button id="undo-note" ${notes.canUndo?'':'disabled'}>Undo</button><button id="clear-notes" ${notes.hasMarks?'':'disabled'}>Clear notes</button></div>`;
-  return `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATOR’S NOTEBOOK <span class="case-number">${shortlist} / ${ENTITIES.length} ON SHORTLIST</span></div>
+  return `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATOR’S NOTEBOOK <span class="case-number">${shortlist} / ${available.length} ON SHORTLIST</span></div>
     <h2 id="session-title">My <em>notes.</em></h2>
     <p class="case-lead">Tap to cycle: Unknown → Observed → Ruled out. These are your notes, not scanner results.</p>
     <div class="journal-columns">

@@ -12,6 +12,8 @@ const WAYPOINTS = [
   new THREE.Vector3(-1.15, 0, 1.35).multiplyScalar(HOUSE_SCALE)
 ];
 
+const FOYER_PATROL = [WAYPOINTS[0],new THREE.Vector3(-.75,0,4.18).multiplyScalar(HOUSE_SCALE),...WAYPOINTS.slice(1)];
+
 export class GhostAI {
   constructor(game) {
     this.game = game;
@@ -105,6 +107,7 @@ export class GhostAI {
     const profile = GHOST_PROFILES[key];
     if (!profile) throw new Error(`Unknown ghost profile: ${key}`);
     this.profileKey = key;
+    this.waypoints = key === "poltergeist" ? FOYER_PATROL : WAYPOINTS;
     this.tuning = { ...BASE_TUNING, ...profile.tuning };
     this.appearance = profile.appearance;
     const { robe, hood, head, arms, aura, halo, eyeMaterial } = this.group.userData.parts;
@@ -236,8 +239,8 @@ export class GhostAI {
     } else if (this.state === "patrol") {
       if (visible && distance < this.tuning.detectionRange) {
         this.lastKnownPosition=player.clone(); this.setState("hunt");
-      } else if (this.moveToward(WAYPOINTS[this.waypoint],this.tuning.patrolSpeed,dt)) {
-        this.waypoint=(this.waypoint+1)%WAYPOINTS.length;
+      } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
+        this.waypoint=(this.waypoint+1)%this.waypoints.length;
       }
     } else if (this.state === "investigate") {
       this.noiseTimer-=dt;
@@ -281,7 +284,7 @@ export class GhostAI {
         if(this.stateTime>=this.tuning.searchDuration) this.setState("cooldown");
       }
     } else if (this.state === "cooldown") {
-      this.moveToward(WAYPOINTS[this.waypoint],this.tuning.patrolSpeed,dt);
+      this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt);
       if(this.stateTime>=this.tuning.cooldownDuration) {this.lastKnownPosition=null;this.setState("patrol");}
     }
 
@@ -296,6 +299,7 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
       this.appearanceTime = Math.max(0, this.appearanceTime - dt);
       const reveal = 1 - this.appearanceTime * .12;
       this.group.scale.set(this.appearance.width * reveal, reveal, reveal);

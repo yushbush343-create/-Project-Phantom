@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, devices } from 'playwright';
+import { TOOL_CATALOG } from '../src/progression/Progression.js';
 import { EVIDENCE, ENTITIES, selectEntity } from '../src/investigation/CaseFiles.js';
 
 assert.equal(new Set(ENTITIES.map(e => [...e.evidence].sort().join(','))).size, ENTITIES.length, 'each entity has a unique evidence signature');
@@ -7,12 +8,12 @@ for (const entity of ENTITIES) {
   assert.equal(new Set(entity.evidence).size, 5, 'each identity has five possible evidence types');
   for (const key of entity.evidence) assert.ok(EVIDENCE[key]?.name && EVIDENCE[key]?.description);
 }
-const fieldTools = new Set(['thermometer', 'uv-light', 'emf-reader', 'motion-sensor', 'spirit-box', 'rf-detector', 'writing-book', 'residue-sampler']);
+const fieldTools = new Set(TOOL_CATALOG.map(tool=>tool.id));
 for (const [key, item] of Object.entries(EVIDENCE)) assert.ok(fieldTools.has(item.tool), `${key} must use a defined field tool`);
 for (let previous = -1; previous < ENTITIES.length; previous++) {
   const possible = new Set();
   for (let i = 0; i < 100; i++) {
-    const chosen = selectEntity(previous, () => i / 100);
+    const chosen = selectEntity(previous, () => i / 100, null, 3);
     assert.notEqual(chosen, previous);
     possible.add(chosen);
   }
@@ -66,7 +67,7 @@ try {
       assert.equal(await page.evaluate(() => projectPhantom.session.phase), 'briefing');
     }
     assert.deepEqual(errors, []);
-    console.log(`PASS: ${label} activity evidence, partial identification, three ghost profiles, and replay`);
+    console.log(`PASS: ${label} activity evidence, partial identification, four ghost profiles, and replay`);
     await page.close();
   }
 } finally {

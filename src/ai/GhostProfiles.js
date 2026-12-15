@@ -20,5 +20,9 @@ export const GHOST_PROFILES = Object.freeze({
   echo: {
     tuning: { sightGrace: 2.1, searchDuration: 9, searchSweepRadius: 1.25, searchSweepDelay: 1.6 },
     appearance: { width: 1, hoodWidth: 1, armLength: 1, robe: 0x252831, hood: 0x30343e, arm: 0x333741, face: 0xa2a5b2, aura: 0x8d94b1, eyes: 0xd8deef, halo: true }
+  },
+  poltergeist: {
+    tuning: { huntSpeed: 1.68, patrolSpeed: .94, sightGrace: 1.3 },
+    appearance: { width: 1.22, hoodWidth: .90, armLength: 1.06, robe: 0x343238, hood: 0x403738, arm: 0x413737, face: 0xb6a18c, aura: 0x948377, eyes: 0xf1c694, halo: false }
   }
 });

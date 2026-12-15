@@ -1,5 +1,5 @@
 # Phase 8c proposal: Blackthorn rear wing and walk-in hiding
-Status: layout approved; implementation and acceptance in progress. Android/Web branch `Mergeable67-Chatbbt` only. Baseline `340d570`. No gameplay changes in this proposal.
+Status: implemented and browser-tested (physical Android still open). Android/Web branch `Mergeable67-Chatbbt` only. Baseline `340d570`. No gameplay changes in this proposal.
 
 ## Layout and visual direction
 - Extend the rear of the existing ground floor rather than rescale the house or add stairs. Make a west laundry/mudroom and an east sewing/storage room, each with a different doorway landmark and an interior connecting passage for a loop. Keep the front approach, equipment racks, opening route and original evidence anchors.

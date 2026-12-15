@@ -1,4 +1,4 @@
-// Each entity has a five-part evidence signature assembled from distinct field readings.
+// Each case has five possible field readings. The Mimic borrows its fifth.
 export const EVIDENCE = {
   cold: { name: 'Cold spot', description: 'A sudden drop in temperature. The air feels impossibly still.', tool: 'thermometer', trigger: 'state:patrol' },
   imprint: { name: 'Residual imprint', description: 'A lingering handprint, where no living hand has been.', tool: 'uv-light', trigger: 'state:manifest' },
@@ -16,17 +16,43 @@ export const ENTITIES = [
   { name: 'The Revenant', profile: 'revenant', tell: 'Broad and relentless; it closes distance quickly during a hunt.', evidence: ['cold', 'imprint', 'resonance', 'displaced', 'whisper'] },
   { name: 'The Wraith', profile: 'wraith', tell: 'A narrow silhouette; it is unusually sensitive to distant sounds.', evidence: ['cold', 'displaced', 'whisper', 'ultraviolet', 'static'] },
   { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced', 'writing', 'ectoplasm'] },
-  { name: 'The Poltergeist', profile: 'poltergeist', minClearance: 3, tell: 'Drawn to the foyer furniture; its hunt is steadier than the Revenant’s.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'grid'] }
+  { name: 'The Poltergeist', profile: 'poltergeist', minClearance: 3, tell: 'Drawn to the foyer furniture; its hunt is steadier than the Revenant’s.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'grid'] },
+  { name: 'The Mimic', profile: 'mimic', minClearance: 3, tell: 'Copies another entity’s habits. One borrowed trace can pass a field scan.', evidence: ['cold', 'imprint', 'displaced', 'static'] }
 ];
 
+// Every borrowed trace uses a starter instrument, even when the donor's
+// ordinary case would require its own specialist rental.
+const MIMIC_DISGUISES = [
+  { behaviorProfile:'revenant', borrowedEvidence:'whisper' },
+  { behaviorProfile:'wraith', borrowedEvidence:'ultraviolet' },
+  { behaviorProfile:'echo', borrowedEvidence:'writing' },
+  { behaviorProfile:'poltergeist', borrowedEvidence:'grid' }
+];
+
+export function rollGhostCase(entity, random = Math.random) {
+  const disguise = entity.profile === 'mimic'
+    ? MIMIC_DISGUISES[Math.floor(random()*MIMIC_DISGUISES.length)]
+    : { behaviorProfile:entity.profile, borrowedEvidence:null };
+  return { ...disguise, signature:disguise.borrowedEvidence
+    ? [...entity.evidence,disguise.borrowedEvidence] : entity.evidence };
+}
+
+// Journal hypotheses never consult the active case's hidden disguise.
+export const evidenceVariants = entity => entity.profile === 'mimic'
+  ? MIMIC_DISGUISES.map(({borrowedEvidence})=>[...entity.evidence,borrowedEvidence])
+  : [entity.evidence];
+
+export const entityEligible = (entity, ownedTools, clearance) => Boolean(entity &&
+  clearance >= (entity.minClearance ?? 1) &&
+  (!ownedTools || entity.evidence.every(key=>ownedTools.includes(EVIDENCE[key].tool))));
+
 export const caseRoster = (clearance = 1) => ENTITIES.map((entity,index)=>({entity,index}))
-  .filter(({entity})=>clearance >= (entity.minClearance ?? 1));
+  .filter(({entity})=>entityEligible(entity,null,clearance));
 
 // Fresh cases prefer a different compatible profile when one is available.
 export function selectEntity(previous = -1, random = Math.random, ownedTools = null, clearance = 1) {
   const roster = caseRoster(clearance);
-  const owned = Array.isArray(ownedTools) ? new Set(ownedTools) : null;
-  const compatible = owned ? roster.filter(({entity})=>entity.evidence.every(key=>owned.has(EVIDENCE[key]?.tool))) : roster;
+  const compatible = roster.filter(({entity})=>entityEligible(entity,ownedTools,clearance));
   const pool = compatible.length ? compatible : roster.slice(0,1);
   const alternate = pool.filter(({index})=>index!==previous);
   const choices = alternate.length ? alternate : pool;

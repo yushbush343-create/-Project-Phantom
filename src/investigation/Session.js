@@ -1,4 +1,4 @@
-import { EVIDENCE, ENTITIES, caseRoster, selectEntity } from './CaseFiles.js';
+import { EVIDENCE, ENTITIES, caseRoster, entityEligible, evidenceVariants, rollGhostCase, selectEntity } from './CaseFiles.js';
 import { STANDARD_SCAN_RANGE } from '../progression/FieldClasses.js';
 import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
@@ -96,10 +96,10 @@ export class Session {
   }
   setEntity(index) {
     const owned = this.progression.ownedTools;
-    const candidate = ENTITIES[index];
-    const compatible = candidate && this.caseClearance >= (candidate.minClearance ?? 1) && candidate.evidence.every(key => owned.includes(EVIDENCE[key]?.tool));
-    this.entityIndex = compatible ? index : selectEntity(-1, Math.random, owned, this.caseClearance);
-    this.game.ghostAI.setProfile(ENTITIES[this.entityIndex].profile);
+    this.entityIndex = entityEligible(ENTITIES[index],owned,this.caseClearance)
+      ? index : selectEntity(-1, Math.random, owned, this.caseClearance);
+    this.ghostCase = rollGhostCase(ENTITIES[this.entityIndex]);
+    this.game.ghostAI.setProfile(this.ghostCase.behaviorProfile);
   }
   refreshTools() {
     this.tools = this.inventory.slots.filter(Boolean).map(id => FIELD_TOOLS.find(tool => tool.id === id)).filter(Boolean);
@@ -259,18 +259,18 @@ export class Session {
   }
   emitActivity(reason, position = this.game.ghostAI.group.position) {
     if (this.phase !== 'playing') return null;
-    return this.activity.emit(position, ENTITIES[this.entityIndex].evidence, reason, EVIDENCE);
+    return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
   }
   emitPatrolActivity(position) {
-    if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('cold')) return null;
+    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('cold')) return null;
     return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
   }
   emitWritingActivity(position) {
-    if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('writing')) return null;
+    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('writing')) return null;
     return this.automaticWriting.trySearch(position, anchor => this.emitActivity('writing-disturbance', anchor));
   }
   emitFoyerRattle(position,dt) {
-    if (this.phase !== 'playing' || ENTITIES[this.entityIndex].profile !== 'poltergeist') return null;
+    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('grid')) return null;
     const record=this.foyerGrid.tryLinger(position,dt,anchor=>this.emitActivity('foyer-rattle',anchor));
     if(record){
       this.scrapeAt(this.foyerGrid.anchor,true);
@@ -279,7 +279,7 @@ export class Session {
     return record;
   }
   emitTrailMovement(position) {
-    if (this.phase !== 'playing' || !ENTITIES[this.entityIndex].evidence.includes('ultraviolet')) return null;
+    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('ultraviolet')) return null;
     return this.wraithTrail.tryMovement(position, anchor => this.emitActivity('movement:trail', anchor));
   }
   emitMovementActivity(position) {
@@ -375,7 +375,7 @@ export class Session {
     this.updateHUD();
   }
   updateHUD() {
-    const total = ENTITIES[this.entityIndex].evidence.length;
+    const total = this.ghostCase.signature.length;
     this.progress.textContent = `EVIDENCE ${String(this.found.size).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     const flashlightObjective = this.game.flashlightAtRack()
       ? 'Pick up the flashlight at the field rack'
@@ -403,7 +403,7 @@ export class Session {
   }
   renderJournal(view = 'case', focus = '#close-journal', scrollTop = 0, clearing = false) {
     const onNotes = view === 'notes';
-    const total = ENTITIES[this.entityIndex].evidence.length;
+    const total = this.ghostCase.signature.length;
     const evidence = this.found.size
       ? Array.from(this.found).map((key, i) => {
           const item = EVIDENCE[key];
@@ -411,13 +411,14 @@ export class Session {
           return `<div class="evidence-row found"><span class="evidence-index">0${i + 1}</span><div><strong>${item.name}</strong><small>FIELD CONFIRMED · ${tool}</small></div><b>✓</b></div>`;
         }).join('')
       : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
-    const roster=caseRoster(this.caseClearance);
+    const roster=caseRoster(this.caseClearance).filter(({entity})=>
+      entity.profile!=='mimic' || entityEligible(entity,this.progression.ownedTools,this.caseClearance));
     const positions = roster.map(({entity})=>this.notes.assess(entity,this.found));
     const choices = roster.map(({entity,index},i) => {
       const { verifiedConflict, noteConflict, crossed } = positions[i];
       const possible = this.found.size > 0 && !verifiedConflict;
       const status = verifiedConflict ? 'RULED OUT' : crossed ? 'CROSSED OUT' : noteConflict ? 'NOTES CONFLICT' : possible ? 'POSSIBLE MATCH' : '—';
-      return `<button class="entity-choice" data-entity="${index}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
+      return `<button class="entity-choice" data-entity="${index}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}${entity.profile==='mimic' ? ' · One borrowed trace' : ''}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
     }).join('');
     const shortlist = positions.filter(item=>!item.verifiedConflict&&!item.noteConflict&&!item.crossed).length;
     const caseHint = this.notes.hasMarks ? shortlist + ' on your shortlist. Your notes do not prevent filing a scanner-compatible guess.'
@@ -457,8 +458,10 @@ export class Session {
     if (this.phase !== 'journal' || this.closeIdentificationReview || button.disabled) return;
     const index = Number(button.dataset.entity);
     const suspect = ENTITIES[index];
-    if (!suspect || (suspect.minClearance ?? 1)>this.caseClearance) return;
+    if (!suspect || (suspect.minClearance ?? 1)>this.caseClearance ||
+        (suspect.profile==='mimic' && !entityEligible(suspect,this.progression.ownedTools,this.caseClearance))) return;
     const position = this.notes.assess(suspect,this.found);
+    if (position.verifiedConflict) return;
     const warning = [position.crossed ? 'You crossed this suspect out.' : '',personalConflict(this.notes,position)].filter(Boolean).join(' ');
     const body = this.content.querySelector('.journal-body');
     const actions = this.content.querySelector('.journal-actions');
@@ -468,7 +471,7 @@ export class Session {
     review.className = 'identification-review';
     review.innerHTML = `<div class="journal-body"><div class="case-kicker"><span class="live-dot"></span> FINAL REPORT</div>
       <h2 id="review-title" tabindex="-1">File as <em>${suspect.name}</em>?</h2>
-      <p class="case-lead">${this.found.size} of ${suspect.evidence.length} clues confirmed. Filing ends this investigation. You can go back and keep looking.</p>${warning ? `<p class="notes-warning"><strong>PERSONAL NOTES</strong> ${warning} You can still file this report.</p>` : ''}</div>
+      <p class="case-lead">${this.found.size} of ${evidenceVariants(suspect)[0].length} clues confirmed. Filing ends this investigation. You can go back and keep looking.</p>${warning ? `<p class="notes-warning"><strong>PERSONAL NOTES</strong> ${warning} You can still file this report.</p>` : ''}</div>
       <div class="journal-actions"><button class="case-secondary" id="cancel-identification">← BACK TO JOURNAL</button>
       <button class="case-primary" id="submit-identification">FILE REPORT</button></div>`;
     this.content.appendChild(review);
@@ -513,6 +516,9 @@ export class Session {
     const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
     const entity = ENTITIES[this.entityIndex].name;
     const detail = success ? `The evidence points to ${entity}. Your report is complete, and Blackthorn House can finally be understood.` : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : `The evidence did not support that identification. The signs point to ${entity}.`;
+    const falseKey = this.ghostCase.borrowedEvidence;
+    const reveal = result !== 'caught' && this.found.has(falseKey)
+      ? `<p class="journal-hint">Borrowed trace: ${EVIDENCE[falseKey].name}. It passed the scan, but came from the Mimic.</p>` : '';
     const signed = value => (value < 0 ? '−' : value > 0 ? '+' : '') + Math.abs(value).toLocaleString();
     const payout = reward ? `<div class="reward-grid case-receipt" aria-label="Case credit and research breakdown">
       <div><span>GROSS REWARD</span><strong data-case-gross>${signed(reward.credits)}</strong></div>
@@ -521,7 +527,7 @@ export class Session {
       <div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>
       ${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}`
       : '<p class="journal-hint">This case has already been settled.</p>';
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(ENTITIES[this.entityIndex].evidence.length).padStart(2, '0')}</small></strong></div>${payout}<div class="result-actions"><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button></div><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p>${reveal}<div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(this.ghostCase.signature.length).padStart(2, '0')}</small></strong></div>${payout}<div class="result-actions"><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button></div><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
     this.content.querySelector('#return-base').addEventListener('click', () => {
       this.phase = 'menu'; this.overlay.hidden = true;

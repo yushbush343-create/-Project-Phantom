@@ -3,7 +3,8 @@ import { chromium, devices } from 'playwright';
 import { ENTITIES } from '../src/investigation/CaseFiles.js';
 import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
 
-assert.deepEqual(ENTITIES.map(e=>e.profile), Object.keys(GHOST_PROFILES));
+const baseEntities=ENTITIES.filter(e=>e.profile!=='mimic');
+assert.deepEqual(baseEntities.map(e=>e.profile), Object.keys(GHOST_PROFILES));
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{})});
 try {
  for (const [label,options] of [['desktop',{viewport:{width:1280,height:800}}],['mobile',devices['iPhone 13']]]) {
@@ -19,7 +20,7 @@ try {
       projectPhantom.session.progression.runPurchases = ['rf-detector','residue-sampler'];
     });
   const results = [];
-  for(let index=0;index<ENTITIES.length;index++) {
+  for(let index=0;index<baseEntities.length;index++) {
    const key=ENTITIES[index].profile;
    const result=await page.evaluate(index=>{
     const g=projectPhantom,a=g.ghostAI;g.session.setEntity(index);a.reset();a.group.visible=true;a.setState('patrol');
@@ -103,9 +104,10 @@ try {
   const connection = await page.evaluate(() => {
     const s=projectPhantom.session, a=projectPhantom.ghostAI;
     s.finish('wrong');s.reset();
-    return {index:s.entityIndex,key:a.profileKey,state:a.state};
+    return {index:s.entityIndex,key:a.profileKey,behavior:s.ghostCase.behaviorProfile,state:a.state};
   });
-  assert.equal(connection.key,ENTITIES[connection.index].profile, 'replay applies the newly selected profile');
+  assert.equal(connection.key,connection.behavior, 'replay applies the newly selected behavior');
+  if (ENTITIES[connection.index].profile!=='mimic') assert.equal(connection.key,ENTITIES[connection.index].profile);
   assert.equal(connection.state,'manifest');
   assert.deepEqual(errors,[]);console.log(`PASS: ${label} profile behavior, reset, silhouette and halo`);
   await page.close();

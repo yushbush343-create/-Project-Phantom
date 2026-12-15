@@ -3,7 +3,7 @@ import { ENTITIES, EVIDENCE, caseRoster, selectEntity } from '../src/investigati
 import { STARTER_TOOLS } from '../src/progression/Progression.js';
 import { GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
 assert.equal(caseRoster(2).length,3);
-assert.equal(caseRoster(3).length,4);
+assert.equal(caseRoster(3).length,5);
 const pol=ENTITIES.findIndex(x=>x.profile==='poltergeist');
 assert.equal(selectEntity(0,()=>.99,STARTER_TOOLS,2),0);
 assert.equal(selectEntity(0,()=>.01,STARTER_TOOLS,3),pol);

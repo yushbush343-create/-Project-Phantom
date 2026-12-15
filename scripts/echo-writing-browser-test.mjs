@@ -52,8 +52,8 @@ try{
   });
   assert.deepEqual(result,{revenant:false,wraith:false,echo:true,dark:true,outside:false,pending:true,found:['writing']});
   await tap('#journal-button');
-  assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Echo']);
-  await tap('.entity-choice:enabled');await tap('#submit-identification');await tap('#replay-case');
+  assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Echo','The Mimic']);
+  await tap('.entity-choice:enabled[data-entity="2"]');await tap('#submit-identification');await tap('#replay-case');
   assert.deepEqual(await page.evaluate(()=>{
     const s=projectPhantom.session;
     return {trace:s.activity.records.some(r=>r.key==='writing'),visible:s.automaticWriting.ink.visible,found:s.found.size};

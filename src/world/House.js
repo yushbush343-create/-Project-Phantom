@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createBlackthornArt, dressBlackthornRooms } from "./BlackthornArt.js";
 import { addFoyerLandmark, foyerRunnerMaterial } from "./HouseDetails.js";
 
 // Shared materials and low-poly primitives keep this environment practical on mobile.
@@ -6,6 +7,7 @@ export function createHouse(scene) {
   const group = new THREE.Group();
   group.name = "AbandonedSuburbanHouse";
   const occluders = [];
+  const art = createBlackthornArt();
   // Restrained, repeatable surface variation adds age without extra meshes or image downloads.
   function surfaceTexture(kind) {
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
@@ -32,12 +34,12 @@ export function createHouse(scene) {
   const wallTexture = surfaceTexture("wall"), woodTexture = surfaceTexture("wood");
   const mat = {
     plaster: new THREE.MeshStandardMaterial({ color: 0xa5a397, map: wallTexture, roughness: 0.96 }),
-    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x777d75, map: wallTexture, roughness: 1 }),
-    floor: new THREE.MeshStandardMaterial({ color: 0x4b3d32, map: woodTexture, roughness: 1 }),
+    dirtyPlaster: new THREE.MeshStandardMaterial({ color: 0x868779, map: wallTexture, roughness: 1 }),
+    floor: new THREE.MeshStandardMaterial({ color: 0x614733, map: woodTexture, roughness: 1 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x202625, roughness: 1 }),
     trim: new THREE.MeshStandardMaterial({ color: 0x343a36, roughness: 0.95 }),
     glass: new THREE.MeshBasicMaterial({ color: 0x344d58, transparent: true, opacity: 0.42 }),
-    fabric: new THREE.MeshStandardMaterial({ color: 0x56615e, roughness: 1 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0x746051, roughness: 1 }),
     faded: new THREE.MeshStandardMaterial({ color: 0x87785f, roughness: 1 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x424b4c, roughness: 0.72, metalness: 0.28 }),
     board: new THREE.MeshStandardMaterial({ color: 0x454037, roughness: 1 }),
@@ -45,7 +47,7 @@ export function createHouse(scene) {
     stain: new THREE.MeshStandardMaterial({ color: 0x292522, roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: 0xb1a58c, roughness: 1 }),
     chalk: new THREE.MeshStandardMaterial({ color: 0x92968a, roughness: 1 }),
-    ceiling: new THREE.MeshStandardMaterial({ color: 0x555b54, roughness: 1 }),
+    ceiling: new THREE.MeshStandardMaterial({ color: 0x706b60, roughness: 1 }),
     tile: new THREE.MeshStandardMaterial({ color: 0x777f7b, roughness: 0.82 }),
     mirror: new THREE.MeshStandardMaterial({ color: 0x9aaeb0, metalness: 0.62, roughness: 0.2 }),
     linen: new THREE.MeshStandardMaterial({ color: 0x777b70, roughness: 1 }),
@@ -154,41 +156,37 @@ export function createHouse(scene) {
   box(4.1,0.18,2.1,mat.roof,0,2.72,6.35);
   box(4.25,0.12,0.18,mat.trim,0,2.62,7.38);
 
-  // Exterior frontage: weatherboards, boarded windows and an old porch lantern.
-  for (const side of [-1, 1]) {
-    for (let y=.3; y<3; y+=.31) box(5.75,.018,.025,mat.trim,side*4.1,y,5.625);
-    const x = side*4.45;
-    box(2.15,1.5,.06,mat.trim,x,1.85,5.65);
-    box(1.94,1.31,.04,mat.glass,x,1.85,5.69);
-    box(.08,1.35,.06,mat.trim,x,1.85,5.73);
-    box(2.08,.08,.08,mat.trim,x,1.85,5.73);
-    box(2.25,.1,.18,mat.faded,x,1.08,5.71);
-    const board = box(2.08,.13,.07,mat.board,x,1.76,5.76);
-    board.rotation.z = side*.15;
+  // Match the already solid side jambs: there was a visible slit into the house while the door was closed.
+  for(const side of [-1,1]) {
+    box(.33,2.67,.19,mat.trim,side*1.005,1.34,5.49).name="ClosedDoorSideJamb";
+    art.panel(group,6,5.83,3.09,side*4.09,1.55,5.618,0,"Weatherboard frontage");
+    const x=side*4.45;
+    box(2.23,1.54,.11,mat.trim,x,1.85,5.66);
+    art.panel(group,10,2.00,1.35,x,1.85,5.724,0,"Recessed frontage window");
+    box(2.31,.108,.23,mat.faded,x,1.08,5.73);
+    box(2.16,.15,.074,mat.board,x,1.76,5.788).rotation.z=side*.15;
+    box(1.77,.106,.067,mat.trim,x+side*.07,2.03,5.79).rotation.z=-side*.12;
   }
+  art.panel(group,6,12.97,3.06,-7.116,1.54,-.5,-Math.PI/2,"West weatherboards");
+  art.panel(group,6,12.97,3.06,7.116,1.54,-.5,Math.PI/2,"East weatherboards");
   box(.32,.42,.13,mat.metal,1.05,2.13,5.72);
-  const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.08), new THREE.MeshBasicMaterial({color:0xd9b687}));
+  const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.08), new THREE.MeshBasicMaterial({color:0xe4b36e}));
   porchLamp.position.set(1.05,2.13,5.81); group.add(porchLamp);
-  // House number, worn and slightly crooked.
-  const signCanvas=document.createElement("canvas"); signCanvas.width=256; signCanvas.height=128;
-  const signCtx=signCanvas.getContext("2d"); signCtx.fillStyle="#252c29"; signCtx.fillRect(0,0,256,128);
-  signCtx.strokeStyle="#829389"; signCtx.lineWidth=4; signCtx.strokeRect(7,7,242,114);
-  signCtx.fillStyle="#b4c2b2"; signCtx.font="bold 55px Georgia"; signCtx.textAlign="center"; signCtx.fillText("13",128,82);
-  const signTexture=new THREE.CanvasTexture(signCanvas); signTexture.colorSpace=THREE.SRGBColorSpace;
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.42,.21),new THREE.MeshBasicMaterial({map:signTexture}));
-  sign.position.set(-1.28,2.15,5.64); sign.rotation.z=.04; group.add(sign);
+  box(.31,.055,.18,mat.trim,1.05,2.31,5.81);
+  const sign=art.panel(group,8,.59,.50,-1.35,1.95,5.643,0,"Blackthorn House number");
+  sign.rotation.z=.045;
 
-  // Window recesses, dirty glass and uneven boarding.
-  for (const x of [-5.0,5.0]) {
-    box(0.06,1.25,2.0,mat.trim,x,1.9,-6.86);
-    box(0.035,1.08,1.82,mat.glass,x,1.9,-6.82);
-    box(0.08,0.06,2.05,mat.trim,x,1.9,-6.72);
-    box(0.07,0.06,2.0,mat.trim,x,1.28,-6.72);
+  // Rear fixtures face +Z, west fixtures +X. The previous widths and depths were swapped.
+  for(const x of [-5,5]){
+    box(1.83,1.22,.055,mat.trim,x,1.91,-6.856);
+    art.panel(group,10,1.68,1.08,x,1.91,-6.825,0,"Rear boarded window");
+    box(1.93,.083,.145,mat.faded,x,1.31,-6.781);
+    box(1.80,.11,.04,mat.board,x,1.85,-6.785).rotation.z=x<0?.12:-.09;
   }
-  box(2.15,1.18,0.045,mat.glass,-6.86,1.88,1.0);
-  box(0.12,1.32,0.12,mat.trim,-6.78,1.88,1.0);
-  box(2.1,0.1,0.16,mat.board,-6.82,2.42,1.0);
-  box(1.0,0.1,0.16,mat.board,-6.82,1.38,1.0);
+  box(.06,1.22,2.10,mat.trim,-6.853,1.88,1);
+  art.panel(group,10,1.92,1.08,-6.818,1.88,1,Math.PI/2,"West recessed window");
+  box(.14,.085,2.18,mat.faded,-6.78,1.26,1);
+  box(.04,.12,2.05,mat.board,-6.779,1.84,1).rotation.x=.13;
 
   // Moonlight patches: unlit additive planes that fake light falling through the windows (cheaper than another light).
   const moonlight = new THREE.Group(); moonlight.name = "MoonlightPatches"; group.add(moonlight);
@@ -274,8 +272,16 @@ export function createHouse(scene) {
 
   // Kitchen cabinets and a sink.
   box(2.5,0.22,0.72,mat.faded,-5.1,0.95,-3.8);
-  box(2.5,0.78,0.68,mat.dirtyPlaster,-5.1,0.48,-3.8);
-  for (let x=-6.0;x<=-4.2;x+=0.9) box(0.78,0.72,0.12,mat.trim,x,2.1,-6.72);
+  art.finish(box(2.5,0.78,0.68,mat.dirtyPlaster,-5.1,0.48,-3.8),11);
+  // Batch the upper cabinets/handles on the west wall, clear of the rear window.
+  const uppers = new THREE.InstancedMesh(new THREE.BoxGeometry(.21,.62,.78),mat.faded,3);
+  const pulls = new THREE.InstancedMesh(new THREE.BoxGeometry(.035,.035,.15),mat.metal,3);
+  const placement=new THREE.Matrix4();
+  for (const [i,z] of [-4.54,-3.64,-2.74].entries()) {
+    uppers.setMatrixAt(i,placement.makeTranslation(-6.77,2.08,z));
+    pulls.setMatrixAt(i,placement.makeTranslation(-6.648,1.87,z));
+  }
+  group.add(uppers,pulls);
   box(0.8,0.08,0.55,mat.metal,-4.3,1.12,-3.8);
 
   // Side-room bed and nightstand.
@@ -285,7 +291,7 @@ export function createHouse(scene) {
   box(0.55,0.9,0.55,mat.trim,5.85,0.45,-5.4);
   box(0.62,0.06,0.62,mat.faded,5.85,0.92,-5.4);
   box(2.18,0.12,3.08,mat.trim,4.55,0.18,-2.8).name = "BedroomBedFrame";
-  box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25).name = "BedroomFoldedBlanket";
+  art.finish(box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25),9).name = "BedroomFoldedBlanket";
   // Wardrobe sits flush against the east wall (inner face x=6.89), doors facing the room; collider in Controls.js.
   box(0.52,1.9,1.15,mat.dark,6.62,0.95,-3.1).name = "BedroomWardrobe";
   box(0.03,1.7,0.03,mat.trim,6.35,0.95,-3.1);
@@ -324,15 +330,18 @@ export function createHouse(scene) {
   }
 
   // Phase 2 expansion: extra room furniture and utility fixtures.
-  // Bathroom nook in the front-left corner.
-  box(1.7,0.55,0.85,mat.metal,-5.6,0.28,4.6);
-  box(1.9,0.25,0.95,mat.trim,-5.6,0.08,4.6);
+  // An inset porcelain basin reads as a bath, not a solid blue block.
+  box(1.7,.33,.85,mat.tile,-5.6,.17,4.6);
+  box(1.50,.055,.66,mat.metal,-5.6,.35,4.6);
+  for(const z of [4.242,4.958]) box(1.70,.24,.13,mat.chalk,-5.6,.435,z);
+  for(const x of [-6.38,-4.82]) box(.14,.24,.61,mat.chalk,x,.435,4.6);
+  box(.082,.10,.08,mat.rust,-6.32,.602,4.79);
+  box(.055,.045,.17,mat.metal,-6.27,.65,4.71);
   box(0.55,0.72,0.5,mat.faded,-6.35,0.4,4.0);
   box(0.62,0.06,0.56,mat.trim,-6.35,0.78,4.0);
   box(0.5,0.9,0.5,mat.dirtyPlaster,-4.1,0.45,4.2);
   box(0.58,0.06,0.58,mat.faded,-4.1,0.92,4.2);
   // Bathroom identity: cold tile, tarnished mirror, towel rail and a stained utility shelf.
-  for (let x=-6.55;x<=-4.65;x+=0.38) box(0.018,1.35,0.025,mat.tile,x,1.12,5.36);
   box(0.92,0.78,0.055,mat.trim,-5.55,1.82,5.34).name = "BathroomMirrorFrame";
   box(0.78,0.64,0.025,mat.mirror,-5.55,1.82,5.30).name = "BathroomMirror";
   box(0.9,0.055,0.07,mat.rust,-5.55,0.82,5.28).name = "BathroomTowelRail";
@@ -344,12 +353,15 @@ export function createHouse(scene) {
   box(1.8,0.08,0.9,mat.faded,-5.1,0.93,1.5);
   box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
   box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
-  box(2.35,0.72,0.045,mat.tile,-5.1,1.78,-6.58).name = "KitchenBacksplash";
-  for (let x=-6.0;x<=-4.2;x+=0.55) box(0.025,0.62,0.025,mat.trim,x,1.78,-6.54);
-  for (let i=0;i<2;i++) {
-    const pan = new THREE.Mesh(new THREE.TorusGeometry(0.19,0.035,6,16),mat.metal);
-    pan.position.set(-5.65+i*0.8,2.45,-6.48); group.add(pan);
-    box(0.055,0.32,0.055,mat.trim,-5.65+i*0.8,2.22,-6.48);
+  // Below the cabinet doors instead of clipping through them at eye height.
+  art.panel(group,11,2.45,.78,-5.1,.44,-6.69,0,"Kitchen base cabinetry");
+  box(2.56,.07,.24,mat.faded,-5.1,.86,-6.777);
+  // Real hooks on the west utility wall; old rings appeared to float through the cabinet fronts.
+  box(.07,.065,1.15,mat.trim,-6.819,2.16,-5.55);
+  for(const z of [-5.87,-5.25]){
+    const pan=new THREE.Mesh(new THREE.CylinderGeometry(.16,.14,.045,12),mat.metal);
+    pan.rotation.z=Math.PI/2;pan.position.set(-6.751,1.89,z);group.add(pan);
+    box(.052,.19,.034,mat.rust,-6.747,2.08,z);
   }
   // Bookshelf against the right wall.
   box(0.28,2.3,1.3,mat.trim,6.55,1.25,0.6);
@@ -471,7 +483,8 @@ export function createHouse(scene) {
   const studyBack = box(0.06,0.55,0.46,mat.trim,5.43,0.75,3.1,study); studyBack.rotation.z = 0.12;
   for (const [x,z] of [[5.85,2.9],[5.85,3.3],[5.45,2.9],[5.45,3.3]]) box(0.05,0.42,0.05,mat.trim,x,0.21,z,study);
   box(0.04,0.8,1.1,mat.board,6.84,1.7,3.1,study);
-  box(0.02,0.66,0.96,mat.paper,6.81,1.7,3.1,study);
+  art.panel(study,12,.96,.66,6.815,1.7,3.1,-Math.PI/2,"Study postcards");
+  dressBlackthornRooms(group,art);
   for (const [y,z] of [[1.9,2.8],[1.55,3.3]]) box(0.03,0.04,0.04,mat.rust,6.79,y,z,study);
 
   // A purpose-built hiding wardrobe: its doors close around the player during a hunt.
@@ -530,7 +543,7 @@ export function createHouse(scene) {
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
   box(3.1,0.14,0.55,mat.faded,0,-0.17,7.25);
   // Exterior yard: a worn concrete approach, broken paving, timber fence and wind-bent trees.
-  const driveway = box(4.8,0.055,6.2,mat.dark,0,-0.015,10.25); driveway.name = "DrivewayApproach";
+  const driveway = art.finish(box(4.8,0.055,6.2,mat.dark,0,-0.015,10.25),7); driveway.name = "DrivewayApproach";
   for (let z=8.0;z<13.2;z+=1.35) { const seam=box(4.35,0.012,0.035,mat.stain,0,0.018,z); seam.name="DrivewayExpansionJoint"; }
   for (const side of [-1,1]) {
     for (let z=8.5;z<=14.0;z+=1.35) { const post=box(0.18,1.05,0.18,mat.trim,side*9.35,0.5,z); post.name="YardFencePost"; }
@@ -543,7 +556,17 @@ export function createHouse(scene) {
   makeTree(-10.3,8.2,4.7); makeTree(10.2,8.9,4.2); makeTree(-9.8,13.5,3.8); makeTree(9.9,13.6,4.5);
   // Broken verge stones and sparse dead grass keep the approach from feeling like a flat plane.
   for(let i=0;i<18;i++){const x=-7.8+(i*1.91)%15.6,z=8.0+(i*1.37)%5.8;if(Math.abs(x)<2.7)continue;const stone=box(.28+(i%3)*.12,.045,.18,i%2?mat.faded:mat.stain,x,.025,z);stone.rotation.y=i*.47;}
-  for(let i=0;i<24;i++){const x=-8.8+(i*1.47)%17.6,z=8.1+(i*1.13)%5.7;if(Math.abs(x)<2.5)continue;const blade=box(.035,.24+(i%3)*.07,.035,mat.chalk,x,.12,z);blade.rotation.z=(i%2?1:-1)*.24;}
+  // Grass remains off the walking approach. One instanced batch avoids loose-looking bright stakes.
+  const dryVerge=new THREE.InstancedMesh(new THREE.ConeGeometry(.12,.42,4),mat.board,36);
+  const tuft=new THREE.Object3D();
+  for(let i=0;i<36;i++){
+    const side=i%2?1:-1;
+    tuft.position.set(side*(2.55+(i*1.31)%4.8),.14,7.7+(i*1.27)%5.9);
+    tuft.rotation.set(.17, i*.83, side*.25);
+    tuft.scale.set(.7+(i%4)*.18,.68+(i%5)*.13,.7);
+    tuft.updateMatrix();dryVerge.setMatrixAt(i,tuft.matrix);
+  }
+  group.add(dryVerge);
 
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);

@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 export function createLighting(scene) {
   // Lift midtones enough to read surfaces while keeping corners deliberately subdued.
-  const ambient = new THREE.HemisphereLight(0xc6d2dc, 0x514338, 1.47);
+  const ambient = new THREE.HemisphereLight(0xc3cfe0, 0x55463b, 1.47);
   scene.add(ambient);
 
   const moon = new THREE.DirectionalLight(0xadbfd9, .92);
@@ -32,8 +32,8 @@ export function createLighting(scene) {
   bathroom.position.set(-5.55, 2.55, 4.55);
   scene.add(bathroom);
 
-  const entryGlow = new THREE.PointLight(0xffc286, 2.2, 10, 1.65);
-  entryGlow.position.set(0, 2.4, 5.0);
+  const entryGlow = new THREE.PointLight(0xffc182, 4.2, 10, 1.65);
+  entryGlow.position.set(1.18, 2.55, 7.05);
   scene.add(entryGlow);
 
   return { ambient, moon, practical, hallway, kitchen, bedroom, bathroom, entryGlow };

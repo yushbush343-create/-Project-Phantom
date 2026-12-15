@@ -29,7 +29,7 @@ export class Game {
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
-    this.flashlight=new THREE.SpotLight(0xe5f1ff,38,22,Math.PI/7,0.62,1.35);
+    this.flashlight=new THREE.SpotLight(0xeaf1ff,32,22,Math.PI/7,0.70,1.35);
     this.flashlight.position.copy(this.camera.position);
     this.flashlightTarget=new THREE.Object3D();
     this.flashlightTarget.position.copy(this.camera.position).add(new THREE.Vector3(0,0,-8));

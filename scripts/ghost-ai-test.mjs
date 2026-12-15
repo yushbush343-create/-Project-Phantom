@@ -60,7 +60,7 @@ try {
    g.session.emitFoyerRattle=()=>{rattles++;};
    a.moveToward=()=>{a.group.position.x+=.04;return false;};
    const result=[];
-   for(const profile of ['revenant','wraith','echo','poltergeist','seamstress']){
+   for(const profile of ['revenant','wraith','echo','poltergeist','seamstress','ashen']){
      a.setProfile(profile);a.reset();
      g.camera.position.set(0,1.65,3.5);
      a.group.position.set(0,0,2);a.lastActivityPosition.copy(a.group.position);

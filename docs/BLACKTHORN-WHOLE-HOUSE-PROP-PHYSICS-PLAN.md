@@ -1,5 +1,5 @@
 # Blackthorn whole-house movable props
-Status: proposed, awaiting build approval. Android/Web branch `Mergeable67-Chatbbt` only, baseline `3c160c8`. The last build uses shared player/ghost collision for five movable seating pieces; do not mark the broader pass complete until each room is audited and tested.
+Status: implemented and browser-tested; physical Android validation remains open. Android/Web branch `Mergeable67-Chatbbt` only, baseline `3c160c8`. The last build uses shared player/ghost collision for five movable seating pieces; do not mark the broader pass complete until each room is audited and tested.
 
 ## Meaning of movable
 - Loose objects in every room are eligible: table settings, books, lamps, vases, photos, blankets, supplies, and equipment. Contact moves light objects, running gives a stronger bump, and Interact can pick up and place small props. Existing tool pickup/drop and inventory limits stay intact; decorative props do not become equipment.
@@ -17,3 +17,6 @@ Status: proposed, awaiting build approval. Android/Web branch `Mergeable67-Chatb
 - Use a common prop registry with mass/attachment classification, collision shared with ghost navigation, bounded motion, and case reset. Keep resting props asleep; do not add a simulation for floors, wall meshes or decorative trim. Track carried objects and collisions as true live transforms.
 - Existing evidence fixtures hold several world positions captured at setup. Convert active ledger/book, photograph/temperature, writing/register and projector-console anchors to follow those props, including after the supporting furniture moves. Only genuine ghost activity creates or validates evidence. Player motion alone may make noise and change location, never fabricate a clue or award duplicate credit. Test evidence relocation before and after the object shifts, wrong-tool and through-wall checks, and reset.
 - Require a per-room inventory of loose props, a movement or detachment demonstration per family, protection against trapping routes, browser touch coverage for slow walking and running, profile-specific ghost tests, and an in-place signed Android preview. Native device performance remains open until tested.
+
+## Approved execution order
+Registered furniture first (shared collider and protected travel), then small objects and wall hangings (carry, place, tumble), then live trace resolution and reset order. Verify the same evidence records follow moved furniture without new evidence, and verify all seven indoor zones plus outdoor loose objects before reporting coverage.

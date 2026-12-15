@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { SETTINGS } from "./Settings.js";
 import { createEnvironment } from "../world/Environment.js";
 import { createLighting } from "../world/Lighting.js";
+import { LooseHouseProps } from "../world/LooseHouseProps.js";
 import { MovableFurniture } from "../world/MovableFurniture.js";
 import { createHouse } from "../world/House.js";
 import { HOUSE_SCALE, WING_BACK, WING_HALF } from "../world/BlackthornLayout.js";
@@ -29,7 +30,7 @@ export class Game {
   }
   async init(){
     this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentStation=createEquipmentStation({houseGroup:this.house.group,flashlightPickup:this.house.flashlightPickup});this.equipmentPickups=this.equipmentStation.pickups;this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.furniture=new MovableFurniture(this,this.house.movableFurniture);this.hud=new HUD(this);
+    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.furniture=new MovableFurniture(this,this.house.movableFurniture);this.looseProps=new LooseHouseProps(this,this.house.looseProps);this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -76,7 +77,7 @@ export class Game {
     this.equipmentBearingTime = 0;
     this.touchUI = window.matchMedia("(pointer: coarse)");
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,...this.house.closets.map(closet=>closet.handle),...this.equipmentPickups];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,...this.house.closets.map(closet=>closet.handle),...this.equipmentPickups,...this.furniture.props.map(p=>p.mesh),...this.looseProps.props.map(p=>p.mesh)];this.bindActions();
     this.session=new Session(this);
     this.equipmentStation.setRunPurchases(this.session.progression.runPurchases);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -143,19 +144,30 @@ export class Game {
   interactionTarget(){
     this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
-    const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);
+    const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible && !this.looseProps.carrying(object)),true);
     if(!hits.length || hits[0].distance>=3.1)return null;
     let target=hits[0].object;
     while(target && !target.userData?.interactionType && target!==this.house.door)target=target.parent;
-    if(target?.userData?.interactionType==="closet"){
+    if(["closet","house-prop","push-furniture"].includes(target?.userData?.interactionType)){
       const obstruction=this.raycaster.intersectObjects(this.house.occluders,false)[0];
       if(obstruction && obstruction.distance+.03<hits[0].distance)return null;
     }
     return target;
   }
   interact(){
+    if(this.looseProps.held){
+      document.querySelector("#runtime-status").textContent=this.looseProps.drop()?"PROP SET DOWN":"NO CLEAR PLACE TO SET IT DOWN";
+      return;
+    }
     const target=this.interactionTarget();
     const type=target?.userData?.interactionType;
+    if(type==="house-prop" || type==="push-furniture"){
+      const prop=target.userData.prop;
+      const status=type==="house-prop"?this.looseProps.interact(prop):
+        this.furniture.pull(prop)?"PULLING "+target.name.toUpperCase():"FURNITURE NEEDS CLEARANCE";
+      document.querySelector("#runtime-status").textContent=status;
+      return;
+    }
     if(type==="closet"){
       const closet=target.userData.closet;
       const p=this.camera.position, r=this.controls.radius;
@@ -187,12 +199,17 @@ export class Game {
     this.interactionPromptTime=.12;
     const target=this.interactionTarget();
     let prompt=this.isHiding?"HIDING · STAY QUIET":"";
-    if(target){
+    if(this.looseProps.held)prompt="INTERACT · SET DOWN PROP";
+    else if(target){
       const key=this.touchUI.matches?"":"E · ";
       if(target?.userData?.interactionType==="equipment"){
         const label=target.userData.itemId.replaceAll("-"," ").toUpperCase();
         prompt=key+"PICK UP "+label;
-      }else if(target?.userData?.interactionType==="closet")prompt=key+(target.userData.closet.open?"CLOSE CLOSET":"OPEN CLOSET");
+      }else if(target?.userData?.interactionType==="house-prop"){
+        const prop=target.userData.prop;
+        prompt=key+(prop.hanging&&!prop.unhooked?"TAKE DOWN ":"PICK UP ")+target.name.toUpperCase();
+      }else if(target?.userData?.interactionType==="push-furniture")prompt=key+"PULL "+target.name.toUpperCase();
+      else if(target?.userData?.interactionType==="closet")prompt=key+(target.userData.closet.open?"CLOSE CLOSET":"OPEN CLOSET");
       else if(target?.userData?.interactionType==="flashlight")prompt=key+"PICK UP FLASHLIGHT";
       else prompt=key+"INTERACT";
     }
@@ -240,7 +257,7 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.furniture.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.furniture.update(dt);this.looseProps.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);

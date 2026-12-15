@@ -35,15 +35,8 @@ export class Controls {
       [2.08,2.32,2.2,5.3],[2.55,2.65,-2.05,-1.78],[3.55,6.95,-2.05,-1.78],
       // Bathroom privacy wall; the south-end passage remains clear.
       [-3.64,-3.46,3.2,5.5],
-      [-1.55,1.55,-2.0,-1.48],[-1.55,1.55,-0.1,0.12],
-      [-6.45,-3.75,-4.25,-3.35], [3.45,5.65,-4.35,-1.15],[-1.7,1.7,-1.9,-1.0],
-      [-6.1,-4.1,1.0,2.0], [6.3,7.0,-0.2,1.4], [-6.8,-4.6,3.7,5.2],
-      // Remaining fixed props: coffee table, bathroom sink and bedside cabinet.
-      [-0.92,0.92,-0.12,1.02], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05], [6.3,6.95,-3.7,-2.5],
-      // Fixed room identity props: foyer console, kitchen dining table and east-hall study desk.
-      [-2.8,-1.6,4.9,5.4], [1.77,2.10,4.29,4.83], [-6.25,-4.90,-2.45,-1.45], [6.06,6.9,2.4,3.8],
-      // Fixed living-room dressing: piano, stool and floor lamp.
-      [-1.05,0.65,-6.9,-5.45], [1.8,2.2,-1.5,-1.1],
+      [-6.45,-3.75,-4.25,-3.35],
+      [-6.55,-4.65,4.16,5.15],
       [0.33,0.83,8.0,8.7]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;

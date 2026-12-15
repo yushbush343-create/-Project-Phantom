@@ -35,6 +35,8 @@ export class FoyerGrid {
     const {anchor,vase}=game.house.projectorFoyer;
     this.vase=vase;
     this.rest=vase.position.clone();
+    this.mount=anchor;
+    this.vaseWorld=new THREE.Vector3();
     this.anchor=anchor.getWorldPosition(new THREE.Vector3());
     this.source=new THREE.Vector3();
     this.forward=new THREE.Vector3();
@@ -67,8 +69,12 @@ export class FoyerGrid {
     this.pattern.material.opacity=broken?.95:.76;
   }
 
+  refreshAnchor(){this.mount.getWorldPosition(this.anchor);return this.anchor;}
+
   tryLinger(position,dt,emit) {
-    if(this.recordId!==null) return null;
+    this.refreshAnchor();
+    if(this.recordId!==null || this.game.looseProps?.carrying(this.vase)) return null;
+    if(this.vase.getWorldPosition(this.vaseWorld).distanceTo(this.anchor)>1.2)return null;
     this.source.copy(position);this.source.y=this.anchor.y;
     if(Math.hypot(position.x-this.anchor.x,position.z-this.anchor.z)>RATTLE_RADIUS ||
         !this.sightline.clear(this.source,this.anchor)) {
@@ -83,6 +89,7 @@ export class FoyerGrid {
   }
 
   aimed(player,tool) {
+    this.refreshAnchor();
     if(tool!==PROJECTOR || this.game.isHiding) return false;
     this.aim.subVectors(this.anchor,player);
     if(Math.hypot(this.aim.x,this.aim.z)>PROJECT_RADIUS || this.aim.lengthSq()<.01) return false;

@@ -21,7 +21,11 @@ export class ColdSpot {
     this.pane.material.opacity = 0;
   }
 
+  refreshAnchor(){this.pane.getWorldPosition(this.anchor);return this.anchor;}
+
   tryPatrol(position, emit) {
+    this.refreshAnchor();
+    if(this.game.looseProps?.carrying(this.pane))return null;
     const player = this.game.camera.position;
     if (this.recordId !== null || this.game.isHiding ||
         Math.abs(player.x) >= 8.04 || player.z >= 6.06 || player.z <= -8.04) return null;
@@ -37,6 +41,8 @@ export class ColdSpot {
   }
 
   canScan(record, player) {
+    this.refreshAnchor();
+    if(record.id===this.recordId && this.game.looseProps?.carrying(this.pane))return false;
     return record.id !== this.recordId || this.sightline.clear(player,this.anchor);
   }
 

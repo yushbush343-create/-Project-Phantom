@@ -66,7 +66,7 @@ function cobweb(c,u,v){
   return geometry;
 }
 
-export function dressBlackthornArchitecture(group,roof,box,art,mat){
+export function dressBlackthornArchitecture(group,roof,box,art,mat,props){
   const exterior=new THREE.Group(), interior=new THREE.Group();
   exterior.name="BlackthornPorchTrim";interior.name="BlackthornFoyerTrim";
   group.add(exterior,interior);
@@ -129,7 +129,7 @@ export function dressBlackthornArchitecture(group,roof,box,art,mat){
     box(w+.10,h+.10,.045,mat.board,0,0,0,frame);
     box(w+.026,h+.027,.031,mat.faded,0,0,.025,frame);
     art.panel(frame,15,w,h,0,0,.042,0,name);
-    return frame;
+    return props.item("Framed painting",[frame],{hanging:true});
   };
   framed(-2.34,2.10,5.30,.70,.47,Math.PI,"Foyer framed estate painting").rotation.z=-.045;
   framed(-.12,2.03,-6.82,1.06,.64,0,"Living room framed estate painting").rotation.z=.035;

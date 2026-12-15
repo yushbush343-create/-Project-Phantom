@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { batchDecor } from "./BatchDecor.js";
 import { WING_WALLS, WING_BACK, WING_HALF, REAR_WALL_Z, REAR_PORTALS, CROSS_PORTAL } from "./BlackthornLayout.js";
 
-export function addBlackthornWing(group,roof,box,wall,art,mat){
+export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   const interior=new THREE.Group(), exterior=new THREE.Group();
   interior.name="RearWingInterior";exterior.name="RearWingExterior";group.add(interior,exterior);
   const architecture=new THREE.Group(); architecture.name="RearWingArchitecture";group.add(architecture);
@@ -80,33 +80,41 @@ export function addBlackthornWing(group,roof,box,wall,art,mat){
   box(.08,.06,.16,mat.metal,-2.48,1.178,-10.96,laundry);
   box(1.73,.064,.33,mat.trim,-2.42,1.88,-10.945,laundry);
   for(const [i,x] of [-2.93,-2.70,-2.41,-1.92].entries())
-    box(.13,.19+(i%2)*.09,.16,i%2?mat.chalk:mat.rust,x,2.005,-10.92,laundry);
+    props.item("Laundry bottle",[box(.13,.19+(i%2)*.09,.16,i%2?mat.chalk:mat.rust,x,2.005,-10.92,laundry)]);
   const washer=box(.71,.83,.58,mat.tile,-.73,.42,-10.76,laundry);
   const drum=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.06,16),mat.dark);
   drum.rotation.x=Math.PI/2; drum.position.set(0,.015,.30);washer.add(drum);
-  box(.60,.048,.51,mat.chalk,-.73,.86,-10.76,laundry);
+  const washerTop=box(.60,.048,.51,mat.chalk,-.73,.86,-10.76,laundry);
+  props.floor("Laundry washer",[washer,washerTop],[-1.12,-.35,-11.1,-10.44],[-.01,.08,0,.78],.885);
   for(const x of [-1.4,-1.19]) {
-    box(.13,.82,.055,mat.linen,x,1.52,-11.06,laundry);
+    props.item("Laundry cloth",[box(.13,.82,.055,mat.linen,x,1.52,-11.06,laundry)],{hanging:true});
     box(.19,.042,.058,mat.metal,x,1.89,-11.03,laundry);
   }
 
   const sewing=new THREE.Group(); sewing.name="BlackthornSewingRoom"; interior.add(sewing);
-  art.finish(box(3.1,.018,1.38,mat.floor,3.05,.014,-8.72,sewing),9);
+  props.item("Sewing room rug",[art.finish(box(3.1,.018,1.38,mat.floor,3.05,.014,-8.72,sewing),9)],{floorCloth:true});
   art.panel(sewing,3,3.55,2.91,2.36,1.48,WING_BACK+.118,0,"Sewing room striped wallpaper");
-  art.panel(sewing,12,1.03,.59,2.39,1.77,-11.092,0,"Pinned dress patterns");
+  props.item("Dress patterns",[art.panel(sewing,12,1.03,.59,2.39,1.77,-11.092,0,"Pinned dress patterns")],{hanging:true});
+  const sewingTableStart=sewing.children.length;
   box(1.65,.075,.62,mat.faded,2.42,.84,-10.71,sewing);
   for(const x of [1.68,3.16])box(.115,.83,.52,mat.board,x,.414,-10.71,sewing);
+  const machineStart=sewing.children.length;
   box(.56,.14,.30,mat.dark,2.40,.947,-10.72,sewing);
   box(.17,.31,.21,mat.dark,2.59,1.08,-10.73,sewing);
   box(.44,.11,.21,mat.dark,2.46,1.235,-10.73,sewing);
   box(.035,.11,.034,mat.metal,2.26,1.13,-10.67,sewing);
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.06,12),mat.rust);
   wheel.rotation.z=Math.PI/2;wheel.position.set(2.71,1.16,-10.73);sewing.add(wheel);
+  props.item("Sewing machine",sewing.children.slice(machineStart));
   for(const [i,x] of [1.87,1.99,2.10].entries())
-    box(.068,.16-i*.017,.09,i%2?mat.rust:mat.linen,x,.96,-10.73,sewing);
-  box(.41,.036,.34,mat.linen,2.94,.899,-10.65,sewing).rotation.y=.27;
+    props.item("Spool",[box(.068,.16-i*.017,.09,i%2?mat.rust:mat.linen,x,.96,-10.73,sewing)]);
+  const fabric=box(.41,.036,.34,mat.linen,2.94,.899,-10.65,sewing);fabric.rotation.y=.27;props.item("Sewing cloth",[fabric]);
+  props.floor("Sewing table",sewing.children.slice(sewingTableStart),[1.55,3.29,-11.08,-10.40],[-.32,.32,0,.66],.88);
+  const drawerStart=sewing.children.length;
   box(.81,1.12,.47,mat.board,.59,.57,-10.82,sewing);
   for(const y of [.29,.59,.89])box(.67,.21,.033,mat.faded,.59,y,-10.564,sewing);
+
+  props.floor("Sewing drawers",sewing.children.slice(drawerStart),[.18,1.00,-11.08,-10.58],[0,.23,0,.52],1.13);
 
   // Painted fixture pools, not extra lights or shadow maps. Their texture fades to true alpha.
   const canvas=document.createElement("canvas"); canvas.width=canvas.height=64;
@@ -127,6 +135,5 @@ export function addBlackthornWing(group,roof,box,wall,art,mat){
   }
 
   batchDecor(laundry);batchDecor(sewing);batchDecor(architecture);batchDecor(exterior);batchDecor(interior);
-  return {interior,exterior,props:[[-3.30,-1.56,-11.1,-10.48],[-1.12,-.35,-11.1,-10.44],
-    [1.55,3.29,-11.08,-10.40],[.18,1.00,-11.08,-10.58]]};
+  return {interior,exterior,props:[[-3.30,-1.56,-11.1,-10.48]]};
 }

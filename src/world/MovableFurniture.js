@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { intersects } from "./WalkInClosets.js";
+import { REAR_PORTALS,CROSS_PORTAL } from "./BlackthornLayout.js";
 import { TraceSightline } from "./TraceSightline.js";
 
-const overlap=(a,b)=>a[0]<b[1] && a[1]>b[0] && a[2]<b[3] && a[3]>b[2];
+const overlap=(a,b)=>Math.max(0,Math.min(a[1],b[1])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[2],b[2]));
 
 export class MovableFurniture {
   constructor(game,definitions) {
@@ -12,10 +13,22 @@ export class MovableFurniture {
     this.origin=new THREE.Vector3();
     this.target=new THREE.Vector3();
     this.ghostWait=0;
-    this.props=definitions.map(({mesh,bounds,travel,heavy=false})=>{
+    this.keepClear=[
+      [-.70,.70,4.96,6.65],[-2.98,-2.34,-3.75,-2.82],
+      [2.68,3.52,-2.38,-1.51],[-3.96,-3.12,2.55,3.15],
+      ...REAR_PORTALS.map(([a,b])=>[a+.13,b-.13,-7.44,-6.57]),
+      [-.36,.36,CROSS_PORTAL[0]+.12,CROSS_PORTAL[1]-.12]
+    ].map(b=>b.map(v=>v*this.scale));
+    for(const closet of game.house.closets){
+      const [a,b,c,d]=closet.safeBounds;
+      const side=Math.sin(closet.group.rotation.y);
+      this.keepClear.push(side<-.5?[a-.67,a+.08,c+.06,d-.06]:[a+.06,b-.06,d-.08,d+.67]);
+    }
+    this.props=definitions.map(({mesh,bounds,travel,heavy=false,support=null})=>{
       const atRest=bounds.map(v=>v*this.scale);
-      const prop={mesh,atRest,bounds:[...atRest],travel:travel.map(v=>v*this.scale),heavy,
+      const prop={mesh,support,atRest,bounds:[...atRest],travel:travel.map(v=>v*this.scale),heavy,
         base:mesh.position.clone(),x:0,z:0,wait:0,move:null,lastActor:null};
+      mesh.userData.interactionType="push-furniture";mesh.userData.prop=prop;
       game.controls.colliders.push(prop.bounds);
       return prop;
     });
@@ -42,6 +55,13 @@ export class MovableFurniture {
     if(!running && Math.hypot(dx,dz)/dt<(p.heavy?1.15:.42))return;
     this.start(p,dx,dz,running ? (p.heavy?.24:.41) : (p.heavy?.062:.115),
       running ? .31 : .23,running?"run":"walk");
+  }
+
+  pull(p){
+    const b=p.bounds,eye=this.game.camera.position;
+    const dx=eye.x-(b[0]+b[1])/2,dz=eye.z-(b[2]+b[3])/2;
+    // Pull normal to the struck face instead of wedging wide furniture diagonally.
+    return Math.abs(dx)>Math.abs(dz)?this.start(p,dx,0,p.heavy?.21:.28,.42,"pull"):this.start(p,0,dz,p.heavy?.21:.28,.42,"pull");
   }
 
   start(p,dx,dz,distance,duration,actor) {
@@ -87,6 +107,10 @@ export class MovableFurniture {
         }
       }
     }
+    if(poly && this.game.looseProps?.ghostToss(ghost,true)){
+      this.ghostWait=3;
+      return true;
+    }
     return false;
   }
 
@@ -94,7 +118,8 @@ export class MovableFurniture {
     const [minX,maxX,minZ,maxZ]=p.travel;
     if(x<minX-.00001 || x>maxX+.00001 || z<minZ-.00001 || z>maxZ+.00001)return false;
     const b=[p.atRest[0]+x,p.atRest[1]+x,p.atRest[2]+z,p.atRest[3]+z];
-    for(const other of this.game.controls.colliders)if(other!==p.bounds && overlap(b,other))return false;
+    for(const reserved of this.keepClear)if(overlap(b,reserved)>overlap(p.bounds,reserved)+1e-7)return false;
+    for(const other of this.game.controls.colliders)if(other!==p.bounds && overlap(b,other)>1e-7 && overlap(b,other)>=overlap(p.bounds,other)-1e-7)return false;
     const cam=this.game.camera.position,ghost=this.game.ghostAI?.group;
     if(intersects(b,cam.x,cam.z,this.game.controls.radius))return false;
     return !ghost?.visible || !intersects(b,ghost.position.x,ghost.position.z,.24);
@@ -118,7 +143,7 @@ export class MovableFurniture {
           m.sounded=true;p.lastActor=m.actor;
           const b=p.bounds, sound=new THREE.Vector3((b[0]+b[1])/2,.4,(b[2]+b[3])/2);
           this.game.session.scrapeAt(sound,m.actor!=="walk");
-          if(m.actor==="walk" || m.actor==="run")this.game.emitNoise(sound,m.actor==="run"?7:4.5);
+          if(m.actor==="walk" || m.actor==="run" || m.actor==="pull")this.game.emitNoise(sound,m.actor==="run"?7:4.5);
           if(this.game.ghostAI)this.game.ghostAI.pathTimer=0;
         }
       }

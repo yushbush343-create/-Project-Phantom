@@ -66,7 +66,7 @@ for (let run = attempt; run < attempt + runs; run++) {
   };
   const prompt = async () => {await nap(400);return ui('#runtime-status');};
   const pickup = async (label, heading, elevation) => {
-    for (const [offset, lift] of [[0,0],[.16,0],[-.16,0],[.32,0],[-.32,0],[.48,0],[-.48,0],[0,.2],[0,-.2],[.4,.2],[-.4,.2],[.4,-.2],[-.4,-.2]]) {
+    for (const [offset, lift] of [[0,0],[.16,0],[-.16,0],[.32,0],[-.32,0],[.48,0],[-.48,0],[0,.2],[0,-.2],[.4,.2],[-.4,.2],[.4,-.2],[-.4,-.2],[-.48,-.10],[-.4,-.10],[-.54,-.12],[.48,-.10],[.4,-.10]]) {
       await turn(heading+offset,elevation+lift);
       if ((await prompt()).includes('PICK UP '+label)) {await tap('#interact-button');return;}
     }

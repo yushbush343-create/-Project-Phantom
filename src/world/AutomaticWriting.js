@@ -6,6 +6,7 @@ const INK_SECONDS = 1.3;
 
 export class AutomaticWriting {
   constructor(game) {
+    this.game = game;
     const {folio,ink} = game.house.writingFolio;
     this.ink = ink;
     this.anchor = folio.getWorldPosition(new THREE.Vector3());
@@ -21,7 +22,11 @@ export class AutomaticWriting {
     this.ink.material.opacity = 0;
   }
 
+  refreshAnchor(){this.ink.parent.getWorldPosition(this.anchor);return this.anchor;}
+
   trySearch(position, emit) {
+    this.refreshAnchor();
+    if(this.game.looseProps?.carrying(this.ink.parent))return null;
     if (this.recordId !== null || Math.hypot(position.x-this.anchor.x, position.z-this.anchor.z) > SEARCH_REACH) return null;
     this.source.copy(position);
     this.source.y = this.anchor.y;
@@ -34,6 +39,8 @@ export class AutomaticWriting {
   }
 
   canScan(record, player) {
+    this.refreshAnchor();
+    if(record.id===this.recordId && this.game.looseProps?.carrying(this.ink.parent))return false;
     return record.id !== this.recordId || (this.age >= INK_SECONDS && this.sightline.clear(player,this.anchor));
   }
 

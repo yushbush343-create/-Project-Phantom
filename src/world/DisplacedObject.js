@@ -24,11 +24,17 @@ export class DisplacedObject {
     this.age = 0;
     this.prop.position.copy(this.rest);
     this.prop.rotation.set(0, this.restYaw, 0);
-    this.anchor.copy(this.rest).add(this.offset);
-    this.prop.parent.localToWorld(this.anchor);
+    this.refreshAnchor();
   }
 
+  refreshAnchor(){
+    if(this.active && this.age > 0)return this.prop.getWorldPosition(this.anchor);
+    this.anchor.copy(this.rest).add(this.offset);
+    return this.prop.parent.localToWorld(this.anchor);
+  }
   tryMovement(position, emit) {
+    this.refreshAnchor();
+    if(this.game.looseProps?.carrying(this.prop))return null;
     const player = this.game.camera.position;
     // Do not place the only noticeable movement trace while the investigator
     // is still in the yard. Genuine later movement is checked as usual.
@@ -45,6 +51,8 @@ export class DisplacedObject {
   }
 
   canScan(record, player) {
+    this.refreshAnchor();
+    if(record.id===this.recordId && this.game.looseProps?.carrying(this.prop))return false;
     return record.id !== this.recordId || this.sightline.clear(player, this.anchor);
   }
 

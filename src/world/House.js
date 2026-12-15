@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createHousePropRegistry } from "./HousePropRegistry.js";
 import { HOUSE_SCALE, REAR_SOLID, WING_WALLS } from "./BlackthornLayout.js";
 import { blackthornOverheadTextures, dressBlackthornArchitecture } from "./BlackthornTrim.js";
 import { addBlackthornWing } from "./BlackthornWing.js";
@@ -12,6 +13,7 @@ export function createHouse(scene) {
   group.name = "AbandonedSuburbanHouse";
   const occluders = [];
   const movableFurniture=[];
+  const props=createHousePropRegistry(group,movableFurniture);
   const art = createBlackthornArt();
   // Restrained, repeatable surface variation adds age without extra meshes or image downloads.
   function surfaceTexture(kind) {
@@ -109,7 +111,7 @@ export function createHouse(scene) {
     fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
   }
 
-  const wing = addBlackthornWing(group,roofGroup,box,wall,art,mat);
+  const wing = addBlackthornWing(group,roofGroup,box,wall,art,mat,props);
 
   // Interior partitions use deliberate door gaps so the rooms read as one connected floor plan.
   // Kitchen opens into the living area through a centered 1.1m passage.
@@ -134,7 +136,7 @@ export function createHouse(scene) {
 
   // Floor inlays establish a foyer runner and distinct room zones with almost no geometry cost.
   box(2.8,0.018,1.35,mat.dark,0,0.012,4.55);
-  box(1.35,0.018,3.35,foyerRunnerMaterial(),0,0.014,2.95).name="WornWovenRunner";
+  const runner=box(1.35,0.018,3.35,foyerRunnerMaterial(),0,0.014,2.95);runner.name="WornWovenRunner";props.item("Foyer runner",[runner],{floorCloth:true});
   box(2.35,0.018,2.65,mat.dark,-5.05,0.014,-3.0);
   box(2.15,0.018,2.65,mat.faded,4.75,0.014,-3.05);
   box(2.5,0.018,2.1,mat.metal,-5.55,0.014,4.45);
@@ -220,10 +222,13 @@ export function createHouse(scene) {
   }
 
   // Living room: sofa, coffee table, rug and a crooked family portrait.
+  const sofaStart=group.children.length;
   art.finish(box(3.0,0.52,0.9,mat.fabric,0,0.38,-1.2),14);
   art.finish(box(3.0,0.78,0.28,mat.fabric,0,0.82,-1.68),14);
   for (const x of [-1.2,1.2]) art.finish(box(0.34,0.62,0.9,mat.fabric,x,0.58,-1.2),14);
   for (const x of [-.67,.06,.79]) art.finish(box(.65,.10,.67,mat.linen,x,.68,-1.13),14).rotation.y=.022*Math.sign(x);
+  props.floor("Living room sofa",group.children.slice(sofaStart),[-1.7,1.7,-1.9,-1.0],[-.12,.17,-.30,.07],.72);
+  const coffeeStart=group.children.length;
   box(1.7,0.08,1.0,mat.faded,0,0.48,0.45);
   const displacedBook = new THREE.Group();
   displacedBook.name = "LivingRoomLedger";
@@ -280,10 +285,16 @@ export function createHouse(scene) {
   coldPane.visible = false;
   photo.add(coldPane);
   for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
-  box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55);
+  props.floor("Coffee table",group.children.slice(coffeeStart),[-.92,.92,-.12,1.02],[-.18,.22,-.10,.57],.52);
+  props.item("Ledger",[displacedBook]);
+  props.item("Condensation photograph",[photo]);
+  props.item("Living room rug",[box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55)],{floorCloth:true});
+  const wallFrameStart=group.children.length;
   box(0.9,0.08,0.06,mat.trim,-1.5,2.15,-6.84);
   box(0.82,0.62,0.05,mat.faded,-1.5,2.48,-6.82);
   box(0.52,0.38,0.025,mat.dark,-1.5,2.48,-6.78);
+
+  props.item("Old portrait",group.children.slice(wallFrameStart),{hanging:true});
 
   // Kitchen cabinets and a sink.
   box(2.5,0.22,0.72,mat.faded,-5.1,0.95,-3.8);
@@ -300,17 +311,28 @@ export function createHouse(scene) {
   box(0.8,0.08,0.55,mat.metal,-4.3,1.12,-3.8);
 
   // Side-room bed and nightstand.
+  const bedStart=group.children.length;
   box(2.1,0.32,3.0,mat.dark,4.55,0.35,-2.8);
   box(2.0,0.18,2.9,mat.faded,4.55,0.56,-2.8);
-  box(0.78,0.24,0.52,mat.fabric,4.55,0.72,-3.75);
-  box(0.55,0.9,0.55,mat.trim,5.85,0.45,-5.4);
-  box(0.62,0.06,0.62,mat.faded,5.85,0.92,-5.4);
+  const pillow=box(0.78,0.24,0.52,mat.fabric,4.55,0.72,-3.75);
+  const bedsideStart=group.children.length;
+  box(0.55,0.9,0.55,mat.trim,6.10,0.45,-5.4);
+  box(0.62,0.06,0.62,mat.faded,6.10,0.92,-5.4);
+  props.floor("Bedroom nightstand",group.children.slice(bedsideStart),[5.75,6.45,-5.75,-5.05],[-.08,.14,-.39,.10],.95);
   box(2.18,0.12,3.08,mat.trim,4.55,0.18,-2.8).name = "BedroomBedFrame";
-  art.finish(box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25),9).name = "BedroomFoldedBlanket";
+  const blanket=art.finish(box(1.92,0.1,1.05,mat.linen,4.55,0.69,-2.25),9);
+  blanket.name="BedroomFoldedBlanket";
+  // Set the bed fully behind the partition instead of straddling its doorway.
+  const bedBody=props.floor("Bedroom bed",group.children.slice(bedStart).filter(n=>n.name!=="Bedroom nightstand"),[3.45,5.65,-5.29,-2.09],[-.10,.26,-.30,.02],.65);
+  bedBody.position.z-=.94;
+  props.item("Pillow",[pillow]);props.item("Folded blanket",[blanket]);
   // Wardrobe sits flush against the east wall (inner face x=6.89), doors facing the room; collider in Controls.js.
+  const wardrobeStart=group.children.length;
   box(0.52,1.9,1.15,mat.dark,6.62,0.95,-3.1).name = "BedroomWardrobe";
   box(0.03,1.7,0.03,mat.trim,6.35,0.95,-3.1);
   for (const z of [-3.2,-3.0]) box(0.04,0.2,0.04,mat.metal,6.33,1.0,z);
+
+  props.floor("Bedroom wardrobe",group.children.slice(wardrobeStart),[6.3,6.95,-3.7,-2.5],[-.37,0,-.17,.16]);
 
   // Environmental storytelling: an overturned chair, abandoned notes and a stopped clock.
   const chair = new THREE.Group();
@@ -322,8 +344,9 @@ export function createHouse(scene) {
   chair.name="MovableOverturnedChair";
   group.add(chair);
   movableFurniture.push({mesh:chair,bounds:[-4.95,-3.90,-.08,.985],travel:[-.52,.34,-.59,0]});
-  box(0.5,0.025,0.34,mat.paper,-4.6,0.035,-2.5).rotation.y=0.2;
-  box(0.5,0.025,0.34,mat.paper,-4.0,0.04,-2.35).rotation.y=-0.3;
+  const noteA=box(0.5,0.025,0.34,mat.paper,-4.6,0.035,-2.5);noteA.rotation.y=.2;props.item("Kitchen note",[noteA]);
+  const noteB=box(0.5,0.025,0.34,mat.paper,-4.0,0.04,-2.35);noteB.rotation.y=-.3;props.item("Kitchen note",[noteB]);
+  const clockStart=group.children.length;
   box(0.42,0.55,0.07,mat.trim,1.8,2.1,-6.78);
   const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.17,16),mat.paper);
   clockFace.position.set(1.8,2.1,-6.70); group.add(clockFace);
@@ -331,6 +354,7 @@ export function createHouse(scene) {
   clockRim.position.set(1.8,2.1,-6.685); group.add(clockRim);
   box(0.018,0.105,0.018,mat.dark,1.8,2.125,-6.66);
   box(0.085,0.018,0.018,mat.dark,1.76,2.1,-6.655);
+  props.item("Wall clock",group.children.slice(clockStart),{hanging:true});
   box(1.5,0.012,0.8,mat.stain,-5.1,0.012,-5.4);
   box(0.7,0.012,0.42,mat.stain,4.8,0.012,-5.0);
   for (let i=0;i<3;i++) {
@@ -343,7 +367,7 @@ export function createHouse(scene) {
   for (let i=0;i<16;i++) {
     const x=-6.1+(i*1.73)%12.2, z=-5.8+(i*2.37)%10.8;
     const shard=box(0.16+(i%3)*0.08,0.035,0.12,i%2?mat.trim:mat.faded,x,0.035,z);
-    shard.rotation.y=(i*0.73)%Math.PI;
+    shard.rotation.y=(i*0.73)%Math.PI; props.item("Loose fragment",[shard]);
   }
 
   // Phase 2 expansion: extra room furniture and utility fixtures.
@@ -354,22 +378,30 @@ export function createHouse(scene) {
   for(const x of [-6.38,-4.82]) box(.14,.24,.61,mat.chalk,x,.435,4.6);
   box(.082,.10,.08,mat.rust,-6.32,.602,4.79);
   box(.055,.045,.17,mat.metal,-6.27,.65,4.71);
-  box(0.55,0.72,0.5,mat.faded,-6.35,0.4,4.0);
-  box(0.62,0.06,0.56,mat.trim,-6.35,0.78,4.0);
+  const bathCabinetStart=group.children.length;
+  box(0.55,0.72,0.5,mat.faded,-6.35,0.4,3.84);
+  box(0.62,0.06,0.56,mat.trim,-6.35,0.78,3.84);
+  props.floor("Bathroom cabinet",group.children.slice(bathCabinetStart),[-6.66,-6.04,3.55,4.13],[-.10,.29,-.39,0],.81);
+  const washstandStart=group.children.length;
   box(0.5,0.9,0.5,mat.dirtyPlaster,-4.1,0.45,4.2);
   box(0.58,0.06,0.58,mat.faded,-4.1,0.92,4.2);
+  props.floor("Bathroom stand",group.children.slice(washstandStart),[-4.45,-3.75,3.85,4.55],[-.22,.04,-.23,.36],.95);
   // Bathroom identity: cold tile, tarnished mirror, towel rail and a stained utility shelf.
+  const mirrorStart=group.children.length;
   box(0.92,0.78,0.055,mat.trim,-5.55,1.82,5.34).name = "BathroomMirrorFrame";
   box(0.78,0.64,0.025,mat.mirror,-5.55,1.82,5.30).name = "BathroomMirror";
+  props.item("Bathroom mirror",group.children.slice(mirrorStart),{hanging:true});
   box(0.9,0.055,0.07,mat.rust,-5.55,0.82,5.28).name = "BathroomTowelRail";
-  box(0.34,0.42,0.025,mat.linen,-5.25,0.59,5.22).name = "BathroomHangingTowel";
+  const towel=box(0.34,0.42,0.025,mat.linen,-5.25,0.59,5.22);towel.name="BathroomHangingTowel";props.item("Towel",[towel],{hanging:true});
   box(1.35,0.06,0.32,mat.faded,-5.7,2.48,5.18).name = "BathroomUtilityShelf";
-  for (let i=0;i<3;i++) box(0.12,0.22,0.12,mat.metal,-6.1+i*0.38,2.62,5.16);
+  for(let i=0;i<3;i++)props.item("Bathroom tin",[box(0.12,0.22,0.12,mat.metal,-6.1+i*.38,2.62,5.16)]);
 
   // Kitchen island counter.
+  const islandStart=group.children.length;
   box(1.8,0.08,0.9,mat.faded,-5.1,0.93,1.5);
   box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
   box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
+  props.floor("Kitchen island",group.children.slice(islandStart),[-6.1,-4.1,1,2],[-.27,.28,-.01,.36],.97);
   // Below the cabinet doors instead of clipping through them at eye height.
   art.panel(group,11,2.24,.78,-5.25,.44,-6.69,0,"Kitchen base cabinetry");
   box(2.37,.07,.24,mat.faded,-5.25,.86,-6.777);
@@ -377,17 +409,19 @@ export function createHouse(scene) {
   box(.07,.065,1.15,mat.trim,-6.819,2.16,-5.55);
   for(const z of [-5.87,-5.25]){
     const pan=new THREE.Mesh(new THREE.CylinderGeometry(.16,.14,.045,12),mat.metal);
-    pan.rotation.z=Math.PI/2;pan.position.set(-6.751,1.89,z);group.add(pan);
+    pan.rotation.z=Math.PI/2;pan.position.set(-6.751,1.89,z);group.add(pan);props.item("Hanging pan",[pan],{hanging:true});
     box(.052,.19,.034,mat.rust,-6.747,2.08,z);
   }
   // Bookshelf against the right wall.
+  const shelfStart=group.children.length;
   box(0.28,2.3,1.3,mat.trim,6.55,1.25,0.6);
   for (let i=0;i<4;i++) box(0.24,0.04,1.15,mat.faded,6.55,0.35+i*0.52,0.6);
+  props.floor("Bookshelf",group.children.slice(shelfStart),[6.3,7,-.2,1.4],[-.51,0,-.31,.14]);
   // Extra floor debris for the expanded house.
   for (let i=0;i<12;i++) {
     const x=-6.0+(i*1.61)%11.4, z=-6.0+(i*2.11)%11.0;
     const shard=box(0.12+(i%2)*0.08,0.03,0.1,i%3?mat.trim:mat.paper,x,0.03,z);
-    shard.rotation.y=(i*0.61)%Math.PI;
+    shard.rotation.y=(i*0.61)%Math.PI; props.item("Loose fragment",[shard]);
   }
 
   // Room identity pass (Mergeable67): foyer arrival, kitchen dining and east-hall study.
@@ -397,7 +431,7 @@ export function createHouse(scene) {
   box(1.1,0.2,0.34,mat.trim,-2.2,0.65,5.15,foyer);
   for (const x of [-2.72,-1.68]) box(0.06,0.75,0.06,mat.trim,x,0.38,5.15,foyer);
   // The house's open visitor register. The field Writing Book records
-  // inscriptions here; the register itself cannot be picked up.
+  // inscriptions here; the register keeps the trace if moved.
   const folio = new THREE.Group();
   folio.name = "FoyerVisitorRegister";
   folio.position.set(-1.97,.91,5.10);
@@ -446,13 +480,20 @@ export function createHouse(scene) {
   const projectorAnchor=new THREE.Object3D();
   projectorAnchor.position.set(-2.36,1.15,5.28); foyer.add(projectorAnchor);
 
+  props.floor("Foyer console",foyer.children.slice(),[-2.8,-1.6,4.9,5.4],[-.19,.13,-.32,0],.81);
+  props.item("Visitor register",[folio]);props.item("Vase",[vase]);
   box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
   for (const x of [1.15,1.45,1.75]) box(0.05,0.1,0.07,mat.metal,x,1.72,5.3,foyer);
   box(0.4,0.85,0.08,mat.fabric,1.15,1.3,5.28,foyer);
   box(0.34,0.6,0.07,mat.stain,1.75,1.42,5.28,foyer);
   for (const [x,r] of [[1.25,0.3],[1.55,-0.5]]) box(0.14,0.1,0.3,mat.dark,x,0.05,5.1,foyer).rotation.y=r;
 
+  const landmarkStart=foyer.children.length;
   addFoyerLandmark(foyer,box);
+  const [grandfather,...mementos]=foyer.children.slice(landmarkStart);
+  props.floor("Grandfather clock",[grandfather],[1.77,2.10,4.29,4.83],[-.24,.03,-.09,.19]);
+  if(mementos.length)props.item("Foyer snapshot",mementos,{parent:projectorAnchor.parent});
+
   const foyerStool=new THREE.Group();foyerStool.name="MovableFoyerStool";
   foyerStool.position.set(-2.26,0,3.88);foyer.add(foyerStool);
   art.finish(box(.49,.07,.37,mat.faded,0,.46,0,foyerStool),14);
@@ -466,13 +507,16 @@ export function createHouse(scene) {
   box(1.3,0.07,0.8,mat.faded,-5.55,0.75,-1.95,dining);
   for (const [x,z] of [[-6.1,-2.3],[-5.0,-2.3],[-6.1,-1.6],[-5.0,-1.6]]) box(0.07,0.72,0.07,mat.trim,x,0.36,z,dining);
   for (const x of [-5.85,-5.25]) {
+    const settingStart=dining.children.length;
     const plate=new THREE.Mesh(new THREE.CylinderGeometry(.148,.122,.023,14),mat.chalk);
     plate.position.set(x,.8,-1.95);dining.add(plate);
     const center=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.008,14),mat.paper);
     center.position.set(x,.814,-1.95);dining.add(center);
     box(.015,.018,.135,mat.metal,x+.19,.80,-1.95,dining).rotation.y=.1;
+    props.item("Place setting",dining.children.slice(settingStart));
   }
-  box(0.12,0.12,0.12,mat.rust,-5.55,0.85,-1.95,dining);
+  props.item("Dining cup",[box(0.12,0.12,0.12,mat.rust,-5.55,0.85,-1.95,dining)]);
+  props.floor("Dining table",dining.children.slice(),[-6.25,-4.90,-2.45,-1.45],[-.15,0,-.18,.17],.79);
   const kitchenChair=new THREE.Group();kitchenChair.name="MovableKitchenChair";
   kitchenChair.position.set(-4.65,0,-1.95);dining.add(kitchenChair);
   art.finish(box(.46,.07,.46,mat.faded,0,.45,0,kitchenChair),14);
@@ -491,9 +535,12 @@ export function createHouse(scene) {
   box(1.4,0.03,0.28,mat.chalk,-0.2,0.8,-6.1,livingRoom);
   box(1.4,0.03,0.1,mat.dark,-0.2,0.82,-6.18,livingRoom);
   for (const x of [-0.9,0.5]) box(0.1,0.7,0.1,mat.trim,x,0.35,-6.05,livingRoom);
-  box(0.45,0.35,0.02,mat.paper,-0.2,1.42,-6.82,livingRoom).rotation.z = 0.06;
-  box(0.5,0.06,0.4,mat.faded,-0.2,0.5,-5.7,livingRoom).rotation.y = 0.3;
-  box(0.08,0.45,0.08,mat.trim,-0.2,0.25,-5.7,livingRoom);
+  props.floor("Upright piano",livingRoom.children.slice(),[-1.05,.65,-6.9,-5.90],[-.10,.11,0,.17],1.24);
+  const music=box(.45,.35,.02,mat.paper,-.2,1.42,-6.82,livingRoom);music.rotation.z=.06;props.item("Sheet music",[music]);
+  const pianoStoolStart=livingRoom.children.length;
+  box(0.5,0.06,0.4,mat.faded,-0.2,0.5,-5.46,livingRoom).rotation.y = 0.3;
+  box(0.08,0.45,0.08,mat.trim,-0.2,0.25,-5.46,livingRoom);
+  props.floor("Piano stool",livingRoom.children.slice(pianoStoolStart),[-.49,.09,-5.65,-5.25],[-.44,.54,-.05,.38],.53);
   const armchair=new THREE.Group();armchair.name="MovableArmchair";
   armchair.position.set(-2,0,.3);livingRoom.add(armchair);
   art.finish(box(.80,.40,.80,mat.fabric,0,.30,0,armchair),14);
@@ -501,17 +548,24 @@ export function createHouse(scene) {
   for(const z of [-.34,.34])art.finish(box(.8,.55,.14,mat.fabric,0,.50,z,armchair),14);
   art.finish(box(.68,.11,.57,mat.linen,.025,.552,0,armchair),14);
   movableFurniture.push({mesh:armchair,bounds:[-2.47,-1.55,-.11,.72],travel:[-.58,0,-.13,.46],heavy:true});
+  const lampStart=livingRoom.children.length;
   box(0.3,0.04,0.3,mat.metal,2.0,0.02,-1.3,livingRoom);
   box(0.04,1.55,0.04,mat.metal,2.0,0.8,-1.3,livingRoom);
   box(0.36,0.3,0.36,mat.paper,2.0,1.65,-1.3,livingRoom).rotation.z = 0.08;
 
+  props.floor("Floor lamp",livingRoom.children.slice(lampStart),[1.8,2.2,-1.5,-1.1],[-.06,.29,-.23,.20]);
+
   // East hall study: rug, desk, chair, scattered papers and a pinned-up wall chart.
   const study = new THREE.Group(); study.name = "EastHallStudy"; group.add(study);
-  box(2.0,0.016,1.5,mat.dark,4.2,0.013,3.2,study);
+  props.item("Study rug",[box(2.0,0.016,1.5,mat.dark,4.2,0.013,3.2,study)],{floorCloth:true});
+  const deskStart=study.children.length;
   box(0.7,0.07,1.4,mat.faded,6.45,0.75,3.1,study);
   for (const z of [2.55,3.65]) box(0.6,0.68,0.4,mat.trim,6.45,0.34,z,study);
   box(0.3,0.012,0.22,mat.paper,6.4,0.79,2.9,study).rotation.y = 0.35;
   box(0.26,0.012,0.2,mat.paper,6.5,0.79,3.4,study).rotation.y = -0.2;
+  const deskProps=study.children.slice(deskStart);
+  props.floor("Study desk",deskProps,[6.06,6.9,2.4,3.8],[-.14,.01,-.28,.24],.79);
+  for(const note of deskProps.slice(-2))props.item("Desk papers",[note]);
   const studyChair=new THREE.Group();studyChair.name="MovableStudyChair";
   studyChair.position.set(5.65,0,3.1);study.add(studyChair);
   art.finish(box(.47,.07,.47,mat.fabric,0,.45,0,studyChair),14);
@@ -521,7 +575,7 @@ export function createHouse(scene) {
   for(const [x,z] of [[-.2,-.2],[-.2,.2],[.2,-.2],[.2,.2]])box(.05,.42,.05,mat.trim,x,.21,z,studyChair);
   movableFurniture.push({mesh:studyChair,bounds:[5.34,5.90,2.84,3.36],travel:[-.83,0,-.48,.51]});
   box(0.04,0.8,1.1,mat.board,6.84,1.7,3.1,study);
-  art.panel(study,12,.96,.66,6.815,1.7,3.1,-Math.PI/2,"Study postcards");
+  props.item("Study postcards",[art.panel(study,12,.96,.66,6.815,1.7,3.1,-Math.PI/2,"Study postcards")],{hanging:true});
   dressBlackthornRooms(group,art);
   for (const [y,z] of [[1.9,2.8],[1.55,3.3]]) box(0.03,0.04,0.04,mat.rust,6.79,y,z,study);
 
@@ -548,9 +602,9 @@ export function createHouse(scene) {
     stain.rotation.y=(x<0?0.08:-0.06);
   }
   const fallenPhoto = box(0.42,0.035,0.3,mat.faded,1.9,0.035,1.7);
-  fallenPhoto.rotation.y=0.24;
+  fallenPhoto.rotation.y=0.24;props.item("Fallen picture",[fallenPhoto]);
   const keepsake = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),mat.rust);
-  keepsake.position.set(2.25,0.12,1.85); group.add(keepsake);
+  keepsake.position.set(2.25,0.12,1.85); group.add(keepsake);props.item("Keepsake",[keepsake]);
 
   // Front porch and steps.
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
@@ -568,7 +622,7 @@ export function createHouse(scene) {
   };
   makeTree(-10.3,8.2,4.7); makeTree(10.2,8.9,4.2); makeTree(-9.8,13.5,3.8); makeTree(9.9,13.6,4.5);
   // Broken verge stones and sparse dead grass keep the approach from feeling like a flat plane.
-  for(let i=0;i<18;i++){const x=-7.8+(i*1.91)%15.6,z=8.0+(i*1.37)%5.8;if(Math.abs(x)<2.7)continue;const stone=box(.28+(i%3)*.12,.045,.18,i%2?mat.faded:mat.stain,x,.025,z);stone.rotation.y=i*.47;}
+  for(let i=0;i<18;i++){const x=-7.8+(i*1.91)%15.6,z=8.0+(i*1.37)%5.8;if(Math.abs(x)<2.7)continue;const stone=box(.28+(i%3)*.12,.045,.18,i%2?mat.faded:mat.stain,x,.025,z);stone.rotation.y=i*.47;props.item("Loose yard stone",[stone]);}
   // Grass remains off the walking approach. One instanced batch avoids loose-looking bright stakes.
   const dryVerge=new THREE.InstancedMesh(new THREE.ConeGeometry(.12,.42,4),mat.board,36);
   const tuft=new THREE.Object3D();
@@ -581,10 +635,13 @@ export function createHouse(scene) {
   }
   group.add(dryVerge);
 
-  dressBlackthornArchitecture(group,roofGroup,box,art,mat);
+  dressBlackthornArchitecture(group,roofGroup,box,art,mat,props);
+  props.item("Outdoor tin",[box(.18,.23,.17,mat.rust,3.68,.122,7.52)]);
+  props.floor("Yard supply box", [box(.52,.34,.49,mat.board,-2.91,.17,8.33)],null,[-.35,.30,-.24,.45],.34);
+
 
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

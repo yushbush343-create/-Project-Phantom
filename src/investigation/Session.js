@@ -336,6 +336,13 @@ export class Session {
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
     const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting,this.foyerGrid];
+    // Keep the same record/origin; only its current physical location is live.
+    for(const trace of physicalTraces){
+      if(!trace.refreshAnchor || trace.recordId===null)continue;
+      const record=this.activity.records.find(r=>r.id===trace.recordId);
+      if(!record)continue;
+      const anchor=trace.refreshAnchor();record.x=anchor.x;record.z=anchor.z;
+    }
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
       if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
@@ -527,6 +534,7 @@ export class Session {
     this.caseId = this.createCaseId();
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
+    this.game.furniture.reset();this.game.looseProps.reset();
     this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
@@ -538,7 +546,7 @@ export class Session {
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
-    this.game.isHiding=false;this.game.controls.resetRun();this.game.furniture.reset();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
+    this.game.isHiding=false;this.game.controls.resetRun();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

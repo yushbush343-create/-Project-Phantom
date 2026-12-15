@@ -1,4 +1,6 @@
-const isRoom = (x,z) => Math.abs(x) < 2.72 && z > -2.25 && z < 4.85;
+// The open approach by the runner stays visible from the foyer. Sampling
+// deeper in the wing can leave the only trace behind its armchair during a hunt.
+const isRoom = (x,z) => Math.abs(x) < 2.15 && z > 1.15 && z < 5.4;
 const STRIDE = .42;
 
 // Samples actual ground movement. We do not draw straight-line proxies across

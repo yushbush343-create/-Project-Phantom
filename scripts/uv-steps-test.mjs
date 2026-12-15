@@ -3,6 +3,7 @@ import { UvSteps, uvFootprintsExposed } from '../src/world/UvSteps.js';
 
 const steps = new UvSteps();
 assert.equal(steps.move(-1,7),null,'no outdoor trace');
+assert.equal(steps.move(-2.56,-1.26),null,'Do not spend the visible trace behind the living-room furniture');
 assert.equal(steps.move(-1,2),null);
 assert.equal(steps.move(-.8,2),null,'small movements do not stamp overlapping prints');
 assert.equal(steps.move(-.5,2),null);

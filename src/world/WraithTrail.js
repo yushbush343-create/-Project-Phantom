@@ -17,10 +17,10 @@ function printMaterial() {
   ctx.ellipse(32,38,15,25,-.22,0,Math.PI*2);
   ctx.ellipse(27,92,10,15,.16,0,Math.PI*2);
   ctx.clip();
-  ctx.fillStyle = 'rgba(164,127,219,.58)';
+  ctx.fillStyle = 'rgba(158,103,231,.77)';
   ctx.fillRect(0,0,64,128);
   for (let y=23; y<100; y+=8) {
-    ctx.fillStyle = 'rgba(210,181,248,.72)';
+    ctx.fillStyle = 'rgba(218,177,251,.83)';
     ctx.fillRect(16,y,34,2);
   }
   for (let i=0; i<165; i++) {
@@ -30,7 +30,7 @@ function printMaterial() {
   ctx.restore();
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, opacity:.82});
+  return new THREE.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false, opacity:.88});
 }
 
 export class WraithTrail {
@@ -61,12 +61,10 @@ export class WraithTrail {
   }
 
   tryMovement(position, emit) {
-    const player = this.game.camera.position;
     if (this.recordId !== null) return null;
-    if (this.game.isHiding || Math.abs(player.x)>=8.04 || player.z>=6.06 || player.z<=-8.04) {
-      this.steps.reset();
-      return null;
-    }
+    // An active ghost can leave its path while the player takes cover.
+    // The AI supplies only visible, genuine movement; the footprints
+    // themselves are spatially limited to the indoor approach.
     const path = this.steps.move(position.x, position.z);
     if (!path) return null;
     const center = path[1];

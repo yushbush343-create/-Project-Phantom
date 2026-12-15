@@ -3,7 +3,8 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
-const coldRun = process.env.COLD_SPOT === '1' && !baseline;
+const wraithCampaign = process.env.WRAITH_CAMPAIGN === '1' && !baseline;
+const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
 const runs = Number(process.env.DISCOVERY_RUNS ?? 3);
@@ -14,9 +15,12 @@ const browser = await chromium.launch({headless:true, executablePath:process.env
 const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
 let failed = 0;
 
+const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.8};
+const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
 try {
 for (let run = attempt; run < attempt + runs; run++) {
-  const page = await browser.newPage({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.8});
+  const wraithCase = wraithCampaign && run >= 3;
+  const page = campaign ? await campaign.newPage() : await browser.newPage(mobile);
   const input = await page.context().newCDPSession(page);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -86,11 +90,23 @@ for (let run = attempt; run < attempt + runs; run++) {
       disturbance: s.displaced ? { active:s.displaced.active, age:s.displaced.age, bookX:s.displaced.prop.position.x } : null,
       cold:s.activity.records.filter(r=>r.key==='cold').map(({consumed})=>consumed),
       condensation:s.coldSpot?.pane.visible,
+      uv:s.wraithTrail ? {visible:s.wraithTrail.group.visible,record:s.wraithTrail.recordId,anchor:s.wraithTrail.anchor.toArray(),strides:s.wraithTrail.steps.prints.length} : null,
       displaced:s.activity.records.filter(r=>r.key==='displaced').map(({x,z,consumed})=>({x,z,consumed}))};
   });
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(wraithCase){
+      stage='earn and buy the RF Detector at Field Supply';
+      await tap('#menu-open-store');
+      assert.match(await ui('#store-level'),/LEVEL 02/);
+      assert.equal((await ui('#store-credits')).trim(),'320');
+      await snap('00-earned-clearance');
+      await tap('[data-buy-tool="rf-detector"]');
+      assert.equal((await ui('#store-credits')).trim(),'140');
+      await snap('00b-detector-purchased');
+      await tap('#store-close');
+    }
     await tap('#menu-play');await tap('#begin-case');
     stage='right rack: amber porch sign';
     await turn(-.83); await joystick(2.32); // Diagonal beside the porch.
@@ -103,8 +119,14 @@ for (let run = attempt; run < attempt + runs; run++) {
       await turn(0); await joystick(.84); await joystick(.34,{side:-1,forward:0});
       await pickup('THERMOMETER',1.65,.51); await snap('02b-thermometer-rack');
       await turn(0); await joystick(.34,{side:1,forward:0}); await joystick(.84,{forward:-1});
+      if(wraithCase){
+        stage='UV Light on the upper middle bay';
+        await joystick(.29);await joystick(.34,{side:-1,forward:0});
+        await pickup('UV LIGHT',1.63,.50);await snap('02c-uv-light-rack');
+        await turn(0);await joystick(.34,{side:1,forward:0});await joystick(.29,{forward:-1});
+      }
     }
-    if(run===3){while(await elapsed()<25)await nap(160);}
+    if(run===3 && !wraithCase){while(await elapsed()<25)await nap(160);}
     outsideSeconds=await elapsed();
     stage='front door';
     // Walk up from the left equipment wall and sidestep along the visible
@@ -134,10 +156,82 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
     await alignRunner();
-    await joystick(1.32); enteredAt=Date.now();
+    await joystick(wraithCase ? 1.54 : 1.32); enteredAt=Date.now();
     assert.ok(await page.evaluate(()=>projectPhantom.camera.position.z<6.06 && projectPhantom.house.door.userData.open), 'Crossed the actual front threshold through the open door'); 
     await tap('#flashlight-button');
     await snap('03-foyer');
+    if(wraithCase){
+      stage='look for the UV trail on reachable floors';
+      await tap('[data-inventory-slot="3"]');
+      // Stay on the runner at the threshold so the doorway is one step back.
+      await turn(0,-.69);
+      await joystick(.12,{forward:-1});
+      const footprintPixels=async()=>{
+        const shot=await page.screenshot({timeout:11000,scale:'css'});
+        return page.evaluate(async encoded=>{
+          const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+          const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');
+          ctx.drawImage(bitmap,0,0);
+          const x0=140,y0=140,w=475,h=183,{data}=ctx.getImageData(x0,y0,w,h);
+          let n=0,xs=0,ys=0;
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+            const i=(y*w+x)*4, r=data[i],g=data[i+1],b=data[i+2];
+            if(b>100 && b-r>5 && r-g>7 && b-g>16){n++;xs+=x+x0;ys+=y+y0;}
+          }
+          return n>24?{n,x:xs/n,y:ys/n}:null;
+        },shot.toString('base64'));
+      };
+      let seen=null;
+      const end=Date.now()+170000;
+      let retreated=false;
+      for(let j=0;Date.now()<end && !seen;j++){
+        assert.equal(await page.locator('#replay-case').isVisible(),false,'Caught before finding the UV trace');
+        if(!retreated && await page.locator('#hud-status[data-threat="hunt"]').isVisible()){
+          // The hunt indicator is visible on the HUD. Break sight at the
+          // open front door and return after the threat subsides.
+          retreated=true;
+          await turn(0,-.57);
+          await joystick(.59,{forward:-1});
+        }
+        const views=retreated?[[.42,-.55],[0,-.62],[-.42,-.55]]:[[.73,-.86],[0,-.77],[-.73,-.86],[.52,-.54],[-.52,-.54]];
+        await turn(...views[j%views.length]);
+        seen=await footprintPixels();
+        if(!seen)await nap(180);
+      }
+      assert.ok(seen,'Looked for purple floor impressions, not at hidden trace coordinates');
+      await snap('04-visible-uv');
+      await tap('[data-inventory-slot="0"]');
+      assert.equal(await footprintPixels(),null,'Ordinary light hides the trace pixels');
+      await tap('[data-inventory-slot="3"]');
+      await nap(320);
+      stage='approach and scan the visible prints';
+      let confirmed=false;
+      for(let j=0;j<4;j++){
+        const target=await footprintPixels();
+        if(target) await turn(yaw-(target.x-457)*.0016,pitch-(target.y-200)*.0011);
+        await tap('#scan-button');
+        if(/evidence confirmed.*ultraviolet trace/is.test(await ui('#scan-feedback'))){confirmed=true;break;}
+        await joystick(.23);
+      }
+      assert.ok(confirmed,'UV Light confirms the real trail at close range');
+      const uvSeconds=Math.round((Date.now()-enteredAt)/1000);
+      // A real hunt may still be in progress. Open the journal immediately
+      // instead of lingering for a screenshot or a redundant scan; the
+      // separate browser regression covers duplicate rejection.
+      await tap('#journal-button');
+      assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Wraith']);
+      assert.match(await ui('.evidence-row.found'),/ultraviolet trace/i);
+      await snap('06-wraith-deduction');
+      const actual=await diagnostic();
+      assert.equal(actual.profile,1,'Wraith selected by normal case logic');
+      await tap('.entity-choice:enabled');await tap('#submit-identification');
+      assert.match(await ui('#session-title'),/case closed/i);
+      await tap('#replay-case');
+      assert.deepEqual(await page.evaluate(()=>{const s=projectPhantom.session;return {recordId:s.wraithTrail.recordId,visible:s.wraithTrail.group.visible,count:s.found.size};}),{recordId:null,visible:false,count:0});
+      assert.deepEqual(errors,[]);
+      console.log(JSON.stringify({run,wraithCase:true,uvSeconds,prepSeconds:Math.round(outsideSeconds),exposedPixels:seen.n,retreated,reset:'pass'}));
+      continue;
+    }
     stage='first investigation';
     // Probe by watching the living-room coffee table and listening, not by
     // using debug coordinates. Look slightly down so the tabletop is in frame.
@@ -263,6 +357,13 @@ for (let run = attempt; run < attempt + runs; run++) {
     await tap('#journal-button');
     await page.locator('.entity-choice:enabled').first().tap({timeout:5500});
     await tap('#submit-identification');
+    if(wraithCampaign){
+      assert.match(await ui('#session-title'),/case closed/i);
+      await tap('#return-base');
+      if(run===2&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
+      console.log(JSON.stringify({run,earned:true,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
+      continue;
+    }
     await tap('#replay-case');
     const reset=await diagnostic();
     assert.equal(reset.found.length,0);

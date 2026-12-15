@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { dressBlackthornDread } from "./BlackthornDread.js";
 import { createHousePropRegistry } from "./HousePropRegistry.js";
 import { HOUSE_SCALE, REAR_SOLID, WING_WALLS } from "./BlackthornLayout.js";
 import { blackthornOverheadTextures, dressBlackthornArchitecture } from "./BlackthornTrim.js";
@@ -636,6 +637,7 @@ export function createHouse(scene) {
   group.add(dryVerge);
 
   dressBlackthornArchitecture(group,roofGroup,box,art,mat,props);
+  dressBlackthornDread(group,roofGroup,wing,props,box,mat);
   props.item("Outdoor tin",[box(.18,.23,.17,mat.rust,3.68,.122,7.52)]);
   props.floor("Yard supply box", [box(.52,.34,.49,mat.board,-2.91,.17,8.33)],null,[-.35,.30,-.24,.45],.34);
 

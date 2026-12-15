@@ -22,7 +22,7 @@ export class MovableFurniture {
     for(const closet of game.house.closets){
       const [a,b,c,d]=closet.safeBounds;
       const side=Math.sin(closet.group.rotation.y);
-      this.keepClear.push(side<-.5?[a-.67,a+.08,c+.06,d-.06]:[a+.06,b-.06,d-.08,d+.67]);
+      this.keepClear.push(side<-.5?[a-(closet.outward?.94:.67),a+.08,c+.06,d-.06]:[a+.06,b-.06,d-.08,d+.67]);
     }
     this.props=definitions.map(({mesh,bounds,travel,heavy=false,support=null})=>{
       const atRest=bounds.map(v=>v*this.scale);

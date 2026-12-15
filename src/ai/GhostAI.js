@@ -188,7 +188,8 @@ export class GhostAI {
   isBlocked(x, z) {
     const r=.24;
     if(!inHouse(x,z) || Math.abs(x)>6.35*HOUSE_SCALE-r || z<WING_BACK*HOUSE_SCALE+r) return true;
-    if(this.game.house.closets.some(closet=>intersects(closet.ghostBounds,x,z,r)))return true;
+    if(this.game.house.closets.some(closet=>intersects(closet.ghostBounds,x,z,r) ||
+      (closet.outward && closet.open && closet.openBounds.some(bounds=>intersects(bounds,x,z,r)))))return true;
     if(this.game.controls.colliders.some(([a,b,c,d]) => x+r>a && x-r<b && z+r>c && z-r<d)) return true;
     const door=this.game.house.door;
     if(!door) return false;

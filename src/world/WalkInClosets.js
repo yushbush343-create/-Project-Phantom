@@ -7,7 +7,7 @@ export const intersects = (b,x,z,r) => x+r>b[0] && x-r<b[1] && z+r>b[2] && z-r<b
 
 export function createWalkInClosets(group,rearRooms,occluders,box,mat,art) {
   const shell = [];
-  const closets = CLOSET_PLANS.map(({name,x,z,yaw=0,width,depth},index)=>{
+  const closets = CLOSET_PLANS.map(({name,x,z,yaw=0,width,depth,outward=false},index)=>{
     const g=new THREE.Group(); g.name=name; g.position.set(x,0,z); g.rotation.y=yaw; (index===0?group:rearRooms).add(g);
     const half=width/2, hinge=half-thickness;
     // Nest the leaf against the side jamb when open. Otherwise its half
@@ -54,22 +54,27 @@ export function createWalkInClosets(group,rearRooms,occluders,box,mat,art) {
     const handle = new THREE.Mesh(new THREE.PlaneGeometry(2*hinge,2.35),
       new THREE.MeshBasicMaterial({side:THREE.DoubleSide,colorWrite:false,depthWrite:false}));
     handle.position.set(0,1.175,.005);g.add(handle);
-    const closet={group:g, handle, leaves, open:false,
+    const [openMin,openMax]=outward?[0,span]:[-span,0];
+    const closet={group:g, handle, leaves, open:false, outward,
       ghostBounds:bounds(-half,half,-depth,.21),
       closedBounds:bounds(-hinge,hinge,-doorDepth/2,doorDepth/2),
-      openBounds:[bounds(-pivot-doorDepth/2,-pivot+doorDepth/2,-span,0),
-        bounds(pivot-doorDepth/2,pivot+doorDepth/2,-span,0)],
+      openBounds:[bounds(-pivot-doorDepth/2,-pivot+doorDepth/2,openMin,openMax),
+        bounds(pivot-doorDepth/2,pivot+doorDepth/2,openMin,openMax)],
       safeBounds:bounds(-hinge,hinge,-depth+thickness,-.04),
       sweepClear(p,r){
         const dx=p.x/HOUSE_SCALE-x,dz=p.z/HOUSE_SCALE-z;
         const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos,margin=r/HOUSE_SCALE+.085;
-        if(localZ>margin || localZ < -span-margin)return true;
-        return [-pivot,pivot].every(px=>Math.hypot(localX-px,Math.min(localZ,0))>span+margin);
+        // The shallow closet swings into the alcove, leaving room to close
+        // from inside. Rear wardrobes still fold against their inside jamb.
+        const sweepZ=outward?-localZ:localZ;
+        if(sweepZ>margin || sweepZ < -span-margin)return true;
+        return [-pivot,pivot].every(px=>Math.hypot(localX-px,Math.min(sweepZ,0))>span+margin);
       },
       setOpen(open){
         this.open=open;
-        leaves[0].rotation.y=open?Math.PI/2:0;
-        leaves[1].rotation.y=open?-Math.PI/2:0;
+        const angle=open?(outward?-Math.PI/2:Math.PI/2):0;
+        leaves[0].rotation.y=angle;
+        leaves[1].rotation.y=-angle;
         for(const leaf of leaves) leaf.updateWorldMatrix(true,true);
       },
       contains(p,r){

@@ -59,18 +59,24 @@ try{
   });
   const foyerOnly=process.env.WING_FOYER_ONLY==='1';
   const closetPlans=foyerOnly?CLOSET_PLANS.slice(0,1):CLOSET_PLANS;
+  assert.equal(CLOSET_PLANS[0].depth,.82);
+  assert.equal(CLOSET_PLANS[0].width,1.34);
   for(const [i,plan] of closetPlans.entries()){
     const {yaw=0}=plan, x=plan.x*HOUSE_SCALE, z=plan.z*HOUSE_SCALE;
     const sx=Math.sin(yaw),sz=Math.cos(yaw);
     const place=(depth)=>fixture(x+sx*depth,z+sz*depth,yaw);
     const depthOf=p=>(p.x-x)*sx+(p.z-z)*sz;
-    await place(.72);
+    await place(plan.outward?1.14:.72);
     await walk(.90);
     assert.ok(depthOf(await state(i))>.32,'closed leaf is physical');
-    await place(.72);
+    await place(plan.outward?1.14:.72);
     await toggle();
     assert.equal((await state(i)).open,true);
     if(i===0){
+      assert.ok(await page.evaluate(()=>{
+        const g=projectPhantom,c=g.house.closets[0],b=c.openBounds[0];
+        return g.ghostAI.isBlocked(b[0]+.075,(b[2]+b[3])/2);
+      }),"outward leaf is physical to the ghost as well");
       // The original entry is still a straight path beside the rotated closet.
       await fixture(0,5.46,0);await walk(2.35);
       assert.ok((await state(i)).z<3.36,'foyer runner remains traversable');
@@ -78,8 +84,8 @@ try{
     }
     await place(0);assert.equal((await state(i)).safe,false,'threshold is not shelter');
     await toggle();assert.equal((await state(i)).open,true,'threshold cannot be shut on occupant');
-    await walk(1.29);
-    assert.ok(depthOf(await state(i))<-.98,'touch reached the back half of the closet');
+    await walk(plan.outward?.59:1.29);
+    assert.ok(depthOf(await state(i))<(plan.outward?-.43:-.98),'touch reached the back half of the closet');
     assert.equal((await state(i)).safe,true);
     const before=await state(i);
     await walk(.23,1,0);
@@ -111,7 +117,7 @@ try{
       return result;
     },{x,z,sx,sz,i});
     assert.ok(safe.safe && safe.blocked && !safe.entered,'ghost cannot enter or catch player through open doorway: '+JSON.stringify(safe));
-    await walk(2.44);
+    await walk(plan.outward?1.26:2.44);
     assert.equal((await state(i)).safe,false,'walking back out restores exposure');
     assert.ok(depthOf(await state(i))>.12,JSON.stringify(await state(i)));
     console.log('PASS physical touch closet',i+1);

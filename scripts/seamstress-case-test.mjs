@@ -11,7 +11,7 @@ assert.equal(seam.minClearance,4);
 assert.equal(entityEligible(seam,STARTER_TOOLS,3),false);
 assert.equal(entityEligible(seam,STARTER_TOOLS,4),true);
 assert.ok(!caseRoster(3).some(x=>x.entity===seam));
-assert.equal(ENTITIES[selectEntity(-1,()=>.9999,STARTER_TOOLS,4)],seam);
+assert.ok(Array.from({length:12},(_,i)=>ENTITIES[selectEntity(-1,()=>i/12,STARTER_TOOLS,4)]).includes(seam));
 assert.equal(EVIDENCE.thread.tool,'uv-light');
 assert.equal(EVIDENCE.thread.trigger,'fabric-tension');
 assert.equal(new Set(seam.evidence).size,5);

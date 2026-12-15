@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, EVIDENCE, entityEligible, evidenceVariants, rollGhostCase } from '../src/investigation/CaseFiles.js';
+import { EvidenceActivity } from '../src/investigation/EvidenceActivity.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { GHOST_PROFILES, BASE_TUNING } from '../src/ai/GhostProfiles.js';
+
+const ashen = ENTITIES.find(e => e.profile === 'ashen');
+assert.ok(ashen, 'Ashen is in the normal case roster');
+assert.equal(entityEligible(ashen, STARTER_TOOLS, 3), false);
+assert.equal(entityEligible(ashen, STARTER_TOOLS, 4), true);
+assert.equal(rollGhostCase(ashen).behaviorProfile, 'ashen');
+assert.equal(new Set(ashen.evidence).size, 5);
+assert.deepEqual(ENTITIES.filter(e => evidenceVariants(e).some(s => s.includes('scorch'))), [ashen]);
+assert.equal(EVIDENCE.scorch.tool, 'emf-reader');
+assert.equal(EVIDENCE.scorch.trigger, 'fixture-surge');
+assert.equal(GHOST_PROFILES.ashen.tuning.cooldownDuration ?? BASE_TUNING.cooldownDuration, 10);
+const evidence = new EvidenceActivity();
+const point = {x:1.2,z:0};
+assert.equal(evidence.emit(point, ashen.evidence, 'movement', EVIDENCE)?.key, 'displaced');
+assert.equal(evidence.emit(point, ashen.evidence, 'fixture-surge', EVIDENCE)?.key, 'scorch');
+assert.equal(evidence.emit(point, ashen.evidence, 'fixture-surge', EVIDENCE), null);
+assert.equal(evidence.scan({x:4.1,z:0}, 'emf-reader', EVIDENCE, 2.8).status, 'none');
+assert.equal(evidence.scan(point, 'uv-light', EVIDENCE, 2.8).status, 'wrong-tool');
+assert.equal(evidence.scan(point, 'emf-reader', EVIDENCE, 2.8, () => true, 'scorch').key, 'scorch');
+assert.equal(evidence.scan(point, 'emf-reader', EVIDENCE, 2.8).status, 'wrong-tool');
+console.log('PASS: Ashen clearance, starter equipment, unique electrical event, scan range and single credit');

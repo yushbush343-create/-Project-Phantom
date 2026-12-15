@@ -20,6 +20,10 @@ const FOYER_PATROL = [WAYPOINTS[0],new THREE.Vector3(-.75,0,4.18).multiplyScalar
 const SEAMSTRESS_PATROL = [[4.10,-8.02],[5.48,-7.96],[3.47,-9.19],[3.19,-7.73],[3.20,-5.66]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 
+const ASHEN_PATROL = [[-4.15,-5.58],[-3.08,-5.75],[-3.04,-3.98],[-3.12,-2.27]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+
 export class GhostAI {
   constructor(game) {
     this.game = game;
@@ -113,7 +117,7 @@ export class GhostAI {
     const profile = GHOST_PROFILES[key];
     if (!profile) throw new Error(`Unknown ghost profile: ${key}`);
     this.profileKey = key;
-    this.waypoints = key === "poltergeist" ? FOYER_PATROL : key === "seamstress" ? SEAMSTRESS_PATROL : WAYPOINTS;
+    this.waypoints = LOCAL_PATROLS[key] ?? WAYPOINTS;
     this.tuning = { ...BASE_TUNING, ...profile.tuning };
     this.appearance = profile.appearance;
     const { robe, hood, head, arms, aura, halo, eyeMaterial } = this.group.userData.parts;
@@ -341,6 +345,8 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if (this.profileKey === "ashen" && (this.state === "patrol" || this.state === "investigate"))
+        this.game.session?.emitFixtureActivity?.(this.group.position,dt);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
       if (this.profileKey === "seamstress" && this.state !== "hunt" && this.state !== "warning")
         this.game.session?.emitThreadActivity?.(this.group.position,dt);

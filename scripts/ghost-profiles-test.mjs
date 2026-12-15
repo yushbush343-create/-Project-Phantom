@@ -4,7 +4,7 @@ import { ENTITIES } from '../src/investigation/CaseFiles.js';
 import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
 
 const baseEntities=ENTITIES.filter(e=>e.profile!=='mimic');
-assert.deepEqual(baseEntities.map(e=>e.profile), Object.keys(GHOST_PROFILES));
+assert.deepEqual(new Set(baseEntities.map(e=>e.profile)), new Set(Object.keys(GHOST_PROFILES)));
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{})});
 try {
  for (const [label,options] of [['desktop',{viewport:{width:1280,height:800}}],['mobile',devices['iPhone 13']]]) {
@@ -20,8 +20,9 @@ try {
       projectPhantom.session.progression.runPurchases = ['rf-detector','residue-sampler'];
     });
   const results = [];
-  for(let index=0;index<baseEntities.length;index++) {
-   const key=ENTITIES[index].profile;
+  for(const entity of baseEntities) {
+   const index=ENTITIES.indexOf(entity);
+   const key=entity.profile;
    const result=await page.evaluate(index=>{
     const g=projectPhantom,a=g.ghostAI;g.session.setEntity(index);a.reset();a.group.visible=true;a.setState('patrol');
     a.group.position.set(0,0,2);const realSight=a.hasLineOfSight.bind(a);a.hasLineOfSight=()=>false;

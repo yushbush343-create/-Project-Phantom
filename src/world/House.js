@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createAshenFixture } from "./AshenFixture.js";
 import { dressBlackthornDread } from "./BlackthornDread.js";
 import { createHousePropRegistry } from "./HousePropRegistry.js";
 import { HOUSE_SCALE, REAR_SOLID, WING_WALLS } from "./BlackthornLayout.js";
@@ -642,8 +643,10 @@ export function createHouse(scene) {
   props.floor("Yard supply box", [box(.52,.34,.49,mat.board,-2.91,.17,8.33)],null,[-.35,.30,-.24,.45],.34);
 
 
+  const ashenFixture=createAshenFixture(group,box,mat);
+
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

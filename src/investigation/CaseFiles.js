@@ -9,6 +9,7 @@ export const EVIDENCE = {
   ultraviolet: { name: 'Ultraviolet trace', description: 'A pale residue glows under the investigation light.', tool: 'uv-light', trigger: 'movement:trail' },
   writing: { name: 'Automatic writing', description: 'Unfamiliar words appear in a place that was clean moments ago.', tool: 'writing-book', trigger: 'writing-disturbance' },
   thread: { name: 'Thread Imprint', description: 'Under ultraviolet light, a broken seam appears where the fabric was pulled taut.', tool: 'uv-light', trigger: 'fabric-tension' },
+  scorch: { name: 'Electrical Scorch', description: 'A fresh soot fan stains the fixture. The circuit still gives off an uneven electromagnetic pulse.', tool: 'emf-reader', trigger: 'fixture-surge' },
   grid: { name: 'Laser Grid Interruption', description: 'A section of the projected grid breaks across disturbed furniture.', tool: 'laser-projector', trigger: 'foyer-rattle' },
   ectoplasm: { name: 'Spectral residue', description: 'A faint, cold film remains where the entity manifested.', tool: 'residue-sampler', trigger: 'state:cooldown' }
 };
@@ -19,7 +20,8 @@ export const ENTITIES = [
   { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced', 'writing', 'ectoplasm'] },
   { name: 'The Poltergeist', profile: 'poltergeist', minClearance: 3, tell: 'Drawn to the foyer furniture; its hunt is steadier than the Revenant’s.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'grid'] },
   { name: 'The Mimic', profile: 'mimic', minClearance: 3, tell: 'Copies another entity’s habits. One borrowed trace can pass a field scan.', evidence: ['cold', 'imprint', 'displaced', 'static'] },
-  { name: 'The Seamstress', profile: 'seamstress', minClearance: 4, tell: 'Haunts the sewing room and pulls nearby hanging fabric taut.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'thread'] }
+  { name: 'The Seamstress', profile: 'seamstress', minClearance: 4, tell: 'Haunts the sewing room and pulls nearby hanging fabric taut.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'thread'] },
+  { name: 'The Ashen', profile: 'ashen', minClearance: 4, tell: 'A burned presence that pulls the current from kitchen fixtures and leaves fresh soot.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'scorch'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

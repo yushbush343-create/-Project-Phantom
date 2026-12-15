@@ -8,6 +8,7 @@ import { ColdSpot } from '../world/ColdSpot.js';
 import { WraithTrail } from '../world/WraithTrail.js';
 import { AutomaticWriting } from '../world/AutomaticWriting.js';
 import { FoyerGrid } from '../world/FoyerGrid.js';
+import { AshenFixture } from '../world/AshenFixture.js';
 import { SewingThread } from '../world/SewingCurtain.js';
 import { JournalNotes } from './JournalNotes.js';
 import { notebookMarkup, personalConflict } from './JournalNotesView.js';
@@ -41,6 +42,7 @@ export class Session {
     this.automaticWriting = new AutomaticWriting(game);
     this.foyerGrid = new FoyerGrid(game);
     this.sewingThread = new SewingThread(game);
+    this.ashenFixture = new AshenFixture(game);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
     this.caseClass = this.progression.equippedClass;
@@ -198,7 +200,7 @@ export class Session {
     this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> NEW ASSIGNMENT <span class="case-number">01 / 01</span></div>
       <h1 id="session-title">The house<br><em>remembers.</em></h1><p class="brief-field-class">EQUIPPED CLASS <strong>${this.caseClass.name}</strong> · ${this.caseClass.baseCapacity} BASE SLOTS<br><span class="brief-field-perk">PERK <strong>${this.casePerk.name}</strong></span> · <span class="brief-field-skill">SKILL <strong>${this.caseSkill.name}</strong></span></p>
       <p class="case-lead">Blackthorn House has been empty for eleven years. Something inside is still waiting.</p>
-      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Hold Run (Shift on desktop) for a short, louder sprint. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.${this.caseClearance >= 3 ? " If furniture rattles by the entrance, aim the Laser Projector at the console." : ""}${this.caseClearance >= 4 ? " In the rear wing, scan unusually taut fabric under UV." : ""}</p></div></div>
+      <div class="case-divider"></div><div class="brief-grid"><div><span>YOUR OBJECTIVE</span><strong>Identify the entity</strong><p>Watch for the entity's activity and scan where it leaves a trace. Hold Run (Shift on desktop) for a short, louder sprint. Evidence appears only after a real manifestation, movement, or encounter event.</p></div><div><span>FIELD NOTES</span><strong>Prepare your equipment</strong><p>Take the flashlight, Motion Sensor, and Thermometer from the racks. A scrape or glass fogging can mean the entity passed close by. UV reveals hidden marks. Check the foyer register after a hunt; the Writing Book copies fresh inscriptions.${this.caseClearance >= 3 ? " If furniture rattles by the entrance, aim the Laser Projector at the console." : ""}${this.caseClearance >= 4 ? " In the rear wing, scan unusually taut fabric under UV. If a kitchen light falters, check the fixture with the EMF Reader." : ""}</p></div></div>
       <button class="case-primary" id="begin-case">BEGIN INVESTIGATION <span>↗</span></button><div class="case-footer desktop-briefing">WASD / DRAG TO LOOK <span>E INTERACT · F LIGHT · 1–8 SLOTS · G DROP · Q SCAN · R SKILL · J JOURNAL</span></div><div class="case-footer touch-briefing">JOYSTICK TO MOVE <span>DRAG TO LOOK · TAP INTERACT TO PICK UP</span></div>`;
     this.content.querySelector('#begin-case').addEventListener('click', () => { this.game.ghostAI.reset(); this.progression.beginInvestigation(); this.startAudio(); this.phase = 'playing'; this.refreshSkillButton(); this.overlay.hidden = true; this.updateHUD(); this.game.updateEquipmentBearing(); });
   }
@@ -308,15 +310,21 @@ export class Session {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('grid')) return null;
     const record=this.foyerGrid.tryLinger(position,dt,anchor=>this.emitActivity('foyer-rattle',anchor));
     if(record){
-      this.scrapeAt(this.foyerGrid.anchor,true);
+      this.scrapeAt(this.foyerGrid.anchor,'rattle');
       this.game.furniture?.ghostContact(this.game.ghostAI,"foyer-rattle");
     }
+    return record;
+  }
+  emitFixtureActivity(position,dt) {
+    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('scorch')) return null;
+    const record=this.ashenFixture.tryLinger(position,dt,anchor=>this.emitActivity('fixture-surge',anchor));
+    if(record)this.scrapeAt(this.ashenFixture.anchor,'electrical');
     return record;
   }
   emitThreadActivity(position,dt) {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('thread')) return null;
     const record=this.sewingThread.tryLinger(position,dt,anchor=>this.emitActivity('fabric-tension',anchor));
-    if(record)this.scrapeAt(this.sewingThread.anchor,false,true);
+    if(record)this.scrapeAt(this.sewingThread.anchor,'fabric');
     return record;
   }
   emitTrailMovement(position) {
@@ -329,7 +337,8 @@ export class Session {
     if (record) this.scrapeAt(this.displaced.anchor);
     return record;
   }
-  scrapeAt(position,rattle=false,fabric=false) {
+  scrapeAt(position,kind='wood') {
+    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical';
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -354,9 +363,9 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(fabric?1140:rattle?1380:850,now);
-    filter.frequency.exponentialRampToValueAtTime(fabric?520:rattle?620:360,now+.44);
-    const volume=(fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(electrical?2760:fabric?1140:rattle?1380:850,now);
+    filter.frequency.exponentialRampToValueAtTime(electrical?910:fabric?520:rattle?620:360,now+.44);
+    const volume=(electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+.025);
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
@@ -376,7 +385,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting,this.foyerGrid,this.sewingThread];
+    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -384,13 +393,14 @@ export class Session {
       if(!record)continue;
       const anchor=trace.refreshAnchor();record.x=anchor.x;record.z=anchor.z;
     }
-    const aimedThread = this.sewingThread.aimed(p,this.activeTool) ? 'thread' : null;
+    const preferred = this.sewingThread.aimed(p,this.activeTool) ? 'thread' :
+      this.activeTool==='emf-reader' && this.ashenFixture.aimed(this.game.camera) ? 'scorch' : null;
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
       if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
       return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) &&
-        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool);
-    },aimedThread);
+        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
+    },preferred);
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
@@ -583,7 +593,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -616,6 +626,7 @@ export class Session {
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);
     this.sewingThread.update(dt,this.activeTool);
+    this.ashenFixture.update(dt);
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

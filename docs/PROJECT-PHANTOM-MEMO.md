@@ -568,7 +568,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
 5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
 6. ~~**Echo’s first full case.** Earn the Residue Sampler, copy Automatic Writing, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
-7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** **Next: 7b, classes.** Plan and implement classes, perks, and skills one at a time.
+7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** ~~**7b: Make classes permanently purchasable and equip one per case.**~~ **Touch-tested.** **Next: 7c, perks.** Keep perks and skills as separate steps.
 8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
 9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
 
@@ -652,17 +652,25 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 
 - A normal-touch Echo case starting from a controlled Level 4 browser profile bought the Sampler through Field Supply, naturally found Automatic Writing in 55 seconds, and filed with the expected +140 / −120 / +20 breakdown. Replay passed. No ghost state or clue was injected during that run. The final packaged receipt layout was separately checked on the last exact bundle. Implementation: `65ce7ae7c0aa2a9ccb38ac524e94552eba52ab89`.
 
-## Android/Web phase 7b proposal: first investigation classes
+## Android/Web phase 7b brief: first investigation classes
 
-**Status:** proposed, not implemented, on `Mergeable67-Chatbbt` only. The Classes tab is still a placeholder. Proposed first pass: unlock by clearance, not another one-case rental. Choose one class before entering the property; retain the choice for the next case, but do not switch during an active case. The default preserves current gameplay.
+**Status:** implemented on `Mergeable67-Chatbbt`. The owner clarified that clearance must unlock **purchase**, not ownership. Paid classes are permanent, equip separately and can only be changed between cases. No class rental fee. The default preserves current gameplay.
 
 | Class | Unlock | One effect |
 | --- | ---: | --- |
 | Field Investigator | Level 1, default | Current carry, footstep noise, and scanner range. |
-| Scout | Level 2 | Quieter walking: ordinary footstep noise radius 5.8 → 4.6. Interact, scanners, and ghost sight/hunt behavior stay unchanged. |
-| Analyst | Level 3 | Scan established physical clues from up to 3.1 instead of 2.8 units. Walls, door occlusion, UV aim, and correct-instrument requirements still apply. Other signals keep their current range. |
-| Quartermaster | Level 4 | One extra base slot (five instead of four). The existing optional Backpack still caps capacity at eight; the two effects do not stack. |
+| Scout | Level 2 + 120 credits | Quieter walking: ordinary footstep noise radius 5.8 → 4.6. Interact, scanners, and ghost sight/hunt behavior stay unchanged. |
+| Analyst | Level 3 + 180 credits | Scan established physical clues from up to 3.1 instead of 2.8 units. Walls, door occlusion, UV aim, and correct-instrument requirements still apply. Other signals keep their current range. |
+| Quartermaster | Level 4 + 250 credits | One extra base slot (five instead of four). The existing optional Backpack still caps capacity at eight; the two effects do not stack. |
 
-**Scope:** enable Classes in Field Supply, explain unlocks and effects, persist the equipped class (migrate existing profiles to default without changing credits or XP), and show the active choice in briefing. Leave Perks, Skills, Maps, class pricing, and multiplayer for later. No class changes evidence signatures, rewards, specialist eligibility, or ghost AI tuning.
+**Scope:** enable Classes in Field Supply, explain unlocks and effects, persist the equipped class (migrate existing profiles to default without changing credits or XP), and show the active choice in briefing. Leave Perks, Skills, Maps and multiplayer for later. No class changes evidence signatures, rewards, specialist eligibility, or ghost AI tuning.
 
 **Acceptance:** Test locked options, persistence, no mid-case switching, and restoring the default. Test Scout's walking-only radius, Analyst's limited extra reach with actual walls and wrong tools still rejected, and Quartermaster's five/eight-slot behaviors through pickup, drop, and replay. Verify existing starter and specialist cases still file correctly. Do not cross off 7b until touch UI and gameplay checks pass.
+## Android/Web phase 7b: permanent field classes
+
+- The player-approved rule is **clearance unlocks buying, not owning**. Field Investigator is free. Scout costs **120** at Level 2; Analyst **180** at Level 3; Quartermaster **250** at Level 4. Purchases are permanent, not case rentals, and buying does not equip a class. The equipped owned class is remembered, shown in the briefing, and fixed for the run. Older profiles default to Field Investigator without changing saved credits or XP.
+- Scout changes only ordinary footstep noise (5.8 → 4.6 m). Analyst extends unobstructed physical clues (Displaced Objects, Cold Spot, UV trail, Automatic Writing) from 2.8 to 3.1 m; other signals, UV aim, correct-tool checks and walls stay unchanged. Quartermaster carries five instead of four; the optional Backpack still caps the full inventory at eight and expires on replay. No gear receipt, evidence signature, ghost tuning, or payout changes.
+- Unit and exact-bundle Chromium tests covered level and credit gates, one-time debit, separate equip, persistence, case lock, Scout movement via touchscreen and unchanged Interact noise, Analyst's extra physical range without scanning through walls or boosting generic records, and Quartermaster 5/8-slot pickup/drop/replay. Existing equipment, rental receipts, Wraith and Echo evidence fixtures, case filing, touch readability, and inventory regressions passed.
+- Signed separate preview **Phantom Classes Playtest** (`com.projectphantom.game.preview.classes`, 0.1.8-classes), SHA-256 `7f542383c306d4d1acf4365a051b2ca6163ae2512b176260db5e0a9cccd7de65`. APK v2/v3 and matching web bundle verified. No physical Tecno test, paid CI, Codespaces or OpenAI Codex job.
+
+- A fresh touch-only campaign solved two ordinary cases to earn Level 2 and 320 credits, bought Scout for 120 through Field Supply, then equipped it separately. The next normal investigation confirmed Displaced Objects and Cold Spot in 18 and 23 seconds from foyer entry, filed correctly, and showed zero class rental fee. Owned Scout persisted after the case. Reproduce with `CLASS_CAMPAIGN=1 node scripts/natural-discovery-test.mjs` on the production build. Code: `f71062af847ce05381f2db1385adf3b59bc2531f`.

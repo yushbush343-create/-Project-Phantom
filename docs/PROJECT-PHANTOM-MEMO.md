@@ -693,3 +693,16 @@ Keep Skills, new ghosts and maps, and multiplayer out of this phase. Preserve cl
 - Fresh Chromium touch campaign: two successful starter cases earned Level 2 and 320 credits. The third case used Quiet Scan after buying it for 90 and equipping it separately (230 credits left in Supply). The player confirmed Displaced Objects and Cold Spot at 17 and 21 seconds from foyer entry, filed the correct report, paid zero rental credits, and retained the perk. Starter cases confirmed both clues in 35/42 and 19/23 seconds. No clue or profile injection on this route. Reproduce with `PERK_CAMPAIGN=1 node scripts/natural-discovery-test.mjs` against the production build.
 - Controlled Chromium regression against the exact packaged web bundle verified persistent ownership and separate equip, scanner hearing radius 4 m without muting Interact, flashlight distance 25 m with baseline restored on switching away, 1.7 s hunt contact tolerance versus 1.4 s baseline, case lock and reverting to None. Existing class, progression UI, rental receipt, inventory, case file, field readability, mobile controls, scanner, Echo and Wraith checks passed.
 - Signed separate-install **Phantom Perks Playtest**, `com.projectphantom.game.preview.perks`, 0.1.9-perks, SHA-256 `86226e89ea203478b08feac54ad12f11dbccc6680413100e9eb5d7776bc5cf75`. APK v2/v3 and exact embedded production assets verified. Physical Android testing remains open. No Codex, Codespaces or paid CI jobs were started.
+
+## Android/Web phase 7d proposal: first active field skills
+
+**Status: awaiting approval.** Classes set the base loadout, perks are always-on bonuses, and skills are activated deliberately during a case. Field Supply clearance grants permission to buy; it never grants ownership. Purchase each skill once, then separately equip one or None before the case. Selection is independent from the class and perk and cannot change mid-case. New and migrated profiles start with None without losing saved progress.
+
+| Skill | Clearance / credits | Proposed effect |
+| --- | --- | --- |
+| Focused Listening | 2 / 100 | For 12 seconds, lower the ambient hum and make the existing directional ledger scrape easier to hear. Never plays a new cue, extends its reach, breaks mute, identifies a ghost, or marks the clue. |
+| Soft Touch | 3 / 140 | For 8 seconds, reduce only the noise the ghost hears from Interact (8 m to 4 m). Walking, scanning, hit detection, and line of sight are unchanged. |
+
+One activation per investigation, restored on a fresh case or replay. Use a touch button and keyboard shortcut, only while actively playing with menus closed; show the remaining duration and a Spent state. No timer drain with the investigation paused, passive bonuses, item use, extra slot, waypoints, auto-evidence, or changes to rewards or rentals.
+
+**Acceptance:** Check level/credit gates, one-time purchase and separate equip, stacked class/perk/skill selection, no mid-case swap, touch/keyboard use, pause and reset, mute, isolated sound/noise behavior, and no evidence bypass. Play a normal touch case using a skill paid for with earned credits; rerun controls, progression, and evidence regressions. Keep this step open until checks pass; physical Tecno validation remains separate.

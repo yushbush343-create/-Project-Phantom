@@ -443,8 +443,15 @@ export class Session {
     const title = success ? 'Case <em>closed.</em>' : result === 'caught' ? 'You were <em>found.</em>' : 'The wrong <em>answer.</em>';
     const entity = ENTITIES[this.entityIndex].name;
     const detail = success ? `The evidence points to ${entity}. Your report is complete, and Blackthorn House can finally be understood.` : result === 'caught' ? 'The entity reached you before the investigation was complete. The house keeps its secrets for now.' : `The evidence did not support that identification. The signs point to ${entity}.`;
-    const payout = reward ? `<div class="reward-grid"><div><span>CREDITS EARNED</span><strong>+${reward.credits.toLocaleString()}</strong></div><div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}` : '<p class="journal-hint">This case has already been settled.</p>';
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(ENTITIES[this.entityIndex].evidence.length).padStart(2, '0')}</small></strong></div>${payout}<button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    const signed = value => (value < 0 ? '−' : value > 0 ? '+' : '') + Math.abs(value).toLocaleString();
+    const payout = reward ? `<div class="reward-grid case-receipt" aria-label="Case credit and research breakdown">
+      <div><span>GROSS REWARD</span><strong data-case-gross>${signed(reward.credits)}</strong></div>
+      <div><span>RENTALS ALREADY PAID</span><strong data-case-spend>${signed(-reward.rentalSpend)}</strong></div>
+      <div class="receipt-net" data-negative="${reward.netCredits<0}"><span>NET CREDITS</span><strong data-case-net>${signed(reward.netCredits)}</strong></div>
+      <div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>
+      ${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}`
+      : '<p class="journal-hint">This case has already been settled.</p>';
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p><div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(ENTITIES[this.entityIndex].evidence.length).padStart(2, '0')}</small></strong></div>${payout}<div class="result-actions"><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button></div><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
     this.content.querySelector('#return-base').addEventListener('click', () => {
       this.phase = 'menu'; this.overlay.hidden = true;

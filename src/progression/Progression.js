@@ -10,8 +10,8 @@ export const TOOL_CATALOG = [
   { id: 'laser-projector', label: 'Laser Projector', category: 'OPTICAL', description: 'Projects a fine detection grid to reveal interruptions.', price: 0, level: 1, starter: true },
   { id: 'writing-book', label: 'Spirit Writing Book', category: 'INTERACTION', description: 'Records messages formed through unexplained contact.', price: 0, level: 1, starter: true },
   { id: 'video-camera', label: 'Video Camera', category: 'RECORDING', description: 'Records visual anomalies for later review.', price: 0, level: 1, starter: true },
-  { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 180, level: 2 },
-  { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 400, level: 4 },
+  { id: 'rf-detector', label: 'RF Detector', category: 'SIGNAL', description: 'Separates repeating radio-frequency anomalies from ordinary interference.', price: 100, level: 2 },
+  { id: 'residue-sampler', label: 'Residue Sampler', category: 'TRACE', description: 'Collects and analyzes spectral material left after manifestations.', price: 120, level: 4 },
   { id: 'backpack', label: 'Backpack', category: 'CARRY', description: 'A temporary field pack that expands carried equipment from four slots to eight.', price: 250, level: 2 }
 ];
 
@@ -19,6 +19,7 @@ export const STARTER_TOOLS = TOOL_CATALOG.filter(tool => tool.starter).map(tool 
 const STORAGE_KEY = 'project-phantom-profile-v1';
 const RUN_PURCHASES_KEY = 'project-phantom-run-purchases-v1';
 const ACTIVE_RUN_KEY = 'project-phantom-run-active-v1';
+const LEGACY_RENTAL_PRICES = { 'rf-detector':180, 'residue-sampler':400, backpack:250 };
 
 function levelForXP(xp) {
   let level = 1;
@@ -47,11 +48,14 @@ export class Progression {
     }
     this.storage = storage;
     this.profile = this.load();
-    this.runPurchases = this.loadRunPurchases();
+    const pending = this.loadRunLoadout();
+    this.runPurchases = pending.ids;
+    this.runCosts = pending.costs;
     let interrupted = false;
     try { interrupted = this.storage?.getItem(ACTIVE_RUN_KEY) === 'true'; } catch {}
     if (interrupted) {
       this.runPurchases = [];
+      this.runCosts = {};
       this.saveRunPurchases();
       try { this.storage?.removeItem(ACTIVE_RUN_KEY); } catch {}
     }
@@ -76,16 +80,25 @@ export class Progression {
     try { this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.profile)); } catch { /* Play remains available if storage is blocked. */ }
   }
 
-  loadRunPurchases() {
+  loadRunLoadout() {
+    const ids = [], costs = {};
     try {
       const raw = JSON.parse(this.storage?.getItem(RUN_PURCHASES_KEY) || '[]');
-      const valid = new Set(TOOL_CATALOG.filter(tool => !tool.starter && tool.price !== null && tool.price !== undefined).map(tool => tool.id));
-      return Array.isArray(raw) ? [...new Set(raw.filter(id => valid.has(id)))] : [];
-    } catch { return []; }
+      const legacy = Array.isArray(raw);
+      const entries = legacy ? raw.map(id=>({id,paid:LEGACY_RENTAL_PRICES[id]})) : raw?.rentals;
+      const valid = new Set(TOOL_CATALOG.filter(tool=>!tool.starter&&Number.isSafeInteger(tool.price)).map(tool=>tool.id));
+      for(const {id,paid} of Array.isArray(entries) ? entries.filter(entry=>entry&&typeof entry==='object') : []) {
+        if (!valid.has(id) || ids.includes(id) || !Number.isSafeInteger(paid) || paid<0) continue;
+        ids.push(id);
+        costs[id]=paid;
+      }
+    } catch { /* An unavailable receipt does not alter the credit balance. */ }
+    return {ids,costs};
   }
 
   saveRunPurchases() {
-    try { this.storage?.setItem(RUN_PURCHASES_KEY, JSON.stringify(this.runPurchases)); } catch { /* Temporary equipment is unavailable if storage is blocked. */ }
+    const rentals = this.runPurchases.filter(id=>Object.hasOwn(this.runCosts,id)).map(id=>({id,paid:this.runCosts[id]}));
+    try { this.storage?.setItem(RUN_PURCHASES_KEY, JSON.stringify({rentals})); } catch { /* The current case can still use the in-memory receipt. */ }
   }
 
   beginInvestigation() {
@@ -95,6 +108,8 @@ export class Progression {
   get level() { return this.profile.level; }
   get xp() { return this.profile.xp; }
   get credits() { return this.profile.credits; }
+  paidFor(toolId) { return this.runCosts[toolId] ?? 0; }
+  get runRentalSpend() { return this.runPurchases.reduce((sum,id)=>sum+this.paidFor(id),0); }
   get ownedTools() { return [...STARTER_TOOLS, ...this.runPurchases]; }
   ownsTool(toolId) { return STARTER_TOOLS.includes(toolId) || this.runPurchases.includes(toolId); }
 
@@ -120,7 +135,8 @@ export class Progression {
     this.profile.rewardedCases.push(caseId);
     this.profile.level = levelForXP(this.profile.xp);
     this.save();
-    return { xp, credits, previousLevel, level: this.level, leveledUp: this.level > previousLevel };
+    const rentalSpend = this.runRentalSpend;
+    return { xp, credits, rentalSpend, netCredits:credits-rentalSpend, previousLevel, level:this.level, leveledUp:this.level>previousLevel };
   }
 
   grantAdminRewards({ levels = 0, credits = 0 } = {}) {
@@ -157,6 +173,7 @@ export class Progression {
     if (this.credits < tool.price) return { ok: false, reason: 'credits', price: tool.price };
     this.profile.credits -= tool.price;
     this.runPurchases.push(toolId);
+    this.runCosts[toolId] = tool.price;
     this.saveRunPurchases();
     this.save();
     return { ok: true, tool, temporary: true };
@@ -165,6 +182,7 @@ export class Progression {
   endInvestigation() {
     const expired = [...this.runPurchases];
     this.runPurchases = [];
+    this.runCosts = {};
     this.saveRunPurchases();
     try { this.storage?.removeItem(ACTIVE_RUN_KEY); } catch {}
     return expired;

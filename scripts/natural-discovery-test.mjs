@@ -104,10 +104,10 @@ for (let run = attempt; run < attempt + runs; run++) {
       await tap('#menu-open-store');
       assert.match(await ui('#store-level'),/LEVEL 04/);
       const credits=Number((await ui('#store-credits')).replaceAll(',',''));
-      assert.ok(credits>=400);
+      assert.ok(credits>=120);
       await snap('00-earned-clearance');
       await tap('[data-buy-tool="residue-sampler"]');
-      assert.equal(Number((await ui('#store-credits')).replaceAll(',','')),credits-400);
+      assert.equal(Number((await ui('#store-credits')).replaceAll(',','')),credits-120);
       await snap('00b-sampler-purchased');
       await tap('#store-close');
     }
@@ -118,7 +118,7 @@ for (let run = attempt; run < attempt + runs; run++) {
       assert.equal((await ui('#store-credits')).trim(),'320');
       await snap('00-earned-clearance');
       await tap('[data-buy-tool="rf-detector"]');
-      assert.equal((await ui('#store-credits')).trim(),'140');
+      assert.equal((await ui('#store-credits')).trim(),'220');
       await snap('00b-detector-purchased');
       await tap('#store-close');
     }
@@ -227,6 +227,9 @@ for (let run = attempt; run < attempt + runs; run++) {
       assert.equal((await diagnostic()).profile,2,'Echo selected by normal case logic');
       await tap('.entity-choice:enabled');await tap('#submit-identification');
       assert.match(await ui('#session-title'),/case closed/i);
+      assert.equal(await ui('[data-case-gross]'),'+140');
+      assert.equal(await ui('[data-case-spend]'),'−120');
+      assert.equal(await ui('[data-case-net]'),'+20');
       await tap('#replay-case');
       const reset=await diagnostic();
       assert.equal(reset.writing.shown,false);
@@ -302,6 +305,9 @@ for (let run = attempt; run < attempt + runs; run++) {
       assert.equal(actual.profile,1,'Wraith selected by normal case logic');
       await tap('.entity-choice:enabled');await tap('#submit-identification');
       assert.match(await ui('#session-title'),/case closed/i);
+      assert.equal(await ui('[data-case-gross]'),'+140');
+      assert.equal(await ui('[data-case-spend]'),'−100');
+      assert.equal(await ui('[data-case-net]'),'+40');
       await tap('#replay-case');
       assert.deepEqual(await page.evaluate(()=>{const s=projectPhantom.session;return {recordId:s.wraithTrail.recordId,visible:s.wraithTrail.group.visible,count:s.found.size};}),{recordId:null,visible:false,count:0});
       assert.deepEqual(errors,[]);

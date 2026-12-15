@@ -29,7 +29,7 @@ assert.ok(progression.ownsTool('rf-detector'), 'run purchase is available during
 assert.equal(selectEntity(-1, () => 0.99, progression.ownedTools), 1);
 assert.equal(progression.buyTool('rf-detector').reason, 'purchased', 'duplicate run purchase is rejected');
 assert.equal(progression.buyTool('writing-book').reason, 'starter', 'starter equipment is never sold');
-assert.equal(progression.credits, 40, 'specialist purchase deducts credits once');
+assert.equal(progression.credits, 120, 'specialist purchase deducts credits once');
 
 progression.awardCase({ caseId: 'case-002', evidenceCount: 5, correct: true });
 assert.equal(progression.level, 3);
@@ -46,6 +46,7 @@ assert.equal(restored.credits, remainingCredits, 'credits persist after reload')
 assert.equal(restored.level, progression.level, 'level persists after reload');
 assert.equal(restored.ownsTool('rf-detector'), true, 'pending run purchases survive reload before the investigation starts');
 assert.equal(restored.ownsTool('residue-sampler'), true);
+assert.equal(restored.runRentalSpend,220,'Snapshots report the paid prices for both rentals after reload');
 assert.deepEqual(restored.ownedTools, [...STARTER_TOOLS, 'rf-detector', 'residue-sampler']);
 
 assert.deepEqual(progression.endInvestigation().sort(), ['residue-sampler','rf-detector']);
@@ -59,7 +60,7 @@ assert.equal(interruptedBuyer.buyTool('rf-detector').ok, true);
 interruptedBuyer.beginInvestigation();
 const interruptedReload = new Progression(interruptedStorage);
 assert.equal(interruptedReload.ownsTool('rf-detector'), false, 'a reload during an active investigation expires its temporary purchases');
-assert.equal(interruptedReload.credits, 320, 'interrupted runs do not refund already-spent credits');
+assert.equal(interruptedReload.credits, 400, 'interrupted runs do not refund already-spent credits');
 
 const legacyStorage = new MemoryStorage({
   xp: 250, credits: 75, ownedTools: ['emf-reader','rf-detector','residue-sampler'], rewardedCases: ['old-case']
@@ -93,6 +94,27 @@ assert.equal(pendingBackpack.ownsTool('backpack'), true, 'backpack purchase surv
 assert.deepEqual(pendingBackpack.endInvestigation(), ['backpack'], 'backpack expires when the investigation ends');
 assert.equal(new Progression(backpackStorage).ownsTool('backpack'), false, 'backpack is not permanently owned');
 assert.equal(new Progression(backpackStorage).credits, 50, 'ending the run does not refund the backpack purchase');
+
+const rentals = new Progression(new MemoryStorage({xp:450,credits:500}));
+assert.equal(rentals.buyTool('residue-sampler').tool.price,120);
+assert.equal(rentals.credits,380,'rental debited once upon ordering');
+const echoWin = rentals.awardCase({caseId:'echo-win',evidenceCount:1,correct:true});
+assert.deepEqual([echoWin.credits,echoWin.rentalSpend,echoWin.netCredits,rentals.credits],[140,120,20,520]);
+assert.equal(rentals.awardCase({caseId:'echo-win',evidenceCount:1,correct:true}),null);
+assert.equal(rentals.credits,520);
+rentals.endInvestigation();
+assert.equal(rentals.runRentalSpend,0);
+assert.equal(rentals.buyTool('rf-detector').tool.price,100);
+const failed = rentals.awardCase({caseId:'wraith-failed',evidenceCount:1});
+assert.deepEqual([failed.credits,failed.rentalSpend,failed.netCredits,rentals.credits],[50,100,-50,470]);
+
+const olderReceipt = new MemoryStorage({xp:450,credits:170});
+olderReceipt.setItem('project-phantom-run-purchases-v1',JSON.stringify(['rf-detector','residue-sampler','backpack','rf-detector']));
+const upgraded = new Progression(olderReceipt);
+assert.equal(upgraded.credits,170,'migration never changes previously charged credits');
+assert.equal(upgraded.runRentalSpend,830,'legacy pending gear is reported at the prices that were actually charged');
+upgraded.saveRunPurchases();
+assert.equal(new Progression(olderReceipt).runRentalSpend,830,'legacy spend survives storage migration');
 
 const adminStorage = new MemoryStorage();
 const adminProfile = new Progression(adminStorage);

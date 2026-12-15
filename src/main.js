@@ -38,6 +38,7 @@ async function start() {
         : credits(progression.xp) + " / " + credits(progression.nextLevelXP) + " XP";
       document.querySelector("#store-xp-fill").style.width = percent;
       document.querySelector("#store-credits").textContent = credits(progression.credits);
+      document.querySelector("#store-case-spend").textContent = credits(progression.runRentalSpend);
     }
 
     function renderStore() {
@@ -48,7 +49,7 @@ async function start() {
         const unpriced = tool.price === null || tool.level === null;
         const locked = !unpriced && progression.level < tool.level;
         const poor = !unpriced && progression.credits < tool.price;
-        const state = starter ? "ISSUED EACH INVESTIGATION" : purchased ? "PURCHASED FOR THIS RUN" : unpriced ? "PRICE / UNLOCK NOT SET" : locked ? "LEVEL " + tool.level + " REQUIRED" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS · ONE RUN";
+        const state = starter ? "ISSUED EACH INVESTIGATION" : purchased ? credits(progression.paidFor(tool.id)) + " CREDITS PAID · THIS CASE" : unpriced ? "PRICE / UNLOCK NOT SET" : locked ? "LEVEL " + tool.level + " REQUIRED · " + credits(tool.price) + " CREDITS" : poor ? "INSUFFICIENT CREDITS" : credits(tool.price) + " CREDITS · ONE CASE";
         const action = starter ? "STARTER" : purchased ? "PURCHASED" : unpriced ? "COMING SOON" : locked ? "LOCKED" : poor ? "UNAVAILABLE" : "PURCHASE";
         return `<article class="supply-card ${starter || purchased ? "is-owned" : locked ? "is-locked" : ""}">
           <div class="supply-card-top"><span>${tool.category}</span><b>${starter ? "ISSUED" : purchased ? "✓ RUN ONLY" : "FIELD UNIT"}</b></div>
@@ -231,7 +232,7 @@ async function start() {
     document.querySelector("#menu-howto").addEventListener("click", () => {
       help.hidden = false;
       help.querySelector("[data-menu-help-title]").textContent = "FIELD MANUAL";
-      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues nine free starter tools every investigation. Carry four at a time, select them from the inventory slots, and drop tools to make room for others. RF Detector and Residue Sampler are temporary specialist purchases; credits, XP, and clearance persist, but purchased equipment expires when the case ends.";
+      help.querySelector("[data-menu-help-copy]").textContent = "Your agency issues nine free starter tools every investigation. Carry four at a time, select them from the inventory slots, and drop tools to make room for others. RF Detector and Residue Sampler are temporary specialist purchases; credits, XP, and clearance persist. The Backpack is optional. Rentals expire when the case ends, and the report shows the cost already paid.";
     });
     document.querySelector("#menu-credits").addEventListener("click", () => {
       help.hidden = false;

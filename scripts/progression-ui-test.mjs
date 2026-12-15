@@ -81,7 +81,7 @@ try {
   check("RF detector unlocks after reaching level two", await page.locator('[data-buy-tool="rf-detector"]').isEnabled());
   await page.locator('[data-buy-tool="rf-detector"]').click();
   check("RF detector is marked as purchased for this run", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
-  check("RF detector purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 430));
+  check("RF detector purchase deducts the correct credits", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 350));
 
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
@@ -89,7 +89,7 @@ try {
   await page.locator("#menu-open-store").click();
   check("pending backpack purchase survives reload before the case starts", await page.locator('[data-buy-tool="backpack"]').textContent().then(text => text === "PURCHASED"));
   check("pending RF detector purchase survives reload before the case starts", await page.locator(`[data-buy-tool="rf-detector"]`).textContent().then(text => text === "PURCHASED"));
-  check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 430));
+  check("saved credits remain correct after reload", (await page.locator("#store-credits").textContent()).trim() === String(backpackFunds.credits - 350));
   check("no browser runtime errors occurred", errors.length === 0);
 
   await page.locator("#store-close").click();
@@ -132,16 +132,18 @@ try {
   await page.locator("#admin-password").fill("authorized-test-entry");
   await page.locator("#admin-auth-submit").click();
   check("correct password opens the admin terminal", await page.locator("#admin-panel").isVisible() && await page.locator("#admin-auth").isHidden());
+  const expectedCreditGrant = (await page.evaluate(() => projectPhantom.session.progression.credits)) + 777;
+  const creditText = expectedCreditGrant.toLocaleString("en-US") + " CREDITS";
   await page.locator("#admin-levels").fill("2");
   await page.locator("#admin-credits").fill("777");
   await page.locator("#admin-grant").click();
   check("admin terminal grants levels through the normal progression thresholds", (await page.locator("#profile-level").textContent()).trim() === "LVL 05");
-  check("admin terminal grants credits to the normal profile", (await page.locator("#profile-credits").textContent()).includes("787"));
+  check("admin terminal grants credits to the normal profile", (await page.locator("#profile-credits").textContent()).trim() === creditText);
   check("admin terminal confirms the saved override", await page.locator("#admin-feedback").textContent().then(text => text.includes("Override saved")));
   await page.locator("#admin-close").click();
   await page.reload();
   await page.waitForFunction(() => window.projectPhantom && !document.querySelector("#home-screen").hidden);
-  check("admin level and credit grants persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 05" && (await page.locator("#profile-credits").textContent()).includes("787"));
+  check("admin level and credit grants persist after reload", (await page.locator("#profile-level").textContent()).trim() === "LVL 05" && (await page.locator("#profile-credits").textContent()).trim() === creditText);
 } finally {
   await browser.close();
 }

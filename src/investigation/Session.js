@@ -574,7 +574,7 @@ export class Session {
     if (ghost.state === 'search' && this.lastGhostState === 'hunt') this.cue(205, .6);
     this.lastGhostState = ghost.state;
     const p = this.game.camera.position;
-    const distance = ghost.group.visible ? Math.hypot(p.x - ghost.group.position.x, p.z - ghost.group.position.z) : 99;
+    const distance = ghost.state === 'hunt' ? Math.hypot(p.x - ghost.group.position.x, p.z - ghost.group.position.z) : 99;
     const threat = !this.game.isHiding && ghost.state === 'hunt' ? Math.max(0, 1 - distance / 5) : 0;
     this.vignette.style.opacity = String(threat * .85);
     if (!this.game.isHiding && ghost.state === 'hunt' && distance < .7 && ghost.hasLineOfSight(p)) this.contactTime += dt; else this.contactTime = Math.max(0, this.contactTime - dt * 2);

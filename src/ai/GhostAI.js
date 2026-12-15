@@ -29,7 +29,7 @@ export class GhostAI {
     this.raycaster = new THREE.Raycaster();
     this.direction = new THREE.Vector3();
     this.target = new THREE.Vector3();
-    this.lastKnownPosition = null; this.appearanceTime = 0;
+    this.lastKnownPosition = null;
     this.huntSightTime = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null;
     this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
@@ -123,7 +123,7 @@ export class GhostAI {
   }
 
   hear(position, radius = 6) {
-    if (["hunt", "manifest", "cooldown"].includes(this.state)) return;
+    if (["hunt", "manifest", "search", "cooldown"].includes(this.state)) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
@@ -147,9 +147,10 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
-    if (this.state === "manifest" && next === "patrol") this.appearanceTime = 1;
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
+    this.group.visible = next === "hunt";
+    if (!this.group.visible) this.group.position.y = 0;
     this.stateTime = 0;
     if (next === 'patrol') this.game.session?.emitPatrolActivity?.(this.group.position);
     else this.game.session?.emitActivity?.('state:' + next, this.group.position);
@@ -237,7 +238,6 @@ export class GhostAI {
       // leave a fresh investigator walking into a hunt at the doorway.
       if (inside) this.entryGraceTime += dt;
       if (inside && this.entryGraceTime >= FIRST_ENTRY_GRACE && this.stateTime > this.tuning.manifestDelay) {
-        this.group.visible = true;
         this.game.session?.emitActivity?.('state:manifest', this.group.position);
         this.setState("patrol");
       }
@@ -272,30 +272,31 @@ export class GhostAI {
         if(this.lostSightTime>=this.tuning.sightGrace) {this.lostSightTime=0;this.setState("search");}
       }
     } else if (this.state === "search") {
-      if(visible && distance<this.tuning.detectionRange) {this.lastKnownPosition=player.clone();this.setState("hunt");}
-      else {
-        if(this.lastKnownPosition) {
-          const destination = this.searchSweepStarted && this.searchSweepTarget
-            ? this.searchSweepTarget : this.lastKnownPosition;
-          this.moveToward(destination,this.tuning.investigateSpeed,dt);
-          if (!this.searchSweepStarted && this.searchSweepTarget &&
-              this.stateTime >= this.tuning.searchSweepDelay &&
-              Math.hypot(this.group.position.x - this.lastKnownPosition.x, this.group.position.z - this.lastKnownPosition.z) <= .55) {
-            this.searchSweepStarted = true;
-          }
+      // Finish the non-lethal search and recovery even if the player is seen again.
+      if(this.lastKnownPosition) {
+        const destination = this.searchSweepStarted && this.searchSweepTarget
+          ? this.searchSweepTarget : this.lastKnownPosition;
+        this.moveToward(destination,this.tuning.investigateSpeed,dt);
+        if (!this.searchSweepStarted && this.searchSweepTarget &&
+            this.stateTime >= this.tuning.searchSweepDelay &&
+            Math.hypot(this.group.position.x - this.lastKnownPosition.x, this.group.position.z - this.lastKnownPosition.z) <= .55) {
+          this.searchSweepStarted = true;
         }
-        if (this.stateTime >= this.nextWritingCheck && !this.writingActivityEmitted) {
-          this.nextWritingCheck = this.stateTime + .35;
-          this.writingActivityEmitted = Boolean(this.game.session?.emitWritingActivity?.(this.group.position));
-        }
-        if(this.stateTime>=this.tuning.searchDuration) this.setState("cooldown");
       }
+      if (this.stateTime >= this.nextWritingCheck && !this.writingActivityEmitted) {
+        this.nextWritingCheck = this.stateTime + .35;
+        this.writingActivityEmitted = Boolean(this.game.session?.emitWritingActivity?.(this.group.position));
+      }
+      if(this.stateTime>=this.tuning.searchDuration) this.setState("cooldown");
     } else if (this.state === "cooldown") {
-      this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt);
+      if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
+        this.waypoint=(this.waypoint+1)%this.waypoints.length;
+      }
       if(this.stateTime>=this.tuning.cooldownDuration) {this.lastKnownPosition=null;this.setState("patrol");}
     }
 
-    if (this.group.visible) {
+    // Being invisible does not stop the ghost from leaving physical evidence.
+    if (this.state !== "manifest") {
       const activityDistance = Math.hypot(this.group.position.x - this.lastActivityPosition.x, this.group.position.z - this.lastActivityPosition.z);
       const movedThisFrame = previousX !== this.group.position.x || previousZ !== this.group.position.z;
       if (movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
@@ -307,22 +308,19 @@ export class GhostAI {
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
-      this.appearanceTime = Math.max(0, this.appearanceTime - dt);
-      const reveal = 1 - this.appearanceTime * .12;
-      this.group.scale.set(this.appearance.width * reveal, reveal, reveal);
-      const bob = Math.sin(this.stateTime * (this.state === "hunt" ? 7 : 2.2)) * 0.055;
-      this.group.position.y = bob;
-      const alpha = this.state === "hunt" ? 0.94 : 0.72;
+    }
+    if (this.state === "hunt") {
+      this.group.position.y = Math.sin(this.stateTime * 7) * 0.055;
       const parts = this.group.userData.parts;
-      parts.robe.material.opacity = alpha + Math.sin(this.stateTime * 4) * 0.035;
-      parts.aura.material.opacity = 0.055 + (this.state === "hunt" ? 0.045 : 0) + Math.sin(this.stateTime * 2.8) * 0.012;
+      parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
+      parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
     }
   }
 
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
-    this.lastKnownPosition = null; this.appearanceTime = 0;
+    this.lastKnownPosition = null;
     this.huntSightTime = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";

@@ -73,7 +73,7 @@ export class MovableFurniture {
 
   ghostContact(ghost,trigger,visible=false) {
     // No general patrol/anger timer. Only the memo's specific archetypes and real event contexts.
-    if(this.ghostWait>0 || !ghost.group.visible || this.game.session.phase!=="playing")return false;
+    if(this.ghostWait>0 || this.game.session.phase!=="playing")return false;
     const poly=ghost.profileKey==="poltergeist";
     const hunt=trigger==="hunt" && ghost.state==="hunt";
     const rattle=trigger==="foyer-rattle" && ["patrol","investigate","hunt","search"].includes(ghost.state);

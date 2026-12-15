@@ -46,6 +46,58 @@ try {
    return {hunting,search,notOmniscient,cooldown,ignoresNoise,patrol,reset:a.state==='manifest'&&!a.group.visible&&!a.lastKnownPosition};
  });
  for(const [key,label] of Object.entries({hunting:'visible player triggers a hunt',search:'lost sight transitions to search',notOmniscient:'search targets last seen position',cooldown:'search transitions to cooldown',ignoresNoise:'cooldown ignores noise',patrol:'cooldown returns to patrol',reset:'reset clears encounter state'})) check(label,transitions[key]);
+ const huntVisibility=await page.evaluate(()=>{
+   const g=projectPhantom,a=g.ghostAI;
+   const advance=(seconds)=>{for(let i=0;i<Math.ceil(seconds/.05);i++)a.update(.05);};
+   const realSight=a.hasLineOfSight.bind(a);
+   const realMove=a.moveToward.bind(a);
+   const realMovement=g.session.emitMovementActivity.bind(g.session);
+   const realTrail=g.session.emitTrailMovement.bind(g.session);
+   const realRattle=g.session.emitFoyerRattle.bind(g.session);
+   let moves=0,trails=0,rattles=0;
+   g.session.emitMovementActivity=()=>{moves++;return true;};
+   g.session.emitTrailMovement=()=>{trails++;};
+   g.session.emitFoyerRattle=()=>{rattles++;};
+   a.moveToward=()=>{a.group.position.x+=.04;return false;};
+   const result=[];
+   for(const profile of ['revenant','wraith','echo','poltergeist']){
+     a.setProfile(profile);a.reset();
+     g.camera.position.set(0,1.65,3.5);
+     a.group.position.set(0,0,2);a.lastActivityPosition.copy(a.group.position);
+     a.hasLineOfSight=()=>false;
+     a.entryGraceTime=10;a.stateTime=a.tuning.manifestDelay;
+     advance(.05);
+     const silentPatrol=a.state==='patrol'&&!a.group.visible;
+     const before=moves,beforeTrails=trails,beforeRattles=rattles;
+     advance(1.65);
+     const passiveEvidence=moves>before && trails>beforeTrails && (profile!=='poltergeist'||rattles>beforeRattles);
+     a.group.position.set(0,0,2);
+     a.hear(g.camera.position,6);
+     const silentInvestigate=a.state==='investigate'&&!a.group.visible;
+     a.hasLineOfSight=()=>true;advance(.05);
+     const huntVisible=a.state==='hunt'&&a.group.visible;
+     a.hasLineOfSight=()=>false;advance(a.tuning.sightGrace+.10);
+     const searchHidden=a.state==='search'&&!a.group.visible;
+     a.hasLineOfSight=()=>true;
+     a.hear(g.camera.position,6);advance(.10);
+     const noSearchRehunt=a.state==='search'&&!a.group.visible;
+     advance(a.tuning.searchDuration);
+     const cooldownHidden=a.state==='cooldown'&&!a.group.visible;
+     a.hear(g.camera.position,6);advance(a.tuning.cooldownDuration/2);
+     const noEarlyHunt=a.state==='cooldown'&&!a.group.visible;
+     advance(a.tuning.cooldownDuration/2+.2);
+     a.group.position.set(0,0,2);advance(.10);
+     const canHuntAgain=a.state==='hunt'&&a.group.visible;
+     a.reset();
+     result.push({profile,silentPatrol,passiveEvidence,silentInvestigate,huntVisible,searchHidden,noSearchRehunt,cooldownHidden,noEarlyHunt,canHuntAgain,resetHidden:!a.group.visible});
+   }
+   a.hasLineOfSight=realSight;a.moveToward=realMove;
+   g.session.emitMovementActivity=realMovement;g.session.emitTrailMovement=realTrail;g.session.emitFoyerRattle=realRattle;
+   return result;
+ });
+ for(const {profile,...checks} of huntVisibility){
+   for(const [label,ok] of Object.entries(checks)) check(profile+': '+label,ok);
+ }
  const noise=await page.evaluate(()=>{const a=projectPhantom.ghostAI;a.reset();a.group.visible=true;a.setState('patrol');a.group.position.set(0,0,0);a.hear({x:20,z:0,clone(){return this;}},5);const far=a.state==='patrol';a.hear(projectPhantom.camera.position.set(1,1.65,0),5);return far&&a.state==='investigate';});
  check('only nearby noises trigger investigation',noise);
  const fairness=await page.evaluate(()=>{

@@ -3,7 +3,9 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const baseline = process.env.BASELINE === '1';
-const wraithCampaign = process.env.WRAITH_CAMPAIGN === '1' && !baseline;
+const echoEarn = process.env.ECHO_EARN === '1' && !baseline;
+const echoCase = process.env.ECHO_CASE === '1' && !baseline;
+const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoCase) && !baseline;
 const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
@@ -19,7 +21,7 @@ const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,device
 const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
 try {
 for (let run = attempt; run < attempt + runs; run++) {
-  const wraithCase = wraithCampaign && run >= 3;
+  const wraithCase = wraithCampaign && !echoEarn && !echoCase && run >= 3;
   const page = campaign ? await campaign.newPage() : await browser.newPage(mobile);
   const input = await page.context().newCDPSession(page);
   const errors = [];
@@ -90,12 +92,25 @@ for (let run = attempt; run < attempt + runs; run++) {
       disturbance: s.displaced ? { active:s.displaced.active, age:s.displaced.age, bookX:s.displaced.prop.position.x } : null,
       cold:s.activity.records.filter(r=>r.key==='cold').map(({consumed})=>consumed),
       condensation:s.coldSpot?.pane.visible,
+      writing:s.automaticWriting ? {shown:s.automaticWriting.ink.visible,record:s.automaticWriting.recordId,age:s.automaticWriting.age} : null,
       uv:s.wraithTrail ? {visible:s.wraithTrail.group.visible,record:s.wraithTrail.recordId,anchor:s.wraithTrail.anchor.toArray(),strides:s.wraithTrail.steps.prints.length} : null,
       displaced:s.activity.records.filter(r=>r.key==='displaced').map(({x,z,consumed})=>({x,z,consumed}))};
   });
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(echoCase){
+      stage='buy the earned Residue Sampler';
+      await tap('#menu-open-store');
+      assert.match(await ui('#store-level'),/LEVEL 04/);
+      const credits=Number((await ui('#store-credits')).replaceAll(',',''));
+      assert.ok(credits>=400);
+      await snap('00-earned-clearance');
+      await tap('[data-buy-tool="residue-sampler"]');
+      assert.equal(Number((await ui('#store-credits')).replaceAll(',','')),credits-400);
+      await snap('00b-sampler-purchased');
+      await tap('#store-close');
+    }
     if(wraithCase){
       stage='earn and buy the RF Detector at Field Supply';
       await tap('#menu-open-store');
@@ -111,6 +126,12 @@ for (let run = attempt; run < attempt + runs; run++) {
     stage='right rack: amber porch sign';
     await turn(-.83); await joystick(2.32); // Diagonal beside the porch.
     await pickup('FLASHLIGHT',-1.59,.42); await snap('01-flashlight-rack');
+    if(echoCase){
+      stage='Writing Book on the recording rack';
+      await turn(0);await joystick(.91,{forward:-1});
+      await pickup('WRITING BOOK',-1.59,.49);await snap('01b-writing-book');
+      await turn(0);await joystick(.91);
+    }
     stage='left rack: opposite wall';
     await turn(1.85); await joystick(3.55); // Cross the yard, parallel to the frontage.
     await pickup('MOTION SENSOR',1.64,0); await snap('02-motion-sensor-rack');
@@ -126,7 +147,7 @@ for (let run = attempt; run < attempt + runs; run++) {
         await turn(0);await joystick(.34,{side:1,forward:0});await joystick(.29,{forward:-1});
       }
     }
-    if(run===3 && !wraithCase){while(await elapsed()<25)await nap(160);}
+    if(run===3 && !wraithCase && !echoCase){while(await elapsed()<25)await nap(160);}
     outsideSeconds=await elapsed();
     stage='front door';
     // Walk up from the left equipment wall and sidestep along the visible
@@ -156,10 +177,62 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
     await alignRunner();
-    await joystick(wraithCase ? 1.54 : 1.32); enteredAt=Date.now();
+    await joystick(wraithCase || echoCase ? 1.54 : 1.32); enteredAt=Date.now();
     assert.ok(await page.evaluate(()=>projectPhantom.camera.position.z<6.06 && projectPhantom.house.door.userData.open), 'Crossed the actual front threshold through the open door'); 
     await tap('#flashlight-button');
     await snap('03-foyer');
+    if(echoCase){
+      stage='draw the hunt and break sight at the open front door';
+      await tap('[data-inventory-slot="1"]');
+      // Watch the hall from the runner until the visible hunt warning, then
+      // back through the door. The search occurs with the simulation running.
+      const hunt=page.locator('#hud-status[data-threat="hunt"]');
+      const search=page.locator('#hud-status[data-threat="search"]');
+      const fading=page.locator('#hud-status[data-threat="cooldown"]');
+      await hunt.waitFor({state:'visible',timeout:105000});
+      await turn(0);
+      await joystick(.86,{forward:-1});
+      await search.waitFor({state:'visible',timeout:26000});
+      await snap('04-echo-search');
+      await fading.waitFor({state:'visible',timeout:52000});
+      stage='look for ink in the visitor register by the door';
+      await joystick(.68);
+      await turn(2.04,-.36);
+      const frame=await page.screenshot({path:`${out}/${run}-05-written-page.png`,timeout:11000,scale:'css'});
+      const pigment=await page.evaluate(async encoded=>{
+        const bitmap=await createImageBitmap(await (await fetch('data:image/png;base64,'+encoded)).blob());
+        const canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');
+        ctx.drawImage(bitmap,0,0);
+        const {data}=ctx.getImageData(230,125,425,200);
+        let count=0;
+        for(let i=0;i<data.length;i+=4){
+          const r=data[i],g=data[i+1],b=data[i+2];
+          if(r>29&&r-g>9&&b-g>7&&r-b>1)count++;
+        }
+        return count;
+      },frame.toString('base64'));
+      assert.ok(pigment>30,`Fresh burgundy writing should be visible in the folio (${pigment} pixels)`);
+      stage='copy fresh writing with the field book';
+      await tap('#scan-button');
+      const scan=await ui('#scan-feedback');
+      assert.match(scan,/evidence confirmed.*automatic writing/is);
+      const inkSeconds=Math.round((Date.now()-enteredAt)/1000);
+      await tap('#journal-button');
+      assert.deepEqual(await page.locator('.entity-choice:enabled strong').allTextContents(),['The Echo']);
+      assert.match(await ui('.evidence-row.found'),/automatic writing/i);
+      await snap('06-echo-deduction');
+      assert.equal((await diagnostic()).profile,2,'Echo selected by normal case logic');
+      await tap('.entity-choice:enabled');await tap('#submit-identification');
+      assert.match(await ui('#session-title'),/case closed/i);
+      await tap('#replay-case');
+      const reset=await diagnostic();
+      assert.equal(reset.writing.shown,false);
+      assert.equal(reset.writing.record,null);
+      assert.equal(reset.found.length,0);
+      assert.deepEqual(errors,[]);
+      console.log(JSON.stringify({run,echoCase:true,inkSeconds,pigment,reset:'pass'}));
+      continue;
+    }
     if(wraithCase){
       stage='look for the UV trail on reachable floors';
       await tap('[data-inventory-slot="3"]');
@@ -360,7 +433,7 @@ for (let run = attempt; run < attempt + runs; run++) {
     if(wraithCampaign){
       assert.match(await ui('#session-title'),/case closed/i);
       await tap('#return-base');
-      if(run===2&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
+      if((run===2||echoEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
       console.log(JSON.stringify({run,earned:true,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
       continue;
     }

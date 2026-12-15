@@ -367,6 +367,47 @@ export function createHouse(scene) {
   box(1.2,0.06,0.4,mat.faded,-2.2,0.78,5.15,foyer);
   box(1.1,0.2,0.34,mat.trim,-2.2,0.65,5.15,foyer);
   for (const x of [-2.72,-1.68]) box(0.06,0.75,0.06,mat.trim,x,0.38,5.15,foyer);
+  // The house's open visitor register. The field Writing Book records
+  // inscriptions here; the register itself cannot be picked up.
+  const folio = new THREE.Group();
+  folio.name = "FoyerVisitorRegister";
+  folio.position.set(-1.97,.91,5.10);
+  folio.rotation.set(-.37,-.12,-.32);
+  folio.scale.setScalar(1.12);
+  box(.30,.10,.23,mat.board,-1.97,.86,5.14,foyer);
+  foyer.add(folio);
+  box(.53,.032,.34,mat.trim,0,.008,0,folio);
+  box(.244,.016,.30,mat.paper,-.126,.031,0,folio);
+  box(.244,.016,.30,mat.paper,.126,.031,0,folio);
+  box(.008,.006,.29,mat.board,0,.039,0,folio);
+  const writing = document.createElement('canvas');
+  writing.width=256;writing.height=160;
+  const pen=writing.getContext('2d');
+  // Uneven individual letters make this feel inked rather than printed.
+  pen.textBaseline='middle';
+  for(const [line,left,top] of [['STILL',21,47],['HERE',37,107]]) {
+    for(let j=0;j<line.length;j++){
+      pen.save();pen.translate(left+j*31,top+Math.sin(j*2.1)*5);
+      pen.rotate(-.12+Math.sin(j*2.9)*.15);
+      pen.font='italic bold 43px Georgia, serif';pen.fillStyle='#581039';
+      pen.fillText(line[j],0,0);pen.restore();
+    }
+  }
+  pen.strokeStyle='#8e2252';pen.lineWidth=7;
+  pen.beginPath();pen.moveTo(15,131);pen.quadraticCurveTo(79,148,174,126);pen.stroke();
+  for(let j=0;j<5;j++){
+    pen.beginPath();pen.moveTo(182+j*11,43+(j%2)*5);pen.lineTo(190+j*11,119+(j%3)*5);pen.stroke();
+  }
+  const writingMap=new THREE.CanvasTexture(writing);
+  writingMap.colorSpace=THREE.SRGBColorSpace;
+  const ink=new THREE.Mesh(new THREE.PlaneGeometry(.496,.29).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({
+    map:writingMap,transparent:true,opacity:0,depthWrite:false,toneMapped:false
+  }));
+  ink.name="AutomaticWritingInk";
+  ink.position.y=.045;
+  ink.visible=false;
+  folio.add(ink);
+  const writingFolio={folio,ink};
   box(0.2,0.22,0.2,mat.rust,-2.55,0.92,5.15,foyer);
   for (const [dx,tilt] of [[-0.04,-0.35],[0.03,0.2],[0.08,0.5]]) { const stem=box(0.018,0.38,0.018,mat.stain,-2.55+dx,1.22,5.15,foyer); stem.rotation.z=tilt; }
   box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
@@ -500,5 +541,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(1.2);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, writingFolio, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

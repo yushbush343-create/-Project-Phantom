@@ -160,6 +160,7 @@ export class GhostAI {
       this.investigateReached = false;
       this.setStatus("UNUSUAL SOUND DETECTED");
     } else if (next === "search") {
+      this.nextWritingCheck = 2;
       this.writingActivityEmitted = false;
       this.searchSweepStarted = false;
       const radius = this.tuning.searchSweepRadius;
@@ -273,9 +274,9 @@ export class GhostAI {
             this.searchSweepStarted = true;
           }
         }
-        if (this.stateTime >= 2 && !this.writingActivityEmitted) {
-          this.game.session?.emitActivity?.('writing-disturbance', this.group.position);
-          this.writingActivityEmitted = true;
+        if (this.stateTime >= this.nextWritingCheck && !this.writingActivityEmitted) {
+          this.nextWritingCheck = this.stateTime + .35;
+          this.writingActivityEmitted = Boolean(this.game.session?.emitWritingActivity?.(this.group.position));
         }
         if(this.stateTime>=this.tuning.searchDuration) this.setState("cooldown");
       }

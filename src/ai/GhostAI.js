@@ -6,6 +6,7 @@ import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 import { HOUSE_SCALE, WING_BACK, inHouse } from "../world/BlackthornLayout.js";
 import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
+const ASHEN_OPENING_SECONDS = 6;
 const HUNT_WARNING_RETRY = .65;
 const HUNT_WARNING_STATUS = "FABRIC RIPS · TAKE COVER";
 const WAYPOINTS = [
@@ -30,6 +31,7 @@ export class GhostAI {
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
+    this.ashenOpeningTime = 0;
     this.waypoint = 0;
     this.noiseTarget = null;
     this.noiseTimer = 0;
@@ -133,6 +135,8 @@ export class GhostAI {
 
   hear(position, radius = 6) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
+    // Finish the opening fixture interaction before following a footstep away.
+    if (this.ashenOpeningTime > 0 && this.game.session?.ashenFixture?.recordId === null) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
@@ -250,6 +254,7 @@ export class GhostAI {
     this.activityCooldown = Math.max(0, this.activityCooldown - dt);
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     this.warningRetry = Math.max(0, this.warningRetry - dt);
+    this.ashenOpeningTime = Math.max(0, this.ashenOpeningTime - dt);
     const player = this.game.camera.position;
     const previousX = this.group.position.x, previousZ = this.group.position.z;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
@@ -262,11 +267,15 @@ export class GhostAI {
       // leave a fresh investigator walking into a hunt at the doorway.
       if (inside) this.entryGraceTime += dt;
       if (inside && this.entryGraceTime >= FIRST_ENTRY_GRACE && this.stateTime > this.tuning.manifestDelay) {
+        // The live Ashen gets one bounded passive opening. Let the actual local
+        // patrol make the soot; a missing fixture cannot disable hunts.
+        if (this.profileKey === "ashen" && this.game.session?.ghostCase?.signature.includes("scorch"))
+          this.ashenOpeningTime = ASHEN_OPENING_SECONDS;
         this.game.session?.emitActivity?.('state:manifest', this.group.position);
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
-      if (visible && distance < this.tuning.detectionRange && !this.warningRetry) {
+      if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -277,7 +286,7 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange && !this.warningRetry) {this.requestHunt(player,this.tuning.investigateRange);}
+      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This
@@ -360,7 +369,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.waypoint = 0;
+    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.waypoint = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;

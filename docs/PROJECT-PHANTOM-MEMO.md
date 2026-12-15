@@ -560,13 +560,19 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 ## Android/Web phase roadmap checkpoint (2026-12-15 PH)
 
-Branch: `Mergeable67-Chatbbt`. Playable baseline: `13e5ba6`. This checkpoint does not change the Roblox roadmap or the original `Mergeable67` branch.
+**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay and notes: `8d9cca5`. Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
 
-1. **Browser-verified: first natural clue and case review.** The ledger disturbance leads to Displaced Objects; the Journal can be reviewed and left without accidentally ending the case. The signed preview was delivered. Physical Tecno performance is still unverified.
-2. **Implemented: a second clue that narrows the case.** Natural patrol activity makes existing Cold spot evidence visible as condensation on a living-room photograph. The Thermometer confirms the trace nearby. The ledger alone fits all three ghosts; adding Cold spot rules out Echo without distinguishing Revenant from Wraith. No marker, new evidence type, new gear, or hunt tuning.
-   - Acceptance: fresh ordinary-touch playtests pick up the instruments, confirm the ledger and Cold spot naturally, and show the Journal narrowing from three candidates to two. Verify wrong-tool and through-wall scans cannot consume the trace, duplicate scans give no credit, and replay clears both clues. Also verify an Echo case cannot emit Cold spot. Keep the previous evidence and report-review regression tests passing.
-3. **Implemented: manual journal deductions.** My Notes adds reversible evidence marks and suspect cross-outs for the playable roster. Notes are separate from scanner evidence, report eligibility and rewards. See the phase checkpoint below.
-4. **Later:** larger progression and roster work, Challenge mode, and more maps. Keep physical Android frame pacing, audio, touch, and thermal validation separate from browser acceptance.
+1. ~~**Blackthorn House playable foundation.** Touch controls, equipment racks and inventory, house traversal, hunts, and closet hiding.~~ **Done for the current browser prototype.**
+2. ~~**First natural clue and report review.** Find Displaced Objects without a waypoint; read suspects without ending the case until File Report.~~ **Browser-tested.**
+3. ~~**Second clue: Cold Spot.** Find condensation, confirm it with the Thermometer, and narrow suspects from three to two.~~ **Browser-tested.**
+4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
+5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
+6. **Next: Echo’s first full case.** Make the existing Automatic Writing clue discoverable. Prove the ordinary specialist unlock, clue discovery, journal deduction, filing, and replay. Not started.
+7. **Rewards and loadouts.** Review specialist-case costs versus payouts, then tackle classes, perks, and skills one at a time.
+8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
+9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
+
+**Parallel open track: physical Android validation.** Test the signed APK on the Tecno Spark 10 Pro for touch, frame pacing, sound, heat, and sustained play. Chromium verification does not close this track.
 
 ## Android/Web phase: Cold Spot (2026-12-15 PH)
 
@@ -588,9 +594,9 @@ Branch: `Mergeable67-Chatbbt`. Playable baseline: `13e5ba6`. This checkpoint doe
 - Verified on the final packaged web assets: the natural touch route collected three tools, confirmed the ledger in 17 seconds and Cold Spot in 22 seconds after entry, marked Whispering as Observed and crossed out Wraith, then reviewed and filed while the verified tally stayed at two. A replay cleared both notes and evidence. Two preliminary runs got caught on the porch post before entry; the QA route now side-steps from farther out, with no gameplay geometry changes.
 - Local tests passed: production build, notebook logic, desktop and touch notebook UI (including portrait dock), field readability, case reporting, touch controls, scanner guidance, Cold Spot, evidence activity, and progression. Reproduce the full route with `COLD_SPOT=1 JOURNAL_NOTES=1 node scripts/natural-discovery-test.mjs` against the production build on port 5173.
 
-## Android/Web roadmap checkpoint: first Wraith investigation
+## Android/Web completed phase brief: first Wraith investigation
 
-**Baseline:** `eeae7fc`, `Mergeable67-Chatbbt` only. The playable implementation and verification follow below.
+**Completed in the browser-verified Android/Web preview.** Original baseline: `eeae7fc` on `Mergeable67-Chatbbt`. The brief below records the scope; the test results follow it.
 
 - A fresh loadout only admits Revenant under current case selection. Wraith becomes eligible after the existing one-run RF Detector purchase (Level 2, 180 credits); Echo needs a different specialist tool. Leave selection, clearance gates, prices, and signatures unchanged. Two correct, two-clue cases currently yield 180 XP and 320 credits together, enough to reach Level 2 and buy the detector without admin grants.
 - Make the existing Wraith-only **Ultraviolet trace** discoverable. Genuine ghost movement leaves a short surface trail at a reachable spot in Blackthorn House. It is visible only under the selected UV Light and confirmed by scanning close to it. Do not reveal the ghost, award evidence automatically, or add a waypoint. Preserve all three current entities, the nine starter tools, and the four-slot default; the detector can stay on its rack until needed.

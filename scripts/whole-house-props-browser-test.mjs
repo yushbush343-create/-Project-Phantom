@@ -55,9 +55,9 @@ try{
     g.stop();g.ghostAI.group.visible=false;
     g.camera.position.set(-1.6,1.65,4.17);
     const gpos=g.camera.position.clone();gpos.y=0;
-    s.entityIndex=2;g.ghostAI.setProfile("echo");
+    s.caseClearance=4;s.progression.runPurchases.push("residue-sampler");s.setEntity(2);
     const writing=s.emitWritingActivity(gpos);
-    s.entityIndex=3;g.ghostAI.setProfile("poltergeist");
+    s.setEntity(3);
     const grid=s.emitFoyerRattle(gpos,.60);
     if(!writing||!grid)return {writing:!!writing,grid:!!grid};
     const started=g.furniture.start(c,0,-1,.24,.27,"pull");

@@ -68,7 +68,7 @@ try {
       assert.equal(await page.evaluate(() => projectPhantom.session.phase), 'briefing');
     }
     assert.deepEqual(errors, []);
-    console.log(`PASS: ${label} activity evidence, partial identification, five ghost identities, and replay`);
+    console.log(`PASS: ${label} activity evidence, partial identification, ${ENTITIES.length} ghost identities, and replay`);
     await page.close();
   }
 } finally {

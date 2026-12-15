@@ -93,7 +93,7 @@ try {
   assert.deepEqual(await page.evaluate(()=>{
     const g=projectPhantom,s=g.session,t=s.sewingThread;
     const p=g.looseProps.props.find(p=>p.mesh===t.object);
-    return [s.found.size,s.activity.records.length,t.recordId,t.stitch.visible,p.unhooked,t.panels[0].rotation.z];
+    return [s.found.size,s.activity.records.length,t.recordId,t.stitch.visible,p.unhooked,Math.abs(t.panels[0].rotation.z)];
   }),[0,0,null,false,false,0]);
   assert.deepEqual(errors,[]);
   console.log('PASS: real local patrol, invisible Seamstress, fabric pull, UV and wall gating, single credit, detachable trace, report and replay');

@@ -6,4 +6,4 @@
 
 - [x] Test and implement persistence, price/clearance, one equipped skill, and lock during the case.
 - [x] Wire one touch/keyboard activation, countdown, and replay. Apply only approved audio/noise changes.
-- [ ] Test fixtures plus a clean earned-credit touch run. Verify the production bundle, sign a separate APK, and update the roadmap.
+- [x] Test fixtures plus a clean earned-credit touch run. Verify the production bundle, sign a separate APK, and update the roadmap.

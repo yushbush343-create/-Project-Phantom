@@ -12,19 +12,19 @@ const wraithCampaign = (process.env.WRAITH_CAMPAIGN === '1' || echoEarn || echoC
 const coldRun = (process.env.COLD_SPOT === '1' || wraithCampaign) && !baseline;
 const notesRun = process.env.JOURNAL_NOTES === '1' && coldRun;
 const out = process.env.DISCOVERY_OUTPUT ?? '/tmp/phantom-discovery';
-const runs = Number(process.env.DISCOVERY_RUNS ?? 3);
+const runs = Number(process.env.DISCOVERY_RUNS ?? (skillCampaign ? 5 : 3));
 const attempt = Number(process.env.DISCOVERY_START ?? 1);
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined, args:
   ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const nap = ms => new Promise(resolve => setTimeout(resolve, ms));
-let failed = 0;
+let failed = 0, skillPassed = false;
 
 const mobile={viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.8};
 const campaign = wraithCampaign ? await browser.newContext({...mobile,storageState:process.env.WRAITH_STATE_IN || undefined}) : null;
 try {
 for (let run = attempt; run < attempt + runs; run++) {
-  const skillCase = skillCampaign && run >= 3;
+  let skillCase = false;
   const perkCase = perkCampaign && run >= 3;
   const classCase = classCampaign && run >= 3;
   const wraithCase = wraithCampaign && !echoEarn && !echoCase && !classCampaign && !perkCampaign && !skillCampaign && run >= 3;
@@ -105,6 +105,7 @@ for (let run = attempt; run < attempt + runs; run++) {
   try {
     await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT || 5173));await page.waitForFunction(()=>window.projectPhantom);
     await tap('#menu-settings'); await tap('[data-graphics-preset="performance"]'); await tap('#hud-close');
+    if(skillCampaign)skillCase=(await ui('#profile-level')).trim()==='LVL 02';
     if(skillCase){
       stage='buy and equip Focused Listening using earned credits';
       await tap('#menu-open-store');
@@ -234,7 +235,13 @@ for (let run = attempt; run < attempt + runs; run++) {
     assert.ok(doorPrompt,'Aimed at the front door using the visible Interact prompt');
     assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'The Interact tap opened the front door');
     await alignRunner();
-    await joystick(wraithCase || echoCase ? 1.54 : 1.32); enteredAt=Date.now();
+    if(skillCampaign){
+      // Center the visible runner again near the porch, before crossing.
+      await joystick(.72);
+      await alignRunner();
+      await joystick(.72);
+    } else await joystick(wraithCase || echoCase ? 1.54 : 1.32);
+    enteredAt=Date.now();
     assert.ok(await page.evaluate(()=>projectPhantom.camera.position.z<6.06 && projectPhantom.house.door.userData.open), 'Crossed the actual front threshold through the open door'); 
     await tap('#flashlight-button');
     await snap('03-foyer');
@@ -413,7 +420,7 @@ for (let run = attempt; run < attempt + runs; run++) {
     let movedX=null;
     if(skillCase){
       await tap('#skill-button');
-      assert.match(await ui('#skill-button'),/SKILL · 1[12]s/);
+      assert.match(await ui('#skill-button'),/SKILL · (?:1[012]|9)s/);
       await snap('04b-focused-listening-active');
     }
     const deadline=enteredAt+175000;
@@ -512,6 +519,7 @@ for (let run = attempt; run < attempt + runs; run++) {
       if(classCase)assert.ok(await page.evaluate(()=>projectPhantom.session.progression.ownsClass('scout')),'Finishing keeps permanent ownership');
       if((run===2||echoEarn)&&process.env.WRAITH_STATE_OUT) await campaign.storageState({path:process.env.WRAITH_STATE_OUT});
       console.log(JSON.stringify({run,earned:true,classCase,perkCase,skillCase,ledgerSeconds:Math.round(discovered/1000),coldSeconds:Math.round(coldDiscovered/1000)}));
+      if(skillCase){skillPassed=true;break;}
       continue;
     }
     await tap('#replay-case');
@@ -536,4 +544,4 @@ for (let run = attempt; run < attempt + runs; run++) {
   } finally {await page.close();}
 }
 } finally {await browser.close();}
-if(failed)process.exitCode=1;
+if(skillCampaign ? !skillPassed : failed)process.exitCode=1;

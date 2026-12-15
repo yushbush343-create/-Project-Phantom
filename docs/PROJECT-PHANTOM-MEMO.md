@@ -560,7 +560,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 ## Android/Web phase roadmap checkpoint (2026-12-15 PH)
 
-**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay: `afbf872` (Phase 7c). Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
+**Active roadmap:** `Mergeable67-Chatbbt` only. Latest verified gameplay: `e49988e` (Phase 7d). Follow this checklist in order, one phase at a time. Keep completed phases visible and strike them out only after the phase’s acceptance checks pass. Leave partial, planned, and device-unverified work uncrossed. The older design notes below are reference, not evidence of completion.
 
 1. ~~**Blackthorn House playable foundation.** Touch controls, equipment racks and inventory, house traversal, hunts, and closet hiding.~~ **Done for the current browser prototype.**
 2. ~~**First natural clue and report review.** Find Displaced Objects without a waypoint; read suspects without ending the case until File Report.~~ **Browser-tested.**
@@ -568,7 +568,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
 5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
 6. ~~**Echo’s first full case.** Earn the Residue Sampler, copy Automatic Writing, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
-7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** ~~**7b: Make classes permanently purchasable and equip one per case.**~~ **Touch-tested.** ~~**7c: Add permanently purchasable perks and equip one or none.**~~ **Touch-tested.** **Next: 7d, Skills.**
+7. ~~**Rewards and loadouts.**~~ ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** ~~**7b: Make classes permanently purchasable and equip one per case.**~~ **Touch-tested.** ~~**7c: Add permanently purchasable perks and equip one or none.**~~ **Touch-tested.** ~~**7d: Add purchasable, once-per-case active Skills.**~~ **Touch-tested.**
 8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
 9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
 
@@ -696,7 +696,7 @@ Keep Skills, new ghosts and maps, and multiplayer out of this phase. Preserve cl
 
 ## Android/Web phase 7d proposal: first active field skills
 
-**Status: awaiting approval.** Classes set the base loadout, perks are always-on bonuses, and skills are activated deliberately during a case. Field Supply clearance grants permission to buy; it never grants ownership. Purchase each skill once, then separately equip one or None before the case. Selection is independent from the class and perk and cannot change mid-case. New and migrated profiles start with None without losing saved progress.
+**Status: approved and verified in Chromium.** Classes set the base loadout, perks are always-on bonuses, and skills are activated deliberately during a case. Field Supply clearance grants permission to buy; it never grants ownership. Purchase each skill once, then separately equip one or None before the case. Selection is independent from the class and perk and cannot change mid-case. New and migrated profiles start with None without losing saved progress.
 
 | Skill | Clearance / credits | Proposed effect |
 | --- | --- | --- |
@@ -706,3 +706,10 @@ Keep Skills, new ghosts and maps, and multiplayer out of this phase. Preserve cl
 One activation per investigation, restored on a fresh case or replay. Use a touch button and keyboard shortcut, only while actively playing with menus closed; show the remaining duration and a Spent state. No timer drain with the investigation paused, passive bonuses, item use, extra slot, waypoints, auto-evidence, or changes to rewards or rentals.
 
 **Acceptance:** Check level/credit gates, one-time purchase and separate equip, stacked class/perk/skill selection, no mid-case swap, touch/keyboard use, pause and reset, mute, isolated sound/noise behavior, and no evidence bypass. Play a normal touch case using a skill paid for with earned credits; rerun controls, progression, and evidence regressions. Keep this step open until checks pass; physical Tecno validation remains separate.
+
+### Phase 7d verification
+
+- Implementation: `e49988e33c9628c304fdfb412ca1b2e15a2d802d`. Skills live in their own Field Supply tab. Clearance opens purchase only, ownership persists, and one owned skill or None is equipped separately alongside one class and optional perk. No new gear slots, ghost rules, evidence shortcuts, rental charges, payout changes, or changes to other branches.
+- Controlled checks on the APK's exact web bundle covered the touch button and R key, purchase and separate equip, profile migration and reload, case lock, HUD fit in 915×401 landscape, one use per case, journal pause and replay recharge. Focused Listening reduced only the ambience and boosted only an existing audible scrape, without extending range or overriding mute. Soft Touch dropped Interact from 8 m to 4 m for 8 seconds without changing Scout footstep or Quiet Scan noise. Existing control, readability, class/perk, scanner, rental, case file, Wraith and Echo browser regressions passed; Node progression and inventory checks and production build also passed.
+- Normal touch campaign followed visible prompts and re-centered on the visible doorway runner before crossing. An earlier attempt clipped the door frame and a one-win profile missed Level 2 as expected. The final clean run closed both starter cases (ledger 17 s / Cold Spot 21 s in each), earned Level 2 and 320 credits, bought Focused Listening for 100, equipped and activated it from the touch HUD, then confirmed the third case's ledger in 17 s and Cold Spot in 22 s. The correct report had zero rental charges; ownership and selection persisted. No clue injection, grants, or forced ghost state in this campaign. Reproduce with `SKILL_CAMPAIGN=1 node scripts/natural-discovery-test.mjs`.
+- Signed separate-install **Phantom Skills Playtest** (`com.projectphantom.game.preview.skills`, 0.1.10-skills), SHA-256 `7a456517422cf477f765624a633e8902c131a4bbca7c6a2e4ea5032ee46e6fe2`. APK v2/v3 signing and byte-identical production assets verified. Physical Tecno testing is still open. No Codex, Codespaces or paid CI job was started. Next roadmap phase: ghosts and maps.

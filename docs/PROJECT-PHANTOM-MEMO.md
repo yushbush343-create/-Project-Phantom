@@ -568,7 +568,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 4. ~~**Manual journal deductions.** Mark evidence, cross out suspects, undo or clear notes, and keep player notes separate from scanner results.~~ **Browser-tested.**
 5. ~~**First specialist case: Wraith.** Earn and buy the RF Detector, discover the UV trail on touch, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
 6. ~~**Echo’s first full case.** Earn the Residue Sampler, copy Automatic Writing, file the correct report, and replay.~~ **Browser-tested in the signed preview’s web assets.**
-7. **Next: rewards and loadouts.** Review specialist-case costs versus payouts, then tackle classes, perks, and skills one at a time.
+7. **Rewards and loadouts (in progress).** ~~**7a: Balance specialist rental prices and show net case earnings.**~~ **Browser-tested.** **Next: 7b, classes.** Plan and implement classes, perks, and skills one at a time.
 8. **More ghosts and maps.** Expand in small batches once the existing cases are distinct and replayable. Keep Challenge-only content separate.
 9. **Multiplayer.** Build toward 6–8 players after the solo loop is stable.
 
@@ -625,7 +625,7 @@ Working branch: `Mergeable67-Chatbbt`. This pass does not change the Roblox bran
 
 ## Android/Web phase 7: specialist economy and loadout review
 
-**Audit complete; balance changes pending approval.** The phase remains open. Work on `Mergeable67-Chatbbt` only.
+**Historical audit.** Lower prices were approved and implemented in 7a below. The wider loadouts phase remains open. Work on `Mergeable67-Chatbbt` only.
 
 Current gross payout for a correct identification is 120 credits plus 20 per confirmed clue. The last natural Wraith and Echo cases each filed correctly with one confirmed clue. The following is net after the required one-case specialist instrument, before optional gear:
 
@@ -642,3 +642,12 @@ The RF Detector only breaks even at three clues; the Residue Sampler never break
 **Alternative:** Keep 180/400 upfront and apply a correct-case rebate of 80/280 respectively. Correct-case net would match the recommendation, but entry would still require more cash and a failed Echo run would still lose its large upfront fee.
 
 **Acceptance after approval:** Verify the existing clearance gates, deducted purchase price, paid versus starter rack visibility, 4/8-slot handling, gross and net accuracy for success and failure, no double charges or duplicate settlement, one-case expiry, readable landscape/portrait UI, and ordinary touch progression. Preserve all evidence and ghost behavior. Cross this phase off only once the chosen balance and UI are verified.
+## Android/Web phase 7a: completed rental balance and case receipts
+
+- Approved and implemented on `Mergeable67-Chatbbt`: RF Detector **100** credits (Level 2), Residue Sampler **120** (Level 4). The optional Backpack stays **250** (Level 2), nine starters stay free, and inventory stays at four slots, or eight with the Backpack. All reward formulas and ghost rules stay the same.
+- A correct one-clue report with only its required rental nets **+40** for Wraith or **+20** for Echo; two clues net **+60** or **+40**. The shop shows pending rental spend and the final report separates gross reward, rentals already paid, net credits, and XP. It never charges the rental twice.
+- Receipts persist through a pending reload and keep the original paid price. Existing pending purchases from the prior list-only save use their old catalog prices without adjusting the balance or refunding them. Rentals and their receipt expire at case end or interrupted-run reload. Previously rewarded case IDs remain protected against duplicate payouts.
+- Unit and Chromium checks cover both rank gates, prices, pending and interrupted reload, old receipt migration, nonduplicate payout, actual stored credits, optional Backpack and four/eight slots, shop/rack visibility, and layout. The mobile receipt fixture settled a correct Echo report at +20 net and a caught case with RF Detector and Backpack at −300 net. The entire receipt and both result buttons fit at 915 × 401; portrait remains scrollable.
+- Signed separate preview **Phantom Loadout Playtest** (`com.projectphantom.game.preview.loadout`, 0.1.7-loadout), SHA-256 `0ab6110c4e2086f29e9d152d144965258cf267df499e8487baddd79c72f3853e`. APK signing and embedded web assets verified. No physical Tecno test or Actions/Codespaces/Codex run.
+
+- A normal-touch Echo case starting from a controlled Level 4 browser profile bought the Sampler through Field Supply, naturally found Automatic Writing in 55 seconds, and filed with the expected +140 / −120 / +20 breakdown. Replay passed. No ghost state or clue was injected during that run. The final packaged receipt layout was separately checked on the last exact bundle. Implementation: `65ce7ae7c0aa2a9ccb38ac524e94552eba52ab89`.

@@ -21,8 +21,7 @@ try{
     const g=projectPhantom,s=g.session,h=g.house;
     g.stop();g.scene.updateMatrixWorld(true);
     const xyz=v=>v.toArray().map(n=>Math.round(n*10000)/10000);
-    return {spawn:xyz(h.spawn),door:xyz(h.door.position),closet:xyz(h.closet.position),
-      hide:xyz(h.closet.userData.hidePosition),exit:xyz(h.closet.userData.exitPosition),
+    return {spawn:xyz(h.spawn),door:xyz(h.door.position),closets:h.closets?.map(c=>xyz(c.group.position)),
       colliders:g.controls.colliders,occluders:h.occluders.map(w=>[xyz(w.position),w.geometry.parameters]),
       racks:g.equipmentPickups.map(mesh=>[mesh.userData.itemId,xyz(mesh.position)]),
       evidence:[s.displaced,s.coldSpot,s.wraithTrail,s.automaticWriting,s.foyerGrid].map(a=>xyz(a.anchor)),
@@ -43,6 +42,7 @@ try{
     metrics[label]=await page.evaluate(({eye,look,outside,flash})=>{
       const g=projectPhantom;
       g.camera.position.fromArray(eye);g.camera.lookAt(...look);g.camera.updateMatrixWorld(true);
+      g.updateArchitectureVisibility?.();
       g.house.roofGroup.visible=outside;
       g.flashlight.visible=flash;g.flashlight.position.fromArray(eye);
       g.flashlightTarget.position.fromArray(look);

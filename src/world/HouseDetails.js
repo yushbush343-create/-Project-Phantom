@@ -42,7 +42,7 @@ export function addFoyerLandmark(parent, box) {
     ctx.beginPath();ctx.moveTo(55,32);ctx.lineTo(64,64);ctx.lineTo(88,44);ctx.stroke();
     ctx.fillStyle="#5f402a";ctx.fillRect(61,61,6,6);
   });
-  set.position.set(1.94,0,3.62);set.rotation.y=-Math.PI/2;
+  set.position.set(1.94,0,4.56);set.rotation.y=-Math.PI/2;
   const x=0,z=0;
   box(.46,1.82,.25,walnut,x,1.02,z,set);
   box(.54,.15,.31,walnut,x,1.98,z,set);

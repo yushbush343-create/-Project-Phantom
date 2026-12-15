@@ -3,7 +3,8 @@ import { GridNavigator } from "./GridNavigator.js";
 
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
-const HOUSE_SCALE = 1.2;
+import { HOUSE_SCALE, WING_BACK, inHouse } from "../world/BlackthornLayout.js";
+import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
 const WAYPOINTS = [
   new THREE.Vector3(-0.8, 0, -3.7).multiplyScalar(HOUSE_SCALE),
@@ -35,7 +36,7 @@ export class GhostAI {
     this.activityCooldown = 0;
     this.lastActivityPosition = new THREE.Vector3();
     this.writingActivityEmitted = false;
-    this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:-7.32, maxZ:5.76, step:.42 });
+    this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:WING_BACK*HOUSE_SCALE, maxZ:5.76, step:.42 });
     this.group = this.createGhost();
     this.game.scene.add(this.group);
     this.setProfile("revenant");
@@ -138,7 +139,7 @@ export class GhostAI {
     if (distance <= 0.01) return true;
     this.raycaster.set(origin, this.direction.normalize());
     this.raycaster.far = distance;
-    const walls = this.game.house.occluders || [];
+    const walls = [...this.game.house.occluders,...this.game.house.closets.flatMap(closet=>closet.leaves)];
     const door = this.game.house.door;
     if (door) door.updateMatrixWorld(true);
     return this.raycaster.intersectObjects(door ? [...walls,door] : walls, true).length === 0;
@@ -186,7 +187,8 @@ export class GhostAI {
 
   isBlocked(x, z) {
     const r=.24;
-    if(x < -6.35*HOUSE_SCALE+r || x > 6.35*HOUSE_SCALE-r || z < -6.35*HOUSE_SCALE+r || z > 5.05*HOUSE_SCALE) return true;
+    if(!inHouse(x,z) || Math.abs(x)>6.35*HOUSE_SCALE-r || z<WING_BACK*HOUSE_SCALE+r) return true;
+    if(this.game.house.closets.some(closet=>intersects(closet.ghostBounds,x,z,r)))return true;
     if(this.game.controls.colliders.some(([a,b,c,d]) => x+r>a && x-r<b && z+r>c && z-r<d)) return true;
     const door=this.game.house.door;
     if(!door) return false;
@@ -201,7 +203,9 @@ export class GhostAI {
     if(distance<.28) return true;
     this.pathTimer-=dt;
     const doorOpen=!!this.game.house.door?.userData.open;
-    if(this.pathTimer<=0 || !this.pathTarget || Math.hypot(goal.x-this.pathTarget.x,goal.z-this.pathTarget.z)>.65 || this.pathDoorOpen!==doorOpen) {
+    // Keep a valid route through tight corners. A periodic rebuild in the
+    // middle of a turn can keep snapping back to the previous grid cell.
+    if((this.pathTimer<=0 && !this.path.length) || !this.pathTarget || Math.hypot(goal.x-this.pathTarget.x,goal.z-this.pathTarget.z)>.65 || this.pathDoorOpen!==doorOpen) {
       this.path=this.navigator.findPath(here,goal);
       this.pathTarget=goal;this.pathTimer=this.tuning.replanInterval;this.pathDoorOpen=doorOpen;
     }
@@ -224,7 +228,7 @@ export class GhostAI {
     const previousX = this.group.position.x, previousZ = this.group.position.z;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
-    const inside = !this.game.isHiding && Math.abs(player.x) < 6.7*HOUSE_SCALE && player.z < 5.05*HOUSE_SCALE && player.z > -6.7*HOUSE_SCALE;
+    const inside = !this.game.isHiding && inHouse(player.x,player.z);
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
 
     if (this.state === "manifest") {

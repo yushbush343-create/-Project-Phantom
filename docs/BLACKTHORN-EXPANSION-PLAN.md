@@ -1,5 +1,5 @@
 # Phase 8c proposal: Blackthorn rear wing and walk-in hiding
-Status: proposed, pending layout approval. Android/Web branch `Mergeable67-Chatbbt` only. Baseline `340d570`. No gameplay changes in this proposal.
+Status: layout approved; implementation and acceptance in progress. Android/Web branch `Mergeable67-Chatbbt` only. Baseline `340d570`. No gameplay changes in this proposal.
 
 ## Layout and visual direction
 - Extend the rear of the existing ground floor rather than rescale the house or add stairs. Make a west laundry/mudroom and an east sewing/storage room, each with a different doorway landmark and an interior connecting passage for a loop. Keep the front approach, equipment racks, opening route and original evidence anchors.
@@ -16,3 +16,8 @@ Status: proposed, pending layout approval. Android/Web branch `Mergeable67-Chatb
 - Play the original opening and evidence route using touch; confirm all new passages traverse in both directions, there are no sightline holes, clipping, or traps, and all three closets open wide, remain open, permit moving/looking, close from inside and reopen.
 - Verify the ghost cannot enter through an open or closed closet, can navigate the new rooms, and can catch an exposed player after leaving. Verify replay resets doors and occupancy. Compare before/after lighting shots and the mobile performance preset's draw calls.
 - Run production build and scanner, evidence, hunt, and navigation regressions; publish a signed Android preview and report physical-device testing separately.
+
+## Implementation order
+1. Share the rear portal, shell, and closet geometry between rendering, movement, sight and navigation. Verify paths around both old rear thresholds, through the connecting doorway and back.
+2. Replace the closet teleport, not the touch controls. Verify the open and closed states, inside closing with clearance, occupancy boundaries, and hunt exclusion.
+3. Dress the wing and tune fixture pools. Keep sampled opening-route visibility and scanner anchors. Run a normal touch playthrough, render matched screenshots and verify the packaged preview.

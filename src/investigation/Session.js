@@ -535,7 +535,7 @@ export class Session {
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
-    this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closet.userData.doors.visible=true;
+    this.game.isHiding=false;this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

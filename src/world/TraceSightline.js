@@ -14,8 +14,9 @@ export class TraceSightline {
     if (distance < .05) return true;
     this.ray.set(from, this.direction.multiplyScalar(1 / distance));
     this.ray.far = distance - .04;
-    const { occluders, door } = this.house;
+    const { occluders, door, closets } = this.house;
     if (this.ray.intersectObjects(occluders, false).length) return false;
+    if (closets?.some(closet=>this.ray.intersectObjects(closet.leaves,true).length))return false;
     if (!door) return true;
     door.updateWorldMatrix(true, true);
     return this.ray.intersectObject(door, true).length === 0;

@@ -94,8 +94,7 @@ try {
       resized: Math.abs(game.house.group.scale.x - 1.2) < 0.001,
       outdoorSpawn: game.house.spawn.z > 9,
       flashlightStartsUncollected: game.hasFlashlight === false && game.house.flashlightPickup?.visible === true,
-      closetExists: !!game.house.closet && game.house.closet.userData.hidePosition,
-      closetHidesPlayer: (() => { game.enterCloset(); const hidden = game.isHiding; const doorsClosed = game.house.closet.userData.doors.visible; const sight = game.ghostAI.hasLineOfSight(game.camera.position); game.ghostAI.setState('hunt'); game.session.contactTime=0; game.session.update(2); const safeDuringHunt = game.session.contactTime===0; game.exitCloset(); game.ghostAI.reset(); return hidden && doorsClosed && !sight && safeDuringHunt && !game.isHiding; })()
+      closetExists: game.house.closets.length === 3
     };
   });
   await page.locator('#flashlight-button').click();
@@ -116,19 +115,8 @@ try {
     resized: 'house is enlarged to the planned scale',
     outdoorSpawn: 'investigation begins outside the house',
     flashlightStartsUncollected: 'flashlight must be picked up before use',
-    closetExists: 'a designed hiding closet is present',
-    closetHidesPlayer: 'hiding makes the player undetectable and can be exited'
+    closetExists: 'three walk-in hiding closets are present (movement/hunts: blackthorn-wing-browser-test)'
   })) check(label, newGameplay[key]);
-  const closetInteraction = await page.evaluate(() => {
-    const game = projectPhantom;
-    game.camera.position.set(1.86,1.65,3.36);
-    game.controls.yaw=0;game.controls.pitch=0;
-    game.camera.rotation.order='YXZ';game.camera.rotation.y=0;game.camera.rotation.x=0;
-    game.interact();
-    const entered=game.isHiding;
-    game.interact();
-    return entered&&!game.isHiding;
-  });
   check('outdoor flashlight is collected by aiming and interacting', flashlightInteraction);
   await page.evaluate(() => {
     const game=projectPhantom;
@@ -138,17 +126,6 @@ try {
     game.camera.updateMatrixWorld(true);
   });
   await page.screenshot({path:'/tmp/project-phantom-outdoor-pickup.png'});
-  await page.evaluate(() => {
-    const game=projectPhantom;
-    game.camera.position.set(1.86,1.65,3.36);
-    game.controls.yaw=0;game.controls.pitch=0;
-    game.camera.rotation.order='YXZ';game.camera.rotation.y=0;game.camera.rotation.x=0;
-    game.enterCloset();
-  });
-  await page.screenshot({path:'/tmp/project-phantom-closet-hide.png'});
-  await page.evaluate(() => projectPhantom.exitCloset());
-
-  check('closet doors can be interacted with to hide and exit', closetInteraction);
   check('no browser runtime errors', errors.length === 0);
   await page.close();
 } finally {

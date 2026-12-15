@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { HOUSE_SCALE, REAR_SOLID, WING_WALLS } from "./BlackthornLayout.js";
+import { addBlackthornWing } from "./BlackthornWing.js";
+import { createWalkInClosets } from "./WalkInClosets.js";
 import { createBlackthornArt, dressBlackthornRooms } from "./BlackthornArt.js";
 import { addFoyerLandmark, foyerRunnerMaterial } from "./HouseDetails.js";
 
@@ -59,14 +62,14 @@ export function createHouse(scene) {
     target.add(mesh);
     return mesh;
   };
-  const wall = (w,h,d,x,y,z, material=mat.plaster) => { const mesh=box(w,h,d,material,x,y,z); occluders.push(mesh); return mesh; };
+  const wall = (w,h,d,x,y,z, material=mat.plaster, target=group) => { const mesh=box(w,h,d,material,x,y,z,target); occluders.push(mesh); return mesh; };
   box(14,0.22,13,mat.floor,0,-0.11,-0.5).name = "InteriorFloor";
 
   // Floor seams and the outer shell.
   for (let z=-6.35; z<=5.4; z+=0.72) box(13.7,0.012,0.018,mat.dark,0,0.006,z);
   wall(0.22,3.1,13,-7,1.55,-0.5,mat.dirtyPlaster);
   wall(0.22,3.1,13,7,1.55,-0.5,mat.dirtyPlaster);
-  wall(14,3.1,0.22,0,1.55,-7,mat.dirtyPlaster);
+  for(const [a,b] of REAR_SOLID) wall(b-a,3.1,.22,(a+b)/2,1.55,-7,mat.dirtyPlaster);
   wall(5.8,3.1,0.22,-4.1,1.55,5.5,mat.dirtyPlaster);
   wall(5.8,3.1,0.22,4.1,1.55,5.5,mat.dirtyPlaster);
   wall(2.4,0.45,0.22,0,2.88,5.5,mat.dirtyPlaster);
@@ -95,12 +98,14 @@ export function createHouse(scene) {
     gable.position.set(0,3.05,z);
     roofGroup.add(gable);
   }
-  box(0.82,1.8,0.9,mat.trim,4.8,5.35,-5.1,roofGroup);
+  box(0.82,2.64,0.9,mat.trim,4.8,4.96,-5.1,roofGroup);
   box(1.02,0.16,1.08,mat.roof,4.8,6.28,-5.1,roofGroup);
   for (const side of [-1,1]) {
     const fascia = box(0.16,0.22,14.25,mat.trim,side*7.05,3.13,-0.75,roofGroup);
     fascia.rotation.z = side===-1 ? roofAngle : -roofAngle;
   }
+
+  const wing = addBlackthornWing(group,roofGroup,box,wall,art,mat);
 
   // Interior partitions use deliberate door gaps so the rooms read as one connected floor plan.
   // Kitchen opens into the living area through a centered 1.1m passage.
@@ -196,7 +201,7 @@ export function createHouse(scene) {
   const fade = patchCtx.createLinearGradient(0,0,0,64); fade.addColorStop(0,"#fff"); fade.addColorStop(1,"#000");
   patchCtx.fillStyle = fade; patchCtx.fillRect(4,0,56,64);
   patchCtx.fillStyle = "#000"; patchCtx.fillRect(30,0,4,64); patchCtx.fillRect(0,26,64,4); // window mullions cast dark bars
-  const patchMaterial = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(patchCanvas), color: 0x7fa6c8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  const patchMaterial = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(patchCanvas), color: 0x8baed5, transparent: true, opacity: 0.19, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   // [x, z, width, depth, yaw]: the bright edge sits against the window wall and fades into the room.
   for (const [x,z,w,d,yaw] of [[-4.7,-5.6,2.0,2.4,0.14],[5.3,-5.6,2.0,2.4,-0.14],[-5.6,1.0,2.4,2.2,Math.PI/2]]) {
     const patch = new THREE.Mesh(new THREE.PlaneGeometry(w,d), patchMaterial);
@@ -354,8 +359,8 @@ export function createHouse(scene) {
   box(1.7,0.8,0.8,mat.dirtyPlaster,-5.1,0.46,1.5);
   box(0.9,0.08,0.55,mat.metal,-5.1,0.98,1.5);
   // Below the cabinet doors instead of clipping through them at eye height.
-  art.panel(group,11,2.45,.78,-5.1,.44,-6.69,0,"Kitchen base cabinetry");
-  box(2.56,.07,.24,mat.faded,-5.1,.86,-6.777);
+  art.panel(group,11,2.24,.78,-5.25,.44,-6.69,0,"Kitchen base cabinetry");
+  box(2.37,.07,.24,mat.faded,-5.25,.86,-6.777);
   // Real hooks on the west utility wall; old rings appeared to float through the cabinet fronts.
   box(.07,.065,1.15,mat.trim,-6.819,2.16,-5.55);
   for(const z of [-5.87,-5.25]){
@@ -487,32 +492,7 @@ export function createHouse(scene) {
   dressBlackthornRooms(group,art);
   for (const [y,z] of [[1.9,2.8],[1.55,3.3]]) box(0.03,0.04,0.04,mat.rust,6.79,y,z,study);
 
-  // A purpose-built hiding wardrobe: its doors close around the player during a hunt.
-  const closet = new THREE.Group();
-  closet.name = "HidingCloset";
-  closet.position.set(1.55, 0, 1.9);
-  closet.scale.setScalar(0.7);
-  box(1.5,2.35,0.14,mat.dark,0,1.175,-0.62,closet);
-  box(0.14,2.35,1.35,mat.trim,-0.68,1.175,-0.02,closet);
-  box(0.14,2.35,1.35,mat.trim,0.68,1.175,-0.02,closet);
-  box(1.5,0.14,1.35,mat.trim,0,2.28,-0.02,closet);
-  box(1.5,0.12,1.35,mat.dark,0,0.12,-0.02,closet);
-  const closetDoors = new THREE.Group();
-  closetDoors.name = "HidingClosetDoors";
-  for (const side of [-1,1]) {
-    const panel = box(0.75,2.12,0.07,mat.faded,side*0.35,1.18,0.62,closetDoors);
-    panel.userData.interactionType = "closet";
-    box(0.48,1.78,0.025,mat.board,side*0.35,1.18,0.665,closetDoors);
-    box(0.035,0.22,0.045,mat.metal,side*0.35-side*0.22,1.18,0.71,closetDoors);
-  }
-  closet.add(closetDoors);
-  closet.userData = {
-    interactionType: "closet",
-    doors: closetDoors,
-    hidePosition: new THREE.Vector3(1.86,1.65,2.28),
-    exitPosition: new THREE.Vector3(1.86,1.65,3.36)
-  };
-  group.add(closet);
+  const {closets,shell:closetWalls} = createWalkInClosets(group,wing.interior,occluders,box,mat,art);
 
   // The investigator's first flashlight waits outside on a battered equipment crate.
   const flashlightPickup = new THREE.Group();
@@ -569,7 +549,7 @@ export function createHouse(scene) {
   group.add(dryVerge);
 
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
-  group.scale.setScalar(1.2);
+  group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closet, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

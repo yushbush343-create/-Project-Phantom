@@ -2,17 +2,17 @@ import * as THREE from "three";
 
 export function createLighting(scene) {
   // Lift midtones enough to read surfaces while keeping corners deliberately subdued.
-  const ambient = new THREE.HemisphereLight(0xc3cfe0, 0x55463b, 1.47);
+  const ambient = new THREE.HemisphereLight(0xc5d2e4, 0x53453b, 1.38);
   scene.add(ambient);
 
-  const moon = new THREE.DirectionalLight(0xadbfd9, .92);
+  const moon = new THREE.DirectionalLight(0xb0c8e6, .98);
   moon.position.set(-7, 12, -4);
   moon.castShadow = false;
   scene.add(moon);
 
   // Local pools retain the contrast and unevenness of an abandoned house. Each room keeps its own cast
   // (cold hall, sickly kitchen, blue bedroom, teal bathroom); mood is tuned here rather than by adding lights.
-  const practical = new THREE.PointLight(0xffd09b, 3.15, 14, 1.45);
+  const practical = new THREE.PointLight(0xffc797, 3.15, 12, 1.55);
   practical.position.set(-1.7, 2.45, -1.6);
   scene.add(practical);
 
@@ -20,11 +20,11 @@ export function createLighting(scene) {
   hallway.position.set(0.1, 2.25, 2.25);
   scene.add(hallway);
 
-  const kitchen = new THREE.PointLight(0xb8d8cf, 2.12, 8, 1.8);
+  const kitchen = new THREE.PointLight(0xb8d8cf, 2.20, 9, 1.8);
   kitchen.position.set(-5.0, 2.35, -3.9);
   scene.add(kitchen);
 
-  const bedroom = new THREE.PointLight(0x9fb6e3, 1.64, 8, 1.8);
+  const bedroom = new THREE.PointLight(0xa3bde9, 1.80, 9, 1.82);
   bedroom.position.set(4.8, 2.25, -3.2);
   scene.add(bedroom);
 

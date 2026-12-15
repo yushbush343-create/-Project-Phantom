@@ -3,6 +3,7 @@ import { SETTINGS } from "./Settings.js";
 import { createEnvironment } from "../world/Environment.js";
 import { createLighting } from "../world/Lighting.js";
 import { createHouse } from "../world/House.js";
+import { HOUSE_SCALE, WING_BACK, WING_HALF } from "../world/BlackthornLayout.js";
 import { createAtmosphere } from "../world/Atmosphere.js";
 import { Controls } from "./Controls.js";
 import { HUD } from "./HUD.js";
@@ -25,7 +26,7 @@ export class Game {
   }
   async init(){
     this.environment=createEnvironment(this.scene);this.house=createHouse(this.scene);this.equipmentStation=createEquipmentStation({houseGroup:this.house.group,flashlightPickup:this.house.flashlightPickup});this.equipmentPickups=this.equipmentStation.pickups;this.lighting=createLighting(this.scene);this.atmosphere=createAtmosphere(this.scene);
-    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.preHidePosition=null;this.preHideYaw=0;this.preHidePitch=0;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.hud=new HUD(this);
+    this.camera.position.copy(this.house.spawn);this.hasFlashlight=false;this.isHiding=false;this.controls=new Controls(this);const stationScale=this.house.group.scale.x||1;this.controls.colliders.push(...this.equipmentStation.colliders.map(bounds=>bounds.map(value=>value*stationScale)));this.hud=new HUD(this);
     this.ghostAI=new GhostAI(this);this.lastFootstepPosition=this.camera.position.clone();this.footstepDistance=0;
 
     // Real spotlight lights surfaces; a subtle camera-local cone makes its beam visible in dusty air.
@@ -72,7 +73,7 @@ export class Game {
     this.equipmentBearingTime = 0;
     this.touchUI = window.matchMedia("(pointer: coarse)");
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.closet,...this.equipmentPickups];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,...this.house.closets.map(closet=>closet.handle),...this.equipmentPickups];this.bindActions();
     this.session=new Session(this);
     this.equipmentStation.setRunPurchases(this.session.progression.runPurchases);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -128,36 +129,46 @@ export class Game {
     }
     this.updateEquipmentBearing();
   }
-  enterCloset(){
-    if(this.isHiding)return;
-    this.preHidePosition=this.camera.position.clone();this.preHideYaw=this.controls.yaw;this.preHidePitch=this.controls.pitch;
-    this.isHiding=true;
-    this.heldAnchor.visible=false;
-    this.camera.position.copy(this.house.closet.userData.hidePosition);
-    this.controls.yaw=Math.PI;this.controls.pitch=0;this.camera.rotation.order='YXZ';this.camera.rotation.y=Math.PI;this.camera.rotation.x=0;this.camera.updateMatrixWorld(true);
-    this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;this.controls.resetInput();
-    document.querySelector("#runtime-status").textContent="HIDING · STAY QUIET";
+  updateShelter(){
+    const previous=this.isHiding, p=this.camera.position, r=this.controls.radius;
+    this.isHiding=this.house.closets.some(closet=>closet.contains(p,r));
+    if(previous!==this.isHiding){
+      this.footstepDistance=0;
+      if(!this.isHiding) this.emitNoise(p,this.session.caseClass.footstepRadius);
+    }
   }
-  exitCloset(){
-    if(!this.isHiding)return;
-    this.isHiding=false;this.heldAnchor.visible=true;this.camera.position.copy(this.house.closet.userData.exitPosition);
-    this.controls.yaw=this.preHideYaw;this.controls.pitch=this.preHidePitch;this.camera.rotation.order='YXZ';this.camera.rotation.y=this.preHideYaw;this.camera.rotation.x=this.preHidePitch;
-    this.lastFootstepPosition.copy(this.camera.position);this.footstepDistance=0;
-    document.querySelector("#runtime-status").textContent="YOU LEFT THE CLOSET";
-  }
-  interact(){
-    if(this.isHiding){this.exitCloset();return;}
-    this.emitNoise(this.camera.position,this.session?.interactNoise ?? 8);
+  interactionTarget(){
     this.camera.updateMatrixWorld(true);
     this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
     const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);
-    if(hits.length&&hits[0].distance<3.1){
-      let target=hits[0].object;
-      while(target&&!target.userData?.interactionType)target=target.parent;
-      const type=target?.userData?.interactionType;
+    if(!hits.length || hits[0].distance>=3.1)return null;
+    let target=hits[0].object;
+    while(target && !target.userData?.interactionType && target!==this.house.door)target=target.parent;
+    if(target?.userData?.interactionType==="closet"){
+      const obstruction=this.raycaster.intersectObjects(this.house.occluders,false)[0];
+      if(obstruction && obstruction.distance+.03<hits[0].distance)return null;
+    }
+    return target;
+  }
+  interact(){
+    const target=this.interactionTarget();
+    const type=target?.userData?.interactionType;
+    if(type==="closet"){
+      const closet=target.userData.closet;
+      const p=this.camera.position, r=this.controls.radius;
+      if(!closet.sweepClear(p,r) || !closet.sweepClear(this.ghostAI.group.position,.30)){
+        document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE CLOSET DOORS";return;
+      }
+      const wasHidden=this.isHiding;
+      closet.setOpen(!closet.open);
+      if(!wasHidden)this.emitNoise(p,this.session?.interactNoise ?? 8);
+      document.querySelector("#runtime-status").textContent=closet.open?"CLOSET OPEN":"CLOSET CLOSED";
+      return;
+    }
+    this.emitNoise(this.camera.position,this.session?.interactNoise ?? 8);
+    if(target){
       if(type==="equipment"){this.collectEquipment(target.userData.itemId,target);return;}
       if(type==="flashlight"){this.collectFlashlight();return;}
-      if(type==="closet"){this.enterCloset();return;}
       const door=this.house.door,p=this.camera.position;
       if(door.userData.open&&Math.abs(p.x)<1.38&&Math.abs(p.z-6.38)<.58){
         document.querySelector("#runtime-status").textContent="STEP CLEAR OF THE DOOR";return;
@@ -171,18 +182,14 @@ export class Game {
     this.interactionPromptTime-=dt;
     if(this.interactionPromptTime>0)return;
     this.interactionPromptTime=.12;
-    this.camera.updateMatrixWorld(true);
-    this.raycaster.setFromCamera(new THREE.Vector2(0,0),this.camera);
-    const hits=this.raycaster.intersectObjects(this.interactables.filter(object=>object.visible),true);
-    let prompt="";
-    if(hits.length&&hits[0].distance<3.1){
-      let target=hits[0].object;
-      while(target&&!target.userData?.interactionType)target=target.parent;
+    const target=this.interactionTarget();
+    let prompt=this.isHiding?"HIDING · STAY QUIET":"";
+    if(target){
       const key=this.touchUI.matches?"":"E · ";
       if(target?.userData?.interactionType==="equipment"){
         const label=target.userData.itemId.replaceAll("-"," ").toUpperCase();
         prompt=key+"PICK UP "+label;
-      }else if(target?.userData?.interactionType==="closet")prompt=key+"ENTER HIDING PLACE";
+      }else if(target?.userData?.interactionType==="closet")prompt=key+(target.userData.closet.open?"CLOSE CLOSET":"OPEN CLOSET");
       else if(target?.userData?.interactionType==="flashlight")prompt=key+"PICK UP FLASHLIGHT";
       else prompt=key+"INTERACT";
     }
@@ -230,15 +237,13 @@ export class Game {
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
-    this.elapsed+=dt;this.controls.update(dt);this.updateInteractionPrompt(dt);
+    this.elapsed+=dt;this.controls.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.session.caseClass.footstepRadius);this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
-    // Show the pitched roof only after the investigator leaves the interior.
-    const outside=Math.abs(this.camera.position.x)>8.46||this.camera.position.z>6.84;
-    if(this.house?.roofGroup)this.house.roofGroup.visible=outside;
+    this.updateArchitectureVisibility();
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);
     this.flashlight.position.copy(p);
     this.flashlightTarget.position.copy(p).add(d.multiplyScalar(8));
@@ -246,6 +251,15 @@ export class Game {
       this.flashlightBeamCore.material.opacity = 0.006 + Math.sin(this.elapsed * 3.2) * 0.002;
     }
     if(this.lighting?.practical){const pulse=Math.sin(this.elapsed*2.1)*.045+Math.sin(this.elapsed*5.7)*.018;this.lighting.practical.intensity=3.15+pulse;}
+  }
+  updateArchitectureVisibility(){
+    const {x,z}=this.camera.position;
+    const outside=z>6.84 || Math.abs(x)>(z<-7*HOUSE_SCALE?WING_HALF*HOUSE_SCALE:8.46) || z<WING_BACK*HOUSE_SCALE;
+    this.house.roofGroup.visible=outside;
+    const directlyOutFront=z>6.84 && Math.abs(x)<7.95;
+    this.house.wing.exterior.visible=outside&&!directlyOutFront;
+    // The only exterior sightline into the wing is through the open front entrance.
+    this.house.wing.interior.visible=!outside || (this.house.door.userData.open && z<=12.9 && Math.abs(x)<2.4);
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
   dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}

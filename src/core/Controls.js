@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { PLAY_REAR_LIMIT } from "../world/BlackthornLayout.js";
+import { intersects } from "../world/WalkInClosets.js";
 
 // One pointer owns each control. Releasing/cancelling either one never affects
 // the other, so moving and looking can be used at the same time on a phone.
@@ -19,7 +21,7 @@ export class Controls {
     this.knob = document.querySelector("#move-knob");
     this.listeners = new AbortController();
     this.colliders = [
-      [-7,7,-7.0,-6.72],[-7,-.84,5.39,5.72],[.84,7,5.39,5.72],[-7.0,-6.72,-6.7,5.5],[6.72,7,-6.7,5.5],
+      [-7,-.84,5.39,5.72],[.84,7,5.39,5.72],[-7.0,-6.72,-6.7,5.5],[6.72,7,-6.7,5.5],
       [-1.84,-1.65,6.72,6.92],[1.65,1.84,6.72,6.92],
       [-4.62,-3.78,12.72,13.28],
       // Partition segments deliberately stop at the kitchen and bedroom door openings.
@@ -33,13 +35,14 @@ export class Controls {
       // Remaining large props: coffee table, overturned chair, bathroom sink and bedside cabinet.
       [-0.92,0.92,-0.12,1.02], [-4.95,-3.9,-0.08,1.1], [-4.45,-3.75,3.85,4.55], [5.5,6.2,-5.75,-5.05], [6.3,6.95,-3.7,-2.5],
       // Room identity props: foyer console, kitchen dining table and chair, east-hall study desk and chair.
-      [-2.8,-1.6,4.9,5.4], [1.77,2.10,3.35,3.89], [-6.25,-4.4,-2.45,-1.45], [5.3,6.9,2.4,3.8],
+      [-2.8,-1.6,4.9,5.4], [1.77,2.10,4.29,4.83], [-6.25,-4.4,-2.45,-1.45], [5.3,6.9,2.4,3.8],
       // Living-room dressing: piano and stool, armchair, floor lamp.
       [-1.05,0.65,-6.9,-5.45], [-2.45,-1.55,-0.1,0.7], [1.8,2.2,-1.5,-1.1],
-      [0.98,2.12,1.35,2.45], [0.33,0.83,8.0,8.7]
+      [0.33,0.83,8.0,8.7]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;
     this.colliders = this.colliders.map(([minX,maxX,minZ,maxZ]) => [minX*houseScale,maxX*houseScale,minZ*houseScale,maxZ*houseScale]);
+    this.colliders.push(...this.game.house.wingColliders.map(bounds=>bounds.map(value=>value*houseScale)),...this.game.house.closetWalls);
     this.bind();
   }
   inputEnabled() {
@@ -124,7 +127,6 @@ export class Controls {
   }
   clampPitch() { this.pitch = THREE.MathUtils.clamp(this.pitch, -1.35, 1.35); }
   update(dt) {
-    if (this.game.isHiding) return;
     const forward = (this.keys.has("KeyW") || this.keys.has("ArrowUp") ? 1 : 0) - (this.keys.has("KeyS") || this.keys.has("ArrowDown") ? 1 : 0) - this.move.y;
     const side = (this.keys.has("KeyD") || this.keys.has("ArrowRight") ? 1 : 0) - (this.keys.has("KeyA") || this.keys.has("ArrowLeft") ? 1 : 0) + this.move.x;
     const len = Math.max(1, Math.hypot(forward, side)), f = forward / len, s = side / len;
@@ -137,8 +139,12 @@ export class Controls {
   }
   tryMove(x, z) {
     const p = this.game.camera.position, r = this.radius;
-    if (x < -9.3+r || x > 9.3-r || z < -7.95+r || z > 14.9-r) return;
+    if (x < -9.3+r || x > 9.3-r || z < PLAY_REAR_LIMIT+r || z > 14.9-r) return;
     for (const [minX, maxX, minZ, maxZ] of this.colliders) if (x+r > minX && x-r < maxX && z+r > minZ && z-r < maxZ) return;
+    for(const closet of this.game.house.closets) {
+      const leaves=closet.open ? closet.openBounds : [closet.closedBounds];
+      if(leaves.some(bounds=>intersects(bounds,x,z,r)))return;
+    }
     const door = this.game.house?.door;
     if (door) {
       // Closed leaf spans the threshold; the open leaf rests along the left jamb.

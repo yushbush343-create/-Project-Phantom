@@ -1,3 +1,4 @@
+import { REAR_PORTALS } from './BlackthornLayout.js';
 import * as THREE from 'three';
 
 // All paintings share one power-of-two sheet. No new lights, shadow targets or downloaded textures.
@@ -182,16 +183,18 @@ export function createBlackthornArt(){
 }
 
 export function dressBlackthornRooms(group,art){
-  // Attached directly to existing wall faces. No additional obstacle or clue mesh.
+  // Keep wall coverings off the new doorway gaps, even though the atlas
+  // panels have no collider (a solid visual plane would fake a sealed door).
+  const westEdge=REAR_PORTALS[0][0]-.03,eastEdge=REAR_PORTALS[1][1]+.03;
   art.panel(group,0,2.24,2.83,-2.32,1.43,5.367,Math.PI,'Foyer paper and wainscot');
   art.panel(group,0,2.13,2.53,-3.469,1.28,4.33,Math.PI/2,'Foyer return wall');
-  art.panel(group,1,5.20,2.92,.02,1.49,-6.879,0,'Living room paper and molding');
+  art.panel(group,1,2*(REAR_PORTALS[1][0]-.03),2.92,0,1.49,-6.879,0,'Living room paper and molding');
   art.panel(group,0,3.28,2.73,2.115,1.37,3.90,-Math.PI/2,'Hall wainscot');
-  art.panel(group,4,3.68,.93,-4.94,1.23,-6.858,0,'KitchenBacksplash');
+  art.panel(group,4,westEdge+6.78,.93,(westEdge-6.78)/2,1.23,-6.858,0,'KitchenBacksplash');
   art.panel(group,4,3.62,1.25,-6.879,1.07,-4.55,Math.PI/2,'Kitchen tiled side wall');
   art.panel(group,2,3.8,2.80,6.879,1.43,3.50,-Math.PI/2,'Study blue paper');
   art.panel(group,2,3.82,2.82,4.58,1.43,5.365,Math.PI,'Study walnut wall');
-  art.panel(group,3,3.90,2.83,4.92,1.43,-6.879,0,'Bedroom rose paper');
+  art.panel(group,3,6.87-eastEdge,2.83,(6.87+eastEdge)/2,1.43,-6.879,0,'Bedroom rose paper');
   art.panel(group,3,4.95,2.80,6.879,1.43,-4.37,-Math.PI/2,'Bedroom aged paper');
   art.panel(group,5,3.28,1.59,-5.24,.80,5.367,Math.PI,'Bath tile field');
   art.panel(group,5,2.94,1.58,-6.879,.80,3.90,Math.PI/2,'Bath tiled return');

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
+import {makeWardrobeMasks} from './WardrobeMasks.js';
 
 const coated=(color,roughness=.87)=>new THREE.MeshStandardMaterial({color,roughness,metalness:.06,
  emissive:0x262019,emissiveIntensity:.13});
@@ -38,6 +39,7 @@ export function addIntruderKit(ghost){
  const guard=jacket(visor,.281,.047,.047,canvas,0,.126,-.011,-.065);guard.rotation.x=-.30;
  batchDecor(visor);
 
+ const variants=makeWardrobeMasks(mask);
  const gear=new THREE.Group();gear.name='UtilityWear';ghost.add(gear);
  jacket(gear,.065,.56,.049,rubber,.17,.99,-.257,.25);
  jacket(gear,.092,.081,.049,steel,.142,.99,-.275,.25);
@@ -45,7 +47,7 @@ export function addIntruderKit(ghost){
  jacket(gear,.218,.048,.112,rubber,pouch.position.x,.815,-.252,.13);
  jacket(gear,.069,.035,.023,steel,pouch.position.x,.786,-.31,.13);
  batchDecor(gear);
- ghost.userData.intruderKit={mask,flap,grille,visor,gear,rubber,canvas,steel};
+ ghost.userData.intruderKit={mask,flap,grille,visor,variants,gear,rubber,canvas,steel};
 }
 
 export function fitIntruderKit(ghost,look,index){
@@ -56,10 +58,11 @@ export function fitIntruderKit(ghost,look,index){
  k.mask.scale.set(look.id==='small'?.84:1,look.id==='small'?.83:1,1);
  k.flap.visible=[0,1,3,5].includes(index);
  k.grille.visible=[2,4,6,7].includes(index);
- k.visor.visible=!k.flap.visible&&!k.grille.visible;
- k.canvas.color.setHex(look.face).multiplyScalar(.76);
+ k.visor.visible=index<10&&!k.flap.visible&&!k.grille.visible;
+ for(const [i,variant] of k.variants.entries())variant.visible=index===10+i;
+ k.canvas.color.setHex(look.face).multiplyScalar(.61);
  k.steel.color.setHex(look.face).lerp(new THREE.Color(0x777166),.55);
- k.gear.visible=look.id!=='formal';
+ k.gear.visible=index<10&&look.id!=='formal';
  k.gear.scale.y=look.height;
  k.gear.rotation.z=look.id==='warped'?-.17:.02;
 }

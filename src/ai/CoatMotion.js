@@ -18,9 +18,22 @@ export class CoatMotion {
    mesh.geometry=geometry;
    // Conservative bounds for the small drape envelope without per-frame scans.
    geometry.computeBoundingSphere();geometry.boundingSphere.radius+=.42;
-   return {geometry,positions,rest,hang,last:NaN};
+   return {geometry,positions,rest,source:rest.slice(),hang,last:NaN};
   });
   this.reset();
+ }
+ fit([length,flare,split]){
+  for(const part of this.parts){
+   for(let i=0;i<part.hang.length;i++){
+    const j=i*3, x=part.source[j],y=part.source[j+1],z=part.source[j+2];
+    const hem=part.hang[i],front=clamp(.40-z*2.1,0,1);
+    part.rest[j]=x*(1+hem*flare);
+    part.rest[j+1]=y+hem*(length+split*front*clamp(-4*x,-1,1));
+    part.rest[j+2]=z*(1+hem*flare*.65);
+   }
+   part.last=NaN;
+  }
+  this.apply();
  }
  reset(){this.trail=0;this.cross=0;this.panels=0;this.roll=0;this.apply();}
  advance(dt,speed,yawRate,feet){

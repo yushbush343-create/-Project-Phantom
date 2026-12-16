@@ -30,7 +30,7 @@ try{
     if(finalTilt>.018)earliestTilt=Math.min(earliestTilt,stop);
    }
   }
-  const fitted=Array.from({length:10},(_,i)=>{
+  const fitted=Array.from({length:root.userData.construction.wardrobe.length},(_,i)=>{
    a.setAppearance(i);a.updateGhostVisuals(dt,0,0);
    return parts.hood.parent===neck && intruderKit.mask.parent===neck &&
     intruderKit.mask.position.distanceTo(parts.hood.position)<.45;

@@ -1388,3 +1388,10 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Fixed elbows bending backward. The shoulders carry the backswing; elbows flex forward, with fitted elbow sleeves and cuffs. Wrists stayed outside the coats in tested paths. Kept the guarded pose, steady gaze, delayed tilt, and planted feet.
 - [x] Exact packaged Chromium checks passed the ten-look coat and arm tests, rendered foot contacts, eerie posture, Faceless, touch boot, and all 204 hiding/cooldown cases. Same-route comparison rendered in Chromium. No map, lighting, audio, evidence, speed, hitbox, AI or timing changes. No physical Tecno test.
 - [x] Signed v40: 0.1.56-wholehouse code 57, same package, signer and native wrapper. v2/v3 signatures, alignment and all four embedded files verified. SHA-256 `ecc3d7b0cacc88610539dacaad89ff1fdd22918b4553d3c451fa09ef26083412`.
+
+### Whole House v41: fourteen grounded intruder looks
+
+- [x] Added four shared, opaque, grounded looks: Rainwatch (waxed slicker and overhanging storm brim), Cinder (work jacket and hinged-looking welding helmet), Groundskeeper (canvas cap and stitched face wrap), and Night Porter (tailored coat, flat cap and split ceramic guard).
+- [x] Refitted the original ten coats with distinct hem lengths, widths and splits. All fourteen still use the animated cloth, corrected arm rig, steady gaze and planted chase. Wardrobe selection remains independent of the ghost identity; evidence, hiding, speed, AI, visibility rules and Blackthorn's layout did not change.
+- [x] Exact signed APK Chromium checks rendered and compared all fourteen, verified distinct masks/cuts, tested arm and coat motion for every outfit, the Faceless clue, and all 204 hiding/cooldown checks. Wardrobe board uses actual packaged game renders. No physical Tecno test.
+- [x] Signed v41: 0.1.57-wholehouse, code 58, same package, signing certificate and native wrapper as v40. Alignment, v2/v3 and exact four embedded assets verified. SHA-256 `45fdad824e1dd7bfba763e8899f0ba65603d7accd58b34897c08993bcde9fded`.

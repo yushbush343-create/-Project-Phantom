@@ -13,7 +13,7 @@ try{
   let pinned=0,hemTravel=0,fringeTravel=0,panelSpread=0,postStop=0,settled=0,minWrist=10,minFlex=10,maxFlex=0;
   let backAfterTurn=0,clothMirrorsStance=false,shapesValid=true;
   const vec=root.position.clone();
-  for(let look=0;look<10;look++){
+  for(let look=0;look<root.userData.construction.wardrobe.length;look++){
    a.setAppearance(look);a.setState('search');a.setState('hunt');root.position.set(0,0,0);root.rotation.y=0;
    for(let i=0;i<130;i++){
     const dt=1/30,speed=i<11?i*.19:i<57?2.09:i<65?(65-i)*.26:0;
@@ -53,5 +53,5 @@ try{
  assert.ok(out.hemTravel>.20&&out.fringeTravel>.20&&out.panelSpread>.06&&out.postStop>.02&&out.settled<.006,JSON.stringify(out));
  assert.ok(out.backAfterTurn>20&&out.clothMirrorsStance&&out.shapesValid&&out.hidden,JSON.stringify(out));
  assert.ok(out.minFlex>.15&&out.maxFlex>.75&&out.minWrist>.33,JSON.stringify(out));
- console.log('PASS ten fitted coats and forward-flexing arms through sprint, turn, braking and rest',out);
+ console.log('PASS all fitted coats and forward-flexing arms through sprint, turn, braking and rest',out);
 }finally{await browser.close();}

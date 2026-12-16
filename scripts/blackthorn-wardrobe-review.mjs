@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {GHOST_LOOKS} from '../src/ai/GhostLook.js';
+import {ENTITIES} from '../src/investigation/CaseFiles.js';
+const dir=process.env.ART_OUT||'/tmp/phantom-wardrobe';
+await mkdir(dir,{recursive:true});
+const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',
+ args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const p=await b.newPage({viewport:{width:640,height:420},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(/WebGLProgram|Shader Error/.test(e.text()))errors.push(e.text());});
+ await p.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5296));await p.waitForFunction(()=>window.projectPhantom);
+ await p.locator('#menu-play').tap();await p.locator('#begin-case').tap();
+ const rendered=[];
+ for(const i of GHOST_LOOKS.keys()){
+  const data=await p.evaluate(({i,profiles})=>{
+   const g=projectPhantom,a=g.ghostAI;g.stop();a.setState('search');
+   g.renderer.setPixelRatio(1);g.renderer.setSize(640,420,false);
+   const cam=g.camera;
+   cam.aspect=640/420;cam.updateProjectionMatrix();
+   cam.position.set(.69,1.61,4.68);cam.lookAt(.04,1.02,1.65);
+   a.setAppearance(i);const id=a.appearance.id;
+   for(const profile of profiles){a.setProfile(profile);if(a.appearance.id!==id)throw Error('Identity changed outfit');}
+   a.setState('hunt');a.setProfile('revenant');a.group.position.set(0,0,1.65);a.group.rotation.set(0,Math.PI+.20,0);
+   g.heldAnchor.visible=false;
+   g.flashlight.visible=true;g.flashlight.position.copy(cam.position);g.flashlightTarget.position.set(0,1.03,1.65);
+   a.stateTime=.84;a.updateGhostVisuals(.04,0,0);
+   const k=a.group.userData.intruderKit;
+   const mask=[k.flap,k.grille,k.visor,...k.variants].filter(x=>x.visible);
+   g.renderer.render(g.scene,cam);
+   return {id,mask:mask.map(x=>x.name),draws:g.renderer.info.render.calls,cut:a.appearance.cut,copy:g.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1]};
+  },{i,profiles:ENTITIES.map(x=>x.profile).filter(key=>key!=='mimic')});
+  assert.ok(data.copy.length>8000&&data.mask.length===1);
+  await writeFile(dir+'/'+String(i).padStart(2,'0')+'.jpg',Buffer.from(data.copy,'base64'));
+  delete data.copy;rendered.push(data);
+ }
+ assert.equal(rendered.length,14);
+ assert.equal(new Set(rendered.slice(10).map(x=>x.mask[0])).size,4);
+ assert.equal(new Set(rendered.map(x=>JSON.stringify(x.cut))).size,14);
+ assert.ok(Math.max(...rendered.map(x=>x.draws))-Math.min(...rendered.map(x=>x.draws))<18);
+ assert.deepEqual(errors,[]);
+ await writeFile(dir+'/results.json',JSON.stringify(rendered,null,2));
+ console.log('PASS 14 independent outfit renders, four new masks, distinct modeled cuts and bounded draws',JSON.stringify(rendered));
+}finally{await b.close();}

@@ -12,10 +12,19 @@ const looks=[
  ['layers',1.09,1.00,1.02,1.06,0x6c5442,0x9b8068],
  ['drifter',.75,1.09,.90,.72,0x494b42,0x958d70],
  ['formal',.95,.98,.84,1.00,0x4a4540,0x8b8478],
- ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167]
+ ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167],
+ ['rainwatch',.99,1.07,1.13,.98,0x524525,0x8f682e],
+ ['cinder',1.15,.99,.89,1.04,0x413f3b,0x5f554e],
+ ['groundskeeper',1.03,1.01,1.04,1.02,0x4b5440,0x795142],
+ ['night-porter',.91,1.05,.88,1.06,0x343d44,0x8b8e7b]
 ];
-export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face])=>
-  Object.freeze({id,width,height,hoodWidth,armLength,robe,face})));
+const coatCuts=[
+ [.05,.02,.04],[.22,-.08,.02],[.12,.13,.02],[.00,.04,.08],[-.04,-.04,.09],
+ [.08,.06,.03],[.07,.08,.06],[-.04,.02,.10],[.01,-.09,.07],[.04,.02,.10],
+ [-.02,.17,.07],[.36,-.04,.01],[.12,.11,.15],[-.05,-.11,.13]
+];
+export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face],i)=>
+  Object.freeze({id,width,height,hoodWidth,armLength,robe,face,cut:Object.freeze(coatCuts[i])})));
 
 export function rollGhostLook(){
   // Keep cosmetic randomness independent of ghost selection, rare-trait rolls and case evidence.
@@ -70,6 +79,7 @@ export function applyGhostLook(ghost,index){
  hood.material.color.setHex(look.robe).multiplyScalar(.83);
  hood.position.set(look.id==='warped'?.08:0,1.58*look.height,look.id==='stoop'?-.16:0);
  hood.scale.set(.85*look.hoodWidth,1.14,.88);
+ hood.visible=!['cinder','groundskeeper','night-porter'].includes(look.id);
  hood.rotation.z=look.id==='warped'?-.23:0;
  head.material.color.setHex(look.face).lerp(new THREE.Color(0x7a8481),.27);
  head.position.set(look.id==='warped'?.08:0,1.55*look.height,-.194+(look.id==='stoop'?-.16:0));
@@ -106,6 +116,7 @@ export function applyGhostLook(ghost,index){
  trim.faceShadow.position.set(head.position.x,head.position.y+.038,head.position.z-.12);
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
  ghost.userData.frayedHems?.material.color.setHex(look.robe).multiplyScalar(.86);
+ ghost.userData.coatMotion.fit(look.cut);
  fitIntruderKit(ghost,look,index);
  ghost.scale.set(look.width,1,1);
  return look;
@@ -166,7 +177,29 @@ export function addGhostConstruction(ghost){
     box(.09,.36,.052,lining,-.105,1.22,-.238,-.28);box(.09,.36,.052,lining,.105,1.22,-.238,.28);
     for(const y of [.88,.99,1.10])box(.025,.025,.022,bone,.015,y,-.246);break;
    case 9:
-    box(.19,.31,.15,cloth,.38,1.19,-.065,-.38);box(.058,.29,.026,lining,-.13,.74,-.24,.68);
+    box(.19,.31,.15,cloth,.38,1.19,-.065,-.38);box(.058,.29,.026,lining,-.13,.74,-.24,.68);break;
+   case 10:
+    box(.60,.145,.185,cloth,0,1.281,-.115);
+    box(.17,.63,.031,lining,-.063,1.035,-.249,.08);
+    for(const y of [.78,.92,1.06,1.20])box(.026,.023,.020,bone,-.04,y,-.282,.10);
+    box(.194,.133,.035,cloth,.205,.87,-.204,-.18);break;
+   case 11:
+    box(.61,.253,.048,cloth,0,1.114,-.259,.05);
+    box(.19,.244,.041,lining,-.173,1.06,-.291,-.06);
+    box(.21,.08,.115,cloth,.26,1.31,.02,.16);
+    box(.58,.067,.035,bone,0,.913,-.270,.02);
+    box(.096,.051,.045,lining,.13,.912,-.303,.02);break;
+   case 12:
+    box(.35,.32,.047,lining,-.096,1.122,-.253,-.15);
+    box(.18,.091,.032,bone,-.116,1.12,-.281,-.13);
+    box(.064,.40,.029,cloth,.188,1.174,-.239,.34);
+    box(.21,.13,.054,cloth,.18,.898,-.234,-.18);break;
+   case 13:
+    box(.157,.474,.051,lining,-.098,1.19,-.230,-.27);
+    box(.145,.439,.051,lining,.128,1.18,-.225,.24);
+    for(const y of [.79,.92,1.052])for(const x of [-.138,.129])
+     box(.030,.029,.025,bone,x,y,-.267,.09);
+    box(.197,.068,.033,bone,.177,1.244,-.237,-.09);break;
   }
   batchDecor(style);details.add(style);return style;
  });

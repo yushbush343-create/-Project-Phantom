@@ -29,7 +29,8 @@ export const ENTITIES = [
   { name: 'The Knocker', profile: 'knocker', minClearance: 4, tell: 'Two light knocks and a heavier third at a wooden frame. Knock back while it is quiet, then check the wood with UV.', evidence: ['imprint', 'writing', 'displaced', 'resonance', 'ultraviolet'] },
   { name: 'The Pale Child', profile: 'pale', minClearance: 4, tell: 'A small wooden toy rolls across the study when no one is touching it. Check where it settles, not where it started.', evidence: ['displaced', 'whisper', 'writing', 'imprint', 'ultraviolet'] },
   { name: 'The Gravedigger', profile: 'grave', minClearance: 4, tell: 'Gravel scrapes just inside the porch. Its damp tread marks only show up if you aim UV across the threshold.', evidence: ['ultraviolet', 'cold', 'resonance', 'writing', 'displaced'] },
-  { name: 'The Usher', profile: 'usher', minClearance: 4, tell: 'Two metal latches turn in sequence along its route. The one that moves last carries a steady EMF reading.', evidence: ['resonance', 'displaced', 'writing', 'cold', 'imprint'] }
+  { name: 'The Usher', profile: 'usher', minClearance: 4, tell: 'Two metal latches turn in sequence along its route. The one that moves last carries a steady EMF reading.', evidence: ['resonance', 'displaced', 'writing', 'cold', 'imprint'] },
+  { name: 'The Watcher', profile: 'watcher', minClearance: 4, tell: 'It holds the far end of a sightline while you look. Turn away and listen for it changing position. A flashlight alone does not drive it off.', evidence: ['whisper', 'ultraviolet', 'resonance', 'writing', 'cold'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

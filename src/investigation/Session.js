@@ -311,7 +311,21 @@ export class Session {
     if (this.phase !== 'playing') return null;
     if (reason === 'state:hunt' && ['bellman','usher'].includes(this.ghostCase.behaviorProfile)) return null;
     if (reason === 'state:manifest' && this.ghostCase.behaviorProfile === 'knocker') return null;
+    if (reason === 'state:investigate' && this.ghostCase.behaviorProfile === 'watcher') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
+  }
+  emitWatcherBreath(position) {
+    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='watcher'||this.found.has('whisper')) return false;
+    const p=this.game.camera.position;
+    const source=position.clone().setY(1.35);
+    if(!this.lurkerSightline.clear(p,source))return false;
+    const reason='watcher-breath';
+    const pending=this.activity.records.find(r=>r.reason===reason&&!r.consumed);
+    if(pending){pending.x=source.x;pending.z=source.z;}
+    else if(!this.activity.emit(source,this.ghostCase.signature,reason,{whisper:{...EVIDENCE.whisper,trigger:reason}}))return false;
+    this.scrapeAt(source,'breath');
+    this.game.ghostAI.setStatus('BREATH DOWN THE HALL');
+    return true;
   }
   emitLatchMovement(position) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='usher')return;
@@ -526,7 +540,7 @@ export class Session {
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
       if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
-      if (record.reason==='lurker-whisper') {
+      if (record.reason==='lurker-whisper' || record.reason==='watcher-breath') {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }

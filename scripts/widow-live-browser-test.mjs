@@ -227,14 +227,16 @@ try {
   // Cross just onto the foyer runner, then use UV on the visible keepsakes
   // in front of the battered right-hand furniture. Their positions are not
   // read from the game to steer or aim.
-  await go(.85);await strafe(.41,1);await go(.27);
-  await turn(-.61,-.53);
-  await snap('keepsake-approach');
+  await go(.85);await strafe(.38,1);await go(.16);
+  // Leave the actual doorway unwatched while the occupant passes. Then
+  // sweep its boards from here rather than walking past the visible threshold.
+  await turn(1.44,-.10);await nap(2800);
+  await turn(-.70,-.57);await snap('threshold-approach');
   let found=false;
-  for(const [heading,pitch,move] of [[-.61,-.53,0],[-.80,-.71,.13],[-.90,-.68,0],[-1.17,-.62,.11],[-.68,-.80,0]]){
+  for(const [heading,pitch,move] of [[-.70,-.57,0],[-1.05,-.67,0],[-1.48,-.68,0],[-2.05,-.66,0],[-2.53,-.73,0],[-2.94,-.80,0],[.23,-.62,0]]){
     await turn(heading,pitch);
     if(move)await go(move);
-    for(let n=0;n<3;n++){
+    for(let n=0;n<2;n++){
       if(await page.locator('#session-title').isVisible())break;
       await tap('#scan-button');
       const scan=await feedback();log({scan,heading});
@@ -245,7 +247,6 @@ try {
   }
   assert.ok(found,'aimed UV confirms the physical threshold trace');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('threshold-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

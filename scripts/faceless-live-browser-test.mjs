@@ -246,10 +246,11 @@ try {
   }
   assert.ok(escaped,'escaped the natural hunt before scanning');
   await snap('escaped-hunt');
-  await alignRunner();await go(.85);
+  // The violet tear was already visible on the runner from the threshold
+  // in the previous real case. Scan from the doorway before walking past it.
   stage='search last visible entry boards';
   let found=false;
-  for(const [heading,pitch,move] of [[0,-.66,0],[-.35,-.72,.16],[.38,-.68,.18],[0,-.99,.13],[.57,-.75,0]]){
+  for(const [heading,pitch,move] of [[0,-.39,0],[0,-.54,.12],[-.22,-.68,.10],[.18,-.69,0],[0,-.83,.08]]){
     await turn(heading,pitch);
     if(move)await go(move);
     for(let n=0;n<3;n++){
@@ -262,7 +263,6 @@ try {
   }
   assert.ok(found,'aimed UV confirms the physical after-hunt tear');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('pursuit-tear-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

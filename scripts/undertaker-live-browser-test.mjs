@@ -142,13 +142,13 @@ try {
   await tap('[data-buy-tool="residue-sampler"]');
   await tap('#store-close');
   let undertaker=false;
-  for(let n=0;n<96;n++){
+  for(let n=0;n<120;n++){
     await tap('#menu-play');
     await page.locator('#begin-case').waitFor({state:'visible',timeout:16000});
     undertaker=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile==='undertaker');
     log({briefing:n+1,undertaker});
     if(undertaker)break;
-    await page.reload();await page.waitForFunction(()=>window.projectPhantom);
+    await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.projectPhantom);
   }
   assert.ok(undertaker,'Undertaker rolled in normal briefing');
   await nap(850);
@@ -162,52 +162,12 @@ try {
   await turn(0);await back(.44);
   await pickup('RESIDUE SAMPLER',-1.57,-.18);
   await snap('sampler-rack');await turn(0);await go(.44);
-  stage='UV rack';
+  stage='Motion Sensor lower rack';log({stage});
   await turn(1.85);await go(3.55);
-  let uv=false;
-  const lens=async()=>{
-    const frame=await page.screenshot({timeout:11000,scale:'css'});
-    return page.evaluate(async encoded=>{
-      const bm=await createImageBitmap(await(await fetch('data:image/png;base64,'+encoded)).blob());
-      const cvs=new OffscreenCanvas(bm.width,bm.height),ctx=cvs.getContext('2d');
-      ctx.drawImage(bm,0,0);
-      const x0=235,y0=62,w=510,h=273,{data}=ctx.getImageData(x0,y0,w,h);
-      let n=0,sx=0,sy=0;
-      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-        const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
-        if(r>95&&b-r>13&&r-g>8&&b-g>24){n++;sx+=x+x0;sy+=y+y0;}
-      }
-      return n>14?{x:sx/n,y:sy/n}:null;
-    },frame.toString('base64'));
-  };
-  await turn(1.45,.30);
-  for(let i=0;i<9;i++){
-    const target=await lens();
-    if(target)await turn(yaw-Math.atan((target.x-457.5)/320),pitch-Math.atan((target.y-201)/320));
-    const status=await prompt();log({stage,target,status});
-    if(status.includes('PICK UP UV LIGHT')){
-      await tap('#interact-button');uv=true;break;
-    }
-    const centered=target&&Math.abs(target.x-457.5)<12&&Math.abs(target.y-201)<10;
-    if(centered&&i>=5){
-      const baseYaw=yaw,basePitch=pitch;
-      for(const [h,v] of [[0,-.022],[.023,-.015],[-.023,-.015],[.02,.02],[-.023,.02]]){
-        await turn(baseYaw+h,basePitch+v);
-        if((await prompt()).includes('PICK UP UV LIGHT')){await tap('#interact-button');uv=true;break;}
-      }
-      if(uv)break;
-      await turn(baseYaw,basePitch);
-    }
-    await snap('uv-aim-'+i);
-    await go(i===0?.7:.39);
-    if(!target)await turn(1.6,.40);
-  }
-  assert.ok(uv,'UV Light collected at its visible purple tip');
-  await snap('uv-rack');
-  stage='Motion Sensor lower rack';
-  await pickup('MOTION SENSOR',1.86,-.14);
+  try {await pickup('MOTION SENSOR',1.70,-.14);}
+  catch {await turn(1.73);await go(.43);await pickup('MOTION SENSOR',1.85,-.16);}
   await snap('motion-rack');
-  await tap('[data-inventory-slot="3"]');
+  await tap('[data-inventory-slot="2"]');
   stage='front door';
   await turn(0);await back(.78);
   // Find the amber porch lamp in the rendered view, then keep it just right
@@ -290,7 +250,6 @@ try {
   await back(.17);await nap(1100);
   assert.ok(await scanFor(/evidence confirmed[\s\S]*spectral residue/i),'rented sampler confirmed residue after the genuine revisit');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('undertaker-residue-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

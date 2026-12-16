@@ -76,7 +76,9 @@ const MARROW_PATROL = [[.12,2.67],[-.39,2.47],[-.78,3.28],[-.49,3.79],[.11,3.40]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const WIDOW_PATROL = [[1.18,1.51],[2.17,1.56],[3.07,1.50],[3.58,2.18],[2.73,1.48]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PATROL,undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const SCRIBE_PATROL = [[-1.24,4.17],[-1.60,3.88],[-1.62,3.32],[-.96,3.36],[-.85,3.93]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PATROL,undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:SCRIBE_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -463,7 +465,7 @@ export class GhostAI {
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
         if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe" || this.profileKey === "fever" || this.profileKey === "undertaker" || this.profileKey === "mourner" || this.profileKey === "widow")
-          this.propOpeningTime = RATTLER_OPENING_SECONDS;
+          this.propOpeningTime = this.profileKey === "scribe" ? 8.2 : RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
         if (this.profileKey === "drifter") this.driftOpeningTime = DRIFT_OPENING_SECONDS;

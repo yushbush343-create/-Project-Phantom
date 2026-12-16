@@ -171,11 +171,11 @@ try {
   assert.ok(open,'visible Interact opened the door');
   await tap('#flashlight-button');
   await turn(0,-.15);await alignRunner();await go(.59);
-  await alignRunner();await go(.65);
+  await alignRunner();await go(.57);
   const entered=await elapsed();
-  stage='visitor register';log({stage});await turn(2.04,-.36);await snap('register-approach');
+  stage='visitor register';log({stage});await turn(2.04,-.36);
   let found=false;
-  for(const [heading,pitch,move] of [[2.04,-.36,0],[2.27,-.40,.16],[2.54,-.43,0],[2.82,-.36,.15],[3.02,-.39,0],[1.83,-.38,.18]]){
+  for(const [heading,pitch,move] of [[2.04,-.36,0],[2.27,-.40,.10],[2.54,-.43,0],[2.82,-.36,.08],[3.02,-.39,0],[1.83,-.38,.10]]){
     await turn(heading,pitch);
     if(move)await go(move);
     for(let i=0;i<4;i++){
@@ -188,7 +188,6 @@ try {
   }
   assert.ok(found,'Writing Book confirms the Scribe’s naturally written line');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('scribe-writing-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

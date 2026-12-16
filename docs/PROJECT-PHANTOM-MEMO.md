@@ -1137,3 +1137,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 - Fever: in a normally drawn case, collected the starter Flashlight and EMF Reader, cooled the room by stepping away and returned to the living-room saucer for natural Spirit Resonance. Confirmed in 8.2 simulation seconds after entry, then filed the correct report and restarted with a clear case. Separate controlled test verified buildup and exit decay; no physical Android or device timing claim.
 - Mourner: in a normally drawn independent case on an earned profile, picked up the actual Spirit Box, walked to the study threshold using touch, and confirmed the genuine response in 6.7 simulation seconds / 18 wall seconds from entry. Correct report and cleared replay. No audio was recorded or injected.
 - The staged signed APK's extracted production web files also booted into a clean case and journal under mobile Chromium touch with no page errors. This is an embedded asset smoke test, not a native Tecno install test. APK is held while remaining ordinary cases run.
+
+
+### Scribe opening readability and fair timing
+
+- One ordinary run gathered the genuine writing before being caught; a second could not reach the writing before the first hunt. Moved only the Scribe’s active route nearer the physical register and allowed a short opening window of 8.2 seconds after it becomes active, using the same existing bounded opening mechanism. Actual hunting, cooldown, others’ balance and Echo writing are untouched. Repeated controlled pass verifies the revised physical message, earned interaction, wrong tool/wall, actual hunt and clean reset immediately before the fresh ordinary rerun. The final signed candidate must be rebuilt after this change.

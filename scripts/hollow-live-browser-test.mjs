@@ -151,6 +151,13 @@ try {
     await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   }
   assert.ok(hollow,'Hollow rolled in normal briefing');
+  await page.evaluate(()=>{
+    const el=document.getElementById('runtime-status');
+    window.hollowTestVisibleStatuses=[];
+    new MutationObserver(()=>{
+      window.hollowTestVisibleStatuses.push(el.innerText);
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+  });
   await nap(850);
   await tap('#begin-case');
   await page.locator('#begin-case').waitFor({state:'hidden',timeout:16000});
@@ -267,8 +274,9 @@ try {
   let hunt=false,warning=false;
   for(let i=0;i<68;i++){
     const status=await ui('#runtime-status');
-    warning ||= /room falls silent/i.test(status);
-    if(/hunting|nearby/i.test(status)){hunt=true;break;}
+    const observed=await page.evaluate(()=>window.hollowTestVisibleStatuses.slice());
+    warning ||= /room falls silent/i.test(status)||observed.some(line=>/room falls silent/i.test(line));
+    if(/hunting|nearby/i.test(status)||observed.some(line=>/entity hunting|entity is nearby/i.test(line))){hunt=true;break;}
     if(await page.locator('#session-title').isVisible())break;
     if(i===24||i===45)await tap('#scan-button');
     await nap(250);
@@ -282,10 +290,9 @@ try {
     if(i===10)await back(.21);
     await nap(280);
   }
-  await alignRunner();await go(.80);
   stage='radio revisit beneath the warning';
   let found=false;
-  for(const [heading,pitch,move] of [[0,-.50,0],[-.35,-.58,.15],[.29,-.55,.13],[0,-.64,.18]]){
+  for(const [heading,pitch,move] of [[0,-.45,0],[-.25,-.52,.16],[.25,-.55,.14],[0,-.60,.17],[0,-.48,.17]]){
     await turn(heading,pitch);
     if(move)await go(move);
     for(let n=0;n<4;n++){
@@ -298,7 +305,6 @@ try {
   }
   assert.ok(found,'normal RF detector found the physical trace from the real warning');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('static-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

@@ -1317,3 +1317,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - Web build input matched the 73 versioned files at `52f3d66a96ebc26d73b6d9a35158c46c0d69243d`. The signed 0.1.47-wholehouse (versionCode 48) updates the prior preview app: unchanged package name, certificate and native wrapper. APK alignment and v2/v3 signatures verified; all four embedded web files matched the production build byte for byte.
 - Exact embedded assets passed Chromium mobile boot, the 31-entry touch diary, cross-outs and separated evidence, and the cumulative 14 chase/route plus 28 fixture/room rare branches. The other profile-specific rare tests and all four ordinary Mimic disguises passed on the source builds. Earlier natural earned-save Wraith and Lurker touch cases passed separately.
 - APK SHA-256: `bf32e40f4886c10a90782c75c253f1b2b885d8c709bffc8e25fa1fb9a5263c0e`. Actual Android WebView, frame pacing, thermals and device audio on the Tecno Spark 10 Pro remain unverified.
+
+### Post-delivery v31 regression pass
+
+- [x] Ran every targeted rare-path suite against the web files extracted from the signed v31 APK. All 62 actual behaviors passed in controlled Chromium: 14 chase/route paths, 28 room/fixture paths, and 20 paths covering Bound through the final trio, Watcher, Poltergeist and Mimic. Confirmed existing record ownership, single credit, replay and deferred unlock persistence.
+- [x] The 12 mobile control checks also passed against the extracted APK: proportional joystick, simultaneous aim, release and recenter, focus loss and journal clearing, touch cancel, settings persistence and no runtime errors. These are Chromium results, not native device verification. No package bytes changed.

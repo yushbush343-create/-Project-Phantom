@@ -23,6 +23,7 @@ export class ScribeWriting {
   }
   reset(){
     this.recordId=null;this.age=0;this.touched=false;this.revised=false;
+    this.marginMarked=false;this.mirrored=false;this.witnessTime=0;
     this.ink.visible=false;this.ink.material.opacity=0;
   }
   refreshAnchor(){return this.folio.getWorldPosition(this.anchor);}
@@ -37,6 +38,8 @@ export class ScribeWriting {
     }
     const ctx=this.canvas.getContext('2d'),words=(LINES[revised?1:0]).split(' ');
     ctx.clearRect(0,0,256,160);ctx.textBaseline='middle';
+    ctx.save();
+    if(this.mirrored){ctx.translate(256,0);ctx.scale(-1,1);}
     for(const [line,top] of [[words.slice(0,2).join(' '),51],[words[2],109]]){
       for(let i=0;i<line.length;i++){
         ctx.save();
@@ -48,6 +51,14 @@ export class ScribeWriting {
     }
     ctx.strokeStyle='#76344f';ctx.lineWidth=revised?5:2;
     ctx.beginPath();ctx.moveTo(17,133);ctx.quadraticCurveTo(96,143,153,127);ctx.stroke();
+    ctx.restore();
+    if(this.marginMarked&&!revised){
+      ctx.strokeStyle='#76344f';ctx.lineWidth=3;
+      for(let i=0;i<3;i++){
+        const x=219+i*9;
+        ctx.beginPath();ctx.moveTo(x,84+i*4);ctx.lineTo(x-5,112+i*2);ctx.stroke();
+      }
+    }
     this.texture.needsUpdate=true;
   }
   observe(position,emit){
@@ -66,17 +77,32 @@ export class ScribeWriting {
       if(!this.touched||this.age<1.21)return false;
       this.revised=true;
     }
-    this.age=0;this.setPage(this.revised);this.ink.visible=true;
+    this.age=0;this.witnessTime=0;this.setPage(this.revised);this.ink.visible=true;
     return true;
   }
   canScan(record,p){return record.id!==this.recordId||(!this.game.looseProps.carrying(this.folio)&&
     this.age>=.95&&this.sightline.clear(p,this.refreshAnchor()));}
-  update(dt) {
+  update(dt,rare=null) {
     if(this.recordId===null)return;
-    if(!this.touched&&this.age>=.95&&this.game.looseProps.carrying(this.folio))this.touched=true;
-    if(this.age>=1.25)return;
-    this.age=Math.min(1.25,this.age+dt);
-    const t=this.age/1.25;
-    this.ink.material.opacity=t*t*(3-2*t);
+    const carried=this.game.looseProps.carrying(this.folio);
+    if(!this.touched&&this.age>=.95&&carried)this.touched=true;
+    if(this.age<1.25){
+      this.age=Math.min(1.25,this.age+dt);
+      const t=this.age/1.25;
+      this.ink.material.opacity=t*t*(3-2*t);
+      return;
+    }
+    const index=this.revised?1:0;
+    if(!rare?.active(index)||carried||(!this.revised&&this.touched)){this.witnessTime=0;return;}
+    const a=this.refreshAnchor(),p=this.game.camera.position;
+    const nearby=Math.hypot(p.x-a.x,p.z-a.z)<2.05&&this.sightline.clear(p,a);
+    this.witnessTime=nearby?this.witnessTime+dt:0;
+    if(this.witnessTime<.64)return;
+    const cue=this.revised?"The revised line turns to mirror writing.":"Fresh tally marks scratch into the margin.";
+    if(!rare.witness(index,a,cue))return;
+    if(this.revised)this.mirrored=true;
+    else this.marginMarked=true;
+    this.witnessTime=0;
+    this.setPage(this.revised);
   }
 }

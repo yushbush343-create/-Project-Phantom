@@ -1064,7 +1064,7 @@ export class Session {
     this.driftCold.update(dt);
     this.wailResidue.update(dt);
     this.boundThreshold.update(dt);
-    this.scribeWriting.update(dt);
+    this.scribeWriting.update(dt,this.rareFixtureTraits("scribe","fabric"));
     this.facelessShear.update(this.activeTool);
     this.undertakerFocus.update(dt);
     this.widowTrace.update(this.activeTool);

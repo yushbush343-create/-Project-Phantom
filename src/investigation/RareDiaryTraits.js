@@ -13,6 +13,10 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  scribe: [
+    'Stay near its finished first page, without moving the register, and new tally marks can appear in the margin.',
+    'After the Scribe revises a moved register, the new line can turn into mirror writing as you watch nearby.'
+  ],
   bound: [
     'When it returns to a marked frame, the tag can pull taut as its footsteps stop for longer.',
     'An EMF pulse at close range after you confirm the frame can make its tag snap against the pull.'

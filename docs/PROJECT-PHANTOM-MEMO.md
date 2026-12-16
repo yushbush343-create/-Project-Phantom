@@ -1273,3 +1273,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] On a repeat patrol stop, the Bound can pull its existing frame tag taut and remain inside the foyer boundary for longer. After confirming that frame, a second close EMF pulse can snap the tag back without generating another reading.
 - [x] Controlled Chromium verified both real responses, a wrong tool, one evidence record and reset. Ordinary patrol, hunt and wall checks and the production build passed. Twenty-two profiles have both hidden behaviors; nine remain. No new APK or physical Tecno verification.
+
+### Scribe rare-trait checkpoint
+
+- [x] Staying near its settled original register without disturbing it can reveal fresh tally marks in the margin. A separate rare variant turns the revised writing into mirror script after the moved register is placed and the ghost makes its actual return pass.
+- [x] Both physical canvas changes, the single Writing Book reading and normal wall, hunt and replay regressions passed controlled Chromium on the production web build. Twenty-three ghost profiles have both rare traits, eight remain. No new APK or physical Tecno verification.

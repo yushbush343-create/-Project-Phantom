@@ -26,7 +26,11 @@ export function headCovering(id){
   const z=back+(d*profile+grain+lip)*Math.cos(a);
   const edge=Math.pow(Math.abs(a/(Math.PI*open)),4);
   const drag=lean*edge*t*(a<0?-1:1);
-  return [x,y+drag+(.029+.008*(seed%3))*edge*(1-t),z];
+  const edgeLift=(.029+.008*(seed%3))*edge*(1-t);
+  if(id==='heavy')return [x+.030*edge*t,y+drag+edgeLift-.041*edge*t,z-.013*edge*t];
+  if(id==='stoop')return [x-.025*edge*t,y+drag+edgeLift+.031*Math.sin(a)*edge,z+.016*edge*t];
+  if(id==='night-porter')return [x,y+drag+edgeLift+.039*edge-.026*t*(1-edge),z+.009*t];
+  return [x,y+drag+edgeLift,z];
  };
  const add=(a,t,lip=0,stitch=false)=>{
   p.push(...point(a,t,lip));uv.push(.5+a/(2*Math.PI),1-t);

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {attachBlackthornHair} from './BlackthornHair.js';
 import {batchDecor} from '../world/BatchDecor.js';
 import {wornSurface} from './WornSurfaces.js';
 import {sculptFace,subdividePlate} from './FaceRelief.js';
@@ -81,31 +82,6 @@ function wearRim(parent,points,damage){
  }
  return o;
 }
-function hair(o,length,volume,seed){
- const locks=new T.Group();locks.name='Trailing locks';o.add(locks);
- // Modeled dark locks, not alpha cards. Separate tip paths break the outline.
- for(let i=0;i<23;i++){
-  const phase=i*.417+seed,spread=Math.sin(phase),z=.035+.145*Math.cos(phase);
-  const x=spread*volume*.86,top=.155+.065*Math.sin(i*1.21);
-  const end=length*(.66+.31*(.5+.5*Math.sin(i*2.51+seed)));
-  const path=new T.CatmullRomCurve3([[x,top,z],[x*1.22,top-.137,z-.031],
-    [x*1.02+.019*Math.sin(phase*3),top-end*.62,z-.07],
-    [x*.68+.046*Math.cos(i*2.3),top-end,z-.09]].map(v=>new T.Vector3(...v)));
-  const tube=new T.TubeGeometry(path,9,.008+(i%6)*.0017,5,false);
-  const positions=tube.attributes.position, center=new T.Vector3(),v=new T.Vector3();
-  for(let row=0;row<=9;row++){
-   const t=row/9;path.getPointAt(t,center);
-   for(let j=0;j<=5;j++){
-    const idx=row*6+j;
-    v.fromBufferAttribute(positions,idx).sub(center).multiplyScalar(1-.91*t*t).add(center);
-    positions.setXYZ(idx,v.x,v.y,v.z);
-   }
-  }
-  tube.computeVertexNormals();
-  put(locks,tube,i%6===0?0x2b2726:0x151516);
- }
- batchDecor(locks);
-}
 // Soft-tissue face planes behind the modeled hair. Physical socket shadows
 // are intentionally asymmetric; neither face adds luminous eyes or gore.
 function buriedFace(o,sleepless){
@@ -138,10 +114,8 @@ const faces={
   cord(o,cloth,[-.044,-.102,-.089],[.036,-.115,-.093],.004);
   cord(o,raw,[.036,-.115,-.093],[.064,-.103,-.089],.0032);
  },
- heavy(o){backing(o,.139,.151);buriedFace(o,false);hair(o,.71,.170,1.3);
-  const locks=o.getObjectByName('Trailing locks');
-  cord(locks,cloth,[-.100,.083,-.092],[.103,.057,-.108],.009);
-  cord(locks,ink,[-.098,.037,-.104],[-.059,-.127,-.130],.012);
+ heavy(o){backing(o,.139,.151);buriedFace(o,false);
+  cord(o,cloth,[-.100,.083,-.092],[.103,.057,-.108],.006);
  },
  rainwatch(o){
   backing(o,.111,.222);
@@ -186,11 +160,7 @@ const faces={
   }
   cord(o,raw,[-.113,-.095,-.082],[-.065,-.152,-.082],.006);
  },
- stoop(o){backing(o,.151,.161);buriedFace(o,true);hair(o,.79,.176,2.28);
-  const locks=o.getObjectByName('Trailing locks');
-  cord(locks,0x2b2726,[.044,.158,-.092],[-.021,-.29,-.145],.011);
-  cord(locks,ink,[.086,.132,-.102],[.059,-.34,-.116],.008);
- },
+ stoop(o){backing(o,.151,.161);buriedFace(o,true);},
  drifter(o){porcelain(o,.139,.207,false,2);
   for(const side of [-1,1])anchor(o,rust,side,.128,-.004,side*.031,.150);
   cord(o,rust,[.012,.196,-.085],[.051,.030,-.086],.006);
@@ -222,7 +192,7 @@ export function makeWardrobeMasks(parent){
   const group=new T.Group();group.name='Face-'+key;make(group);
   const shape=mount[key];
   if(shape)round(group,shape[2],0,.018,.110,shape[0],shape[1],.098);
-  sculptFace(group,key);batchDecor(group);group.visible=false;
+  sculptFace(group,key);batchDecor(group);attachBlackthornHair(group,key);group.visible=false;
   parent.add(group);all[key]=group;
  }
  return all;

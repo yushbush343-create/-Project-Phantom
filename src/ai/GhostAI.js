@@ -1,3 +1,4 @@
+import {poseBlackthornHair} from './BlackthornHair.js';
 import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
 import { FootContacts } from "./FootContacts.js";
@@ -1017,6 +1018,7 @@ export class GhostAI {
       placeGhostFeet(ghost,contacts,look,p);
       pressFloorSleeves(armRig);
     }
+    poseBlackthornHair(ghost.userData.intruderKit.faces[look.id],dt,speed,yawRate,f.brake,hunting);
     this.group.userData.entranceFX.visible=false;
     this.group.userData.air.visible=false;
   }

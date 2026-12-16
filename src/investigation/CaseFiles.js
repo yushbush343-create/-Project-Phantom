@@ -36,7 +36,8 @@ export const ENTITIES = [
   { name: 'The Lantern', profile: 'lantern', minClearance: 4, tell: 'Nearby lamps flicker as it passes. A steady flashlight beam calms the lamp, not the ghost, and leaves an EMF reading.', evidence: ['resonance', 'writing', 'whisper', 'ultraviolet', 'imprint'] },
   { name: 'The Drifter', profile: 'drifter', minClearance: 4, tell: 'It never stays in one room for long. Its old room is briefly colder than the doorway it just crossed.', evidence: ['cold', 'displaced', 'whisper', 'writing', 'imprint'] },
   { name: 'The Wailer', profile: 'wailer', minClearance: 4, tell: 'A rising wail fades into the foyer. It can stain the wood where it ends without beginning a hunt.', evidence: ['ectoplasm', 'ultraviolet', 'resonance', 'cold', 'imprint'] },
-  { name: 'The Collector', profile: 'collector', minClearance: 4, tell: 'Small possessions slide into a neat pile. Sweep the last item with ultraviolet light; it leaves your equipment alone.', evidence: ['ultraviolet', 'writing', 'imprint', 'cold', 'whisper'] }
+  { name: 'The Collector', profile: 'collector', minClearance: 4, tell: 'Small possessions slide into a neat pile. Sweep the last item with ultraviolet light; it leaves your equipment alone.', evidence: ['ultraviolet', 'writing', 'imprint', 'cold', 'whisper'] },
+  { name: 'The Marrow', profile: 'marrow', minClearance: 4, tell: 'Two dry clicks warn of a lunge. Break sight and it has to recover. The floor where it lunges holds an EMF pulse.', evidence: ['resonance', 'displaced', 'cold', 'whisper', 'writing'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

@@ -29,6 +29,10 @@ export const GHOST_PROFILES = Object.freeze({
     tuning: { patrolSpeed:.72, huntSpeed:1.81, detectionRange:4.65, investigateRange:4.3, hearingMultiplier:.88 },
     appearance: { width:1.05, hoodWidth:1.04, armLength:.98, robe:0x292624, hood:0x37312a, arm:0x42372d, face:0x8b6f58, aura:0x927159, eyes:0xf1ba78, halo:false }
   },
+  marrow: {
+    tuning: {patrolSpeed:.93, detectionRange:2.53, investigateRange:2.41, huntSpeed:1.72, hearingMultiplier:.85},
+    appearance: {width:.86, hoodWidth:.89, armLength:1.18, robe:0x2d2a25, hood:0x39352c, arm:0x473f34, face:0xa99d83, aura:0x8d8065, eyes:0xefddba, halo:false}
+  },
   collector: {
     tuning: {patrolSpeed:.85, detectionRange:2.25, investigateRange:2.20, huntSpeed:1.83, hearingMultiplier:.86},
     appearance: {width:1.01, hoodWidth:1.03, armLength:1.18, robe:0x342d28, hood:0x3c342c, arm:0x463b31, face:0xa79b88, aura:0x8b796a, eyes:0xe8cfa6, halo:false}

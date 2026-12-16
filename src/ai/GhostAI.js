@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MarrowCadence } from './MarrowCadence.js';
 import { GridNavigator } from "./GridNavigator.js";
 
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
@@ -65,11 +66,17 @@ const DRIFT_PATROL = [[.55,1.46],[1.55,1.44],[3.48,1.52],[4.34,2.38],[3.48,1.52]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const WAIL_PATROL = [[-.68,4.30],[-1.29,3.70],[-1.42,3.04],[-.23,2.73],[.42,3.28]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const LOCAL_PATROLS = {marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
     this.game = game;
+    this.marrowCadence = new MarrowCadence();
+    this.marrowStartPending = false;
+    this.marrowSignal = signal => {
+      if(signal==='burst')this.marrowStartPending=true;
+      else this.game.session?.playMarrowCue?.(this.group.position,signal);
+    };
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
@@ -220,7 +227,7 @@ export class GhostAI {
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
-    if (!this.group.visible) this.group.position.y = 0;
+    if (!this.group.visible) { this.group.position.y = 0;this.group.rotation.x = 0;this.group.scale.y = 1; }
     this.stateTime = 0;
     if (next === 'patrol') this.game.session?.emitPatrolActivity?.(this.group.position);
     else if (next !== 'warning') this.game.session?.emitActivity?.('state:' + next, this.group.position);
@@ -230,6 +237,7 @@ export class GhostAI {
     if (next === "warning") {
       this.setStatus(HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
+      this.marrowCadence.reset();this.marrowStartPending=false;
       this.hasHunted = true;
       this.warningRange = 0;
       this.huntSightTime = 0;
@@ -481,20 +489,30 @@ export class GhostAI {
         }
       }
     } else if (this.state === "hunt") {
+      const marrow = this.profileKey==='marrow';
+      const cadence = marrow ? this.marrowCadence.advance(dt,visible,this.marrowSignal) : 0;
+      if(marrow&&this.marrowCadence.phase!=='burst')this.marrowStartPending=false;
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
         this.huntSightTime += dt;
         this.game.furniture?.ghostContact(this,"hunt",true);
         const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
         const dampBoost=this.profileKey === "drowned" && inLaundry(this.group.position.x,this.group.position.z) ? .29 : 0;
-        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost;
+        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost + cadence;
         this.moveToward(player,huntSpeed,dt);
+        if(marrow&&this.marrowStartPending){
+          const dx=this.group.position.x-previousX,dz=this.group.position.z-previousZ;
+          if(Math.hypot(dx,dz)>.02){
+            this.marrowStartPending=false;
+            this.game.session?.emitMarrowBurst?.(this.group.position,dx,dz);
+          }
+        }
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
         this.game.furniture?.ghostContact(this,"hunt");
         this.lostSightTime+=dt;
         this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
-        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed,dt);
+        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed+cadence,dt);
         if(this.lostSightTime>=this.tuning.sightGrace) {this.lostSightTime=0;this.setState("search");}
       }
     } else if (this.state === "search") {
@@ -561,6 +579,14 @@ export class GhostAI {
     }
     if (this.state === "hunt") {
       this.group.position.y = Math.sin(this.stateTime * 7) * 0.055;
+      if(this.profileKey==='marrow'){
+        const phase=this.marrowCadence.phase;
+        // The wind-up is readable even for players with sound off.
+        const pitch=phase==='tell'?.17:phase==='burst'?-.22:phase==='recover'?.08:0;
+        const height=phase==='tell'?.89:phase==='recover'?.91:1;
+        this.group.rotation.x+=(pitch-this.group.rotation.x)*Math.min(1,dt*16);
+        this.group.scale.y+=(height-this.group.scale.y)*Math.min(1,dt*14);
+      }
       const parts = this.group.userData.parts;
       parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
@@ -568,6 +594,7 @@ export class GhostAI {
   }
 
   reset() {
+    this.marrowCadence.reset();this.marrowStartPending=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
@@ -576,7 +603,7 @@ export class GhostAI {
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;
     const indicator = document.querySelector("#hud-status"); if (indicator) indicator.dataset.threat = "manifest";
-    this.group.position.copy(this.waypoints[0]); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
+    this.group.rotation.x=0;this.group.position.copy(this.waypoints[0]); this.lastActivityPosition.copy(this.group.position); this.group.visible = false;
     this.setStatus("SYSTEM ONLINE");
   }
 

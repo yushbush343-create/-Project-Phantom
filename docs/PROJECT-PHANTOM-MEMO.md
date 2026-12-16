@@ -1041,3 +1041,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - A normal earned Clearance 5 mobile Chromium case on the post-Hush save passed with the starter flashlight and EMF Reader. Normal touch entered and confirmed genuine Spirit Resonance near the affected lamp in 8.4 simulation seconds, filed the Lantern correctly and verified clean replay. The faster steady-beam counterplay and normal later hunt despite the light were verified in the separate controlled fixture, not claimed as a measured live timing comparison.
 - Signed Whole House v21 (0.1.37-wholehouse / code 38) retains the unchanged native wrapper, package and signing certificate of v20. Verified ZIP alignment, APK v2/v3 and byte-identical production web assets. SHA-256 `9048b3c3fad8047fcc516dba826da0b768a8e8fcd8b39fe32071a580cd631b98`. Native Tecno input, audio, performance and heat remain unverified.
+
+## Phase 8u: The Drifter
+
+- [Blackthorn plan](./PROJECT-PHANTOM-DRIFTER-PLAN.md). The Drifter follows a real navigation route between living room and east study. Genuine departure chills the previous room’s glass, not the ghost’s current location. An unconfirmed Cold Spot can relocate after another actual room transition, but the starter Thermometer confirms it only once. Keeps the old living-room Cold Spot intact for other cases, with no new walls, gear, passive model reveal or cooldown rules.
+- Controlled Chromium confirms both actual departures and the same pending record moves; wrong tools, walls, one scan and reset verified. Ordinary earned touch and native Tecno remain open.

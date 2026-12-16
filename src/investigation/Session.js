@@ -4,6 +4,7 @@ import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
+import { DriftCold, DRIFT_REASON } from '../world/DriftCold.js';
 import { LanternLamp, LANTERN_REASON } from '../world/LanternLamp.js';
 import { HushZone, HUSH_REASON } from '../world/HushZone.js';
 import { RattleCascade } from '../world/RattleCascade.js';
@@ -61,6 +62,7 @@ export class Session {
     this.rattleCascade = new RattleCascade(game);
     this.hushZone = new HushZone(game);
     this.lanternLamp = new LanternLamp(game);
+    this.driftCold = new DriftCold(game);
     this.lurkerSightline = new TraceSightline(game.house);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
@@ -321,6 +323,16 @@ export class Session {
     if (reason === 'state:search' && this.ghostCase.behaviorProfile === 'hush') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
   }
+  emitRoomDeparture(position) {
+    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='drifter'||this.found.has('cold'))return;
+    this.driftCold.observe(position,anchor=>{
+      const pending=this.activity.records.find(r=>r.reason===DRIFT_REASON&&!r.consumed);
+      if(pending){pending.x=anchor.x;pending.z=anchor.z;return pending;}
+      return this.activity.emit(anchor,this.ghostCase.signature,DRIFT_REASON,{
+        cold:{...EVIDENCE.cold,trigger:DRIFT_REASON}
+      });
+    });
+  }
   emitLanternMovement(position) {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')this.lanternLamp.tryMovement(position);
   }
@@ -441,7 +453,7 @@ export class Session {
     this.game.ghostAI.setStatus('FAINT WHISPER NEARBY');
   }
   emitPatrolActivity(position) {
-    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile==='drowned' || !this.ghostCase.signature.includes('cold')) return null;
+    if (this.phase !== 'playing' || ['drowned','drifter'].includes(this.ghostCase.behaviorProfile) || !this.ghostCase.signature.includes('cold')) return null;
     return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
   }
   emitWasherCondensation(position) {
@@ -546,7 +558,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -563,7 +575,7 @@ export class Session {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
-      return this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
+      return this.driftCold.canScan(record,p) && this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
@@ -759,7 +771,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -788,6 +800,7 @@ export class Session {
     }
     this.displaced.update(dt);
     this.usherLatches.update(dt);
+    this.driftCold.update(dt);
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')
       this.lanternLamp.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,LANTERN_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:LANTERN_REASON}

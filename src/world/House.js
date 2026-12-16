@@ -728,10 +728,17 @@ export function createHouse(scene) {
   props.floor("Yard supply box", [box(.52,.34,.49,mat.board,-2.91,.17,8.33)],null,[-.35,.30,-.24,.45],.34);
 
 
+  const boundAnchor=new THREE.Group();boundAnchor.position.set(-.79,1.12,4.99);group.add(boundAnchor);
+  box(.22,.19,.046,mat.board,0,0,.004,boundAnchor);
+  const boundTag=new THREE.Group();boundAnchor.add(boundTag);
+  box(.14,.105,.022,mat.rust,0,0,-.027,boundTag);
+  box(.083,.024,.009,mat.trim,0,0,-.042,boundTag);
+  const boundFrame={tag:boundTag};
+
   const ashenFixture=createAshenFixture(group,box,mat);
 
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, wailPatch, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, wailPatch, boundFrame, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

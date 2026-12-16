@@ -66,11 +66,14 @@ const DRIFT_PATROL = [[.55,1.46],[1.55,1.44],[3.48,1.52],[4.34,2.38],[3.48,1.52]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const WAIL_PATROL = [[-.68,4.30],[-1.29,3.70],[-1.42,3.04],[-.23,2.73],[.42,3.28]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const BOUND_PATROL = [[-.55,3.03],[-.68,3.87],[-.61,4.63],[-.55,3.80]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
     this.game = game;
+    this.boundPause = 0;
     this.marrowCadence = new MarrowCadence();
     this.marrowStartPending = false;
     this.marrowSignal = signal => {
@@ -188,7 +191,7 @@ export class GhostAI {
 
   hear(position, radius = 6) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
-    if (this.profileKey === "lurker" || this.profileKey === "pilgrim" || this.bellmanOpeningTime > 0) return;
+    if (this.profileKey === "lurker" || this.profileKey === "pilgrim" || this.profileKey === "bound" || this.bellmanOpeningTime > 0) return;
     if (this.profileKey === "pale" && !this.hasHunted && this.paleApproachTime < PALE_APPROACH_SECONDS) return;
     if (this.profileKey === "knocker" && !this.hasHunted && this.knockerApproachTime < KNOCKER_APPROACH_SECONDS) return;
     if (this.profileKey === "grave" && this.graveOpeningTime > 0) return;
@@ -229,7 +232,7 @@ export class GhostAI {
     this.group.visible = next === "hunt";
     if (!this.group.visible) { this.group.position.y = 0;this.group.rotation.x = 0;this.group.scale.y = 1; }
     this.stateTime = 0;
-    if (next === 'patrol') this.game.session?.emitPatrolActivity?.(this.group.position);
+    if (next === 'patrol') { this.boundPause=0;this.game.session?.emitPatrolActivity?.(this.group.position); }
     else if (next !== 'warning') this.game.session?.emitActivity?.('state:' + next, this.group.position);
     this.path = []; this.pathTimer = 0; this.pathTarget = null;
     const indicator = document.querySelector("#hud-status");
@@ -448,7 +451,7 @@ export class GhostAI {
         if (this.profileKey === "grave") this.graveOpeningTime = GRAVE_OPENING_SECONDS;
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
-        if (this.profileKey === "rattler" || this.profileKey === "collector")
+        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound")
           this.propOpeningTime = RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
@@ -459,6 +462,18 @@ export class GhostAI {
       }
     } else if (this.state === "patrol") {
       if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
+      else if (this.profileKey === "bound") {
+        if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
+          this.requestHunt(player,this.tuning.detectionRange);
+        }else if(this.boundPause>0)this.boundPause=Math.max(0,this.boundPause-dt);
+        else if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)){
+          if(this.waypoint===2){
+            this.boundPause=.83;
+            this.game.session?.emitBoundArrival?.(this.group.position);
+          }
+          this.waypoint=(this.waypoint+1)%this.waypoints.length;
+        }
+      }
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
       else if (this.profileKey === "watcher") this.updateWatcher(player,distance,inside,visible,dt);
       else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
@@ -594,7 +609,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.marrowCadence.reset();this.marrowStartPending=false;
+    this.boundPause=0;this.marrowCadence.reset();this.marrowStartPending=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;

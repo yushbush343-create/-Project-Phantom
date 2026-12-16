@@ -1,29 +1,32 @@
-// Cosmetic follow-through; the caller supplies travel already resolved by
-// the original navigation/collision code. Nothing in here feeds back to it.
+// Upper body is synchronized to rendered boot contacts. All inputs are
+// cosmetic: none are sent back into navigation, collision or case logic.
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+
 export class ChaseMotion {
  constructor(){this.reset();}
- reset(){this.phase=0;this.stride=0;this.bank=0;this.drag=0;this.previous=0;}
- advance(dt,speed,yawRate){
-  const moving=Math.min(1.24,Math.max(0,speed)/2.28);
-  const blend=1-Math.exp(-Math.min(dt,.05)*9.5);
+ reset(){this.stride=0;this.bank=0;this.drag=0;this.previous=0;this.headTurn=0;this.coat=0;}
+ advance(dt,speed,yawRate,contacts){
+  const moving=clamp(speed/2.28,0,1.24);
+  const blend=1-Math.exp(-dt*9.5);
   const acceleration=(moving-this.previous)/Math.max(.016,dt);
   this.stride+=(moving-this.stride)*blend;
-  this.bank+=(Math.max(-.21,Math.min(.21,yawRate*.037))-this.bank)*blend;
-  this.drag+=(Math.max(-.17,Math.min(.27,acceleration*.037))-this.drag)*blend;
-  this.phase+=dt*(.72+this.stride*7.95);
+  this.bank+=(clamp(yawRate*.043,-.26,.26)-this.bank)*blend;
+  this.headTurn+=(clamp(yawRate*.075,-.40,.40)-this.headTurn)*(1-Math.exp(-dt*20));
+  this.drag+=(clamp(acceleration*.037,-.17,.27)-this.drag)*blend;
+  this.coat+=(contacts.pump-this.coat)*(1-Math.exp(-dt*7));
   this.previous=moving;
  }
- pose(look,t){
-  const float=look==='drifter',weight=look==='heavy'?.66:look==='long-limb'?1.13:1;
-  const activity=this.stride*(float?.40:1);
-  const swing=Math.sin(this.phase)*activity*weight;
-  const weightShift=Math.cos(this.phase+.34)*activity;
+ pose(look,t,contacts){
+  // These differences belong to interchangeable outfits, not ghost identities.
+  const weight=look==='heavy'?.72:look==='long-limb'?1.10:look==='drifter'?.85:1;
   return {
-   swing,weightShift,bank:this.bank,drag:this.drag,
-   reach:.112+this.stride*.102,
-   robeTurn:this.bank*.63+Math.sin(this.phase-.44)*activity*.089,
-   dragCloth:Math.sin(this.phase-.85)*activity*.173+this.drag*.5,
-   breath:.013*Math.sin(t*3.9)
+   swing:contacts.pump*weight,weightShift:contacts.transfer,
+   twist:contacts.pump*.24,impact:contacts.loading,
+   bank:this.bank,headTurn:this.headTurn,drag:this.drag,
+   reach:.085+this.stride*.070,
+   robeTurn:this.bank*.60+this.coat*.11,
+   dragCloth:this.coat*.14+this.drag*.43,
+   breath:.010*Math.sin(t*3.9)*(1-clamp(this.stride,0,.85))
   };
  }
 }

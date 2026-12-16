@@ -11,6 +11,7 @@ export class FootContacts{
  reset(){
   this.initial=false;this.x=0;this.z=0;this.distance=0;this.swing=-1;this.next=0;this.hadSpeed=false;
   this.ease=0;this.support=0;this.rise=0;this.brake=0;this.drive=0;this.lastSpeed=0;
+  this.impact=0;this.loading=0;this.transfer=0;this.pump=0;this.pumpTarget=0;this.landings=0;
   for(const f of this.feet){f.t=1;f.y=.066;}
  }
  target(f,x,z,yaw,side,lead){
@@ -42,9 +43,10 @@ export class FootContacts{
   this.lastSpeed=speed;
   if(movement){
    this.distance+=step;
-   if(!this.hadSpeed)this.distance+=.24;
+   if(!this.hadSpeed)this.distance+=.36;
   }
   this.hadSpeed=movement;
+  this.impact*=Math.exp(-dt*20);
   if(this.swing>=0){
    const f=this.feet[this.swing];
    f.t=clamp(f.t+dt/f.span,0,1);
@@ -52,20 +54,29 @@ export class FootContacts{
    f.x=mix(f.px,f.tx,w);f.z=mix(f.pz,f.tz,w);
    f.y=.066+f.lift*Math.sin(f.t*Math.PI)**1.16;
    f.yaw=f.pyaw+wrap(f.tyaw-f.pyaw)*w;
-   if(f.t>=1){this.support=this.swing;this.swing=-1;}
+   // The opposite arm comes forward as this boot reaches the strike point.
+   this.pumpTarget=(this.swing===0?-1:1)*Math.cos(f.t*Math.PI);
+   if(f.t>=1){
+    this.support=this.swing;this.swing=-1;
+    this.landings++;this.impact=Math.max(this.impact,clamp(speed*.43,.32,1));
+   }
   }
   // A contact stays fixed in world space, including through a turn. Never
   // move the supporting foot to chase the current model yaw.
-  const threshold=clamp(.27+speed*.052,.28,.47);
+  const threshold=clamp(.34+speed*.075,.35,.62);
   if(this.swing<0&&movement&&this.distance>=threshold){
    const i=this.next, f=this.feet[i];
    this.next=1-i;this.swing=i;this.support=1-i;this.distance=0;
    f.px=f.x;f.pz=f.z;f.pyaw=f.yaw;f.t=0;
-   f.span=clamp(.248-speed*.025,.14,.23);
-   f.lift=clamp(.11+speed*.045,.11,.24);
+   f.span=clamp(.310-speed*.024,.18,.29);
+   f.lift=clamp(.13+speed*.053,.13,.27);
    const strikeYaw=yaw+clamp(yawRate*.064,-.34,.34);
    this.target(f,x,z,strikeYaw,(i===0?-1:1)*(1+clamp(Math.abs(yawRate)*.10,0,.29)),clamp(speed*f.span*.72+.13,.15,.48));
   }
+  // Hip load follows the stance boot, not a free-running animation clock.
+  this.transfer+=( (this.support===0?-1:1)*this.ease-this.transfer)*(1-Math.exp(-dt*14));
+  this.pump+=((movement||this.swing>=0?this.pumpTarget*this.ease:0)-this.pump)*(1-Math.exp(-dt*24));
+  this.loading+=(this.impact-this.loading)*(1-Math.exp(-dt*27));
   const targetRise=this.swing<0?0:Math.sin(this.feet[this.swing].t*Math.PI)*.049*this.ease;
   this.rise+=(targetRise-this.rise)*blend;
   return this.feet;

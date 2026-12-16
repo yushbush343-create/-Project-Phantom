@@ -34,17 +34,38 @@ try{
    const k=a.group.userData.intruderKit;
    const mask=[k.flap,k.grille,k.visor,...k.variants].filter(x=>x.visible);
    g.renderer.render(g.scene,cam);
-   return {id,mask:mask.map(x=>x.name),draws:g.renderer.info.render.calls,cut:a.appearance.cut,copy:g.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1]};
+   const draws=g.renderer.info.render.calls;
+   const copy=g.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1];
+   const parent=a.group.parent,silhouetteScene=new g.scene.constructor(),cam2=cam.clone();
+   silhouetteScene.background=g.scene.fog.color.clone().setHex(0);
+   const fill=a.group.userData.parts.head.material.clone();
+   fill.color.setHex(0xffffff);fill.opacity=1;fill.transparent=false;fill.toneMapped=false;
+   fill.vertexColors=false;fill.side=2;fill.fog=false;fill.needsUpdate=true;
+   silhouetteScene.overrideMaterial=fill;silhouetteScene.add(a.group);
+   const target=cam.position.clone().set(0,1.03,1.65);
+   const masks=[];
+   for(const [x,z] of [[0,5.01],[3.38,1.65]]){
+    cam2.position.set(x,1.03,z);cam2.lookAt(target);
+    g.renderer.render(silhouetteScene,cam2);
+    masks.push(g.renderer.domElement.toDataURL('image/png').split(',')[1]);
+   }
+   parent.add(a.group);fill.dispose();
+   return {id,mask:mask.map(x=>x.name),draws,cut:a.appearance.cut,
+    shell:a.group.userData.silhouettes[id].shell.attributes.position.count,
+    garment:a.group.userData.silhouettes[id].name,masks,copy};
   },{i,profiles:ENTITIES.map(x=>x.profile).filter(key=>key!=='mimic')});
   assert.ok(data.copy.length>8000&&data.mask.length===1);
   await writeFile(dir+'/'+String(i).padStart(2,'0')+'.jpg',Buffer.from(data.copy,'base64'));
-  delete data.copy;rendered.push(data);
+  for(const [angle,silhouette] of data.masks.entries())
+   await writeFile(dir+'/'+String(i).padStart(2,'0')+'-sil'+angle+'.png',Buffer.from(silhouette,'base64'));
+  delete data.copy;delete data.masks;rendered.push(data);
  }
  assert.equal(rendered.length,10);
  assert.equal(new Set(rendered.map(x=>x.mask[0])).size,10);
- assert.equal(new Set(rendered.map(x=>JSON.stringify(x.cut))).size,10);
+ assert.equal(new Set(rendered.map(x=>x.garment)).size,10);
+ assert.ok(new Set(rendered.map(x=>x.shell)).size>=6);
  assert.ok(Math.max(...rendered.map(x=>x.draws))-Math.min(...rendered.map(x=>x.draws))<18);
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/results.json',JSON.stringify(rendered,null,2));
- console.log('PASS 10 independent model renders with unique masks, cuts and bounded draws',JSON.stringify(rendered));
+ console.log('PASS 10 independent model renders with unique masks, individually modeled garments and bounded draws',JSON.stringify(rendered));
 }finally{await b.close();}

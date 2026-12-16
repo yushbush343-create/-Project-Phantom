@@ -68,7 +68,7 @@ export function applyGhostLook(ghost,index){
  if(!look)throw new RangeError('Unknown visual ghost look');
  const {robe,hood,head,arms,aura,halo,eyeMaterial,handMaterial}=ghost.userData.parts;
  robe.material.color.setHex(look.robe);
- robe.scale.set(1,look.height*(look.id==='drifter'?.98:.91),1);robe.position.y=.112;
+ robe.scale.set(1,look.height,1);robe.position.y=.014;
  hood.material.color.setHex(look.robe).multiplyScalar(.83);
  hood.position.set(look.id==='warped'?.08:0,1.58*look.height,look.id==='stoop'?-.16:0);
  hood.scale.set(.85*look.hoodWidth,1.14,.88);
@@ -109,7 +109,6 @@ export function applyGhostLook(ghost,index){
  trim.faceShadow.position.set(head.position.x,head.position.y+.038,head.position.z-.12);
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
  ghost.userData.frayedHems?.material.color.setHex(look.robe).multiplyScalar(.86);
- ghost.userData.coatMotion.fit(look.cut);
  fitIntruderKit(ghost,look);
  ghost.scale.set(look.width,1,1);
  return look;

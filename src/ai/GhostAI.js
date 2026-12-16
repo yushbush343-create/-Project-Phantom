@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
 import { FootContacts } from "./FootContacts.js";
 import { CoatMotion } from "./CoatMotion.js";
+import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilhouettes.js";
+import { poseSignature } from "./IntruderSignatures.js";
 import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
@@ -206,6 +208,7 @@ export class GhostAI {
     ghost.add(torso);ghost.userData.torso=torso;
     const neck=new THREE.Group();neck.name="IntruderNeck";
     torso.add(neck);neck.add(hood,ghost.userData.intruderKit.mask);ghost.userData.neck=neck;
+    ghost.userData.silhouettes=installIntruderSilhouettes(torso,neck);
     installGhostLimbs(ghost);
     return ghost;
   }
@@ -227,6 +230,7 @@ export class GhostAI {
     intruderKit.mask.position.sub(neck.position);
     neck.scale.setScalar(this.appearance.motion.body.head);
     this.group.userData.torso.scale.y=this.appearance.motion.body.chest;
+    fitIntruderSilhouette(this.group,this.appearance);
   }
 
   hear(position, radius = 6, source = null) {
@@ -956,7 +960,7 @@ export class GhostAI {
     p.rise=p.rise*style.bob-hipDrop;
     // Pin the shoulders to the body. Hem and coat share a pose and deform
     // together below the belt instead of rolling like two solid shells.
-    robe.rotation.set(0,.30,0);
+    robe.rotation.set(0,0,0);
     const hem=ghost.userData.frayedHems,coat=ghost.userData.coatMotion;
     hem.rotation.copy(robe.rotation);
     hem.scale.copy(robe.scale);
@@ -976,10 +980,12 @@ export class GhostAI {
       joint.elbow.rotation.set(.21+.54*Math.max(0,swing)+(guard?.51*f.ease*style.guard:.10*f.ease)+f.drive*.14+f.brake*.15,0,-side*.10);
       joint.hand.rotation.set(-.07-swing*.07-(guard?.13*f.ease:0)+style.wrist,side*.07,-side*.06);
     });
-    const details=ghost.userData.construction.details;
-    details.rotation.z=p.weightShift*.073+p.bank*.26;
-    details.rotation.y=-p.robeTurn*.29;
-    if(hunting)placeGhostFeet(ghost,contacts,look,p);
+    if(hunting){
+      const hipY=torso.position.y;
+      poseSignature(look.id,torso,ghost.userData.neck,armRig,f,p);
+      p.rise+=torso.position.y-hipY;
+      placeGhostFeet(ghost,contacts,look,p);
+    }
     this.group.userData.entranceFX.visible=false;
     this.group.userData.air.visible=false;
   }

@@ -5,7 +5,9 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Small, bounded visual rig: the belt/shoulders are pinned while the lower
 // coat drapes. Shares the same inertia for the mantle and the frayed tips.
 export class CoatMotion {
- constructor(...meshes){
+ constructor(...meshes){this.parts=[];this.replace(...meshes);}
+ replace(...meshes){
+  for(const part of this.parts)part.geometry.dispose();
   this.parts=meshes.map(mesh=>{
    const geometry=mesh.geometry.clone(),positions=geometry.attributes.position;
    const rest=positions.array.slice(),hang=new Float32Array(positions.count);

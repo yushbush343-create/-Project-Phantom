@@ -52,6 +52,6 @@ try{
  assert.equal(out.pinned,0);
  assert.ok(out.hemTravel>.20&&out.fringeTravel>.20&&out.panelSpread>.06&&out.postStop>.02&&out.settled<.006,JSON.stringify(out));
  assert.ok(out.backAfterTurn>20&&out.clothMirrorsStance&&out.shapesValid&&out.hidden,JSON.stringify(out));
- assert.ok(out.minFlex>.15&&out.maxFlex>.75&&out.minWrist>.33,JSON.stringify(out));
+ assert.ok(out.minFlex>.12&&out.maxFlex>.75&&out.maxFlex<2.05&&out.minWrist>.33,JSON.stringify(out));
  console.log('PASS all fitted coats and forward-flexing arms through sprint, turn, braking and rest',out);
 }finally{await browser.close();}

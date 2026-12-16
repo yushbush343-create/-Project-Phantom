@@ -100,7 +100,7 @@ export class GhostAI {
     this.lurkerRetreat = null;
     this.cameraForward = new THREE.Vector3();
     this.waypoint = 0;
-    this.noiseTarget = null;
+    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;
     this.noiseTimer = 0;
     this.lostSightTime = 0;
     this.statusCooldown = 0;
@@ -200,7 +200,7 @@ export class GhostAI {
     this.group.scale.set(style.width, 1, 1);
   }
 
-  hear(position, radius = 6) {
+  hear(position, radius = 6, source = null) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
     if (this.profileKey === "lurker" || this.profileKey === "pilgrim" || this.profileKey === "bound" || this.bellmanOpeningTime > 0) return;
     if (this.profileKey === "pale" && !this.hasHunted && this.paleApproachTime < PALE_APPROACH_SECONDS) return;
@@ -216,6 +216,14 @@ export class GhostAI {
     // Finish the opening fixture interaction before following a footstep away.
     if (this.ashenOpeningTime > 0 && this.game.session?.ashenFixture?.recordId === null) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
+    // Repeated pulses at the same source do not restart Wraith's bounded listening pause.
+    if (this.profileKey === "wraith" && this.state === "investigate" && this.investigateReached &&
+        this.noiseTarget && Math.hypot(position.x-this.noiseTarget.x,position.z-this.noiseTarget.z) < .65) return;
+    // A selected rare landing response commits to the actual kit instead of
+    // being overwritten by the footsteps made as the investigator leaves it.
+    const rareKit=this.profileKey==="wraith"&&this.game.session?.rareDiaryActive("wraith",0);
+    if(rareKit&&this.state==="investigate"&&this.noiseSource==="dropped-kit"&&!this.investigateReached&&source!=="dropped-kit")return;
+    this.noiseSource=source;this.rareQuietTime=0;this.rareEchoPhase=0;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
     this.investigateReached = false;
@@ -263,18 +271,29 @@ export class GhostAI {
     } else if (next === "search") {
       this.nextWritingCheck = 2;
       this.writingActivityEmitted = false;
-      this.searchSweepStarted = false;
+      this.searchSweepStarted = false;this.rareSecondSweep=false;
       const radius = this.tuning.searchSweepRadius;
-      const inward = this.lastKnownPosition?.x > 0 ? -1 : 1;
-      this.searchSweepTarget = radius > 0 && this.lastKnownPosition
-        ? this.lastKnownPosition.clone().add(new THREE.Vector3(inward * radius, 0, 0))
-        : null;
+      this.searchSweepTarget = radius > 0 ? this.localSweepTarget(this.lastKnownPosition,radius) : null;
       this.setStatus("ENTITY SEARCHING");
     } else if (next === "cooldown") {
       this.setStatus("PRESENCE FADING");
     } else if (next === "patrol") {
       this.setStatus("AREA QUIET");
     }
+  }
+
+  localSweepTarget(origin, radius) {
+    if (!origin || this.isBlocked(origin.x,origin.z)) return null;
+    const inward = origin.x > 0 ? -1 : 1;
+    // A local sweep stays on the same clear stretch instead of taking an
+    // A* detour into a different room around a wall. Keep the range bounded.
+    for (const distance of [radius,radius*.6]) {
+      for (const [dx,dz] of [[inward,0],[0,-1],[0,1],[-inward,0]]) {
+        const point = origin.clone().add(new THREE.Vector3(dx*distance,0,dz*distance));
+        if (this.navigator.clearSegment(origin,point)) return point;
+      }
+    }
+    return null;
   }
 
   setStatus(message) {
@@ -506,9 +525,27 @@ export class GhostAI {
       }
     } else if (this.state === "investigate") {
       this.noiseTimer-=dt;
-      if(this.noiseTarget && !this.investigateReached && this.moveToward(this.noiseTarget,this.tuning.investigateSpeed,dt)) {
-        this.investigateReached = true;
-        this.noiseTimer = this.tuning.investigateLinger;
+      const session=this.game.session;
+      if(this.noiseTarget&&!this.investigateReached){
+        const before=Math.hypot(this.group.position.x-this.noiseTarget.x,this.group.position.z-this.noiseTarget.z);
+        if(this.profileKey==="wraith"&&this.noiseSource==="footstep"&&session?.rareDiaryActive("wraith",1)){
+          const stationary=(this.game.lastMovementDistance??0)<.004 && Math.hypot(player.x-this.noiseTarget.x,player.z-this.noiseTarget.z)<.6;
+          this.rareQuietTime=stationary?this.rareQuietTime+dt:0;
+          if(!visible&&before>1.55&&this.rareQuietTime>=.95&&session.witnessRareDiary("wraith",1,this.group.position,"The approaching steps stop short behind the wall.","breath")){
+            this.noiseTarget=null;this.setState("patrol");return;
+          }
+        }
+        if(this.profileKey==="echo"&&this.noiseSource==="footstep"&&!visible&&before>1.1&&
+           session?.rareDiaryActive("echo",0)){
+          this.rareEchoPhase+=dt;
+          if(this.rareEchoPhase>=.6)session.witnessRareDiary("echo",0,this.group.position,"One footstep sounds again from the passage.");
+        }
+        if(this.moveToward(this.noiseTarget,this.tuning.investigateSpeed,dt)){
+          this.investigateReached=true;
+          this.noiseTimer=this.tuning.investigateLinger;
+          if(this.profileKey==="wraith"&&this.noiseSource==="dropped-kit")
+            session?.witnessRareDiary?.("wraith",0,this.group.position,"Something stops to listen where your equipment landed.","threshold");
+        }
       }
       if(visible && distance<this.tuning.investigateRange && !marrowCrowded && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
@@ -566,11 +603,22 @@ export class GhostAI {
       if(this.lastKnownPosition) {
         const destination = this.searchSweepStarted && this.searchSweepTarget
           ? this.searchSweepTarget : this.lastKnownPosition;
-        this.moveToward(destination,this.tuning.investigateSpeed,dt);
+        const arrived=this.moveToward(destination,this.tuning.investigateSpeed,dt);
+        if(arrived&&this.profileKey==="echo"&&this.searchSweepStarted&&!this.rareSecondSweep&&
+           this.game.session?.rareDiaryActive("echo",1)){
+          const origin=this.lastKnownPosition, first=this.searchSweepTarget;
+          const opposite=origin.clone().sub(first.clone().sub(origin));
+          if(this.navigator.clearSegment(origin,opposite)&&this.navigator.clearSegment(first,opposite)&&
+             this.game.session.witnessRareDiary("echo",1,this.group.position,"The footsteps turn back and check the other side.")){
+            this.searchSweepTarget=opposite;this.rareSecondSweep=true;
+          }
+        }
         if (!this.searchSweepStarted && this.searchSweepTarget &&
             this.stateTime >= this.tuning.searchSweepDelay &&
             Math.hypot(this.group.position.x - this.lastKnownPosition.x, this.group.position.z - this.lastKnownPosition.z) <= .55) {
-          this.searchSweepStarted = true;
+          if (!this.navigator.clearSegment(this.lastKnownPosition,this.searchSweepTarget))
+            this.searchSweepTarget=this.localSweepTarget(this.lastKnownPosition,this.tuning.searchSweepRadius);
+          this.searchSweepStarted = !!this.searchSweepTarget;
         }
       }
       if (this.stateTime >= this.nextWritingCheck && !this.writingActivityEmitted) {
@@ -657,7 +705,7 @@ export class GhostAI {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
-    this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
+    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;

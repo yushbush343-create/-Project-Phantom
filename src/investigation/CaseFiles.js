@@ -15,9 +15,9 @@ export const EVIDENCE = {
 };
 
 export const ENTITIES = [
-  { name: 'The Revenant', profile: 'revenant', tell: 'Broad and relentless; it closes distance quickly during a hunt.', evidence: ['cold', 'imprint', 'resonance', 'displaced', 'whisper'] },
-  { name: 'The Wraith', profile: 'wraith', tell: 'A narrow silhouette; it is unusually sensitive to distant sounds.', evidence: ['cold', 'displaced', 'whisper', 'ultraviolet', 'static'] },
-  { name: 'The Echo', profile: 'echo', tell: 'A fractured halo; it lingers longer when searching for a lost target.', evidence: ['resonance', 'whisper', 'displaced', 'writing', 'ectoplasm'] },
+  { name: 'The Revenant', profile: 'revenant', tell: 'Relentless in a clear hall. It picks up speed as long as it keeps you in sight.', evidence: ['cold', 'imprint', 'resonance', 'displaced', 'whisper'] },
+  { name: 'The Wraith', profile: 'wraith', tell: 'Hears distant sounds and lingers where they came from. Look for faint footprints under UV.', evidence: ['cold', 'displaced', 'whisper', 'ultraviolet', 'static'] },
+  { name: 'The Echo', profile: 'echo', tell: 'Searches the last place it saw you, then checks a nearby passage. It stays in search longer than most ghosts.', evidence: ['resonance', 'whisper', 'displaced', 'writing', 'ectoplasm'] },
   { name: 'The Poltergeist', profile: 'poltergeist', minClearance: 3, tell: 'Drawn to the foyer furniture; its hunt is steadier than the Revenant’s.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'grid'] },
   { name: 'The Mimic', profile: 'mimic', minClearance: 3, tell: 'Copies another entity’s habits. One borrowed trace can pass a field scan.', evidence: ['cold', 'imprint', 'displaced', 'static'] },
   { name: 'The Seamstress', profile: 'seamstress', minClearance: 4, tell: 'Haunts the sewing room and pulls nearby hanging fabric taut.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'thread'] },

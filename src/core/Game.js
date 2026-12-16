@@ -100,7 +100,7 @@ export class Game {
   emitNoise(position=this.camera.position,radius=6,source=null){
     if(this.isHiding)return;
     if(source==='footstep')this.session?.observeMournerStep?.(position,radius);
-    this.ghostAI?.hear(position,radius);
+    this.ghostAI?.hear(position,radius,source);
   }
   collectEquipment(itemId, pickup){
     const result=this.session?.addEquipment(itemId);
@@ -128,6 +128,7 @@ export class Game {
     const scale=this.house.group.scale.x||1.2;
     pickup.position.set(this.camera.position.x/scale,0,this.camera.position.z/scale);
     pickup.visible=true;
+    if(this.session?.rareDiaryActive("wraith",0))this.emitNoise(this.camera.position,6,"dropped-kit");
     if(itemId==="flashlight"){
       this.hasFlashlight=false;
       this.flashlight.visible=false;
@@ -273,7 +274,7 @@ export class Game {
     this.elapsed+=dt;this.controls.update(dt);this.furniture.update(dt);this.looseProps.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
-    const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
+    const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.lastMovementDistance=stepDistance;this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.controls.isRunning?SPRINT_NOISE_RADIUS:this.session.caseClass.footstepRadius,"footstep");this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     this.updateArchitectureVisibility();

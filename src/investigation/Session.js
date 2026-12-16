@@ -29,6 +29,8 @@ import { FoyerGrid } from '../world/FoyerGrid.js';
 import { AshenFixture } from '../world/AshenFixture.js';
 import { SewingThread } from '../world/SewingCurtain.js';
 import { TraceSightline } from '../world/TraceSightline.js';
+import { RareDiaryTraits } from './RareDiaryTraits.js';
+import { ghostDiaryMarkup } from './GhostDiaryView.js';
 import { JournalNotes } from './JournalNotes.js';
 import { notebookMarkup, personalConflict } from './JournalNotesView.js';
 
@@ -54,6 +56,9 @@ export class Session {
     this.phase = 'menu';
     this.found = new Set();
     this.notes = new JournalNotes();
+    let diaryStorage;
+    try { diaryStorage=localStorage; } catch {}
+    this.rareDiary=new RareDiaryTraits(diaryStorage);
     this.activity = new EvidenceActivity();
     this.displaced = new DisplacedObject(game);
     this.coldSpot = new ColdSpot(game);
@@ -144,7 +149,9 @@ export class Session {
     const owned = this.progression.ownedTools;
     this.entityIndex = entityEligible(ENTITIES[index],owned,this.caseClearance)
       ? index : selectEntity(-1, Math.random, owned, this.caseClearance);
-    this.ghostCase = rollGhostCase(ENTITIES[this.entityIndex]);
+    const entity=ENTITIES[this.entityIndex];
+    this.ghostCase = rollGhostCase(entity);
+    this.rareDiary.start(entity.profile);
     this.game.ghostAI.setProfile(this.ghostCase.behaviorProfile);
   }
   refreshTools() {
@@ -619,6 +626,18 @@ export class Session {
     if (record) this.scrapeAt(this.displaced.anchor);
     return record;
   }
+  rareDiaryActive(profile,index) { return this.rareDiary.active(profile,index); }
+  witnessRareDiary(profile,index,position,cue,kind='heel'){
+    const p=this.game.camera.position;
+    // No discovery while hiding/outside, for off-screen/distant events, or
+    // from a Mimic borrowing a profile. Captions work with audio muted.
+    if(this.phase!=='playing'||this.game.isHiding||!inHouse(p.x,p.z)||
+       Math.hypot(position.x-p.x,position.z-p.z)>5.5) return false;
+    if(!this.rareDiary.witness(profile,index))return false;
+    this.scrapeAt(position,kind);
+    this.message('UNUSUAL ACTIVITY',cue);
+    return true;
+  }
   scrapeAt(position,kind='wood') {
     const fabric=kind==='fabric', rattle=kind==='rattle', gathering=kind==='gather', marrowClick=kind==='marrow-click', marrowRecover=kind==='marrow-recover', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold', drip=kind==='drip';
     if (!this.audio || this.muted) return;
@@ -750,8 +769,9 @@ export class Session {
     this.overlay.hidden = false;
     this.renderJournal();
   }
-  renderJournal(view = 'case', focus = '#close-journal', scrollTop = 0, clearing = false) {
+  renderJournal(view = 'case', focus = '#close-journal', scrollTop = 0, clearing = false, profile = null) {
     const onNotes = view === 'notes';
+    const onGhosts = view === 'ghosts';
     const total = this.ghostCase.signature.length;
     const evidence = this.found.size
       ? Array.from(this.found).map((key, i) => {
@@ -774,15 +794,31 @@ export class Session {
       : this.found.size === 0 ? 'Confirm at least one signal before making an identification.'
       : shortlist + ' possible identity match(es). Tap a suspect to review your report.';
     const caseFile = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${caseHint}</p></div></div>`;
-    const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing,roster) : caseFile;
-    this.content.innerHTML = `<div class="journal-body ${onNotes ? 'notebook-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : 'Evidence and entity profiles'}">${page}</div>
-      <div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    const available = new Set(roster.map(({entity})=>entity.profile));
+    const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing,roster)
+      : onGhosts ? ghostDiaryMarkup(profile,this.notes,this.found,available,key=>this.rareDiary.descriptions(key)) : caseFile;
+    this.content.innerHTML = `<div class="journal-body ${onNotes ? 'notebook-body' : onGhosts ? 'ghost-diary-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : onGhosts ? 'Ghost entries' : 'Evidence and suspects'}">${page}</div>
+      <div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary journal-view-toggle" type="button" id="journal-ghosts" aria-pressed="${onGhosts}">${onGhosts?'CASE FILE':'GHOSTS'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     const body = this.content.querySelector('.journal-body');
     body.scrollTop = scrollTop;
     const target = this.content.querySelector(focus);
     (target && !target.disabled ? target : this.content.querySelector('#journal-notes')).focus({ preventScroll:true });
     this.content.querySelector('#journal-notes').addEventListener('click', () => this.renderJournal(onNotes ? 'case' : 'notes','#journal-notes'));
+    this.content.querySelector('#journal-ghosts').addEventListener('click', () => this.renderJournal(onGhosts?'case':'ghosts','#journal-ghosts'));
+    if (onGhosts) {
+      body.querySelectorAll('[data-diary-profile]').forEach(button=>button.addEventListener('click',()=>
+        this.renderJournal('ghosts','#diary-index',0,false,button.dataset.diaryProfile)));
+      body.querySelector('#diary-index')?.addEventListener('click',()=>{
+        this.renderJournal('ghosts',`[data-diary-profile="${profile}"]`);
+        this.content.querySelector(`[data-diary-profile="${profile}"]`)?.scrollIntoView({block:'nearest'});
+      });
+      body.querySelector('#diary-cross')?.addEventListener('click',()=>{
+        if (!available.has(profile)) return;
+        this.notes.toggle(profile);
+        this.renderJournal('ghosts','#diary-cross',body.scrollTop,false,profile);
+      });
+    }
     if (onNotes) {
       const refresh = (target, confirming=false) => this.renderJournal('notes',target,body.scrollTop,confirming);
       body.querySelectorAll('[data-evidence-note]').forEach(button=>button.addEventListener('click',()=>{
@@ -858,6 +894,8 @@ export class Session {
     this.overlay.hidden = false;
     this.vignette.style.opacity = '0';
     if (document.pointerLockElement) document.exitPointerLock();
+    const newDiaryTraits=this.rareDiary.settle();
+    const archiveNote=newDiaryTraits ? `<p class="journal-hint">New journal field notes: ${newDiaryTraits}. Read them under Ghosts in your next investigation.</p>` : '';
     const success = result === 'success';
     const reward = this.progression.awardCase({ caseId: this.caseId, evidenceCount: this.found.size, correct: success });
     this.lastReward = reward;
@@ -877,7 +915,7 @@ export class Session {
       <div><span>RESEARCH XP</span><strong>+${reward.xp} XP</strong></div></div>
       ${reward.leveledUp ? `<p class="level-up-note">CLEARANCE PROMOTED · LEVEL ${reward.level}</p>` : ''}`
       : '<p class="journal-hint">This case has already been settled.</p>';
-    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p>${reveal}<div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(this.ghostCase.signature.length).padStart(2, '0')}</small></strong></div>${payout}<div class="result-actions"><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button></div><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
+    this.content.innerHTML = `<div class="case-kicker"><span class="live-dot"></span> ${success ? 'INVESTIGATION COMPLETE' : 'INVESTIGATION ENDED'} <span class="case-number">CASE FILE 01</span></div><h1 id="session-title">${title}</h1><p class="case-lead">${detail}</p>${reveal}${archiveNote}<div class="result-stat"><span>EVIDENCE RECORDED</span><strong>${String(this.found.size).padStart(2, '0')} <small>/ ${String(this.ghostCase.signature.length).padStart(2, '0')}</small></strong></div>${payout}<div class="result-actions"><button class="case-primary" id="replay-case">INVESTIGATE AGAIN <span>↗</span></button><button class="case-secondary" id="return-base">RETURN TO OPERATIONS</button></div><div class="case-footer">BLACKTHORN HOUSE <span>END OF REPORT</span></div>`;
     this.content.querySelector('#replay-case').addEventListener('click', () => this.reset());
     this.content.querySelector('#return-base').addEventListener('click', () => {
       this.phase = 'menu'; this.overlay.hidden = true;

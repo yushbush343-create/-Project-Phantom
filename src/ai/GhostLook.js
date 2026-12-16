@@ -63,9 +63,9 @@ export function makeGhostFace(){
 export function applyGhostLook(ghost,index){
  const look=GHOST_LOOKS[index];
  if(!look)throw new RangeError('Unknown visual ghost look');
- const {robe,hood,head,arms,aura,halo,eyeMaterial}=ghost.userData.parts;
+ const {robe,hood,head,arms,aura,halo,eyeMaterial,handMaterial}=ghost.userData.parts;
  robe.material.color.setHex(look.robe);
- robe.scale.set(1,look.height,1);robe.position.y=look.id==='drifter'?.16:0;
+ robe.scale.set(1,look.height*(look.id==='drifter'?1:.93),1);robe.position.y=look.id==='drifter'?.16:.10;
  hood.material.color.setHex(look.robe).multiplyScalar(.83);
  hood.position.set(look.id==='warped'?.08:0,1.58*look.height,look.id==='stoop'?-.16:0);
  hood.scale.set(.85*look.hoodWidth,1.14,.88);
@@ -75,11 +75,14 @@ export function applyGhostLook(ghost,index){
  head.visible=look.id!=='veil';
  aura.material.color.setHex(0x79909c);
  eyeMaterial.color.setHex(0xb6c6bb);
+ handMaterial.color.setHex(look.face).multiplyScalar(.73);
+ ghost.userData.walkRig.material.color.setHex(look.robe).multiplyScalar(.59);
+ ghost.userData.walkRig.leather.color.setHex(look.robe).multiplyScalar(.83);
  halo.visible=false;
  arms.forEach((arm,i)=>{
   const side=i===0?-1:1;
   arm.material.color.setHex(look.robe).multiplyScalar(.9);
-  arm.position.set(side*.43,.88*look.height,0);
+  arm.position.set(side*.42,1.19*look.height,0);
   arm.scale.y=look.armLength*(look.id==='warped'&&i===1?.76:1);
  });
  const faceDetails=ghost.userData.faceDetails;
@@ -122,12 +125,7 @@ export function addGhostConstruction(ghost){
   outer.scale.set(1.13,.61,.85);outer.rotation.z=side*.32;details.add(outer);shoulders.push(outer);
   const strip=ghostPiece(new THREE.BoxGeometry(.085,.89,.018),lining,side*.224,.86,-.215);
   strip.rotation.z=side*.111;details.add(strip);
-  const wrist=ghostPiece(new THREE.CapsuleGeometry(.043,.15,2,5),bone,side*.427,.424,-.03);
-  wrist.rotation.z=side*.22;details.add(wrist);
-  for(let i=0;i<3;i++){
-   const finger=ghostPiece(new THREE.BoxGeometry(.017,.12-.015*i,.018),bone,side*(.399+i*.028),.309,-.047-i*.009);
-   finger.rotation.z=side*(.19+i*.075);details.add(finger);
-  }
+
  }
  const brow=ghostPiece(new THREE.BoxGeometry(.27,.054,.014),cloth,0,1.643,-.336);
  brow.rotation.z=-.09;details.add(brow);

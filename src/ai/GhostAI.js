@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
+import { FootContacts } from "./FootContacts.js";
+import { articulatedArm, installGhostLimbs, placeGhostFeet } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
 import { GridNavigator } from "./GridNavigator.js";
 
@@ -91,6 +93,7 @@ export class GhostAI {
   constructor(game) {
     this.game = game;
     this.chaseMotion=new ChaseMotion();
+    this.footContacts=new FootContacts();
     this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
     this.boundPause = 0;this.widowRecoil=null;
     this.marrowCadence = new MarrowCadence();
@@ -171,12 +174,11 @@ export class GhostAI {
     fracture.name="old-mouth-left";fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);faceDetails.push(fracture);
     const split = new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.012), socketMaterial);
     split.name="old-mouth-right";split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);faceDetails.push(split);
-    const arms = [];
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(makeGhostSleeve(),
-        new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .88, depthWrite: false, side:THREE.DoubleSide, vertexColors:true }));
-      arm.position.set(side * .43, .83, 0); arm.rotation.z = side * -.22; ghost.add(arm); arms.push(arm);
-    }
+    const limbMaterial=new THREE.MeshBasicMaterial({color:0x324043,side:THREE.DoubleSide});
+    const handMaterial=new THREE.MeshBasicMaterial({color:0x8caaa1});
+    const armRig=[-1,1].map(side=>articulatedArm(side,limbMaterial,handMaterial));
+    const arms=armRig.map(r=>r.shoulder);
+    for(const arm of arms)ghost.add(arm);
     const aura = new THREE.Mesh(
       new THREE.SphereGeometry(0.72, 8, 6),
       new THREE.MeshBasicMaterial({ color: 0x63818b, transparent: true, opacity: 0.075, depthWrite: false })
@@ -193,10 +195,14 @@ export class GhostAI {
     halo.position.set(0,1.57,.1); ghost.add(halo);
     for(const mesh of faceDetails)mesh.userData.faceRest=mesh.position.toArray();
     ghost.userData.faceDetails=faceDetails;
-    ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial };
+    ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial, armRig, handMaterial };
     addGhostConstruction(ghost);
     addGhostEntranceFX(ghost);
     ghost.userData.frayedHems=addFrayedHems(ghost);
+    const torso=new THREE.Group();torso.name="VisualTorso";
+    for(const part of [...ghost.children])torso.add(part);
+    ghost.add(torso);ghost.userData.torso=torso;
+    installGhostLimbs(ghost);
     return ghost;
   }
 
@@ -284,7 +290,7 @@ export class GhostAI {
     } else if (next === "hunt") {
       // A Revenant may inspect only the shelter used during this chase.
       this.game.lastUsedShelter = null;
-      this.chaseMotion.reset();
+      this.chaseMotion.reset();this.footContacts.reset();
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
@@ -905,7 +911,6 @@ export class GhostAI {
       const turn=this.group.rotation.y-previousYaw;
       const angular=Math.atan2(Math.sin(turn),Math.cos(turn))/Math.max(.016,dt);
       const travel=Math.hypot(this.group.position.x-previousX,this.group.position.z-previousZ);
-      this.updateGhostVisuals(dt,travel/Math.max(.016,dt),angular);
       const parts = this.group.userData.parts;
       parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
@@ -917,33 +922,45 @@ export class GhostAI {
         parts.aura.material.opacity=.10+.10*loss;
         this.group.rotation.x=.09*Math.sin(this.stateTime*7)*(loss+.24);
       }
+      this.updateGhostVisuals(dt,travel/Math.max(.016,dt),angular);
     }
   }
 
   updateGhostVisuals(dt=.05, speed=1.65, yawRate=0){
-    const {arms,robe,hood}=this.group.userData.parts;
-    const t=this.stateTime;
+    const {armRig,robe,hood}=this.group.userData.parts;
+    const t=this.stateTime, ghost=this.group, look=this.appearance, torso=ghost.userData.torso;
     const hunting=this.state==="hunt";
     if(hunting)this.chaseMotion.advance(dt,speed,yawRate);
     else this.chaseMotion.reset();
-    const p=this.chaseMotion.pose(this.appearance.id,t);
-    robe.rotation.z=p.weightShift*.106-p.bank*.49;
+    const p=this.chaseMotion.pose(look.id,t);
+    const f=this.footContacts;
+    const contacts=hunting?f.advance(dt,ghost.position.x,ghost.position.z,ghost.rotation.y,speed,yawRate):f.feet;
+    const floating=look.id==='drifter';
+    const groundedRise=floating?.045*Math.sin(t*4.2):f.rise;
+    p.rise=groundedRise;p.brake=floating?0:f.brake;
+    torso.position.set(p.weightShift*.072-p.bank*.08,groundedRise-(floating?0:ghost.position.y)/ghost.scale.y,p.brake*.025);
+    torso.rotation.set(.062+f.ease*.11-p.brake*.19,p.bank*.37,p.weightShift*.064-p.bank*.56);
+    robe.rotation.z=p.weightShift*.075-p.bank*.28;
     robe.rotation.y=.3+p.robeTurn;
-    robe.rotation.x=p.drag*.28-p.reach*.16;
-    const hem=this.group.userData.frayedHems;
-    hem.rotation.set(p.dragCloth+.028,.30+p.robeTurn*.92,p.weightShift*.14-p.bank*.72);
-    hem.scale.y=this.appearance.height;
-    hem.position.y=(this.appearance.id==='drifter'?.16:0)+p.breath;
-    hood.rotation.x=p.breath+.06+p.drag*.16-p.reach*.12;
-    hood.rotation.y=-p.bank*.61;
-    arms.forEach((arm,i)=>{
+    robe.rotation.x=p.drag*.24-p.reach*.14;
+    const hem=ghost.userData.frayedHems;
+    hem.rotation.set(p.dragCloth+.036,.30+p.robeTurn*.92,p.weightShift*.16-p.bank*.57);
+    hem.scale.y=look.height;
+    hem.position.y=(floating?.16:.075)+p.breath;
+    hood.rotation.x=p.breath+.035+p.drag*.16-p.reach*.09;
+    hood.rotation.y=-p.bank*.58;
+    armRig.forEach((joint,i)=>{
       const side=i===0?-1:1;
-      arm.rotation.x=side*p.swing*.58-p.reach-p.drag*.41;
-      arm.rotation.z=side*(-.21+.14*p.weightShift)+p.bank*.78;
+      joint.shoulder.rotation.x=side*p.swing*.72-p.reach-p.drag*.41;
+      joint.shoulder.rotation.z=side*(-.18+.14*p.weightShift)+p.bank*.61;
+      joint.elbow.rotation.x=-.37-.45*Math.max(0,side*p.swing)-p.brake*.23;
+      joint.elbow.rotation.z=side*.14;
+      joint.hand.rotation.x=.11+side*p.swing*.16;
     });
-    const details=this.group.userData.construction.details;
-    details.rotation.z=p.weightShift*.095+p.bank*.44;
-    details.rotation.y=-p.robeTurn*.39;
+    const details=ghost.userData.construction.details;
+    details.rotation.z=p.weightShift*.073+p.bank*.26;
+    details.rotation.y=-p.robeTurn*.29;
+    if(hunting)placeGhostFeet(ghost,contacts,look,p);
     const effect=this.group.userData.entranceFX;
     effect.visible=this.state==="hunt"&&t<.74;
     const low=this.game.hud?.graphicsPreset==="performance";
@@ -960,7 +977,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.chaseMotion.reset();
+    this.chaseMotion.reset();this.footContacts.reset();
     this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;

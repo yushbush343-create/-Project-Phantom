@@ -1,0 +1,77 @@
+import * as THREE from 'three';
+
+const up=new THREE.Vector3(0,1,0),forward=new THREE.Vector3(0,0,-1);
+const sleeve=new THREE.CylinderGeometry(.118,.088,1,7);
+const fore=new THREE.CylinderGeometry(.096,.062,1,7);
+const bootBody=new THREE.BoxGeometry(.133,.091,.294);
+const bootSole=new THREE.BoxGeometry(.145,.026,.304);
+const shinBody=new THREE.CylinderGeometry(.077,.055,1,7);
+const thighBody=new THREE.CylinderGeometry(.118,.076,1,7);
+const palmBody=new THREE.CapsuleGeometry(.039,.072,2,5);
+const digitBody=new THREE.BoxGeometry(.015,.089,.019);
+function mesh(g,m,x=0,y=0,z=0){const p=new THREE.Mesh(g,m);p.position.set(x,y,z);return p;}
+
+export function articulatedArm(side,material,bone){
+ const shoulder=mesh(sleeve,material,side*.42,1.19,0);
+ // Upper mesh centered down the shoulder pivot; the elbow has a separate
+ // joint so the wrist does not swing like a single rigid bar.
+ shoulder.geometry=sleeve.clone().translate(0,-.5,0).scale(1,.42,1);
+ const elbow=new THREE.Group();elbow.position.y=-.402;shoulder.add(elbow);
+ const lower=mesh(fore,material,0,-.18,0);lower.scale.y=.36;elbow.add(lower);
+ const hand=new THREE.Group();hand.position.set(0,-.375,-.011);elbow.add(hand);
+ hand.add(mesh(palmBody,bone,0,-.026,0));
+ for(let j=0;j<3;j++){
+  const finger=mesh(digitBody,bone,side*(j-1)*.024,-.101+(j===1?-.009:0),-.019);
+  finger.rotation.z=side*(j-1)*.11;finger.rotation.x=-.19;hand.add(finger);
+ }
+ return {shoulder,elbow,hand};
+}
+
+function makeLeg(ghost,material,leather){
+ const upper=mesh(thighBody,material), lower=mesh(shinBody,material);
+ const foot=new THREE.Group();
+ foot.add(mesh(bootBody,leather,0,-.013,-.077),mesh(bootSole,material,0,-.061,-.079));
+ ghost.add(upper,lower,foot);
+ return {upper,lower,foot,ankle:new THREE.Vector3(),hip:new THREE.Vector3(),knee:new THREE.Vector3(),
+  axis:new THREE.Vector3(),bend:new THREE.Vector3(),scratch:new THREE.Vector3(),
+  rot:new THREE.Quaternion()};
+}
+
+export function installGhostLimbs(ghost){
+ const material=new THREE.MeshBasicMaterial({color:0x293831});
+ const leather=new THREE.MeshBasicMaterial({color:0x4a574f});
+ ghost.userData.walkRig={legs:[makeLeg(ghost,material,leather),makeLeg(ghost,material,leather)],
+  material,leather,inverse:new THREE.Matrix4(),rotation:new THREE.Quaternion(),yaw:new THREE.Quaternion()};
+}
+function bone(mesh,a,b,delta){
+ delta.copy(a).sub(b);const length=delta.length();
+ mesh.position.copy(a).add(b).multiplyScalar(.5);
+ mesh.scale.y=length;
+ mesh.quaternion.setFromUnitVectors(up,delta.divideScalar(Math.max(length,.001)));
+}
+
+export function placeGhostFeet(ghost,contacts,look,pose){
+ const rig=ghost.userData.walkRig;
+ const living=look.id!=='drifter';
+ ghost.updateWorldMatrix(true,false);
+ rig.inverse.copy(ghost.matrixWorld).invert();
+ ghost.getWorldQuaternion(rig.rotation).invert();
+ for(let i=0;i<2;i++){
+  const leg=rig.legs[i],f=contacts[i],side=i===0?-1:1;
+  leg.upper.visible=leg.lower.visible=leg.foot.visible=living;
+  if(!living)continue;
+  leg.ankle.set(f.x,f.y,f.z).applyMatrix4(rig.inverse);
+  leg.hip.set(side*.144+pose.weightShift*.027,.733*look.height+pose.rise,.008+pose.brake*.035);
+  const dx=leg.axis.copy(leg.ankle).sub(leg.hip),length=dx.length();
+  dx.divideScalar(Math.max(length,.0001));
+  leg.bend.copy(forward).addScaledVector(dx,-forward.dot(dx)).normalize();
+  const intended=.405*look.height;
+  const bend=Math.sqrt(Math.max(.001,intended*intended-length*length*.25));
+  leg.knee.copy(leg.hip).add(leg.ankle).multiplyScalar(.5).addScaledVector(leg.bend,bend);
+  bone(leg.upper,leg.hip,leg.knee,leg.scratch);bone(leg.lower,leg.knee,leg.ankle,leg.scratch);
+  leg.foot.position.copy(leg.ankle);
+  rig.yaw.setFromAxisAngle(up,f.yaw);
+  leg.foot.quaternion.copy(rig.rotation).multiply(rig.yaw);
+  if(f.t<1)leg.foot.rotateX(-Math.sin(f.t*Math.PI*2)*.29);
+ }
+}

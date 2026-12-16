@@ -1,0 +1,68 @@
+// Visual-only foot contacts in world X/Z. Nothing is written to AI position,
+// pathing, collision, player state or timers.
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const soft=t=>t*t*(3-2*t);
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const foot=()=>({x:0,z:0,y:.066,yaw:0,px:0,pz:0,pyaw:0,tx:0,tz:0,tyaw:0,t:1,lift:0});
+
+export class FootContacts{
+ constructor(){this.feet=[foot(),foot()];this.reset();}
+ reset(){
+  this.initial=false;this.x=0;this.z=0;this.distance=0;this.swing=-1;this.next=0;this.hadSpeed=false;
+  this.ease=0;this.support=0;this.rise=0;this.brake=0;
+  for(const f of this.feet){f.t=1;f.y=.066;}
+ }
+ target(f,x,z,yaw,side,lead){
+  const sin=Math.sin(yaw),cos=Math.cos(yaw);
+  f.tx=x+side*.136*cos-lead*sin;
+  f.tz=z-side*.136*sin-lead*cos;
+  f.tyaw=yaw+side*.11;
+ }
+ advance(dt,x,z,yaw,speed,yawRate){
+  const jump=this.initial&&Math.hypot(x-this.x,z-this.z)>.64;
+  if(!this.initial||jump){
+   this.reset();this.initial=true;
+   for(let i=0;i<2;i++){
+    const f=this.feet[i];this.target(f,x,z,yaw,i===0?-1:1,i===0?.09:-.09);
+    f.x=f.tx;f.z=f.tz;f.yaw=f.tyaw;
+   }
+   this.x=x;this.z=z;
+  }
+  const step=Math.hypot(x-this.x,z-this.z);
+  this.x=x;this.z=z;
+  const movement=speed>.18;
+  const blend=1-Math.exp(-dt*9);
+  this.ease+=(clamp(speed/2.1,0,1.13)-this.ease)*blend;
+  this.brake+=((this.hadSpeed&&!movement?1:0)-this.brake)*(movement?blend:.20);
+  if(movement){
+   this.distance+=step;
+   if(!this.hadSpeed)this.distance+=.24;
+  }
+  this.hadSpeed=movement;
+  if(this.swing>=0){
+   const f=this.feet[this.swing];
+   f.t=clamp(f.t+dt/f.span,0,1);
+   const w=soft(f.t);
+   f.x=mix(f.px,f.tx,w);f.z=mix(f.pz,f.tz,w);
+   f.y=.066+f.lift*Math.sin(f.t*Math.PI)**1.16;
+   f.yaw=f.pyaw+wrap(f.tyaw-f.pyaw)*w;
+   if(f.t>=1){this.support=this.swing;this.swing=-1;}
+  }
+  // A contact stays fixed in world space, including through a turn. Never
+  // move the supporting foot to chase the current model yaw.
+  const threshold=clamp(.27+speed*.052,.28,.47);
+  if(this.swing<0&&movement&&this.distance>=threshold){
+   const i=this.next, f=this.feet[i];
+   this.next=1-i;this.swing=i;this.support=1-i;this.distance=0;
+   f.px=f.x;f.pz=f.z;f.pyaw=f.yaw;f.t=0;
+   f.span=clamp(.248-speed*.025,.14,.23);
+   f.lift=clamp(.11+speed*.045,.11,.24);
+   const strikeYaw=yaw+clamp(yawRate*.064,-.34,.34);
+   this.target(f,x,z,strikeYaw,i===0?-1:1,clamp(speed*f.span*.72+.13,.15,.48));
+  }
+  const targetRise=this.swing<0?0:Math.sin(this.feet[this.swing].t*Math.PI)*.049*this.ease;
+  this.rise+=(targetRise-this.rise)*blend;
+  return this.feet;
+ }
+}

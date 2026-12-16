@@ -68,7 +68,7 @@ const WAIL_PATROL = [[-.68,4.30],[-1.29,3.70],[-1.42,3.04],[-.23,2.73],[.42,3.28
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const BOUND_PATROL = [[-.55,3.03],[-.68,3.87],[-.61,4.63],[-.55,3.80]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const LOCAL_PATROLS = {scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -451,7 +451,7 @@ export class GhostAI {
         if (this.profileKey === "grave") this.graveOpeningTime = GRAVE_OPENING_SECONDS;
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
-        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound")
+        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe")
           this.propOpeningTime = RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
@@ -566,6 +566,8 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if(this.profileKey==="scribe"&&movedThisFrame&&this.state==="patrol")
+        this.game.session?.emitScribePass?.(this.group.position);
       if (this.profileKey === "wailer" && movedThisFrame && this.state === "patrol")
         this.game.session?.emitWailMovement?.(this.group.position);
       if (this.profileKey === "drifter" && movedThisFrame && this.state === "patrol")

@@ -38,7 +38,8 @@ export const ENTITIES = [
   { name: 'The Wailer', profile: 'wailer', minClearance: 4, tell: 'A rising wail fades into the foyer. It can stain the wood where it ends without beginning a hunt.', evidence: ['ectoplasm', 'ultraviolet', 'resonance', 'cold', 'imprint'] },
   { name: 'The Collector', profile: 'collector', minClearance: 4, tell: 'Small possessions slide into a neat pile. Sweep the last item with ultraviolet light; it leaves your equipment alone.', evidence: ['ultraviolet', 'writing', 'imprint', 'cold', 'whisper'] },
   { name: 'The Marrow', profile: 'marrow', minClearance: 4, tell: 'Two dry clicks warn of a lunge. Break sight and it has to recover. The floor where it lunges holds an EMF pulse.', evidence: ['resonance', 'displaced', 'cold', 'whisper', 'writing'] },
-  { name: 'The Bound', profile: 'bound', minClearance: 4, tell: 'It turns back at the old entry plate. The brass shifts and buzzes when it reaches the limit; during a hunt it can still follow you.', evidence: ['resonance', 'imprint', 'ultraviolet', 'cold', 'writing'] }
+  { name: 'The Bound', profile: 'bound', minClearance: 4, tell: 'It turns back at the old entry plate. The brass shifts and buzzes when it reaches the limit; during a hunt it can still follow you.', evidence: ['resonance', 'imprint', 'ultraviolet', 'cold', 'writing'] },
+  { name: 'The Scribe', profile: 'scribe', minClearance: 4, tell: 'The register starts to write while it roams. Let go of the register and come back; it has changed the line.', evidence: ['writing', 'ultraviolet', 'cold', 'displaced', 'imprint'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

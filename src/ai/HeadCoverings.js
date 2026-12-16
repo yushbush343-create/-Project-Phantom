@@ -28,10 +28,10 @@ export function headCovering(id){
   const drag=lean*edge*t*(a<0?-1:1);
   return [x,y+drag+(.029+.008*(seed%3))*edge*(1-t),z];
  };
- const add=(a,t,lip=0)=>{
+ const add=(a,t,lip=0,stitch=false)=>{
   p.push(...point(a,t,lip));uv.push(.5+a/(2*Math.PI),1-t);
   const v=.77+.11*Math.cos(a*3+seed)-.08*t;
-  const v0=lip?v*.63:v;tones.push(v0,v0*.98,v0*.95);
+  const v0=stitch?Math.min(1,v+.26):lip?v*.63:v;tones.push(v0,v0*.98,v0*.95);
  };
  for(let r=0;r<=rows;r++)for(let j=0;j<=n;j++){
   const a=(2*j/n-1)*Math.PI*open;
@@ -43,6 +43,16 @@ export function headCovering(id){
   for(let r=0;r<=rows;r++){
    const t=r/rows;add(a,t,.010);add(a-side*.086,t,.009);
    if(r){const k=at+r*2;ix.push(k-2,k-1,k,k-1,k+1,k);}
+  }
+  // Broken stitches ride the turned edge, not painted in midair. Different
+  // offset and spacing prevent every cowl from having the same trim.
+  const count=4+seed%4;
+  for(let i=0;i<count;i++){
+   if((i+seed+(side>0?1:0))%7===0)continue;
+   const t=.15+i*.69/count,k=p.length/3;
+   add(a-side*.039,t,.013,true);add(a-side*.092,t+.009,.013,true);
+   add(a-side*.046,t+.026,.013,true);add(a-side*.099,t+.034,.013,true);
+   ix.push(k,k+1,k+2,k+1,k+3,k+2);
   }
  }
  const g=new BufferGeometry();g.setIndex(ix);

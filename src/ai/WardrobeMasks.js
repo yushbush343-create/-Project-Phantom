@@ -53,13 +53,12 @@ function seam(p,c,a,b,n,lean=.024,z=-.072){
   cord(p,c,[x-lean*.5,y-.009,z],[x+lean*.5,y+.009,z]);
  }
 }
-const oval=[[-.142,.147],[.095,.173],[.154,.091],[.133,-.058],[.079,-.178],[-.067,-.167],[-.143,-.087],[-.155,.055]];
 const woodDust=()=>0x775d44;
 function backing(o,rx=.15,ry=.18){round(o,ink,0,0,.053,rx,ry,.087);}
 function porcelain(o,rx,ry,withEyes=false,damage=0){
  const cx=[[-.42,.99],[.35,.97],[.81,.61],[.96,.18],[.81,-.39],[.52,-.78],
   [-.025,-1],[-.53,-.84],[-.87,-.42],[-1,.15],[-.83,.62]].map(([x,y])=>[x*rx,y*ry]);
- round(o,ink,0,0,.023,rx*.85,ry*.87,.094);
+ round(o,ink,0,0,.015,rx*.81,ry*.84,.074);
  const cuts=withEyes?[[-.36*rx,.10*ry,.225*rx,.115*ry,-.42],[.40*rx,.145*ry,.164*rx,.086*ry,.32]]:[];
  const shell=plate(o,bone,cx,cuts,-.073,damage===1?.026:damage===2?.032:.024);
  const rim=wearRim(o,cx,damage);
@@ -107,6 +106,24 @@ function hair(o,length,volume,seed){
  }
  batchDecor(locks);
 }
+// Soft-tissue face planes behind the modeled hair. Physical socket shadows
+// are intentionally asymmetric; neither face adds luminous eyes or gore.
+function buriedFace(o,sleepless){
+ const skin=sleepless?0x655e55:0x554840;
+ const points=sleepless?
+   [[-.123,.116],[-.056,.152],[.079,.136],[.122,.062],[.109,-.066],[.065,-.144],[-.028,-.158],[-.092,-.106]]:
+   [[-.138,.095],[-.085,.134],[.067,.126],[.131,.088],[.111,-.058],[.077,-.131],[-.050,-.151],[-.103,-.092]];
+ const slots=sleepless?[[.038,.039,.030,.010,.16],[-.050,.029,.025,.007,-.16]]:
+   [[-.045,.028,.037,.012,-.32],[.042,.040,.026,.008,.29]];
+ plate(o,skin,points,slots,sleepless?-.099:-.110,.042);
+ const sign=sleepless?1:-1,z=sleepless?-.113:-.121;
+ // A narrow nose bridge physically changes the grazing silhouette.
+ round(o,skin,sign*.010,-.005,z,.016,.048,.014);
+ const lip=sleepless?-.081:-.092;
+ cord(o,ink,[-.027,lip,z],[.035,lip+(sleepless?.005:.016),z],.0036);
+ if(sleepless)cord(o,cloth,[.035,-.017,z],[.062,-.047,z+.005],.0038);
+ else cord(o,raw,[-.077,-.035,z+.007],[-.039,-.051,z],.0062);
+}
 const faces={
  shroud(o){porcelain(o,.112,.193,false,0);
   for(const side of [-1,1])anchor(o,soot,side,.105,.048,-.018,.173);
@@ -118,8 +135,10 @@ const faces={
   for(const side of [-1,1])anchor(o,cloth,side,.204,.014,.014,.192);
   cord(o,cloth,[.102,.157,-.086],[.065,.103,-.086],.006);
   cord(o,rust,[-.107,-.195,-.088],[-.071,-.151,-.087],.008);
+  cord(o,cloth,[-.044,-.102,-.089],[.036,-.115,-.093],.004);
+  cord(o,raw,[.036,-.115,-.093],[.064,-.103,-.089],.0032);
  },
- heavy(o){backing(o,.146,.156);hair(o,.71,.170,1.3);
+ heavy(o){backing(o,.139,.151);buriedFace(o,false);hair(o,.71,.170,1.3);
   const locks=o.getObjectByName('Trailing locks');
   cord(locks,cloth,[-.100,.083,-.092],[.103,.057,-.108],.009);
   cord(locks,ink,[-.098,.037,-.104],[-.059,-.127,-.130],.012);
@@ -155,7 +174,9 @@ const faces={
   backing(o,.131,.197);
   plate(o,nickel,[[-.126,.194],[.117,.162],[.162,.107],[.134,-.129],[.082,-.202],[-.13,-.179],[-.158,.052]],
    [[-.003,.086,.095,.038,-.06]],-.071,.039);
-  box(o,soot,-.009,.086,-.022,.203,.080,.010,-.06);
+  box(o,soot,-.009,.086,-.030,.194,.071,.010,-.06);
+  // A sliver of old glazing reads only when a flashlight grazes the visor.
+  cord(o,0x504d44,[-.077,.091,-.054],[.065,.079,-.054],.004);
   for(const x of [-.117,.116])cord(o,raw,[x,.154,-.078],[x*.94,.036,-.077],.006);
   box(o,ink,.007,-.077,-.079,.121,.013,.019,.06);
   for(const side of [-1,1]){
@@ -165,7 +186,7 @@ const faces={
   }
   cord(o,raw,[-.113,-.095,-.082],[-.065,-.152,-.082],.006);
  },
- stoop(o){backing(o,.162,.17);hair(o,.79,.176,2.28);
+ stoop(o){backing(o,.151,.161);buriedFace(o,true);hair(o,.79,.176,2.28);
   const locks=o.getObjectByName('Trailing locks');
   cord(locks,0x2b2726,[.044,.158,-.092],[-.021,-.29,-.145],.011);
   cord(locks,ink,[.086,.132,-.102],[.059,-.34,-.116],.008);
@@ -200,7 +221,7 @@ export function makeWardrobeMasks(parent){
  for(const [key,make] of Object.entries(faces)){
   const group=new T.Group();group.name='Face-'+key;make(group);
   const shape=mount[key];
-  if(shape)round(group,shape[2],0,.02,.162,shape[0],shape[1],.170);
+  if(shape)round(group,shape[2],0,.018,.110,shape[0],shape[1],.098);
   sculptFace(group,key);batchDecor(group);group.visible=false;
   parent.add(group);all[key]=group;
  }

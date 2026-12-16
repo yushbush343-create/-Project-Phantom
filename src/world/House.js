@@ -319,9 +319,22 @@ export function createHouse(scene) {
   coldPane.position.z = .031;
   coldPane.visible = false;
   photo.add(coldPane);
+  const saucer=new THREE.Group();saucer.name="OldBrassCup";saucer.position.set(.49,.536,.51);group.add(saucer);
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(.147,.114,.019,16),mat.faded);
+  saucer.add(plate);
+  const cup=new THREE.Group();cup.position.y=.014;saucer.add(cup);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.071,.061,.10,12),mat.rust);
+  base.position.y=.052;cup.add(base);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.072,.010,5,14),mat.rust);
+  lip.rotation.x=-Math.PI/2;lip.position.y=.108;cup.add(lip);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.081,.101,18).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({color:0x62432a,transparent:true,opacity:.72,depthWrite:false}));
+  ring.position.y=.010;ring.visible=false;saucer.add(ring);
+  const feverSaucer={cup,ring};
   for (const x of [-0.72,0.72]) for (const z of [0.1,0.8]) box(0.07,0.42,0.07,mat.dark,x,0.22,z);
   props.floor("Coffee table",group.children.slice(coffeeStart),[-.92,.92,-.12,1.02],[-.18,.22,-.10,.57],.52);
   props.item("Ledger",[displacedBook]);
+  props.item("Brass cup and saucer",[saucer]);
   props.item("Condensation photograph",[photo]);
   props.item("Living room rug",[box(3.6,0.025,2.2,mat.dark,0,0.015,-0.55)],{floorCloth:true});
   const wallFrameStart=group.children.length;
@@ -740,5 +753,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, wailPatch, boundFrame, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, wailPatch, boundFrame, feverSaucer, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

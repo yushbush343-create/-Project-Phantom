@@ -2,7 +2,9 @@ import * as THREE from 'three';
 
 const up=new THREE.Vector3(0,1,0),forward=new THREE.Vector3(0,0,-1);
 const sleeve=new THREE.CylinderGeometry(.118,.088,1,7);
-const fore=new THREE.CylinderGeometry(.096,.062,1,7);
+const fore=new THREE.CylinderGeometry(.099,.064,1,7);
+const elbowCloth=new THREE.SphereGeometry(.096,7,5);
+const cuffBand=new THREE.CylinderGeometry(.069,.064,.074,7);
 const bootBody=new THREE.BoxGeometry(.133,.091,.294);
 const bootSole=new THREE.BoxGeometry(.145,.026,.304);
 const shinBody=new THREE.CylinderGeometry(.077,.055,1,7);
@@ -17,12 +19,14 @@ export function articulatedArm(side,material,bone){
  // joint so the wrist does not swing like a single rigid bar.
  shoulder.geometry=sleeve.clone().translate(0,-.5,0).scale(1,.42,1);
  const elbow=new THREE.Group();elbow.position.y=-.402;shoulder.add(elbow);
- const lower=mesh(fore,material,0,-.18,0);lower.scale.y=.36;elbow.add(lower);
+ elbow.add(mesh(elbowCloth,material));
+ const lower=mesh(fore,material,0,-.169,0);lower.scale.y=.358;elbow.add(lower);
+ elbow.add(mesh(cuffBand,material,0,-.337,0));
  const hand=new THREE.Group();hand.position.set(0,-.375,-.011);elbow.add(hand);
  hand.add(mesh(palmBody,bone,0,-.026,0));
- for(let j=0;j<3;j++){
-  const finger=mesh(digitBody,bone,side*(j-1)*.024,-.101+(j===1?-.009:0),-.019);
-  finger.rotation.z=side*(j-1)*.11;finger.rotation.x=-.19;hand.add(finger);
+ for(let j=0;j<4;j++){
+  const finger=mesh(digitBody,bone,side*(j-1.5)*.020,-.092+Math.abs(j-1.5)*.006,-.023);
+  finger.rotation.z=side*(j-1.5)*.04;finger.rotation.x=.51;hand.add(finger);
  }
  return {shoulder,elbow,hand};
 }

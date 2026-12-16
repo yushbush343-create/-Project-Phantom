@@ -1381,3 +1381,10 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Kept the opaque masked characters and v38 planted stride. The intruder hunches forward and guards one arm, while the head stays unnervingly steady against the twisting shoulders. Once the boots settle, the head holds still briefly and then tilts. The hood and face cover rotate together from the base of the neck. No speed, hunt timing, evidence, identity, map, lighting or audio changes.
 - [x] Exact packaged Chromium checks verified head stabilization, delayed tilt, all ten fitted masks, planted boots, hunt-only visibility, Faceless, mobile touch boot, and 204 hiding/cooldown checks. Same-route/speed comparison rendered both versions in Chromium. No physical Tecno test.
 - [x] Signed v39: 0.1.55-wholehouse, code 56. Same package, signer and wrapper as v38; alignment, v2/v3 and four exact embedded assets verified. SHA-256 `d99c3b7d0d66354992a2eba187988a8591f002b938c4d2cd51d8efe6a2736864`.
+
+### Whole House v40: moving coats and corrected arm joints
+
+- [x] Replaced rigid coat rotations with light garment deformation. The upper coat is pinned; the lower panels lift with steps, trail during the run and through turns, then settle after braking. The frayed trim deforms with the hem.
+- [x] Fixed elbows bending backward. The shoulders carry the backswing; elbows flex forward, with fitted elbow sleeves and cuffs. Wrists stayed outside the coats in tested paths. Kept the guarded pose, steady gaze, delayed tilt, and planted feet.
+- [x] Exact packaged Chromium checks passed the ten-look coat and arm tests, rendered foot contacts, eerie posture, Faceless, touch boot, and all 204 hiding/cooldown cases. Same-route comparison rendered in Chromium. No map, lighting, audio, evidence, speed, hitbox, AI or timing changes. No physical Tecno test.
+- [x] Signed v40: 0.1.56-wholehouse code 57, same package, signer and native wrapper. v2/v3 signatures, alignment and all four embedded files verified. SHA-256 `ecc3d7b0cacc88610539dacaad89ff1fdd22918b4553d3c451fa09ef26083412`.

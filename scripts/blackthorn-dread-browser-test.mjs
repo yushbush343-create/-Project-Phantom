@@ -21,7 +21,7 @@ try{
    a.stateTime=i*dt;a.updateGhostVisuals(dt,speed,turn);
    anchor+=Math.abs(root.position.x-x)+Math.abs(root.position.y-y)+Math.abs(root.position.z-z)+Math.abs(root.rotation.y-ry);
    if(speed){
-    const [left,right]=parts.armRig;asymmetry+=right.elbow.rotation.x-left.elbow.rotation.x;
+    const [left,right]=parts.armRig;asymmetry+=left.elbow.rotation.x-right.elbow.rotation.x;
     maxBodyRoll=Math.max(maxBodyRoll,Math.abs(torso.rotation.z));
     maxHeadRoll=Math.max(maxHeadRoll,Math.abs(torso.rotation.z+neck.rotation.z));
    }else if(a.footContacts.swing<0){

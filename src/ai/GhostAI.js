@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
 import { FootContacts } from "./FootContacts.js";
+import { CoatMotion } from "./CoatMotion.js";
 import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
@@ -199,6 +200,7 @@ export class GhostAI {
     addIntruderKit(ghost);
     addGhostEntranceFX(ghost);
     ghost.userData.frayedHems=addFrayedHems(ghost);
+    ghost.userData.coatMotion=new CoatMotion(robe,ghost.userData.frayedHems);
     const torso=new THREE.Group();torso.name="VisualTorso";
     for(const part of [...ghost.children])torso.add(part);
     ghost.add(torso);ghost.userData.torso=torso;
@@ -297,7 +299,7 @@ export class GhostAI {
     } else if (next === "hunt") {
       // A Revenant may inspect only the shelter used during this chase.
       this.game.lastUsedShelter = null;
-      this.chaseMotion.reset();this.footContacts.reset();
+      this.chaseMotion.reset();this.footContacts.reset();this.group.userData.coatMotion.reset();
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
@@ -949,24 +951,27 @@ export class GhostAI {
     torso.rotation.set(-.052-f.ease*.118-f.drive*.24+f.brake*.31+p.impact*.055,
       p.bank*.55+p.twist,p.weightShift*.06-p.bank*.91-.036*f.ease);
     p.rise-=hipDrop;
-    robe.rotation.z=p.weightShift*.075-p.bank*.28;
-    robe.rotation.y=.3+p.robeTurn;
-    robe.rotation.x=p.drag*.24-p.reach*.14;
-    const hem=ghost.userData.frayedHems;
-    hem.rotation.set(p.dragCloth+.036,.30+p.robeTurn*.92,p.weightShift*.16-p.bank*.57);
-    hem.scale.y=look.height;
-    hem.position.y=.079+p.breath;
+    // Pin the shoulders to the body. Hem and coat share a pose and deform
+    // together below the belt instead of rolling like two solid shells.
+    robe.rotation.set(0,.30,0);
+    const hem=ghost.userData.frayedHems,coat=ghost.userData.coatMotion;
+    hem.rotation.copy(robe.rotation);
+    hem.scale.copy(robe.scale);
+    hem.position.copy(robe.position);
+    if(hunting)coat.advance(dt,speed,yawRate,f);
     // A braced head reads as a stare even as the shoulders twist. The
     // fitted mask and hood move together from the base of the neck.
     ghost.userData.neck.rotation.set(-torso.rotation.x*.82-.080+p.breath*.19,
       p.headTurn-torso.rotation.y*.89, p.headTilt-torso.rotation.z*.79);
     armRig.forEach((joint,i)=>{
       const side=i===0?-1:1,guard=i===0;
-      joint.shoulder.rotation.x=side*p.swing*(guard?.61:.96)-p.reach-p.drag*.27-f.drive*.24+f.brake*.28;
-      joint.shoulder.rotation.z=side*(-.12-.081*p.impact+(guard?.22*f.ease:0))+p.bank*.51;
-      joint.elbow.rotation.x=-.40-.56*Math.max(0,side*p.swing)-(guard?.49*f.ease:0)-f.drive*.21+f.brake*.18;
-      joint.elbow.rotation.z=side*.14;
-      joint.hand.rotation.x=.12+side*p.swing*.12+(guard?.16*f.ease:0);
+      const swing=side*p.swing;
+      // Positive hinge angle flexes forward (actor forward is local -Z).
+      // Move the shoulder past neutral on the backswing, not the elbow.
+      joint.shoulder.rotation.set(swing*(guard?.42:.68)-.12-(guard?.16*f.ease:0)-f.drive*.13,
+        side*(guard?.11*f.ease:0),side*(.23+.064*f.ease+.04*p.impact)+p.bank*.17);
+      joint.elbow.rotation.set(.21+.54*Math.max(0,swing)+(guard?.51*f.ease:.10*f.ease)+f.drive*.14+f.brake*.15,0,-side*.10);
+      joint.hand.rotation.set(-.07-swing*.07-(guard?.13*f.ease:0),side*.07,-side*.06);
     });
     const details=ghost.userData.construction.details;
     details.rotation.z=p.weightShift*.073+p.bank*.26;
@@ -977,7 +982,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.chaseMotion.reset();this.footContacts.reset();
+    this.chaseMotion.reset();this.footContacts.reset();this.group.userData.coatMotion.reset();
     this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;

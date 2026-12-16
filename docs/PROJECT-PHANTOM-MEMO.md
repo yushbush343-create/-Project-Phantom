@@ -1295,3 +1295,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Mourner can echo the real interval between two footfalls, or return to its original answer instead of tracking a new step nearby. Hollow can keep the room muted after an interrupted warning, or pulse the existing static ring when held in an unobstructed RF sweep.
 - [x] Under a steady gaze, Widow can physically move back from the empty threshold. Side-lighting its handprint with UV can pull the palm into a smear. Existing evidence anchors, one-credit rules, hiding, and hunt-only visibility stay intact.
 - [x] All six rare paths and the ordinary three-profile Chromium routes passed: actual footfall, canceled and real hunts, observed/unwatched threshold, wrong tools, walls, single readings and replay. The production build passed. Twenty-eight profiles have both rare traits. Three remain: Watcher, Poltergeist and Mimic. No new APK or physical Tecno verification.
+
+### Watcher rare-trait checkpoint
+
+- [x] A direct gaze can produce a collision-checked sidestep, never an advance toward the observer. Looking sharply away after a steady gaze can yield a short quick-step burst. Both use gaze, not flashlight power, and leave the regular hunt trigger and single Whispering record intact.
+- [x] Targeted controlled Chromium and ordinary no-rare gaze, evidence, hunt and replay tests passed. The web build passed. Twenty-nine rare pairs are complete; Poltergeist and Mimic remain. No new APK or physical Tecno verification.

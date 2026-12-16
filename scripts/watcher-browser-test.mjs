@@ -12,7 +12,7 @@ try {
  await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
  const result=await page.evaluate(index=>{
    const g=projectPhantom,s=g.session,a=g.ghostAI;
-   g.stop();s.setEntity(index);a.reset();
+   g.stop();s.setEntity(index);s.rareDiary.start('watcher',()=>.5);a.reset();
    const p=g.camera.position;
    p.set(.28,1.65,1.45);
    a.hasLineOfSight=()=>true;

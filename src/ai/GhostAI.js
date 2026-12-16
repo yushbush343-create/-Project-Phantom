@@ -257,7 +257,7 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
-    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.widowRecoil=null;}
+    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.widowRecoil=null;this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;}
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
@@ -519,7 +519,8 @@ export class GhostAI {
 
   updateWatcher(player,distance,inside,visible,dt) {
     this.whisperCooldown=Math.max(0,this.whisperCooldown-dt);
-    const p=this.group.position;
+    this.watcherRarePace=Math.max(0,this.watcherRarePace-dt);
+    const p=this.group.position,s=this.game.session;
     if(visible && distance<this.tuning.detectionRange && this.watcherOpeningTime<=0){
       this.requestHunt(player,this.tuning.detectionRange);
       return;
@@ -530,10 +531,26 @@ export class GhostAI {
       const dy=1.35-player.y;
       const dot=((p.x-player.x)*this.cameraForward.x+dy*this.cameraForward.y+(p.z-player.z)*this.cameraForward.z)/
         Math.max(.001,Math.hypot(distance,dy));
-      if(dot>=.81)return;
+      if(dot>=.81){
+        this.watcherLookTime=Math.min(2,this.watcherLookTime+dt);
+        if(this.watcherSide){
+          if(this.moveToward(this.watcherSide,this.tuning.patrolSpeed,dt))this.watcherSide=null;
+        }else if(this.watcherLookTime>=.57&&distance>1.3&&s?.rareDiaryActive("watcher",0)){
+          const dx=(p.x-player.x)/distance,dz=(p.z-player.z)/distance;
+          const side=[1,-1].map(sign=>p.clone().set(p.x-dz*.48*sign,0,p.z+dx*.48*sign))
+            .find(q=>!this.isBlocked(q.x,q.z)&&this.navigator.clearSegment(p,q));
+          if(side&&s.witnessRareDiary("watcher",0,p,"The footsteps slide sideways under your gaze.","fabric"))
+            this.watcherSide=side;
+        }
+        return;
+      }
+      if(dot<.25&&this.watcherLookTime>=.48&&s?.rareDiaryActive("watcher",1)&&
+         s.witnessRareDiary("watcher",1,p,"Two quick steps break the stillness.","heel"))
+        this.watcherRarePace=.56;
     }
+    this.watcherLookTime=0;this.watcherSide=null;
     const x=p.x,z=p.z;
-    if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt))
+    if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed*(this.watcherRarePace>0?1.64:1),dt))
       this.waypoint=(this.waypoint+1)%this.waypoints.length;
     this.watcherStride += Math.hypot(p.x-x,p.z-z);
     if(inside && distance<5.3 && this.watcherStride>.58 && this.whisperCooldown<=0){
@@ -874,7 +891,8 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.widowRecoil=null;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
+    this.boundPause=0;this.widowRecoil=null;this.driftDiversion=null;
+    this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

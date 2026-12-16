@@ -13,6 +13,10 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  watcher: [
+    'If you hold it within your gaze, it can sidestep rather than advance, even without a flashlight.',
+    'Looking sharply away after watching it can bring a couple of quick steps before it resumes its usual pace.'
+  ],
   mourner: [
     'After answering two footsteps, it can echo the gap between those actual steps with a second breath.',
     'A new step near its old answer can draw it back to that spot, not to the new step.'

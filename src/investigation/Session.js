@@ -10,6 +10,7 @@ import { AutomaticWriting } from '../world/AutomaticWriting.js';
 import { FoyerGrid } from '../world/FoyerGrid.js';
 import { AshenFixture } from '../world/AshenFixture.js';
 import { SewingThread } from '../world/SewingCurtain.js';
+import { TraceSightline } from '../world/TraceSightline.js';
 import { JournalNotes } from './JournalNotes.js';
 import { notebookMarkup, personalConflict } from './JournalNotesView.js';
 
@@ -43,6 +44,7 @@ export class Session {
     this.foyerGrid = new FoyerGrid(game);
     this.sewingThread = new SewingThread(game);
     this.ashenFixture = new AshenFixture(game);
+    this.lurkerSightline = new TraceSightline(game.house);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
     this.caseClass = this.progression.equippedClass;
@@ -298,6 +300,16 @@ export class Session {
     if (this.phase !== 'playing') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
   }
+  emitLurkerWhisper(position) {
+    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'lurker') return;
+    const reason = 'lurker-whisper';
+    const pending = this.activity.records.find(record=>record.reason===reason && !record.consumed);
+    if (pending) { pending.x=position.x; pending.z=position.z; }
+    else this.activity.emit(position, this.ghostCase.signature, reason,
+      {whisper:{...EVIDENCE.whisper,trigger:reason}});
+    this.scrapeAt(position,'breath');
+    this.game.ghostAI.setStatus('FAINT WHISPER NEARBY');
+  }
   emitPatrolActivity(position) {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('cold')) return null;
     return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
@@ -338,7 +350,7 @@ export class Session {
     return record;
   }
   scrapeAt(position,kind='wood') {
-    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical';
+    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath';
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -363,11 +375,11 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(electrical?2760:fabric?1140:rattle?1380:850,now);
-    filter.frequency.exponentialRampToValueAtTime(electrical?910:fabric?520:rattle?620:360,now+.44);
-    const volume=(electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
+    filter.frequency.exponentialRampToValueAtTime(breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
+    const volume=(breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
-    gain.gain.exponentialRampToValueAtTime(volume,now+.025);
+    gain.gain.exponentialRampToValueAtTime(volume,now+(breath ? .08 : .025));
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
     gain.gain.exponentialRampToValueAtTime(volume*.55,now+.37);
     gain.gain.exponentialRampToValueAtTime(.0001,now+.49);
@@ -398,6 +410,10 @@ export class Session {
     const result = this.activity.scan(p,this.activeTool,EVIDENCE,this.caseClass.physicalRange,record=>{
       const physical = physicalTraces.some(trace=>trace.recordId===record.id);
       if (!physical && Math.hypot(record.x-p.x,record.z-p.z)>STANDARD_SCAN_RANGE) return false;
+      if (record.reason==='lurker-whisper') {
+        const source=p.clone().set(record.x,1.35,record.z);
+        if (!this.lurkerSightline.clear(p,source)) return false;
+      }
       return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);

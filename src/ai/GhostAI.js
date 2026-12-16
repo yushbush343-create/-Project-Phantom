@@ -23,7 +23,9 @@ const SEAMSTRESS_PATROL = [[4.10,-8.02],[5.48,-7.96],[3.47,-9.19],[3.19,-7.73],[
 
 const ASHEN_PATROL = [[-4.15,-5.58],[-3.08,-5.75],[-3.04,-3.98],[-3.12,-2.27]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const LURKER_PATROL = [[-.75,3.85],[-1.45,2.65],[-.8,1.35],[.6,1.35]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -32,6 +34,9 @@ export class GhostAI {
     this.stateTime = 0;
     this.entryGraceTime = 0;
     this.ashenOpeningTime = 0;
+    this.whisperCooldown = 0;
+    this.lurkerRetreat = null;
+    this.cameraForward = new THREE.Vector3();
     this.waypoint = 0;
     this.noiseTarget = null;
     this.noiseTimer = 0;
@@ -135,6 +140,7 @@ export class GhostAI {
 
   hear(position, radius = 6) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
+    if (this.profileKey === "lurker") return;
     // Finish the opening fixture interaction before following a footstep away.
     if (this.ashenOpeningTime > 0 && this.game.session?.ashenFixture?.recordId === null) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
@@ -249,6 +255,41 @@ export class GhostAI {
     return distance<.3;
   }
 
+  updateLurker(player, distance, inside, visible, dt) {
+    const position = this.group.position;
+    this.whisperCooldown = Math.max(0, this.whisperCooldown - dt);
+    this.direction.set(position.x-player.x, 1.35-player.y, position.z-player.z).normalize();
+    const facing = this.game.camera.getWorldDirection(this.cameraForward).dot(this.direction);
+    const lit = visible && distance < 7 && this.game.flashlight.visible &&
+      facing >= Math.cos(this.game.flashlight.angle);
+    if (lit || this.lurkerRetreat) {
+      if (!this.lurkerRetreat) {
+        // Pick a reachable retreat down the existing patrol instead of backing through a wall.
+        this.lurkerRetreat = this.waypoints.reduce((best,point) =>
+          point.distanceToSquared(player) > best.distanceToSquared(player) ? point : best);
+      }
+      if (this.moveToward(this.lurkerRetreat, 1.25, dt) && !lit) this.lurkerRetreat = null;
+      return;
+    }
+
+    const closing = inside && distance < 5.5 && (!visible || facing < .82);
+    const x = position.x, z = position.z;
+    if (closing && visible && distance < this.tuning.detectionRange && this.whisperCooldown > 0 && this.whisperCooldown < 4.75) {
+      this.requestHunt(player,this.tuning.detectionRange);
+      return;
+    }
+    if (closing && visible) this.moveToward(player, .97, dt);
+    else if (this.moveToward(this.waypoints[this.waypoint], this.tuning.patrolSpeed, dt))
+      this.waypoint=(this.waypoint+1)%this.waypoints.length;
+
+    // A new breath comes from real movement, not a timer-driven ghost reveal.
+    if (inside && distance < 5.5 && (!visible || facing < .94) &&
+        this.whisperCooldown <= 0 && (x !== position.x || z !== position.z)) {
+      this.game.session?.emitLurkerWhisper?.(position);
+      this.whisperCooldown = 6;
+    }
+  }
+
   update(dt) {
     this.stateTime += dt;
     this.activityCooldown = Math.max(0, this.activityCooldown - dt);
@@ -275,7 +316,8 @@ export class GhostAI {
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
-      if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime) {
+      if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
+      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -370,6 +412,7 @@ export class GhostAI {
 
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.waypoint = 0;
+    this.whisperCooldown = 0; this.lurkerRetreat = null;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;

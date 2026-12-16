@@ -1305,3 +1305,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] After an actual furniture shove, the furniture can pull partly back along a collision-checked path. A different rare response can throw a loose prop after the shove, but only when there is a reachable prop. Neither grants scanner credit or creates another record.
 - [x] Controlled Chromium confirmed genuine movement, no patrol shove outside its allowed interaction, no duplicate evidence and clean replay. The existing broken-grid, aim, wall, ordinary scan and journal test and the production build passed. Thirty profiles completed; Mimic is last. No APK or native Tecno result yet.
+
+### Mimic and all hidden diary traits
+
+- [x] When its hunt ends, the Mimic can briefly backtrack before resuming the same borrowed search. Repeating the correct scan on its already-confirmed borrowed trace can give a second instrument pulse without generating or awarding another record.
+- [x] Controlled Chromium verified the real backstep, the repeated pulse, the original genuine RF reading, the normal report reveal and clean replay. All four ordinary disguises passed separate scanning, deduction, report and reset tests.
+- [x] All 31 Blackthorn ghosts now have full diary entries, three visible traits, and two implemented and controlled-tested rare traits each. Verified the 90% neither / 9% one / 1% both per-case roll, spoiler-free in-case journal, deferred persisted unlocks, full catalog coverage, and a successful production web build. Blackthorn remains the only map.

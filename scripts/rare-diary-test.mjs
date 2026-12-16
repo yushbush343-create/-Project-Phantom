@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { rollDiaryTraits, RareDiaryTraits } from '../src/investigation/RareDiaryTraits.js';
+import { rollDiaryTraits, RareDiaryTraits, RARE_DIARY_TRAITS } from '../src/investigation/RareDiaryTraits.js';
 import { GHOST_DIARY } from '../src/investigation/GhostDiaryData.js';
 import { ENTITIES } from '../src/investigation/CaseFiles.js';
 const counts=[0,0,0,0];
@@ -31,6 +31,9 @@ diary.witness('wraith',0);
 diary.start('unknown-profile',()=>0);
 assert.equal(diary.settle(),0,'A new case cannot credit a previous case or unimplemented pair');
 assert.deepEqual(diary.descriptions('wraith'),[null,null]);
-assert.deepEqual(new Set(Object.keys(GHOST_DIARY)),new Set(ENTITIES.map(e=>e.profile)));
+const catalog=new Set(ENTITIES.map(e=>e.profile));
+assert.deepEqual(new Set(Object.keys(GHOST_DIARY)),catalog);
+assert.deepEqual(new Set(Object.keys(RARE_DIARY_TRAITS)),catalog,'Every playable ghost has both hidden behaviors');
+assert.ok(Object.values(RARE_DIARY_TRAITS).every(traits=>traits.length===2&&traits.every(t=>t.trim())&&new Set(traits).size===2));
 assert.ok(Object.values(GHOST_DIARY).every(e=>e.traits.length===3&&new Set(e.traits).size===3));
 console.log('PASS: 31 profile data entries, rare-case distribution, identity secrecy, settled persistence and reset');

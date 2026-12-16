@@ -258,7 +258,9 @@ export class GhostAI {
   setState(next) {
     if (this.state === next) return;
     if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.widowRecoil=null;this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;}
-    if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
+    const stoppedHunt=this.state==="hunt"&&next!=="hunt";
+    if(stoppedHunt)this.huntSightTime=0;
+    this.mimicBackstep=null;
     this.state = next;
     this.group.visible = next === "hunt";
     if (!this.group.visible) { this.group.position.y = 0;this.group.rotation.x = 0;this.group.scale.y = 1; }
@@ -294,6 +296,14 @@ export class GhostAI {
       const radius = this.tuning.searchSweepRadius;
       this.searchSweepTarget = radius > 0 ? this.localSweepTarget(this.lastKnownPosition,radius) : null;
       this.setStatus("ENTITY SEARCHING");
+      const s=this.game.session;
+      if(stoppedHunt&&s?.rareDiaryActive("mimic",0)){
+        const here=this.group.position,yaw=this.group.rotation.y;
+        const back=here.clone().add(new THREE.Vector3(Math.sin(yaw)*.53,0,Math.cos(yaw)*.53));
+        if(inHouse(back.x,back.z)&&!this.isBlocked(back.x,back.z)&&this.navigator.clearSegment(here,back)&&
+           s.witnessRareDiary("mimic",0,here,"The retreating footsteps briefly retrace themselves.","heel"))
+          this.mimicBackstep={point:back,time:.65};
+      }
     } else if (next === "cooldown") {
       this.setStatus("PRESENCE FADING");
     } else if (next === "patrol") {
@@ -784,7 +794,10 @@ export class GhostAI {
       }
     } else if (this.state === "search") {
       // Finish the non-lethal search and recovery even if the player is seen again.
-      if(this.lastKnownPosition) {
+      if(this.mimicBackstep){
+        const r=this.mimicBackstep;r.time-=dt;
+        if(this.moveToward(r.point,this.tuning.investigateSpeed,dt)||r.time<=0)this.mimicBackstep=null;
+      }else if(this.lastKnownPosition) {
         const destination = this.shelterSearch ?? (this.searchSweepStarted && this.searchSweepTarget
           ? this.searchSweepTarget : this.lastKnownPosition);
         const arrived=this.moveToward(destination,this.tuning.investigateSpeed,dt);
@@ -891,7 +904,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.widowRecoil=null;this.driftDiversion=null;
+    this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;

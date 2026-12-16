@@ -9,6 +9,10 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  mimic: [
+    'After a chase ends, it can retrace a step before resuming the borrowed ghost’s search.',
+    'Scanning the same borrowed trace again can make the instrument give one extra pulse without storing another clue.'
+  ],
   poltergeist: [
     'Furniture it shoves can scrape part of the way back after the first movement.',
     'A loose object can be thrown a beat after an actual furniture shove.'

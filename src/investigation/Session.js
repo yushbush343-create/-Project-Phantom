@@ -829,6 +829,19 @@ export class Session {
         this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
+      const borrowed=this.ghostCase.borrowedEvidence;
+      if(borrowed&&EVIDENCE[borrowed]?.tool===this.activeTool&&this.rareDiaryActive("mimic",1)){
+        const old=this.activity.records.find(record=>record.key===borrowed&&record.consumed);
+        if(old&&Math.hypot(old.x-p.x,old.z-p.z)<=STANDARD_SCAN_RANGE){
+          const physical=physicalTraces.find(trace=>trace.recordId===old.id);
+          const at=p.clone().set(old.x,.92,old.z);
+          if(this.lurkerSightline.clear(p,at)&&(!physical||physical.canScan(old,p,this.activeTool))&&
+             this.witnessRareDiary("mimic",1,at,"The instrument gives a short second pulse.",null)){
+            this.cue(365);
+            return;
+          }
+        }
+      }
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
       return;
     }

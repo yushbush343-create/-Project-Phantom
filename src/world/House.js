@@ -651,9 +651,9 @@ export function createHouse(scene) {
     stain.rotation.y=(x<0?0.08:-0.06);
   }
   const fallenPhoto = box(0.42,0.035,0.3,mat.faded,1.9,0.035,1.7);
-  fallenPhoto.rotation.y=0.24;props.item("Fallen picture",[fallenPhoto]);
+  fallenPhoto.rotation.y=0.24;const rattleFrame=props.item("Fallen picture",[fallenPhoto]);
   const keepsake = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),mat.rust);
-  keepsake.position.set(2.25,0.12,1.85); group.add(keepsake);props.item("Keepsake",[keepsake]);
+  keepsake.position.set(2.25,0.12,1.85); group.add(keepsake);const rattleKeep=props.item("Keepsake",[keepsake]);
 
   // Front porch and steps.
   box(4.2,0.18,1.8,mat.dirtyPlaster,0,-0.08,6.25);
@@ -695,5 +695,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

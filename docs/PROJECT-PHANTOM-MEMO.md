@@ -1011,3 +1011,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - On the earned post-Usher Clearance 5 profile, a normally rolled mobile Chromium touch case picked up the starter Spirit Box, opened the actual front door, looked away along the living-room aisle and found the localized Whispering reading after 14 wall-clock seconds (6.8 simulation seconds) inside. Correct case filing and clean replay verified. The live case validates the normal clue route; observed hold without light, unwatched movement with light and normal later hunt are verified separately in the controlled fixture.
 - Signed Whole House v18 (0.1.34-wholehouse / code 35). Same v17 app ID, certificate and unchanged native wrapper. Verified alignment, APK v2/v3, and all four tested web assets byte-identical. SHA-256 `9a2f7c3530ae2d2f2c1ac99f53ceaaf86efcd0c02d71387e95f668cb8b30d259`. Physical Android/Tecno remains unverified.
+
+## Phase 8r: The Rattler
+
+- [Blackthorn plan](./PROJECT-PHANTOM-RATTLER-PLAN.md). The Rattler’s invisible patrol rolls the existing keepsake and skitters the nearby fallen frame in a short collision-checked cascade. Only genuine paired props and a completed second ghost job create Displaced Objects for the starter Motion Sensor. If the player has moved or is carrying the props, the sequence waits for a later valid attempt. The normal physical trace moves with the settled second prop. A bounded first encounter lets it rattle before ordinary hunts, without adding gear, furniture, maps or cooldown exceptions.
+- Focused and controlled Chromium checks passed; ordinary earned touch and native Tecno are still open.

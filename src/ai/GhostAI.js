@@ -74,7 +74,7 @@ const FACELESS_PATROL = [[-.58,3.1],[-.29,4.0],[.45,4.06],[.82,3.13],[.30,2.58]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const MARROW_PATROL = [[.12,2.67],[-.39,2.47],[-.78,3.28],[-.49,3.79],[.11,3.40]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const LOCAL_PATROLS = {undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -460,7 +460,7 @@ export class GhostAI {
         if (this.profileKey === "grave") this.graveOpeningTime = GRAVE_OPENING_SECONDS;
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
-        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe" || this.profileKey === "fever")
+        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe" || this.profileKey === "fever" || this.profileKey === "undertaker")
           this.propOpeningTime = RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
@@ -471,6 +471,16 @@ export class GhostAI {
       }
     } else if (this.state === "patrol") {
       if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
+      else if (this.profileKey === "undertaker") {
+        if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
+          this.requestHunt(player,this.tuning.detectionRange);
+        }else{
+          const focus=this.game.session?.undertakerApproach?.(this.group.position);
+          if(focus)this.moveToward(focus,this.tuning.patrolSpeed,dt);
+          else if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt))
+            this.waypoint=(this.waypoint+1)%this.waypoints.length;
+        }
+      }
       else if (this.profileKey === "bound") {
         if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
           this.requestHunt(player,this.tuning.detectionRange);

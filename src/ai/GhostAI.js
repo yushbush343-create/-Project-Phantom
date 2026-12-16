@@ -225,6 +225,8 @@ export class GhostAI {
     neck.position.y-=.16;
     parts.hood.position.sub(neck.position);
     intruderKit.mask.position.sub(neck.position);
+    neck.scale.setScalar(this.appearance.motion.body.head);
+    this.group.userData.torso.scale.y=this.appearance.motion.body.chest;
   }
 
   hear(position, radius = 6, source = null) {
@@ -940,17 +942,18 @@ export class GhostAI {
     const {armRig,robe}=this.group.userData.parts;
     const t=this.stateTime, ghost=this.group, look=this.appearance, torso=ghost.userData.torso;
     const hunting=this.state==="hunt";
-    const f=this.footContacts;
-    const contacts=hunting?f.advance(dt,ghost.position.x,ghost.position.z,ghost.rotation.y,speed,yawRate):f.feet;
-    if(hunting)this.chaseMotion.advance(dt,speed,yawRate,f);
+    const f=this.footContacts,style=look.motion.pose;
+    const contacts=hunting?f.advance(dt,ghost.position.x,ghost.position.z,ghost.rotation.y,speed,yawRate,look.motion.gait):f.feet;
+    if(hunting)this.chaseMotion.advance(dt,speed,yawRate,f,style);
     else this.chaseMotion.reset();
     const p=this.chaseMotion.pose(look.id,t,f);
     p.rise=f.rise;p.brake=f.brake;
-    const hipDrop=p.impact*.095;
-    torso.position.set(p.weightShift*.071-p.bank*.13,f.rise-hipDrop-f.brake*.115-ghost.position.y/ghost.scale.y,p.brake*.20-f.drive*.09);
-    torso.rotation.set(-.052-f.ease*.118-f.drive*.24+f.brake*.31+p.impact*.055,
-      p.bank*.55+p.twist,p.weightShift*.06-p.bank*.91-.036*f.ease);
-    p.rise-=hipDrop;
+    const hipDrop=p.impact*.095*style.bob;
+    const hitch=p.impact*style.accent*(f.support===0?-1:1);
+    torso.position.set(p.weightShift*.071*style.sway-p.bank*.13,f.rise*style.bob-hipDrop-f.brake*.115-ghost.position.y/ghost.scale.y,p.brake*.20-f.drive*.09);
+    torso.rotation.set(-.052+style.lean-f.ease*.118-f.drive*.24+f.brake*.31+p.impact*.055,
+      p.bank*.55+p.twist*style.twist+hitch,p.weightShift*.06*style.sway-p.bank*.91-.036*f.ease+style.roll+hitch*.55);
+    p.rise=p.rise*style.bob-hipDrop;
     // Pin the shoulders to the body. Hem and coat share a pose and deform
     // together below the belt instead of rolling like two solid shells.
     robe.rotation.set(0,.30,0);
@@ -961,17 +964,17 @@ export class GhostAI {
     if(hunting)coat.advance(dt,speed,yawRate,f);
     // A braced head reads as a stare even as the shoulders twist. The
     // fitted mask and hood move together from the base of the neck.
-    ghost.userData.neck.rotation.set(-torso.rotation.x*.82-.080+p.breath*.19,
-      p.headTurn-torso.rotation.y*.89, p.headTilt-torso.rotation.z*.79);
+    ghost.userData.neck.rotation.set(-torso.rotation.x*style.headLock-.080+style.chin+p.breath*.19,
+      p.headTurn-torso.rotation.y*.89, p.headTilt-torso.rotation.z*style.headLock);
     armRig.forEach((joint,i)=>{
       const side=i===0?-1:1,guard=i===0;
       const swing=side*p.swing;
       // Positive hinge angle flexes forward (actor forward is local -Z).
       // Move the shoulder past neutral on the backswing, not the elbow.
-      joint.shoulder.rotation.set(swing*(guard?.42:.68)-.12-(guard?.16*f.ease:0)-f.drive*.13,
+      joint.shoulder.rotation.set(swing*(guard?.42:.68)*style.arm-.12-(guard?.16*f.ease*style.guard:0)-f.drive*.13+hitch*side,
         side*(guard?.11*f.ease:0),side*(.23+.064*f.ease+.04*p.impact)+p.bank*.17);
-      joint.elbow.rotation.set(.21+.54*Math.max(0,swing)+(guard?.51*f.ease:.10*f.ease)+f.drive*.14+f.brake*.15,0,-side*.10);
-      joint.hand.rotation.set(-.07-swing*.07-(guard?.13*f.ease:0),side*.07,-side*.06);
+      joint.elbow.rotation.set(.21+.54*Math.max(0,swing)+(guard?.51*f.ease*style.guard:.10*f.ease)+f.drive*.14+f.brake*.15,0,-side*.10);
+      joint.hand.rotation.set(-.07-swing*.07-(guard?.13*f.ease:0)+style.wrist,side*.07,-side*.06);
     });
     const details=ghost.userData.construction.details;
     details.rotation.z=p.weightShift*.073+p.bank*.26;

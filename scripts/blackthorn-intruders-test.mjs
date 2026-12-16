@@ -37,9 +37,9 @@ try{
    a.setState('search');a.updateGhostVisuals(.04,0,0);
    hidden&&=!root.visible;
   }
-  return {opaque,grounded,hidden,detachedFromIdentity,ids:ids.length===14&&new Set(ids).size===ids.length};
+  return {opaque,grounded,hidden,detachedFromIdentity,ids:ids.length===10&&new Set(ids).size===ids.length};
  });
  assert.deepEqual(errors,[]);
  assert.ok(Object.values(out).every(Boolean),JSON.stringify(out));
- console.log('PASS opaque physical looks, all fourteen grounded, visual-only acceleration and braking',out);
+ console.log('PASS opaque physical looks, all ten grounded, visual-only acceleration and braking',out);
 }finally{await b.close();}

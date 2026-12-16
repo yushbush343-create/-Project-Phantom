@@ -1,35 +1,28 @@
 import * as THREE from 'three';
 import { batchDecor } from '../world/BatchDecor.js';
+import { INTRUDER_MOTION } from './IntruderMotion.js';
 import { fitIntruderKit } from './IntruderKit.js';
 
+// Exactly ten case appearances. The key selects a model, never a ghost.
 const looks=[
- ['shroud',.83,1.07,.89,.95,0x665640,0x91816a],
- ['small',.73,.79,1.03,.76,0x69604c,0xa39377],
- ['heavy',1.22,.96,.90,1.04,0x4d5344,0x938e79],
- ['stoop',.96,.87,1.08,1.05,0x625348,0x988570],
- ['long-limb',.86,1.02,.93,1.28,0x4c5550,0x897c66],
- ['veil',1.0,1.00,1.24,.90,0x564d40,0x94836d],
- ['layers',1.09,1.00,1.02,1.06,0x6c5442,0x9b8068],
- ['drifter',.75,1.09,.90,.72,0x494b42,0x958d70],
- ['formal',.95,.98,.84,1.00,0x4a4540,0x8b8478],
- ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167],
- ['rainwatch',.99,1.07,1.13,.98,0x524525,0x8f682e],
- ['cinder',1.15,.99,.89,1.04,0x413f3b,0x5f554e],
- ['groundskeeper',1.03,1.01,1.04,1.02,0x4b5440,0x795142],
- ['night-porter',.91,1.05,.88,1.06,0x343d44,0x8b8e7b]
+ ['shroud',.83,1.07,.89,.95,0x665640,0x91816a,[.05,.02,.04]],
+ ['small',.73,.79,1.03,.76,0x69604c,0xa39377,[.22,-.08,.02]],
+ ['heavy',1.22,.96,.90,1.04,0x4d5344,0x938e79,[.12,.13,.02]],
+ ['stoop',.96,.87,1.08,1.05,0x625348,0x988570,[.00,.04,.08]],
+ ['rainwatch',.99,1.07,1.13,.98,0x524525,0x8f682e,[-.02,.17,.07]],
+ ['cinder',1.15,.99,.89,1.04,0x413f3b,0x5f554e,[.36,-.04,.01]],
+ ['groundskeeper',1.03,1.01,1.04,1.02,0x4b5440,0x795142,[.12,.11,.15]],
+ ['drifter',.75,1.09,.90,.72,0x494b42,0x958d70,[-.04,.02,.10]],
+ ['night-porter',.91,1.05,.88,1.06,0x343d44,0x8b8e7b,[-.05,-.11,.13]],
+ ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167,[.04,.02,.10]]
 ];
-const coatCuts=[
- [.05,.02,.04],[.22,-.08,.02],[.12,.13,.02],[.00,.04,.08],[-.04,-.04,.09],
- [.08,.06,.03],[.07,.08,.06],[-.04,.02,.10],[.01,-.09,.07],[.04,.02,.10],
- [-.02,.17,.07],[.36,-.04,.01],[.12,.11,.15],[-.05,-.11,.13]
-];
-export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face],i)=>
-  Object.freeze({id,width,height,hoodWidth,armLength,robe,face,cut:Object.freeze(coatCuts[i])})));
+export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face,cut])=>
+  Object.freeze({id,width,height,hoodWidth,armLength,robe,face,cut:Object.freeze(cut),motion:INTRUDER_MOTION[id]})));
 
-export function rollGhostLook(){
+export function rollGhostLook(random=globalThis.crypto){
   // Keep cosmetic randomness independent of ghost selection, rare-trait rolls and case evidence.
   const draw=new Uint32Array(1);
-  globalThis.crypto.getRandomValues(draw);
+  random.getRandomValues(draw);
   return Math.floor(draw[0]*GHOST_LOOKS.length/0x100000000);
 }
 
@@ -93,8 +86,8 @@ export function applyGhostLook(ghost,index){
  arms.forEach((arm,i)=>{
   const side=i===0?-1:1;
   arm.material.color.setHex(look.robe).multiplyScalar(.9);
-  arm.position.set(side*.42,1.19*look.height,0);
-  arm.scale.y=look.armLength*(look.id==='warped'&&i===1?.76:1);
+  arm.position.set(side*.42*look.motion.body.shoulders,1.19*look.height+side*look.motion.pose.roll*.23,0);
+  arm.scale.set(look.motion.body.armBulk,look.armLength*look.motion.body.arms*(look.id==='warped'&&i===1?.76:1),look.motion.body.armBulk);
  });
  const faceDetails=ghost.userData.faceDetails;
  for(const mesh of faceDetails){
@@ -117,7 +110,7 @@ export function applyGhostLook(ghost,index){
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
  ghost.userData.frayedHems?.material.color.setHex(look.robe).multiplyScalar(.86);
  ghost.userData.coatMotion.fit(look.cut);
- fitIntruderKit(ghost,look,index);
+ fitIntruderKit(ghost,look);
  ghost.scale.set(look.width,1,1);
  return look;
 }
@@ -142,59 +135,47 @@ export function addGhostConstruction(ghost){
  }
  const brow=ghostPiece(new THREE.BoxGeometry(.27,.054,.014),cloth,0,1.643,-.336);
  brow.rotation.z=-.09;details.add(brow);
- const wardrobe=GHOST_LOOKS.map((look,i)=>{
+ const wardrobe=GHOST_LOOKS.map(look=>{
   const style=new THREE.Group();style.name='Wardrobe-'+look.id;
   const box=(w,h,d,m,x,y,z,tilt=0)=>{
    const mesh=ghostPiece(new THREE.BoxGeometry(w,h,d),m,x,y,z);
    mesh.rotation.z=tilt;style.add(mesh);
   };
-  if(i===0||i===4||i===6){
+  if(look.id==='shroud'||look.id==='warped'){
    for(let seam=0;seam<5;seam++)box(.029,.012,.014,bone,-.07+seam*.037,1.15-.05*Math.sin(seam*.61),-.257,-.19+seam*.063);
   }
-  switch(i){
-   case 0:
+  switch(look.id){
+   case 'shroud':
     box(.235,.055,.08,lining,-.132,1.368,-.221,.38);box(.235,.055,.08,lining,.132,1.368,-.221,-.38);
     box(.030,.64,.012,bone,.013,.928,-.251,.08);break;
-   case 1:
+   case 'small':
     box(.265,.081,.047,lining,0,1.32,-.233);box(.10,.32,.045,cloth,-.086,1.13,-.239,.19);break;
-   case 2:
+   case 'heavy':
     box(.18,.25,.22,cloth,-.405,1.19,-.047,.16);box(.18,.25,.22,cloth,.405,1.19,-.047,-.16);
     box(.28,.035,.045,bone,0,1.058,-.241,.10);break;
-   case 3:
+   case 'stoop':
     box(.205,.39,.29,cloth,0,1.28,.14,-.16);box(.07,.48,.04,lining,.23,.79,-.21,.28);break;
-   case 4:
-    box(.053,.46,.045,lining,-.34,.52,-.072,-.14);box(.053,.46,.045,lining,.34,.52,-.072,.14);break;
-   case 5:
-    box(.34,.275,.028,cloth,0,1.57,-.275,.07);
-    for(const x of [-.12,-.04,.04,.12])box(.014,.35,.014,lining,x,1.49,-.298,-.09);
-    break;
-   case 6:
-    box(.36,.125,.028,lining,-.07,1.17,-.239,.38);box(.36,.085,.037,cloth,.093,.947,-.251,-.22);
-    box(.32,.062,.035,lining,.061,.749,-.26,.29);break;
-   case 7:
+   case 'drifter':
     box(.09,.50,.07,cloth,-.184,.26,-.115,.22);box(.075,.43,.063,lining,.143,.32,-.108,-.25);break;
-   case 8:
-    box(.09,.36,.052,lining,-.105,1.22,-.238,-.28);box(.09,.36,.052,lining,.105,1.22,-.238,.28);
-    for(const y of [.88,.99,1.10])box(.025,.025,.022,bone,.015,y,-.246);break;
-   case 9:
+   case 'warped':
     box(.19,.31,.15,cloth,.38,1.19,-.065,-.38);box(.058,.29,.026,lining,-.13,.74,-.24,.68);break;
-   case 10:
+   case 'rainwatch':
     box(.60,.145,.185,cloth,0,1.281,-.115);
     box(.17,.63,.031,lining,-.063,1.035,-.249,.08);
     for(const y of [.78,.92,1.06,1.20])box(.026,.023,.020,bone,-.04,y,-.282,.10);
     box(.194,.133,.035,cloth,.205,.87,-.204,-.18);break;
-   case 11:
+   case 'cinder':
     box(.61,.253,.048,cloth,0,1.114,-.259,.05);
     box(.19,.244,.041,lining,-.173,1.06,-.291,-.06);
     box(.21,.08,.115,cloth,.26,1.31,.02,.16);
     box(.58,.067,.035,bone,0,.913,-.270,.02);
     box(.096,.051,.045,lining,.13,.912,-.303,.02);break;
-   case 12:
+   case 'groundskeeper':
     box(.35,.32,.047,lining,-.096,1.122,-.253,-.15);
     box(.18,.091,.032,bone,-.116,1.12,-.281,-.13);
     box(.064,.40,.029,cloth,.188,1.174,-.239,.34);
     box(.21,.13,.054,cloth,.18,.898,-.234,-.18);break;
-   case 13:
+   case 'night-porter':
     box(.157,.474,.051,lining,-.098,1.19,-.230,-.27);
     box(.145,.439,.051,lining,.128,1.18,-.225,.24);
     for(const y of [.79,.92,1.052])for(const x of [-.138,.129])

@@ -40,6 +40,28 @@ export function addIntruderKit(ghost){
  batchDecor(visor);
 
  const variants=makeWardrobeMasks(mask);
+ const stitched=new THREE.Group();stitched.name='StitchedBurlap';mask.add(stitched);
+ jacket(stitched,.274,.312,.052,canvas,0,-.010,.016,.10);
+ jacket(stitched,.215,.052,.021,matte,0,.047,-.023,-.08);
+ jacket(stitched,.023,.278,.017,rubber,.046,-.012,-.026,-.22);
+ for(const y of [-.084,-.056,-.028,.002])jacket(stitched,.042,.010,.018,steel,.044+y*.20,y,-.036,.61);
+ batchDecor(stitched);
+ const longFilter=new THREE.Group();longFilter.name='CanisterMask';mask.add(longFilter);
+ jacket(longFilter,.265,.253,.051,rubber,0,.029,.008,.02);
+ jacket(longFilter,.214,.048,.021,matte,0,.089,-.025,.03);
+ const canister=new THREE.Mesh(new THREE.CylinderGeometry(.062,.061,.092,8),steel);
+ canister.rotation.x=Math.PI/2;canister.position.set(.039,-.071,-.053);longFilter.add(canister);
+ jacket(longFilter,.053,.127,.035,canvas,-.091,-.046,-.020,.25);
+ batchDecor(longFilter);
+ const shortSlit=new THREE.Group();shortSlit.name='SingleSlitPlate';mask.add(shortSlit);
+ jacket(shortSlit,.280,.232,.045,steel,0,.005,.005,.02);
+ jacket(shortSlit,.257,.055,.022,matte,0,.056,-.023,.02);
+ jacket(shortSlit,.259,.059,.036,rubber,.002,-.091,-.023,.03);
+ jacket(shortSlit,.031,.128,.021,canvas,-.090,-.024,-.027,-.18);
+ batchDecor(shortSlit);
+ variants.push(stitched,longFilter,shortSlit);
+ const faces={shroud:flap,small:shortSlit,heavy:grille,stoop:stitched,drifter:longFilter,warped:visor,
+  rainwatch:variants[0],cinder:variants[1],groundskeeper:variants[2],'night-porter':variants[3]};
  const gear=new THREE.Group();gear.name='UtilityWear';ghost.add(gear);
  jacket(gear,.065,.56,.049,rubber,.17,.99,-.257,.25);
  jacket(gear,.092,.081,.049,steel,.142,.99,-.275,.25);
@@ -47,22 +69,19 @@ export function addIntruderKit(ghost){
  jacket(gear,.218,.048,.112,rubber,pouch.position.x,.815,-.252,.13);
  jacket(gear,.069,.035,.023,steel,pouch.position.x,.786,-.31,.13);
  batchDecor(gear);
- ghost.userData.intruderKit={mask,flap,grille,visor,variants,gear,rubber,canvas,steel};
+ ghost.userData.intruderKit={mask,flap,grille,visor,variants,faces,gear,rubber,canvas,steel};
 }
 
-export function fitIntruderKit(ghost,look,index){
+export function fitIntruderKit(ghost,look){
  const k=ghost.userData.intruderKit;
  const face=ghost.userData.parts.head.position;
  k.mask.position.set(face.x,face.y-.015,face.z-.107);
  k.mask.rotation.z=look.id==='warped'?-.16:look.id==='stoop'?.08:0;
  k.mask.scale.set(look.id==='small'?.84:1,look.id==='small'?.83:1,1);
- k.flap.visible=[0,1,3,5].includes(index);
- k.grille.visible=[2,4,6,7].includes(index);
- k.visor.visible=index<10&&!k.flap.visible&&!k.grille.visible;
- for(const [i,variant] of k.variants.entries())variant.visible=index===10+i;
+ for(const [id,piece] of Object.entries(k.faces))piece.visible=id===look.id;
  k.canvas.color.setHex(look.face).multiplyScalar(.61);
  k.steel.color.setHex(look.face).lerp(new THREE.Color(0x777166),.55);
- k.gear.visible=index<10&&look.id!=='formal';
+ k.gear.visible=['shroud','small','heavy','stoop','drifter','warped'].includes(look.id);
  k.gear.scale.y=look.height;
  k.gear.rotation.z=look.id==='warped'?-.17:.02;
 }

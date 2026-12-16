@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-import {GHOST_LOOKS} from '../src/ai/GhostLook.js';
+import {GHOST_LOOKS,rollGhostLook} from '../src/ai/GhostLook.js';
 import {ENTITIES} from '../src/investigation/CaseFiles.js';
+assert.equal(GHOST_LOOKS.length,10);
+const drawn=Array.from({length:10},(_,i)=>rollGhostLook({
+ getRandomValues(arr){arr[0]=Math.floor((i+.5)*0x100000000/10);return arr;}
+}));
+assert.deepEqual(drawn,[0,1,2,3,4,5,6,7,8,9]);
 const dir=process.env.ART_OUT||'/tmp/phantom-wardrobe';
 await mkdir(dir,{recursive:true});
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',
@@ -35,11 +40,11 @@ try{
   await writeFile(dir+'/'+String(i).padStart(2,'0')+'.jpg',Buffer.from(data.copy,'base64'));
   delete data.copy;rendered.push(data);
  }
- assert.equal(rendered.length,14);
- assert.equal(new Set(rendered.slice(10).map(x=>x.mask[0])).size,4);
- assert.equal(new Set(rendered.map(x=>JSON.stringify(x.cut))).size,14);
+ assert.equal(rendered.length,10);
+ assert.equal(new Set(rendered.map(x=>x.mask[0])).size,10);
+ assert.equal(new Set(rendered.map(x=>JSON.stringify(x.cut))).size,10);
  assert.ok(Math.max(...rendered.map(x=>x.draws))-Math.min(...rendered.map(x=>x.draws))<18);
  assert.deepEqual(errors,[]);
  await writeFile(dir+'/results.json',JSON.stringify(rendered,null,2));
- console.log('PASS 14 independent outfit renders, four new masks, distinct modeled cuts and bounded draws',JSON.stringify(rendered));
+ console.log('PASS 10 independent model renders with unique masks, cuts and bounded draws',JSON.stringify(rendered));
 }finally{await b.close();}

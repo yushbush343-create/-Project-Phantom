@@ -56,6 +56,7 @@ function bone(mesh,a,b,delta){
 
 export function placeGhostFeet(ghost,contacts,look,pose){
  const rig=ghost.userData.walkRig;
+ const build=look.motion.body;
  const living=true;
  ghost.updateWorldMatrix(true,false);
  rig.inverse.copy(ghost.matrixWorld).invert();
@@ -65,14 +66,17 @@ export function placeGhostFeet(ghost,contacts,look,pose){
   leg.upper.visible=leg.lower.visible=leg.foot.visible=living;
   if(!living)continue;
   leg.ankle.set(f.x,f.y,f.z).applyMatrix4(rig.inverse);
-  leg.hip.set(side*.144+pose.weightShift*.027,.733*look.height+pose.rise,.008+pose.brake*.035);
+  leg.hip.set(side*.144*build.hips+pose.weightShift*.027,.733*look.height*build.chest+pose.rise,.008+pose.brake*.035);
   const dx=leg.axis.copy(leg.ankle).sub(leg.hip),length=dx.length();
   dx.divideScalar(Math.max(length,.0001));
   leg.bend.copy(forward).addScaledVector(dx,-forward.dot(dx)).normalize();
-  const intended=.405*look.height;
+  const intended=.405*look.height*build.chest;
   const bend=Math.sqrt(Math.max(.001,intended*intended-length*length*.25));
   leg.knee.copy(leg.hip).add(leg.ankle).multiplyScalar(.5).addScaledVector(leg.bend,bend);
   bone(leg.upper,leg.hip,leg.knee,leg.scratch);bone(leg.lower,leg.knee,leg.ankle,leg.scratch);
+  leg.upper.scale.x=leg.upper.scale.z=build.legs;
+  leg.lower.scale.x=leg.lower.scale.z=build.legs;
+  leg.foot.scale.x=1+(build.legs-1)*.50;
   leg.foot.position.copy(leg.ankle);
   rig.yaw.setFromAxisAngle(up,f.yaw);
   leg.foot.quaternion.copy(rig.rotation).multiply(rig.yaw);

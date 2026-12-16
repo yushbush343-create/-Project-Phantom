@@ -695,6 +695,7 @@ export class Session {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!==profile||
        !['patrol','investigate','search'].includes(this.game.ghostAI.state))return null;
     return {passive:true,active:index=>this.rareDiaryActive(profile,index),
+      clack:position=>this.scrapeAt(position,kind),
       witness:(index,position,cue)=>this.witnessRareDiary(profile,index,position,cue,kind)};
   }
   rareDiaryActive(profile,index) { return this.rareDiary.active(profile,index); }
@@ -1042,7 +1043,7 @@ export class Session {
       this.refreshSkillButton();
     }
     this.displaced.update(dt);
-    this.usherLatches.update(dt);
+    this.usherLatches.update(dt,this.rareFixtureTraits("usher","threshold"));
     this.driftCold.update(dt);
     this.wailResidue.update(dt);
     this.boundThreshold.update(dt);

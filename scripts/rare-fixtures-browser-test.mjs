@@ -11,7 +11,7 @@ try{
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap();await page.locator('#begin-case').tap();
-  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale,grave})=>{
+  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale,grave,usher})=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;
     g.stop();
     // Controlled positions and rare draw; real trace methods, real prop interaction
@@ -214,9 +214,28 @@ try{
     for(let i=0;i<66&&a.graveDetour;i++){a.update(.05);s.update(.05);}
     const skirts=authenticDrop&&(s.rareDiary.witnessed&2)!==0&&!a.group.visible&&
       s.activity.records.filter(r=>r.reason==='movement:trail').length===1&&graveTrace.recordId===graveId;
-    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,crossing,skirts,noFreeEvidence};
-  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale','grave'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
-  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,crossing:true,skirts:true,noFreeEvidence:true});
+    s.activity.clear();s.setEntity(usher);s.rareDiary.start('usher',()=>0);
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    const latch=s.usherLatches, firstLatch=latch.points[0], lastLatch=latch.points[1];
+    g.camera.position.set(1.76,1.65,1.85);
+    for(let i=0;i<170&&latch.next<1;i++){a.update(.05);s.update(.05);}
+    g.camera.position.set(firstLatch.x,1.65,firstLatch.z+.36);s.update(.05);
+    g.camera.position.set(firstLatch.x,1.65,firstLatch.z-.36);s.update(.05);
+    const behind=(s.rareDiary.witnessed&1)!==0&&latch.reverseTime>0&&latch.next===1&&latch.recordId===null;
+    for(let i=0;i<260&&latch.recordId===null;i++){a.update(.05);s.update(.05);}
+    const latchId=latch.recordId;
+    g.camera.position.set(lastLatch.x,1.65,lastLatch.z+3);s.update(.05);
+    g.camera.position.set(lastLatch.x,1.65,lastLatch.z+1);
+    const latchCues=[], audibleLatch=s.scrapeAt.bind(s);
+    s.scrapeAt=(at,kind)=>{if(at.distanceTo(lastLatch)<.05&&kind==='threshold')latchCues.push(kind);audibleLatch(at,kind);};
+    s.update(.05);
+    const beganClack=latch.echoTime>0;
+    for(let i=0;i<6;i++)s.update(.05);
+    const reclack=!!latchId&&(s.rareDiary.witnessed&2)!==0&&beganClack&&latchCues.length===2&&
+      latch.recordId===latchId&&s.activity.records.filter(r=>r.reason==='latch-follow').length===1;
+    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,crossing,skirts,behind,reclack,noFreeEvidence};
+  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale','grave','usher'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
+  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,crossing:true,skirts:true,behind:true,reclack:true,noFreeEvidence:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS: 22 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
+  console.log('PASS: 24 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
 }finally{await browser.close();}

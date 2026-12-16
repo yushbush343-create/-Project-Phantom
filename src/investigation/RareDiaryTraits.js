@@ -9,6 +9,10 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  usher: [
+    'After you pass its first latch, it can turn that latch back behind you. It never locks the doorway.',
+    'The second latch can answer with a double clack when approached again. The reading stays on the same latch.'
+  ],
   grave: [
     'Walking over its damp prints can make it inspect the place you crossed, not where you went after.',
     'An instrument left across the prints can turn its patrol aside along the dry edge of the foyer.'

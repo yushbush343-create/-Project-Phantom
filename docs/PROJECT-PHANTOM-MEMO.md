@@ -1252,3 +1252,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] A real footstep across an existing damp print can send the Gravedigger to inspect that last crossed place. It targets the track, not the player's new position, obeys walls and remains invisible unless it starts an ordinary hunt.
 - [x] Placing an instrument across the damp tracks can temporarily redirect its patrol toward a reachable dry edge. The detour makes no additional evidence and does not change the safe yard, closet protection, normal hunt or cooldown rules.
 - [x] Both new paths, the full 22-case controlled fixture suite, the ordinary Gravedigger UV/yard/wall/hunt/replay regression, and the production build passed in Chromium. Seventeen profiles have two implemented rare diary behaviors; 14 pairs remain. Physical Tecno and cumulative APK delivery remain open.
+
+### Usher rare-trait checkpoint
+
+- [x] After passing the first genuine latch, it can turn the latch back behind you without locking the doorway. The second genuine latch can give a distinct double clack if you leave and return within reach.
+- [x] The new behaviors, the unchanged single evidence anchor, the ordinary ordered latch/tool/hunt/replay regression, and the production build passed in Chromium. Eighteen profiles have two implemented rare diary traits, 13 remaining. No APK or Tecno-device coverage in this checkpoint.

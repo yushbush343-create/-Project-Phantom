@@ -171,15 +171,15 @@ try {
   // The right jamb can clip a nominally straight walk. Aim down enough
   // to see the lit maroon runner; center it, then walk through the opening.
   await turn(0,-.15);await alignRunner();await go(.58);
-  await alignRunner();await go(.94);
+  await alignRunner();await go(.78);
   const entered=await elapsed();
   stage='worn entry plate';log({stage});
   // Investigate the metal trim immediately inside the front door, on the
   // left as you enter. Turn back to face the visible plate and threshold.
-  await turn(2.69,.04);
+  await go(.13);await turn(2.69,-.15);
   await snap('plate-approach');
   let found=false;
-  for(const [heading,pitch,move] of [[2.69,.04,0],[2.44,-.13,.16],[2.98,-.07,0],[2.2,-.23,.12]]){
+  for(const [heading,pitch,move] of [[2.69,-.15,0],[2.44,-.13,0],[2.98,-.07,0],[2.2,-.23,0]]){
     await turn(heading,pitch);
     if(move)await go(move);
     for(let i=0;i<5;i++){

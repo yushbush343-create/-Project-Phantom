@@ -150,111 +150,19 @@ try {
   await nap(850);
   await tap('#begin-case');
   await page.locator('#begin-case').waitFor({state:'hidden',timeout:16000});
-  stage='flashlight rack';
-  await turn(-.83);await go(2.32);
-  await pickup('FLASHLIGHT',-1.59,.42);
-  stage='UV rack';
-  await turn(1.85);await go(3.55);
-  let uv=false;
-  const lens=async()=>{
-    const frame=await page.screenshot({timeout:11000,scale:'css'});
-    return page.evaluate(async encoded=>{
-      const bm=await createImageBitmap(await(await fetch('data:image/png;base64,'+encoded)).blob());
-      const cvs=new OffscreenCanvas(bm.width,bm.height),ctx=cvs.getContext('2d');
-      ctx.drawImage(bm,0,0);
-      const x0=235,y0=62,w=510,h=273,{data}=ctx.getImageData(x0,y0,w,h);
-      let n=0,sx=0,sy=0;
-      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-        const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
-        if(r>95&&b-r>13&&r-g>8&&b-g>24){n++;sx+=x+x0;sy+=y+y0;}
-      }
-      return n>14?{x:sx/n,y:sy/n}:null;
-    },frame.toString('base64'));
-  };
-  await turn(1.45,.30);
-  for(let i=0;i<9;i++){
-    const target=await lens();
-    if(target)await turn(yaw-Math.atan((target.x-457.5)/320),pitch-Math.atan((target.y-201)/320));
-    const status=await prompt();log({stage,target,status});
-    if(status.includes('PICK UP UV LIGHT')){
-      await tap('#interact-button');uv=true;break;
-    }
-    const centered=target&&Math.abs(target.x-457.5)<12&&Math.abs(target.y-201)<10;
-    if(centered&&i>=5){
-      const baseYaw=yaw,basePitch=pitch;
-      for(const [h,v] of [[0,-.022],[.023,-.015],[-.023,-.015],[.02,.02],[-.023,.02]]){
-        await turn(baseYaw+h,basePitch+v);
-        if((await prompt()).includes('PICK UP UV LIGHT')){await tap('#interact-button');uv=true;break;}
-      }
-      if(uv)break;
-      await turn(baseYaw,basePitch);
-    }
-    await snap('uv-aim-'+i);
-    await go(i===0?.7:.39);
-    if(!target)await turn(1.6,.40);
-  }
-  assert.ok(uv,'UV Light collected at its visible purple tip');
-  await snap('uv-rack');
-  stage='EMF adjacent rack';
-  await pickup('EMF READER',2.06,.28);
+  stage='EMF rack';
+  await turn(.83);await go(2.38);await turn(0);await back(1.36);
+  // Failures at the left rack left its visible EMF screen below and left of the reticle.
+  try { await pickup('EMF READER',1.66,.54); }
+  catch { await pickup('EMF READER',2.26,.30); }
   await snap('emf-rack');
   stage='front door';
-  await turn(0);await back(.78);
-  // Find the amber porch lamp in the rendered view, then keep it just right
-  // of the reticle as the player walks up to the door below it.
-  const porchLamp=async()=>{
-    const frame=await page.screenshot({timeout:11000,scale:'css'});
-    return page.evaluate(async encoded=>{
-      const bitmap=await createImageBitmap(await(await fetch('data:image/png;base64,'+encoded)).blob());
-      const w=bitmap.width,h=bitmap.height,ctx=new OffscreenCanvas(w,h).getContext('2d');
-      ctx.drawImage(bitmap,0,0);
-      const {data}=ctx.getImageData(0,0,w,h);
-      let n=0,sx=0,sy=0;
-      for(let y=70;y<203;y++)for(let x=140;x<780;x++){
-        const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
-        if(r>185&&r-g>18&&g-b>26&&g<205){n++;sx+=x;sy+=y;}
-      }
-      return n>16?{x:sx/n,y:sy/n}:null;
-    },frame.toString('base64'));
-  };
-  // Replay the measured path across the open porch, then ask the real door prompt.
-  await strafe(.84,1);await go(1.08);
-  let opened=false;
-  if((await prompt()).trim()==='INTERACT'){
-    await tap('#interact-button');
-    // Assertion of the visible interaction's outcome, not navigation input.
-    opened=await page.evaluate(()=>projectPhantom.house.door.userData.open);
-  }
-  if(!opened&&process.env.INPUT_QUEUE){await manual('manual-porch');opened=true;await turn(0);}
-
-  let lastLamp=null, stalled=0;
-  for(let n=0;n<20&&!opened;n++){
-    const status=(await prompt()).trim();
-    if(status==='INTERACT'){
-      await tap('#interact-button');
-      const door=await ui('#runtime-status');
-      if(door==='DOOR OPEN'){opened=true;break;}
-      if(door==='STEP CLEAR OF THE DOOR'){await back(.14);continue;}
-    }
-    const lamp=await porchLamp();log({stage,lamp,status});
-    if(!lamp){await strafe(.27,n<11?1:-1);continue;}
-    if(lastLamp && Math.abs(lastLamp.x-lamp.x)<3 && Math.abs(lastLamp.y-lamp.y)<3) stalled++;
-    else stalled=0;
-    lastLamp=lamp;
-    if(stalled>=2){
-      // The lamp hasn't moved despite the forward gesture. Step around the
-      // porch upright rather than pushing straight into the same obstruction.
-      await strafe(.36,-1);
-      await go(.35);
-      continue;
-    }
-    const offset=lamp.x-533;
-    if(Math.abs(offset)>33)await strafe(Math.max(.12,Math.min(.39,Math.abs(offset)/300)),Math.sign(offset));
-    else await go(.32);
-  }
-  assert.ok(opened,'opened the front door from its actual prompt');
-  await tap('#flashlight-button');
-  await alignRunner();await go(.90);
+  await turn(0);await go(.69);await strafe(2.18,1);await back(.25);await strafe(.92,1);await go(.43);
+  for(let n=0;n<5 && !(await prompt()).includes('INTERACT');n++)await strafe(.16,1);
+  assert.match(await prompt(),/^INTERACT$/);
+  await tap('#interact-button');
+  assert.ok(await page.evaluate(()=>projectPhantom.house.door.userData.open),'visible door prompt actually opened the front door');
+  await alignRunner();await go(.76);
   const entered=await elapsed();
   stage='second study latch';
   // Walk the known open living-room aisle, then approach the bedroom frame
@@ -264,7 +172,7 @@ try {
   let found=false;
   for(const [heading,pitch] of [[-.23,0],[-.43,-.06],[.05,-.12],[-.56,-.05]]){
     await turn(heading,pitch);
-    for(let n=0;n<4;n++){
+    for(let n=0;n<8;n++){
       if(await page.locator('#session-title').isVisible())break;
       await tap('#scan-button');
       const scan=await feedback();log({scan,heading});

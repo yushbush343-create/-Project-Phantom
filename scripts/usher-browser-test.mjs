@@ -12,8 +12,10 @@ try {
  await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
  const result=await page.evaluate(index=>{
    const g=projectPhantom,s=g.session,a=g.ghostAI,l=s.usherLatches;
-   g.stop();s.setEntity(index);a.reset();a.hasLineOfSight=()=>false;a.setState('patrol');
+   g.stop();s.setEntity(index);a.reset();a.hasLineOfSight=()=>true;
    g.camera.position.set(1.76,1.65,1.85);
+   a.entryGraceTime=5.6;a.stateTime=18.15;a.update(.05);
+
    let firstOnly=false,best=[100,100],clear=[0,0];
    const start=a.group.position.clone();
    for(let i=0;i<395 && l.recordId===null;i++){
@@ -39,7 +41,11 @@ try {
    s.activeTool='thermometer';s.scan();const wrong=!!r&&!r.consumed;
    s.activeTool='emf-reader';s.scan();s.scan();
    const single=!!r&&r.consumed&&s.found.has('resonance')&&s.activity.records.filter(r=>r.key==='resonance').length===1;
-   a.setState('hunt');const huntVisible=a.group.visible;
+   for(let i=0;i<215&&a.state!=='hunt';i++){
+     const p=a.group.position;
+     g.camera.position.set(p.x,1.65,p.z+.76);a.update(.05);s.update(.05);
+   }
+   const huntVisible=a.state==='hunt'&&a.group.visible;
    const route=a.waypoints.map(p=>[...p.toArray(),a.isBlocked(p.x,p.z)]), point=l.points.map(p=>p.toArray());
    const where=a.group.position.toArray(),waypoint=a.waypoint,next=l.next;
    s.finish('wrong');s.reset();

@@ -131,6 +131,18 @@ export function createHouse(scene) {
     box(0.12,2.42,0.12,mat.trim,-2.65,1.21,z);
   }
   box(0.12,0.12,1.22,mat.trim,-2.65,2.43,-3.3);
+  // A brass pivot on each existing frame. Neither plate blocks navigation.
+  const usherLatch=(name,x,y,z,yaw)=>{
+    const root=new THREE.Group();
+    root.name=name;root.position.set(x,y,z);root.rotation.y=yaw;group.add(root);
+    box(.17,.22,.032,mat.rust,0,0,0,root);
+    const pivot=new THREE.Group();pivot.position.z=.021;root.add(pivot);
+    box(.135,.032,.030,mat.metal,.031,0,0,pivot);
+    box(.038,.057,.038,mat.faded,-.034,0,0,pivot);
+    return pivot;
+  };
+  const usherLatches=[usherLatch("Foyer Brass Latch",2.20,1.36,2.125,Math.PI),
+    usherLatch("Study Brass Latch",3.55,1.32,-1.784,0)];
   const studyJamb = box(.12,2.42,.12,mat.trim,2.65,1.21,-1.9);
   box(.12,2.42,.12,mat.trim,3.55,1.21,-1.9);
   // Shallow old striker, fixed to the existing frame rather than blocking it.
@@ -683,5 +695,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

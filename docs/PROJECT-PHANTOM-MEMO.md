@@ -984,3 +984,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 - Production and controlled Chromium passed. Full normal earned touch is underway; no APK or physical verification yet.
 
 - First earned touch entered the actual foyer with UV, but the Gravedigger hunted and caught the player before the damp trace formed. Added a bounded five-second initial passive patrol after manifestation, without changing any later hunt, safe-yard rule or other ghost. The revised controlled test exercised real tracking and UV confirmation before the first hunt, then verified hunting could still start afterward. Revised full touch is underway.
+
+## Phase 8p: The Usher
+
+- [Blackthorn plan](./PROJECT-PHANTOM-USHER-PLAN.md). The invisible patrol moves two decorative frame latches in sequence; only the last carries a localized reading with the starter EMF Reader. No added obstacles, locks, front-door/closet changes, gear or maps.
+- Controlled game checks, production build and door/navigation regressions passed. Ordinary browser acceptance and physical Tecno remain open. Gravedigger’s separate natural case is still running.

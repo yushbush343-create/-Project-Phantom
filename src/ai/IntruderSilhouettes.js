@@ -19,19 +19,30 @@ function geometry(p,ix,c){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g;
 }
+const clothPressure=[.014,.024,.037,.033,.021,.043,.012,.034,.031,.010];
+function easedRings(rings){
+ const out=[];
+ for(let j=0;j<rings.length-1;j++){
+  const a=rings[j],b=rings[j+1];
+  out.push(a,Array.from({length:5},(_,k)=>((a[k]??0)+(b[k]??0))*.5));
+ }
+ return [...out,rings.at(-1)];
+}
 function shell(s,i){
- const p=[],ix=[],c=[],n=s.sides;
- for(const [row,[y,w,d,dz=0,dx=0]] of s.rings.entries()){
+ const p=[],ix=[],c=[],n=s.sides,rings=easedRings(s.rings);
+ for(const [row,[y,w,d,dz=0,dx=0]] of rings.entries()){
   for(let k=0;k<n;k++){
    const a=(k+.5)*Math.PI*2/n,nx=Math.sin(a),nz=Math.cos(a),fold=1+.047*Math.cos(k*2.4+row*.58+i);
    const pow=v=>Math.sign(v)*Math.abs(v)**(1/s.form);
    const uneven=row===0?(i===3?.14*nx:i===9?.17*nx:.03*Math.cos(k*2.9+i)):0;
-   p.push(dx+w*pow(nx)*fold,y+uneven,dz+d*pow(nz)*fold);
+   // Pucker between the original stitch/rig lines; do not move attachment rows.
+   const pressure=row%2?clothPressure[i]*Math.sin((k/n)*Math.PI*(i%3+2)+row*.72+i):0;
+   p.push(dx+(w*fold+pressure*.62)*pow(nx),y+uneven,dz+(d*fold+pressure)*pow(nz));
    const weather=Math.sin(k*7.63+row*2.8+i)*.065;
    const pinstripe=i===7&&k%2===0?.18:0;
-   const shade=Math.max(.22,.63+.20*nz-.16*(row/s.rings.length)+.11*Math.cos(k*2.8+i)+weather+pinstripe);
+   const shade=Math.max(.22,.63+.20*nz-.16*(row/rings.length)+.11*Math.cos(k*2.8+i)+weather+pinstripe);
    c.push(shade,shade*.98,shade*.94);
-   if(row<s.rings.length-1){const a=row*n+k,b=row*n+(k+1)%n;ix.push(a,b,a+n,b,b+n,a+n);}
+   if(row<rings.length-1){const a=row*n+k,b=row*n+(k+1)%n;ix.push(a,b,a+n,b,b+n,a+n);}
   }
  }
  const top=p.length/3,last=s.rings.at(-1);

@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
 import {wornSurface} from './WornSurfaces.js';
+import {sculptFace,subdividePlate} from './FaceRelief.js';
 
 const cloth=0x3c3831, raw=0x77675a, bone=0x8b7e68, soot=0x1f2120, ink=0x131312, rust=0x574137, nickel=0x534c44;
 const mats=new Map();
 function mat(c) {
- if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c).multiplyScalar(.79),roughness:.96,metalness:.04,side:T.DoubleSide,map:wornSurface(c===bone?'porcelain':c===nickel?'iron':(c===0x151516||c===0x2b2726)?'hair':'linen')}));
+ if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c).multiplyScalar(.79),roughness:c===bone?.69:c===nickel?.73:.98,metalness:c===nickel?.20:.02,side:T.DoubleSide,vertexColors:c!==0x151516&&c!==0x2b2726,map:wornSurface(c===bone?'porcelain':c===nickel?'iron':c===woodDust()?'wood':(c===0x151516||c===0x2b2726)?'hair':'linen')}));
  return mats.get(c);
 }
 function put(parent,g,c,x=0,y=0,z=0){
@@ -18,8 +19,8 @@ function plate(parent,c,points,holes=[],z=-.052,depth=.042){
   cut.absellipse(x,y,rx,ry,0,Math.PI*2,true,w??0);
   path.holes.push(cut);
  }
- return put(parent,new T.ExtrudeGeometry(path,{depth,steps:1,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,
-  bevelSegments:1,curveSegments:4}),c,0,0,z);
+ return put(parent,subdividePlate(new T.ExtrudeGeometry(path,{depth,steps:1,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,
+  bevelSegments:1,curveSegments:5})),c,0,0,z);
 }
 function box(parent,c,x,y,z,w,h,d,roll=0){
  const m=put(parent,new T.BoxGeometry(w,h,d),c,x,y,z);m.rotation.z=roll;return m;
@@ -39,13 +40,13 @@ function seam(p,c,a,b,n,lean=.024,z=-.072){
  }
 }
 const oval=[[-.142,.147],[.095,.173],[.154,.091],[.133,-.058],[.079,-.178],[-.067,-.167],[-.143,-.087],[-.155,.055]];
-const woodDust=()=>0x5c4b3d;
+const woodDust=()=>0x775d44;
 function backing(o,rx=.15,ry=.18){round(o,ink,0,0,.053,rx,ry,.087);}
 function porcelain(o,rx,ry,withEyes=false,damage=0){
  const cx=[[-.42,.99],[.35,.97],[.81,.61],[.96,.18],[.81,-.39],[.52,-.78],
   [-.025,-1],[-.53,-.84],[-.87,-.42],[-1,.15],[-.83,.62]].map(([x,y])=>[x*rx,y*ry]);
  round(o,ink,0,0,.034,rx*.91,ry*.89,.08);
- const cuts=withEyes?[[-.37*rx,.11*ry,.19*rx,.255*ry,-.20],[.40*rx,.17*ry,.15*rx,.235*ry,.22]]:[];
+ const cuts=withEyes?[[-.36*rx,.10*ry,.225*rx,.115*ry,-.42],[.40*rx,.145*ry,.164*rx,.086*ry,.32]]:[];
  const shell=plate(o,bone,cx,cuts,-.073,.097);
  const rim=wearRim(o,cx,damage);
  rim.rotation.z=damage*.065;
@@ -77,7 +78,18 @@ function hair(o,length,volume,seed){
   const path=new T.CatmullRomCurve3([[x,top,z],[x*1.22,top-.137,z-.031],
     [x*1.02+.019*Math.sin(phase*3),top-end*.62,z-.07],
     [x*.68+.046*Math.cos(i*2.3),top-end,z-.09]].map(v=>new T.Vector3(...v)));
-  put(locks,new T.TubeGeometry(path,6,.008+(i%6)*.0017,4,false),i%6===0?0x2b2726:0x151516);
+  const tube=new T.TubeGeometry(path,9,.008+(i%6)*.0017,5,false);
+  const positions=tube.attributes.position, center=new T.Vector3(),v=new T.Vector3();
+  for(let row=0;row<=9;row++){
+   const t=row/9;path.getPointAt(t,center);
+   for(let j=0;j<=5;j++){
+    const idx=row*6+j;
+    v.fromBufferAttribute(positions,idx).sub(center).multiplyScalar(1-.91*t*t).add(center);
+    positions.setXYZ(idx,v.x,v.y,v.z);
+   }
+  }
+  tube.computeVertexNormals();
+  put(locks,tube,i%6===0?0x2b2726:0x151516);
  }
  batchDecor(locks);
 }
@@ -147,7 +159,12 @@ const faces={
   cord(o,rust,[.012,.196,-.085],[.051,.030,-.086],.006);
   cord(o,ink,[.050,.032,-.089],[.016,-.063,-.088],.005);
  },
- warped(o){porcelain(o,.137,.181,false,1);
+ warped(o){
+  backing(o,.127,.167);
+  plate(o,woodDust(),[[-.112,.161],[.069,.183],[.131,.097],[.129,-.049],[.092,-.089],
+    [-.084,-.078],[-.127,-.024]],[[.045,.045,.031,.023,-.18]],-.071,.088);
+  plate(o,woodDust(),[[-.098,-.100],[.091,-.110],[.075,-.159],[.025,-.191],[-.055,-.168]],[],-.068,.071);
+  cord(o,ink,[-.091,-.091,-.086],[.085,-.106,-.086],.010);
   for(const x of [-.109,.109]){
    round(o,woodDust(),x,-.143,.026,.039,.042,.048);
    cord(o,soot,[x,.059,-.086],[x*.77,-.109,-.087],.005);
@@ -168,7 +185,7 @@ export function makeWardrobeMasks(parent){
   const group=new T.Group();group.name='Face-'+key;make(group);
   const shape=mount[key];
   if(shape)round(group,shape[2],0,.02,.162,shape[0],shape[1],.170);
-  batchDecor(group);group.visible=false;
+  sculptFace(group,key);batchDecor(group);group.visible=false;
   parent.add(group);all[key]=group;
  }
  return all;

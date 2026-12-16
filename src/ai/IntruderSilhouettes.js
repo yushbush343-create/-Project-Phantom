@@ -3,6 +3,8 @@ import {batchDecor} from '../world/BatchDecor.js';
 import {COAT_STYLE} from './CoatStyles.js';
 import {tailoring} from './TailoredClothes.js';
 import {fitSleeveCuts} from './SleeveCuts.js';
+import {headCovering} from './HeadCoverings.js';
+import {fitFootwear} from './Footwear.js';
 import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
@@ -133,8 +135,8 @@ function hood(id){
  const h=new T.Group(),black=0x242428;
  const s=(c,w,hh,d,x,y,z,r=0)=>rib(h,c,x,y,z,w,hh,d,r);
  switch(id){
- case 'shroud':oval(h,black,.172,.245,.189,0,.077,.106);break;
- case 'small':oval(h,0x383436,.251,.258,.221,0,.077,.123);break;
+ case 'shroud':oval(h,black,.143,.220,.165,0,.069,.104);break;
+ case 'small':oval(h,0x383436,.212,.227,.186,0,.060,.118);break;
  case 'heavy':oval(h,0x282726,.153,.209,.188,.02,.02,.101);break;
  case 'rainwatch':
   oval(h,0x565149,.153,.222,.139,0,.092,.087);
@@ -152,12 +154,12 @@ function hood(id){
   oval(h,0x635644,.168,.222,.185,-.021,.051,.077,-.22);
   for(let i=0;i<5;i++)s(0x49402f,.017,.14+(i%3)*.020,.026,-.145+i*.063,.212,.021,.49*Math.sin(i*2));
   break;
- case 'cinder':oval(h,0x2f2f31,.197,.208,.188,0,.022,.081);break;
+ case 'cinder':oval(h,0x2f2f31,.156,.186,.161,0,.022,.081);break;
  case 'stoop':oval(h,black,.153,.224,.197,.022,.076,.095);break;
  case 'drifter':s(0x624d43,.077,.287,.078,.012,-.133,.111,-.20);break;
  case 'warped':s(0x765f4a,.061,.32,.064,0,-.109,.111,.31);break;
  }
- batchDecor(h);return h;
+ batchDecor(h);h.add(headCovering(id));return h;
 }
 export function installIntruderSilhouettes(torso,neck){
  const models={};
@@ -194,9 +196,9 @@ export function fitIntruderSilhouette(ghost,look){
  const sleeve=parts.armRig[0].shoulder.material;
  if(!sleeve.map)sleeve.needsUpdate=true;
  sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]);
- const {material,leather}=ghost.userData.walkRig;
+ const {material}=ghost.userData.walkRig;
  material.color.setHex(sleeves[look.id]).multiplyScalar(.66);
- leather.color.setHex(look.id==='warped'?0x574132:look.id==='stoop'?0x666259:0x3d352f);
+ fitFootwear(ghost,look.id);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;
  coatMotion.setStyle(look.id);
  coatMotion.replace(parts.robe,frayedHems);

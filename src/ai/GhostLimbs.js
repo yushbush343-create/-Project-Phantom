@@ -64,7 +64,7 @@ function makeLeg(ghost,material,leather){
 
 export function installGhostLimbs(ghost){
  const material=new THREE.MeshStandardMaterial({color:0x373d31,roughness:.93,emissive:0x261f15,emissiveIntensity:.16});
- const leather=new THREE.MeshStandardMaterial({color:0x53483c,roughness:.81,emissive:0x262018,emissiveIntensity:.15});
+ const leather=new THREE.MeshStandardMaterial({color:0x53483c,roughness:.90,side:THREE.DoubleSide,vertexColors:true,emissive:0x262018,emissiveIntensity:.12});
  ghost.userData.walkRig={legs:[makeLeg(ghost,material,leather),makeLeg(ghost,material,leather)],
   material,leather,inverse:new THREE.Matrix4(),rotation:new THREE.Quaternion(),yaw:new THREE.Quaternion()};
 }

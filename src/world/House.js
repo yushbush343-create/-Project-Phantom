@@ -131,7 +131,22 @@ export function createHouse(scene) {
     box(0.12,2.42,0.12,mat.trim,-2.65,1.21,z);
   }
   box(0.12,0.12,1.22,mat.trim,-2.65,2.43,-3.3);
-  for (const x of [2.65,3.55]) box(0.12,2.42,0.12,mat.trim,x,1.21,-1.9);
+  const studyJamb = box(.12,2.42,.12,mat.trim,2.65,1.21,-1.9);
+  box(.12,2.42,.12,mat.trim,3.55,1.21,-1.9);
+  // Shallow old striker, fixed to the existing frame rather than blocking it.
+  const knockerFrame=box(.106,.36,.035,mat.faded,0,.11,.079,studyJamb);
+  knockerFrame.name="Study Jamb";
+  knockerFrame.userData.interactionType="knock-frame";
+  const hand=document.createElement("canvas");hand.width=48;hand.height=80;
+  const stain=hand.getContext("2d");stain.fillStyle="#bf8ff7";
+  const oval=(x,y,a,b,tilt=0)=>{stain.beginPath();stain.ellipse(x,y,a,b,tilt,0,Math.PI*2);stain.fill();};
+  oval(25,56,11,17,-.09);oval(13,54,4,12,-.47);
+  for(const [x,y,r,angle] of [[15,30,12,-.25],[23,23,15,-.09],[30,24,14,.07],[37,32,10,.20]])oval(x,y,3.3,r,angle);
+  const imprint=new THREE.Mesh(new THREE.PlaneGeometry(.106,.21),new THREE.MeshBasicMaterial({
+    map:new THREE.CanvasTexture(hand), transparent:true,opacity:.70,depthWrite:false
+  }));
+  imprint.position.set(0,.014,.019);imprint.visible=false;knockerFrame.add(imprint);
+  knockerFrame.userData.mark=imprint;
   box(1.02,0.12,0.12,mat.trim,3.1,2.43,-1.9);
   for (const z of [3.2,5.5]) box(0.12,2.35,0.12,mat.trim,-3.55,1.175,z);
   box(0.12,0.12,2.42,mat.trim,-3.55,2.35,4.35);
@@ -657,5 +672,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

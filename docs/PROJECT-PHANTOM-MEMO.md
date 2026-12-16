@@ -951,3 +951,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - The earned Clearance 5 case used the normal equipment rack and touch controls, with no forced state, granted tools, evidence injection or hidden-coordinate navigation. Starter EMF confirmed Spirit Resonance at the foyer console six simulation seconds after entry. Correct report and clean replay verified. Revised controlled tests rendered the actual Web Audio signal and distinguished three real strikes, the single decoy, and left panning. Existing desktop/mobile ghost, scanner and touch regressions passed.
 - Signed Whole House v13 (0.1.29-wholehouse / 30) retains the v12 package, certificate and native resources. ZIP alignment, v2/v3 and embedded web bytes verified. SHA-256 `6454f3fbca0fcfb0fe8dbd745e5e8c71fd7b8120d2fff95a0fc1299fb9ea4beb`. Real Tecno touch/audio/frame pacing/heat remain untested.
+
+## Phase 8m: The Knocker
+
+- [Blackthorn plan](./PROJECT-PHANTOM-KNOCKER-PLAN.md). Actual invisible east-hall patrol makes a recognizable three-knock pattern on the study casing. Reply with the ordinary Interact action, then use starter UV to confirm Residual Imprint at the wood. The call can expire or be interrupted by a hunt. Hunt-only visibility, recovery, map and gear are unchanged.
+- First controlled run found a blocked patrol spawn. Moving its route to five clear positions restored real motion, with no collision bypass. Revised controlled Chromium, standalone timing, existing evidence/inventory and production build passed. The earned ordinary touch case is running. Native Tecno is unverified; no v14 delivered.

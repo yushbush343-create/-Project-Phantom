@@ -77,7 +77,7 @@ export class Game {
     this.equipmentBearingTime = 0;
     this.touchUI = window.matchMedia("(pointer: coarse)");
 
-    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,...this.house.closets.map(closet=>closet.handle),...this.equipmentPickups,...this.furniture.props.map(p=>p.mesh),...this.looseProps.props.map(p=>p.mesh)];this.bindActions();
+    this.raycaster=new THREE.Raycaster();this.interactables=[this.house.door,this.house.knockerFrame,...this.house.closets.map(closet=>closet.handle),...this.equipmentPickups,...this.furniture.props.map(p=>p.mesh),...this.looseProps.props.map(p=>p.mesh)];this.bindActions();
     this.session=new Session(this);
     this.equipmentStation.setRunPurchases(this.session.progression.runPurchases);
     this.onResize();window.addEventListener("resize",this.onResize,{passive:true});window.addEventListener("orientationchange",this.onResize,{passive:true});
@@ -148,7 +148,7 @@ export class Game {
     if(!hits.length || hits[0].distance>=3.1)return null;
     let target=hits[0].object;
     while(target && !target.userData?.interactionType && target!==this.house.door)target=target.parent;
-    if(["closet","house-prop","push-furniture"].includes(target?.userData?.interactionType)){
+    if(["closet","house-prop","push-furniture","knock-frame"].includes(target?.userData?.interactionType)){
       const obstruction=this.raycaster.intersectObjects(this.house.occluders,false)[0];
       if(obstruction && obstruction.distance+.03<hits[0].distance)return null;
     }
@@ -166,6 +166,12 @@ export class Game {
       const status=type==="house-prop"?this.looseProps.interact(prop):
         this.furniture.pull(prop)?"PULLING "+target.name.toUpperCase():"FURNITURE NEEDS CLEARANCE";
       document.querySelector("#runtime-status").textContent=status;
+      return;
+    }
+    if(type==="knock-frame"){
+      const answered=this.session.replyToKnocker();
+      this.emitNoise(this.camera.position,this.session?.interactNoise ?? 8);
+      document.querySelector("#runtime-status").textContent=answered?"A KNOCK ANSWERS":"KNOCKED ON FRAME";
       return;
     }
     if(type==="closet"){
@@ -211,6 +217,7 @@ export class Game {
         const prop=target.userData.prop;
         prompt=key+(prop.hanging&&!prop.unhooked?"TAKE DOWN ":"PICK UP ")+target.name.toUpperCase();
       }else if(target?.userData?.interactionType==="push-furniture")prompt=key+"PULL "+target.name.toUpperCase();
+      else if(target?.userData?.interactionType==="knock-frame")prompt=key+"KNOCK ON FRAME";
       else if(target?.userData?.interactionType==="closet")prompt=key+(target.userData.closet.open?"CLOSE CLOSET":"OPEN CLOSET");
       else if(target?.userData?.interactionType==="flashlight")prompt=key+"PICK UP FLASHLIGHT";
       else prompt=key+"INTERACT";

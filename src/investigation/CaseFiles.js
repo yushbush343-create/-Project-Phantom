@@ -25,7 +25,8 @@ export const ENTITIES = [
   { name: 'The Lurker', profile: 'lurker', minClearance: 4, tell: 'Whispers from blind corners and creeps closer when ignored. Direct flashlight light drives it back before a hunt.', evidence: ['displaced', 'whisper', 'resonance', 'writing', 'imprint'] },
   { name: 'The Pilgrim', profile: 'pilgrim', minClearance: 4, tell: 'Repeats a short route, with the same steps and taps at its crossings. It does not leave the circuit just to investigate a sound.', evidence: ['displaced', 'cold', 'imprint', 'resonance', 'ultraviolet'] },
   { name: 'The Drowned', profile: 'drowned', minClearance: 4, tell: 'Drips follow it through the laundry. It gains speed there during hunts but loses that advantage past the threshold.', evidence: ['cold', 'displaced', 'whisper', 'resonance', 'ultraviolet'] },
-  { name: 'The Bellman', profile: 'bellman', minClearance: 4, tell: 'Three metallic chimes repeat at the caretaker’s bell. A single note can lure you into the wrong room.', evidence: ['resonance', 'writing', 'cold', 'imprint', 'whisper'] }
+  { name: 'The Bellman', profile: 'bellman', minClearance: 4, tell: 'Three metallic chimes repeat at the caretaker’s bell. A single note can lure you into the wrong room.', evidence: ['resonance', 'writing', 'cold', 'imprint', 'whisper'] },
+  { name: 'The Knocker', profile: 'knocker', minClearance: 4, tell: 'Two light knocks and a heavier third at a wooden frame. Knock back while it is quiet, then check the wood with UV.', evidence: ['imprint', 'writing', 'displaced', 'resonance', 'ultraviolet'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

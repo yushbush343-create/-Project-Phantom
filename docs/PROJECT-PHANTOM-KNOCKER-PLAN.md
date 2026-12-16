@@ -1,0 +1,5 @@
+# Phase 8m: The Knocker
+
+- Regular Clearance 4 Blackthorn ghost with starter tools and a distinct five-clue signature. Genuine invisible patrol near the study frame plays two light knocks plus one heavier knock. The old striker physically trembles. Use the existing Interact prompt to knock back during the 4.54-second opening after the full rhythm; the reply leaves a hand mark visible under UV. No new doors, gear, map, markers, or altered hunt/recovery rules.
+- UV confirms existing Residual Imprint only at the physical frame with normal range and sightline. Early, late, wall-blocked, hunt-interrupted, or repeated replies do not issue evidence. The small wood strike, not a light/particle effect, also indicates the event when audio is muted.
+- Controlled first patrol was stationary at a blocked starting point in front of the living-room furniture. The final route uses reachable points around the existing study threshold. No collision was disabled. Production build, standalone timing and revised controlled Chromium checks passed. Full ordinary touch case and native Android verification remain open.

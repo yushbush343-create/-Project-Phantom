@@ -202,6 +202,8 @@ export class GhostAI {
     const torso=new THREE.Group();torso.name="VisualTorso";
     for(const part of [...ghost.children])torso.add(part);
     ghost.add(torso);ghost.userData.torso=torso;
+    const neck=new THREE.Group();neck.name="IntruderNeck";
+    torso.add(neck);neck.add(hood,ghost.userData.intruderKit.mask);ghost.userData.neck=neck;
     installGhostLimbs(ghost);
     return ghost;
   }
@@ -216,6 +218,11 @@ export class GhostAI {
 
   setAppearance(index=rollGhostLook()) {
     this.appearance=applyGhostLook(this.group,index);
+    const {neck,parts,intruderKit}=this.group.userData;
+    neck.position.copy(parts.hood.position);
+    neck.position.y-=.16;
+    parts.hood.position.sub(neck.position);
+    intruderKit.mask.position.sub(neck.position);
   }
 
   hear(position, radius = 6, source = null) {
@@ -928,7 +935,7 @@ export class GhostAI {
   }
 
   updateGhostVisuals(dt=.05, speed=1.65, yawRate=0){
-    const {armRig,robe,hood}=this.group.userData.parts;
+    const {armRig,robe}=this.group.userData.parts;
     const t=this.stateTime, ghost=this.group, look=this.appearance, torso=ghost.userData.torso;
     const hunting=this.state==="hunt";
     const f=this.footContacts;
@@ -939,7 +946,8 @@ export class GhostAI {
     p.rise=f.rise;p.brake=f.brake;
     const hipDrop=p.impact*.095;
     torso.position.set(p.weightShift*.071-p.bank*.13,f.rise-hipDrop-f.brake*.115-ghost.position.y/ghost.scale.y,p.brake*.20-f.drive*.09);
-    torso.rotation.set(.053+f.ease*.072+f.drive*.31-f.brake*.36+p.impact*.085,p.bank*.42+p.twist,p.weightShift*.045-p.bank*.91);
+    torso.rotation.set(-.052-f.ease*.118-f.drive*.24+f.brake*.31+p.impact*.055,
+      p.bank*.55+p.twist,p.weightShift*.06-p.bank*.91-.036*f.ease);
     p.rise-=hipDrop;
     robe.rotation.z=p.weightShift*.075-p.bank*.28;
     robe.rotation.y=.3+p.robeTurn;
@@ -948,19 +956,17 @@ export class GhostAI {
     hem.rotation.set(p.dragCloth+.036,.30+p.robeTurn*.92,p.weightShift*.16-p.bank*.57);
     hem.scale.y=look.height;
     hem.position.y=.079+p.breath;
-    hood.rotation.x=p.breath+.035+p.drag*.16-p.reach*.09;
-    hood.rotation.y=p.headTurn-p.twist*.88;
-    hood.rotation.z=p.bank*.32;
-    ghost.userData.intruderKit.mask.rotation.y=hood.rotation.y;
-    ghost.userData.intruderKit.mask.rotation.x=hood.rotation.x*.78;
-    ghost.userData.intruderKit.mask.rotation.z=hood.rotation.z;
+    // A braced head reads as a stare even as the shoulders twist. The
+    // fitted mask and hood move together from the base of the neck.
+    ghost.userData.neck.rotation.set(-torso.rotation.x*.82-.080+p.breath*.19,
+      p.headTurn-torso.rotation.y*.89, p.headTilt-torso.rotation.z*.79);
     armRig.forEach((joint,i)=>{
-      const side=i===0?-1:1;
-      joint.shoulder.rotation.x=side*p.swing*.89-p.reach-p.drag*.27-f.drive*.24+f.brake*.28;
-      joint.shoulder.rotation.z=side*(-.18-.09*p.impact)+p.bank*.51;
-      joint.elbow.rotation.x=-.38-.58*Math.max(0,side*p.swing)-f.drive*.24+f.brake*.18;
+      const side=i===0?-1:1,guard=i===0;
+      joint.shoulder.rotation.x=side*p.swing*(guard?.61:.96)-p.reach-p.drag*.27-f.drive*.24+f.brake*.28;
+      joint.shoulder.rotation.z=side*(-.12-.081*p.impact+(guard?.22*f.ease:0))+p.bank*.51;
+      joint.elbow.rotation.x=-.40-.56*Math.max(0,side*p.swing)-(guard?.49*f.ease:0)-f.drive*.21+f.brake*.18;
       joint.elbow.rotation.z=side*.14;
-      joint.hand.rotation.x=.11+side*p.swing*.16;
+      joint.hand.rotation.x=.12+side*p.swing*.12+(guard?.16*f.ease:0);
     });
     const details=ghost.userData.construction.details;
     details.rotation.z=p.weightShift*.073+p.bank*.26;

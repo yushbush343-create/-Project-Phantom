@@ -1375,3 +1375,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] The change is cosmetic only. No ghost speed, navigation, hitboxes, identities, abilities, equipment, evidence, map or hunt timing changes. Models remain invisible outside hunts.
 - [x] Locomotion checks at 20, 30 and 60 updates per second passed alternating contacts, arm sync, head turn and rest. Exact signed APK assets passed Chromium mobile boot, all ten grounded looks, rendered boots staying planted through turns, independent elbows, Faceless's tell, and all 204 hunt shelter checks. No physical Tecno test.
 - [x] Signed v38: 0.1.54-wholehouse, code 55. Matching package, signer and wrapper; v2/v3 signatures, alignment and all four exact assets verified. SHA-256 `cd5bdf2c185ae4575d2623ea04deebb5e8370c9d3865265974b0af407b4ac63d`.
+
+### Whole House v39: eerie chase posture
+
+- [x] Kept the opaque masked characters and v38 planted stride. The intruder hunches forward and guards one arm, while the head stays unnervingly steady against the twisting shoulders. Once the boots settle, the head holds still briefly and then tilts. The hood and face cover rotate together from the base of the neck. No speed, hunt timing, evidence, identity, map, lighting or audio changes.
+- [x] Exact packaged Chromium checks verified head stabilization, delayed tilt, all ten fitted masks, planted boots, hunt-only visibility, Faceless, mobile touch boot, and 204 hiding/cooldown checks. Same-route/speed comparison rendered both versions in Chromium. No physical Tecno test.
+- [x] Signed v39: 0.1.55-wholehouse, code 56. Same package, signer and wrapper as v38; alignment, v2/v3 and four exact embedded assets verified. SHA-256 `d99c3b7d0d66354992a2eba187988a8591f002b938c4d2cd51d8efe6a2736864`.

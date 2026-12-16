@@ -4,7 +4,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 
 export class ChaseMotion {
  constructor(){this.reset();}
- reset(){this.stride=0;this.bank=0;this.drag=0;this.previous=0;this.headTurn=0;this.coat=0;}
+ reset(){this.stride=0;this.bank=0;this.drag=0;this.previous=0;this.headTurn=0;this.coat=0;this.tilt=0;this.stillFor=0;}
  advance(dt,speed,yawRate,contacts){
   const moving=clamp(speed/2.28,0,1.24);
   const blend=1-Math.exp(-dt*9.5);
@@ -14,6 +14,11 @@ export class ChaseMotion {
   this.headTurn+=(clamp(yawRate*.075,-.40,.40)-this.headTurn)*(1-Math.exp(-dt*20));
   this.drag+=(clamp(acceleration*.037,-.17,.27)-this.drag)*blend;
   this.coat+=(contacts.pump-this.coat)*(1-Math.exp(-dt*7));
+  // Wait until both boots settle: a held stare, then a slow deliberate cant.
+  if(speed>.18||contacts.swing>=0)this.stillFor=0;
+  else this.stillFor+=dt;
+  const tilt=this.stillFor>.27&&contacts.landings>0? (contacts.support===0?-.235:.235):0;
+  this.tilt+=(tilt-this.tilt)*(1-Math.exp(-dt*(this.stillFor>.27?4.8:13)));
   this.previous=moving;
  }
  pose(look,t,contacts){
@@ -22,7 +27,7 @@ export class ChaseMotion {
   return {
    swing:contacts.pump*weight,weightShift:contacts.transfer,
    twist:contacts.pump*.24,impact:contacts.loading,
-   bank:this.bank,headTurn:this.headTurn,drag:this.drag,
+   bank:this.bank,headTurn:this.headTurn,headTilt:this.tilt,drag:this.drag,
    reach:.085+this.stride*.070,
    robeTurn:this.bank*.60+this.coat*.11,
    dragCloth:this.coat*.14+this.drag*.43,

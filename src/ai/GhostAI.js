@@ -273,6 +273,8 @@ export class GhostAI {
     if (next === "warning") {
       this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
+      // A Revenant may inspect only the shelter used during this chase.
+      this.game.lastUsedShelter = null;
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;

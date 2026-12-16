@@ -31,7 +31,8 @@ export const ENTITIES = [
   { name: 'The Gravedigger', profile: 'grave', minClearance: 4, tell: 'Gravel scrapes just inside the porch. Its damp tread marks only show up if you aim UV across the threshold.', evidence: ['ultraviolet', 'cold', 'resonance', 'writing', 'displaced'] },
   { name: 'The Usher', profile: 'usher', minClearance: 4, tell: 'Two metal latches turn in sequence along its route. The one that moves last carries a steady EMF reading.', evidence: ['resonance', 'displaced', 'writing', 'cold', 'imprint'] },
   { name: 'The Watcher', profile: 'watcher', minClearance: 4, tell: 'It holds the far end of a sightline while you look. Turn away and listen for it changing position. A flashlight alone does not drive it off.', evidence: ['whisper', 'ultraviolet', 'resonance', 'writing', 'cold'] },
-  { name: 'The Rattler', profile: 'rattler', minClearance: 4, tell: 'One little object rolls, then a second skitters. Follow the last sound to where the second prop settles.', evidence: ['displaced', 'ultraviolet', 'writing', 'resonance', 'whisper'] }
+  { name: 'The Rattler', profile: 'rattler', minClearance: 4, tell: 'One little object rolls, then a second skitters. Follow the last sound to where the second prop settles.', evidence: ['displaced', 'ultraviolet', 'writing', 'resonance', 'whisper'] },
+  { name: 'The Hush', profile: 'hush', minClearance: 4, tell: 'The room tone dies near the fluttering tag, not throughout the house. Check that quiet patch for radio static.', evidence: ['static', 'cold', 'resonance', 'writing', 'imprint'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

@@ -141,6 +141,11 @@ export function createHouse(scene) {
     box(.038,.057,.038,mat.faded,-.034,0,0,pivot);
     return pivot;
   };
+  // A faded inventory tag lifts when the Hush cuts the room tone.
+  const hushPaper=new THREE.Group();
+  hushPaper.name="Hall Inventory Tag"; hushPaper.position.set(1.76,1.52,-1.75);group.add(hushPaper);
+  box(.13,.19,.014,mat.paper,0,-.085,0,hushPaper);
+  box(.081,.008,.016,mat.faded,0,-.073,.001,hushPaper);
   const usherLatches=[usherLatch("Foyer Brass Latch",2.20,1.36,2.125,Math.PI),
     usherLatch("Study Brass Latch",3.55,1.32,-1.784,0)];
   const studyJamb = box(.12,2.42,.12,mat.trim,2.65,1.21,-1.9);
@@ -695,5 +700,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

@@ -1016,3 +1016,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - [Blackthorn plan](./PROJECT-PHANTOM-RATTLER-PLAN.md). The Rattler’s invisible patrol rolls the existing keepsake and skitters the nearby fallen frame in a short collision-checked cascade. Only genuine paired props and a completed second ghost job create Displaced Objects for the starter Motion Sensor. If the player has moved or is carrying the props, the sequence waits for a later valid attempt. The normal physical trace moves with the settled second prop. A bounded first encounter lets it rattle before ordinary hunts, without adding gear, furniture, maps or cooldown exceptions.
 - Focused and controlled Chromium checks passed; ordinary earned touch and native Tecno are still open.
+
+## Phase 8s: The Hush
+
+- [Blackthorn plan](./PROJECT-PHANTOM-HUSH-PLAN.md). This Clearance 4 Blackthorn case makes the house tone dip around a fluttering hall tag, after genuine invisible movement in that passage. It attenuates only the game's ambient bus; warning and other effects, Android system volume and player controls are unchanged. A localized Radio Static reading is available through the existing one-run RF Detector rental using game credits. Walls and leaving the area bound the effect; hunts end the quiet and retain visible-only pursuit and ordinary recovery. No new gear, map, microphone, or actual payment.
+- Build, unique signature/rental gate and controlled ambient/physical trace tests passed. Ordinary earned touch and native Android remain open. Rattler’s separate ordinary case continues.

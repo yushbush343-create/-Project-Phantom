@@ -1,0 +1,6 @@
+# Phase 8s: The Hush
+
+This Clearance 4 Blackthorn case makes the house tone dip around a fluttering hall tag, after genuine invisible movement in that passage. It attenuates only the game's ambient bus; warning and other effects, Android system volume and player controls are unchanged. A localized Radio Static reading is available through the existing one-run RF Detector rental using game credits. Walls and leaving the area bound the effect; hunts end the quiet and retain visible-only pursuit and ordinary recovery. No new gear, map, microphone, or actual payment.
+
+- The ambient fade compounds cleanly with the existing listening perk and resets on case closure, hunt, leaving the zone or replay. The small moving paper is available as a non-audio clue to the area without marking the evidence location through walls.
+- Controlled Chromium confirmed the real passive trigger; local attenuation and restoration outside the room; a wrong tool not consuming the clue; the correct RF record, normal subsequent hunt and replay. Also verified the RF Detector is required through the existing rental and no full signature duplicates the roster. Ordinary earned touch and physical Tecno are not yet verified. No APK delivered.

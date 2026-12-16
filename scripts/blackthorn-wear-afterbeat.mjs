@@ -31,7 +31,10 @@ try{
     if(m.isMesh&&m.material.map?.image?.width===128)activeMaskSurfaces++;
    });
    visibleLegs=root.userData.walkRig.legs.filter(l=>l.foot.visible).length;
-   outcomes.push({key:a.appearance.id,tile:baseline.name,pixels:baseline.image.width===128,trim:baseline===frayedHems.material.map,
+   const tailored=baseline.name.startsWith('Blackthorn tailoring:');
+   const fray=frayedHems.material.map;
+   outcomes.push({key:a.appearance.id,tile:baseline.name,pixels:baseline.image.width===(tailored?256:128),
+    trim:tailored?(fray!==baseline&&fray.image.width===128):fray===baseline,
     uv:!!parts.robe.geometry.attributes.uv&&!!frayedHems.geometry.attributes.uv,
     trace,roots,visibleLegs,activeMaskSurfaces});
   }

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
 import {COAT_STYLE} from './CoatStyles.js';
+import {tailoring} from './TailoredClothes.js';
 import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
@@ -29,26 +30,27 @@ function easedRings(rings){
  return [...out,rings.at(-1)];
 }
 function shell(s,i){
- const p=[],ix=[],c=[],n=s.sides,rings=easedRings(s.rings);
+ const p=[],ix=[],c=[],uv=[],n=s.sides,stride=n+1,rings=easedRings(s.rings);
  for(const [row,[y,w,d,dz=0,dx=0]] of rings.entries()){
-  for(let k=0;k<n;k++){
-   const a=(k+.5)*Math.PI*2/n,nx=Math.sin(a),nz=Math.cos(a),fold=1+.047*Math.cos(k*2.4+row*.58+i);
+  for(let j=0;j<=n;j++){
+   const k=j%n,a=(k+.5)*Math.PI*2/n,nx=Math.sin(a),nz=Math.cos(a),fold=1+.047*Math.cos(k*2.4+row*.58+i);
    const pow=v=>Math.sign(v)*Math.abs(v)**(1/s.form);
    const uneven=row===0?(i===3?.14*nx:i===9?.17*nx:.03*Math.cos(k*2.9+i)):0;
    // Pucker between the original stitch/rig lines; do not move attachment rows.
    const pressure=row%2?clothPressure[i]*Math.sin((k/n)*Math.PI*(i%3+2)+row*.72+i):0;
    p.push(dx+(w*fold+pressure*.62)*pow(nx),y+uneven,dz+(d*fold+pressure)*pow(nz));
    const weather=Math.sin(k*7.63+row*2.8+i)*.065;
-   const pinstripe=i===7&&k%2===0?.18:0;
-   const shade=Math.max(.22,.63+.20*nz-.16*(row/rings.length)+.11*Math.cos(k*2.8+i)+weather+pinstripe);
+   
+   const shade=Math.max(.44,.83+.10*nz-.08*(row/rings.length)+.08*Math.cos(k*2.8+i)+weather);
    c.push(shade,shade*.98,shade*.94);
-   if(row<rings.length-1){const a=row*n+k,b=row*n+(k+1)%n;ix.push(a,b,a+n,b,b+n,a+n);}
+   uv.push((j+.5)/n,y/1.52);
+   if(j<n&&row<rings.length-1){const a=row*stride+j,b=a+1;ix.push(a,b,a+stride,b,b+stride,a+stride);}
   }
  }
  const top=p.length/3,last=s.rings.at(-1);
- p.push(last[4]??0,last[0],last[3]??0);c.push(.66,.65,.62);
- for(let k=0;k<n;k++)ix.push(top,top-n+k,top-n+(k+1)%n);
- return mapWornGarment(geometry(p,ix,c));
+ p.push(last[4]??0,last[0],last[3]??0);c.push(.66,.65,.62);uv.push(.5,last[0]/1.52);
+ for(let k=0;k<n;k++)ix.push(top,top-stride+k,top-stride+k+1);
+ const g=geometry(p,ix,c);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return g;
 }
 function panels(s,style,id){
  const p=[],ix=[],c=[],pins=[],strips=[],rows=6,cols=5;
@@ -76,81 +78,52 @@ function panels(s,style,id){
 }
 function rib(o,c,x,y,z,w,h,d,rot=0){return solid(o,c,w,h,d,x,y,z,rot);}
 function sculpt(id){
- const o=new T.Group(),ash=0x504744,linen=0x807269,ink=0x242328,worn=0x322f32,paper=0x645e53,rope=0x635344;
+ const o=new T.Group(),leather=0x49362c,steel=0x64584a,satin=0x302631;
+ const strip=(color,points,width)=>{
+  const p=[],ix=[],col=[];
+  for(const [i,[x,y,z]] of points.entries()){
+   const [ax,ay]=points[Math.max(0,i-1)],[bx,by]=points[Math.min(points.length-1,i+1)];
+   const l=Math.hypot(bx-ax,by-ay)||1,dx=(by-ay)*width/l,dy=(ax-bx)*width/l;
+   p.push(x-dx,y-dy,z,x+dx,y+dy,z+.007);col.push(1,1,1,1,1,1);
+   if(i){const k=i*2;ix.push(k-2,k-1,k,k-1,k+1,k);}
+  }
+  o.add(mesh(geometry(p,ix,col),color,0,0,0));
+ };
  switch(id){
  case 'shroud':
-  for(const s of [-1,1]){
-   rib(o,worn,s*.14,1.14,-.176,.094,.49,.031,s*.23);
-   rib(o,ink,s*.12,.513,-.172,.058,.52,.016,s*.04);
-  }
-  for(const y of [.99,.86,.715])rib(o,ash,.019,y,-.183,.018,.023,.015,.08);
-  for(const side of [-1,1])rib(o,ink,side*.136,1.31,.102,.108,.221,.178,-side*.29);
-  rib(o,worn,0,.963,.181,.051,.67,.035,.02);
+  for(const k of [-1,1])strip(0x35373a,[[k*.09,1.38,-.115],[k*.16,1.25,-.180],[k*.12,1.14,-.197],[k*.032,1.00,-.180]],.028);
   break;
  case 'small':
-  for(const s of [-1,1]){
-   oval(o,worn,.174,.119,.186,s*.259,1.229,-.039,s*.38);
-   rib(o,rope,s*.112,1.142,-.204,.043,.44,.032,-s*.37);
-  }
-  rib(o,linen,.031,1.02,-.232,.08,.087,.052,.67);
-  for(let i=0;i<3;i++)rib(o,paper,.208,1.17-i*.100,.159,.151,.036,.032,-.44+i*.11);
+  oval(o,0x756654,.122,.073,.125,-.235,1.253,-.017,-.45);
+  for(const x of [-.045,.013])oval(o,0x504132,.019,.020,.010,x,1.095,-.203);
   break;
  case 'heavy':
-  for(let row=0;row<6;row++)rib(o,row%3===0?linen:paper,.066*Math.sin(row*.9),.793+row*.086,-.22,.394-row*.02,.035,.023,Math.sin(row*1.1)*.24);
-  for(const s of [-1,1])rib(o,paper,s*.188,.888,.158,.161,.316,.041,s*.30);
+  strip(0x62514b,[[-.21,1.19,-.162],[-.15,1.07,-.213],[-.08,.98,-.251],[-.041,.85,-.268]],.023);
   break;
  case 'rainwatch':
-  for(let i=0;i<5;i++){
-   const side=(i-2)*.105,s=.82-i*.08;
-   rib(o,linen,side,1.065-i*.11,-.168+i*.022,.088,s,.025,side*.61);
-  }
-  for(const side of [-1,1])rib(o,0x534948,side*.196,1.108,.143,.062,.347,.048,side*.33);
+  strip(0x70705c,[[-.12,1.39,-.12],[-.017,1.29,-.178],[.095,1.22,-.182]],.035);
+  oval(o,steel,.021,.022,.014,.035,1.25,-.195);
   break;
  case 'night-porter':
-  for(const s of [-1,1]){
-   oval(o,ink,.152,.185,.17,s*.28,1.27,.01,s*.22);
-   rib(o,worn,s*.085,1.12,-.183,.065,.29,.035,s*.36);
-   rib(o,ink,s*.175,.712,-.188,.094,.46,.034,-s*.53);
-  }
-  for(let i=0;i<4;i++)rib(o,paper,0,1.27-i*.049,-.191,.021,.017,.026,.11);
-  rib(o,ink,.045,1.321,.120,.292,.158,.166,-.24);
-  rib(o,0x494044,-.119,.936,.165,.147,.429,.051,.47);
+  for(const k of [-1,1])strip(satin,[[k*.09,1.39,-.10],[k*.127,1.29,-.155],[k*.10,1.14,-.167],[k*.026,1.06,-.153]],.021);
+  oval(o,0x766052,.023,.032,.013,0,1.163,-.184);
   break;
  case 'groundskeeper':
-  oval(o,paper,.226,.228,.164,-.278,1.225,.069,-.25);
-  for(let i=0;i<5;i++)rib(o,rope,-.19+.067*i,1.158-.067*i,-.195,.060,.19,.033,-.96);
-  for(const s of [-1,1])rib(o,ash,s*.161,.772,-.173,.067,.239,.034,s*.51);
-  for(let i=0;i<6;i++)rib(o,rope,-.116+.033*i,1.262-.046*i,.190-i*.008,.104,.016,.044,-.49);
-  rib(o,0x615447,-.252,1.175,.158,.087,.331,.092,-.35);
+  strip(leather,[[-.22,1.31,-.102],[-.152,1.17,-.176],[-.061,1.04,-.239],[.082,.88,-.214]],.019);
+  oval(o,steel,.024,.019,.010,-.078,1.069,-.244);
   break;
  case 'cinder':
-  for(const s of [-1,1]){
-   rib(o,rope,s*.146,1.111,-.205,.058,.47,.035,-s*.16);
-   rib(o,worn,s*.039,1.263,-.187,.091,.187,.033,s*.38);
-  }
-  rib(o,rope,0,.865,-.178,.443,.062,.055,0);
-  rib(o,paper,.026,.868,-.213,.090,.064,.021,0);
-  for(const side of [-1,1])rib(o,rope,side*.138,1.085,.179,.044,.546,.032,-side*.31);
-  rib(o,ash,.217,1.107,.116,.104,.175,.111,.07);
+  for(const k of [-1,1])strip(leather,[[k*.11,1.41,-.104],[k*.17,1.30,-.164],[k*.148,1.15,-.202]],.021);
+  for(const k of [-1,1])oval(o,steel,.020,.018,.013,k*.152,1.148,-.216);
   break;
  case 'stoop':
-  for(let i=0;i<8;i++)rib(o,i%3===0?linen:paper,-.258+i*.071,1.052,-.193,.017,.49,.017,.08*Math.sin(i));
-  for(const s of [-1,1])oval(o,worn,.13,.119,.153,s*.281,1.202,-.012,s*.23);
-  for(let i=0;i<4;i++)rib(o,i%2?linen:paper,-.152+i*.101,1.057,.189,.026,.438,.022,.15+i*.039);
+  strip(0x5c6156,[[-.10,1.39,-.128],[-.044,1.29,-.173],[-.075,1.23,-.200]],.029);
   break;
  case 'drifter':
-  for(let i=0;i<7;i++)rib(o,i%3===0?linen:ash,.012*Math.sin(i),.899+i*.066,-.176,.295+i*.023,.049,.042,Math.sin(i*2)*.32);
-  rib(o,rope,.152,.989,-.162,.084,.379,.035,.51);
-  rib(o,0x643d38,-.195,.829,-.177,.071,.41,.035,-.54);
-  for(let i=0;i<7;i++)rib(o,i%2?ash:rope,.04+.031*Math.sin(i),.861+i*.065,.170,.074,.048,.036,Math.sin(i*.77)*.48);
+  strip(0x6a4239,[[.155,1.32,-.102],[.096,1.16,-.171],[.028,1.07,-.177],[-.073,.96,-.163]],.029);
   break;
  case 'warped':
-  for(const s of [-1,1])rib(o,worn,s*.118,1.188,-.185,.096,.339,.036,s*.36);
-  rib(o,paper,.005,1.23,-.178,.100,.243,.018,.05);
-  rib(o,ink,-.004,1.202,-.193,.037,.201,.024,-.066);
-  for(const y of [1.10,.98,.87])rib(o,ash,.048,y,-.182,.020,.025,.018,.02);
-  for(const side of [-1,1])rib(o,ash,side*.189,1.218,.095,.129,.081,.146,side*.12);
-  rib(o,worn,0,1.261,.154,.175,.201,.109,-.067);
+  strip(0x6d4a3c,[[-.043,1.372,-.125],[-.008,1.28,-.180],[.022,1.165,-.187],[.014,1.10,-.171]],.026);
   break;
  }
  batchDecor(o);return o;
@@ -191,10 +164,14 @@ export function installIntruderSilhouettes(torso,neck){
   const details=sculpt(id),head=hood(id);
   details.name=s.name;details.visible=false;torso.add(details);
   head.name=s.name+' head';head.visible=false;neck.add(head);
-  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:s.color,name:s.name,surface:garmentSurface[id]};
+  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:0xd8d1c7,frayColor:s.color,name:s.name,surface:garmentSurface[id]};
  }
  return models;
 }
+const sleeves={
+ shroud:0x555358,small:0x746555,heavy:0x796764,rainwatch:0x565e50,'night-porter':0x554351,
+ groundskeeper:0x746447,cinder:0x554f48,stoop:0x87887b,drifter:0x736151,warped:0x59555d
+};
 export function fitIntruderSilhouette(ghost,look){
  const {silhouettes,parts,coatMotion,frayedHems}=ghost.userData;
  const model=silhouettes[look.id];
@@ -206,13 +183,18 @@ export function fitIntruderSilhouette(ghost,look){
  model.head.position.y-=.02;
  model.head.position.z-=.12;
  parts.robe.material.color.setHex(model.color);
- const tex=wornSurface(model.surface);
- for(const material of [parts.robe.material,frayedHems.material]){
+ for(const [material,tex] of [[parts.robe.material,tailoring(look.id)],[frayedHems.material,wornSurface(model.surface)]]){
   const fresh=!material.map;
   material.map=tex;
   if(fresh)material.needsUpdate=true;
  }
- frayedHems.material.color.setHex(model.color).multiplyScalar(1.08);
+ frayedHems.material.color.setHex(model.frayColor).multiplyScalar(1.08);
+ const sleeve=parts.armRig[0].shoulder.material;
+ if(!sleeve.map)sleeve.needsUpdate=true;
+ sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]);
+ const {material,leather}=ghost.userData.walkRig;
+ material.color.setHex(sleeves[look.id]).multiplyScalar(.66);
+ leather.color.setHex(look.id==='warped'?0x574132:look.id==='stoop'?0x666259:0x3d352f);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;
  coatMotion.setStyle(look.id);
  coatMotion.replace(parts.robe,frayedHems);

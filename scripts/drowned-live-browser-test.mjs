@@ -132,21 +132,22 @@ try {
     await strafe(.15,1);
   }
   assert.ok(open,'front door opens using visible prompt');
-  await alignRunner();await go(.76);
+  await alignRunner();await go(.76);await snap("foyer");
   const entered=await elapsed(), enteredWall=Date.now();
   stage='kitchen and west rear passage';log({stage});
-  await go(.55);await strafe(1.28,-1);await go(2.55);
-  await go(.90);
+  // Take the tested kitchen entrance before turning toward the rear wing.
+  await go(.55);await strafe(1.28,-1);await snap("kitchen-turn");await go(2.55);
+  await strafe(.62,-1);await go(1.49);
   await snap('rear-approach');
   stage='laundry condensation';log({stage});
   // The visible washer is right of the sink and west closet. Cross to
   // its open side before scanning, instead of reading across the room.
-  await turn(0);await strafe(.56,1);await go(.40);
+  await turn(0);await strafe(.85,1);await go(.67);
   let found=false;
   for(const [heading,side,move] of [[.05,0,.50],[-.28,1,.23],[-.36,0,.42],[-.73,0,.33],[-1.14,1,.24],[-.52,0,.37]]){
     await turn(heading,.04);
     if(move)await joystick(move,{side,forward:side?0:1});
-    await uiTap(840,276);
+    await tap("#scan-button");
     if(await page.locator('#session-title').isVisible())break;
     const scan=await feedback();
     log({scan,heading,elapsed:await elapsed()});

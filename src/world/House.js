@@ -592,6 +592,17 @@ export function createHouse(scene) {
   const deskProps=study.children.slice(deskStart);
   props.floor("Study desk",deskProps,[6.06,6.9,2.4,3.8],[-.14,.01,-.28,.24],.79);
   for(const note of deskProps.slice(-2))props.item("Desk papers",[note]);
+  // A dull wooden spool with faded blue thread. Ordinary loose prop for every case.
+  const spoolPiece=(radius,length,z,material)=>{
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,12),material);
+    mesh.rotation.x=Math.PI/2;
+    mesh.position.set(5.75,.105,2.58+z);
+    study.add(mesh);
+    return mesh;
+  };
+  const studySpool=props.item("Thread spool",[
+    spoolPiece(.07,.17,0,mat.mirror), spoolPiece(.10,.038,-.09,mat.trim), spoolPiece(.10,.038,.09,mat.trim)
+  ]);
   const studyChair=new THREE.Group();studyChair.name="MovableStudyChair";
   studyChair.position.set(5.65,0,3.1);study.add(studyChair);
   art.finish(box(.47,.07,.47,mat.fabric,0,.45,0,studyChair),14);
@@ -672,5 +683,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

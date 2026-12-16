@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, entityEligible, evidenceVariants } from '../src/investigation/CaseFiles.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
+const pale=ENTITIES.find(entity=>entity.profile==='pale');
+assert.ok(pale);
+assert.equal(entityEligible(pale,STARTER_TOOLS,3),false);
+assert.equal(entityEligible(pale,STARTER_TOOLS,4),true);
+assert.deepEqual(pale.evidence,['displaced','whisper','writing','imprint','ultraviolet']);
+const variants=ENTITIES.flatMap(evidenceVariants).map(keys=>[...keys].sort().join(','));
+assert.equal(new Set(variants).size,variants.length);
+assert.equal(GHOST_PROFILES.pale.tuning.cooldownDuration ?? BASE_TUNING.cooldownDuration,10);
+console.log('PASS: Pale Child’s distinct starter signature, normal clearance and recovery');

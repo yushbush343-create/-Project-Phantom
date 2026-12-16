@@ -26,7 +26,8 @@ export const ENTITIES = [
   { name: 'The Pilgrim', profile: 'pilgrim', minClearance: 4, tell: 'Repeats a short route, with the same steps and taps at its crossings. It does not leave the circuit just to investigate a sound.', evidence: ['displaced', 'cold', 'imprint', 'resonance', 'ultraviolet'] },
   { name: 'The Drowned', profile: 'drowned', minClearance: 4, tell: 'Drips follow it through the laundry. It gains speed there during hunts but loses that advantage past the threshold.', evidence: ['cold', 'displaced', 'whisper', 'resonance', 'ultraviolet'] },
   { name: 'The Bellman', profile: 'bellman', minClearance: 4, tell: 'Three metallic chimes repeat at the caretaker’s bell. A single note can lure you into the wrong room.', evidence: ['resonance', 'writing', 'cold', 'imprint', 'whisper'] },
-  { name: 'The Knocker', profile: 'knocker', minClearance: 4, tell: 'Two light knocks and a heavier third at a wooden frame. Knock back while it is quiet, then check the wood with UV.', evidence: ['imprint', 'writing', 'displaced', 'resonance', 'ultraviolet'] }
+  { name: 'The Knocker', profile: 'knocker', minClearance: 4, tell: 'Two light knocks and a heavier third at a wooden frame. Knock back while it is quiet, then check the wood with UV.', evidence: ['imprint', 'writing', 'displaced', 'resonance', 'ultraviolet'] },
+  { name: 'The Pale Child', profile: 'pale', minClearance: 4, tell: 'A small wooden toy rolls across the study when no one is touching it. Check where it settles, not where it started.', evidence: ['displaced', 'whisper', 'writing', 'imprint', 'ultraviolet'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

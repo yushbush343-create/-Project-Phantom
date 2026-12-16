@@ -37,7 +37,9 @@ const BELLMAN_PATROL = [[-1.60,4.40],[-1.12,3.42],[.42,2.18],[-1.04,2.76]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const KNOCKER_PATROL = [[2.85,-.54],[3.10,-1.10],[3.20,-2.30],[3.18,-1.45],[1.92,-.62]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const PALE_PATROL = [[4.40,1.66],[5.28,2.53],[5.32,1.10],[4.08,1.36]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -438,7 +440,7 @@ export class GhostAI {
     if (this.state !== "manifest") {
       const activityDistance = Math.hypot(this.group.position.x - this.lastActivityPosition.x, this.group.position.z - this.lastActivityPosition.z);
       const movedThisFrame = previousX !== this.group.position.x || previousZ !== this.group.position.z;
-      if (this.profileKey !== "pilgrim" && movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
+      if (this.profileKey !== "pilgrim" && this.profileKey !== "pale" && movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
         const disturbance = this.game.session?.emitMovementActivity?.(this.group.position);
         if (disturbance) this.lastActivityPosition.copy(this.group.position);
         // An outdoor or out-of-room movement doesn't spend the opportunity.
@@ -446,6 +448,8 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if (this.profileKey === "pale" && movedThisFrame && this.state === "patrol")
+        this.game.session?.emitSpoolMovement?.(this.group.position);
       if (this.profileKey === "knocker" && movedThisFrame && this.state === "patrol")
         this.game.session?.emitKnockerCall?.(this.group.position);
       if (this.profileKey === "bellman" && movedThisFrame && this.state === "patrol")

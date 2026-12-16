@@ -84,7 +84,7 @@ export class LooseHouseProps {
     if(p.floorCloth)p.mesh.scale.multiplyScalar(.26);
     return "CARRYING PROP · INTERACT TO SET DOWN";
   }
-  start(p,dx,dz,distance,air=false,detach=false){
+  start(p,dx,dz,distance,air=false,detach=false,roll=false){
     if(!p || p===this.held || this.jobs.has(p) || p.restUntil>this.game.elapsed)return false;
     const len=Math.hypot(dx,dz);if(len<.001)return false;
     const at=p.mesh.getWorldPosition(new THREE.Vector3());
@@ -107,10 +107,10 @@ export class LooseHouseProps {
       to.y=y+flatY;
     }else if(at.y>flatY+.08)to.y=this.heightAt(to.x,to.z,radius)+flatY;
     this.root.attach(p.mesh);p.unhooked=true;
-    this.jobs.set(p,{at,to,age:0,duration:detach?.42:air?.46:.24,arc:air?.36:0,detach});
+    this.jobs.set(p,{at,to,age:0,duration:roll?.62:detach?.42:air?.46:.24,arc:air?.36:0,detach,roll,baseAngle:p.mesh.rotation.z});
     p.restUntil=this.game.elapsed+.94;
-    this.game.session?.scrapeAt(at,detach||air);
-    if(!air)this.game.emitNoise(at,detach?5:3.5);
+    this.game.session?.scrapeAt(at,roll?"threshold":(detach||air));
+    if(!air&&!roll)this.game.emitNoise(at,detach?5:3.5);
     return true;
   }
   ghostToss(ghost,strong){
@@ -159,9 +159,11 @@ export class LooseHouseProps {
     for(const [p,job] of this.jobs){
       job.age+=dt;
       const t=Math.min(1,job.age/job.duration);
-      this.target.lerpVectors(job.at,job.to,t);
+      const progress=job.roll ? t*(2-t) : t;
+      this.target.lerpVectors(job.at,job.to,progress);
       this.target.y+=Math.sin(Math.PI*t)*job.arc;
       p.mesh.position.copy(this.root.worldToLocal(this.target));
+      if(job.roll)p.mesh.rotation.z=job.baseAngle+(job.at.x-job.to.x)*progress/Math.max(.08,p.baseFloor*HOUSE_SCALE);
       if(job.detach)p.mesh.rotation.x=-Math.PI*.5*t;
       if(t===1){this.jobs.delete(p);this.attachToSupport(p,job.to.x,job.to.y,job.to.z);}
     }

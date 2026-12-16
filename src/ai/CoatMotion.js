@@ -1,68 +1,67 @@
 import {DynamicDrawUsage} from 'three';
+import {COAT_STYLE} from './CoatStyles.js';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-
-// Small, bounded visual rig: the belt/shoulders are pinned while the lower
-// coat drapes. Shares the same inertia for the mantle and the frayed tips.
 export class CoatMotion {
- constructor(...meshes){this.parts=[];this.replace(...meshes);}
+ constructor(...meshes){this.parts=[];this.style=COAT_STYLE.shroud;this.replace(...meshes);}
  replace(...meshes){
   for(const part of this.parts)part.geometry.dispose();
   this.parts=meshes.map(mesh=>{
    const geometry=mesh.geometry.clone(),positions=geometry.attributes.position;
    const rest=positions.array.slice(),hang=new Float32Array(positions.count);
+   const pin=geometry.attributes.drape,strip=geometry.attributes.strip;
    positions.setUsage(DynamicDrawUsage);
    geometry.attributes.normal.setUsage(DynamicDrawUsage);
    for(let i=0;i<positions.count;i++){
     const t=clamp((.99-rest[i*3+1])/.80,0,1);
-    hang[i]=t*t;
+    hang[i]=pin?pin.getX(i):t*t;
    }
    mesh.geometry=geometry;
-   // Conservative bounds for the small drape envelope without per-frame scans.
-   geometry.computeBoundingSphere();geometry.boundingSphere.radius+=.42;
-   return {geometry,positions,rest,source:rest.slice(),hang,last:NaN};
+   geometry.computeBoundingSphere();geometry.boundingSphere.radius+=.54;
+   return {geometry,positions,rest,hang,strip,last:NaN};
   });
   this.reset();
  }
- fit([length,flare,split]){
-  for(const part of this.parts){
-   for(let i=0;i<part.hang.length;i++){
-    const j=i*3, x=part.source[j],y=part.source[j+1],z=part.source[j+2];
-    const hem=part.hang[i],front=clamp(.40-z*2.1,0,1);
-    part.rest[j]=x*(1+hem*flare);
-    part.rest[j+1]=y+hem*(length+split*front*clamp(-4*x,-1,1));
-    part.rest[j+2]=z*(1+hem*flare*.65);
-   }
-   part.last=NaN;
-  }
-  this.apply();
- }
- reset(){this.trail=0;this.cross=0;this.panels=0;this.roll=0;this.apply();}
+ setStyle(id){this.style=COAT_STYLE[id]??COAT_STYLE.shroud;}
+ reset(){this.trail=0;this.cross=0;this.panels=0;this.roll=0;this.echo=0;this.fold=0;this.apply();}
  advance(dt,speed,yawRate,feet){
-  const a=1-Math.exp(-dt*9.0),lag=1-Math.exp(-dt*6.0),velocity=clamp(speed/2.05,0,1.25);
-  this.trail+=(clamp(velocity*.225+feet.drive*.12-feet.brake*.31,-.16,.31)-this.trail)*a;
-  this.cross+=(clamp(yawRate*-.072,-.23,.23)-this.cross)*lag;
-  this.panels+=(feet.pump*.17-this.panels)*(1-Math.exp(-dt*11));
-  this.roll+=((this.cross*.42+feet.transfer*.058)-this.roll)*a;
-  if(velocity===0&&Math.abs(this.trail)+Math.abs(this.cross)+Math.abs(this.panels)+Math.abs(this.roll)<.002)
+  const s=this.style,velocity=clamp(speed/2.05,0,1.25);
+  const rate=(r)=>1-Math.exp(-dt*r);
+  const target=clamp(velocity*.184*s.drag+feet.drive*.10-feet.brake*.24*s.drag,-.20,.34);
+  // Long fabric remembers the direction it was moving after the torso stops.
+  this.trail+=(target-this.trail)*rate(s.settle);
+  this.echo+=(this.trail-this.echo)*rate(s.lag*.70);
+  this.cross+=(clamp(yawRate*-.071*s.turn,-.25,.25)-this.cross)*rate(s.lag);
+  this.panels+=(feet.pump*.188*s.kick-this.panels)*rate(s.settle+4);
+  const strike=feet.loading*(feet.support===0?-1:1);
+  this.fold+=(strike*s.release-this.fold)*rate(s.settle*.85);
+  this.roll+=((this.cross*.38+feet.transfer*.070)-this.roll)*rate(s.settle);
+  if(velocity===0&&Math.abs(this.trail)+Math.abs(this.echo)+Math.abs(this.cross)+Math.abs(this.panels)+Math.abs(this.roll)+Math.abs(this.fold)<.0015)
    this.reset();
   else this.apply();
  }
  apply(){
+  const s=this.style;
   for(const p of this.parts){
-   // Do not write buffers repeatedly once a stopped coat reaches rest.
-   if(Math.abs(p.last-this.trail)<.0004&&Math.abs(p.lastCross-this.cross)<.0004&&
-      Math.abs(p.lastPanels-this.panels)<.0004&&Math.abs(p.lastRoll-this.roll)<.0004)continue;
+   if(Math.abs(p.last-this.trail)<.00025&&Math.abs(p.lastEcho-this.echo)<.00025&&Math.abs(p.lastCross-this.cross)<.00025&&
+      Math.abs(p.lastPanels-this.panels)<.00025&&Math.abs(p.lastRoll-this.roll)<.00025&&Math.abs(p.lastFold-this.fold)<.00025)continue;
    const dst=p.positions.array;
    for(let i=0;i<p.hang.length;i++){
     const at=i*3,bend=p.hang[i],x=p.rest[at],y=p.rest[at+1],z=p.rest[at+2];
     const front=clamp(.52-z*1.9,0,1),side=clamp(x*4,-1,1);
-    dst[at]=x+bend*(this.cross*(.55+front*.45)+side*front*Math.abs(this.panels)*.30);
-    dst[at+1]=y+bend*(this.roll*side+Math.abs(this.trail)*.17+Math.max(0,side*this.panels)*front*.29);
-    dst[at+2]=z+bend*(this.trail+side*this.panels*(.35+front*.65));
+    const leaf=p.strip?p.strip.getX(i):0;
+    const slack=p.strip?bend*(.46+.26*s.fray):bend*.20;
+    const beat=this.panels*(side*.74+leaf*s.bias*.48);
+    const settle=(this.echo-this.trail)*s.release*(1.45+leaf*.48);
+    const dx=bend*(this.cross*(.62+front*.38)+side*front*Math.abs(beat)*.29)+slack*this.fold*(leaf*.45+side*.32);
+    const dy=bend*(this.roll*side+Math.abs(this.trail)*.14+Math.max(0,beat)*front*.34)+slack*Math.abs(settle)*.31;
+    const dz=bend*(this.trail+beat*(.36+front*.64))+slack*(this.fold*(.47+leaf*.41)+settle+.14*this.cross*leaf);
+    const cap=Math.min(1,.49/Math.max(.001,Math.hypot(dx,dy,dz)));
+    dst[at]=x+dx*cap;dst[at+1]=y+dy*cap;dst[at+2]=z+dz*cap;
    }
    p.positions.needsUpdate=true;p.geometry.computeVertexNormals();
-   p.last=this.trail;p.lastCross=this.cross;p.lastPanels=this.panels;p.lastRoll=this.roll;
+   p.last=this.trail;p.lastEcho=this.echo;p.lastCross=this.cross;
+   p.lastPanels=this.panels;p.lastRoll=this.roll;p.lastFold=this.fold;
   }
  }
 }

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
+import {COAT_STYLE} from './CoatStyles.js';
 
 // [height, half-width, half-depth, forward offset, lateral offset].
 // These are separate garment meshes, not scales on a shared coat.
@@ -8,9 +9,9 @@ const specs={
   rings:[[.29,.25,.18,0,0],[.55,.28,.20,0,0],[.82,.30,.21,0,0],[1.15,.30,.21,0,0],[1.39,.19,.16,0,0]],tails:[[-.17,.60,.17,.30,.20,.10],[.16,.64,.21,.29,.19,.10]]},
  small:{name:'Low runner',color:0x43473e,sides:8,form:2,hood:'close',
   rings:[[.76,.24,.185,-.02],[.86,.25,.182,0],[1.02,.29,.205,-.03],[1.25,.35,.23,-.065],[1.40,.19,.14,-.05]],tails:[[-.23,.81,.24,.12,.14,.03],[.22,.83,.26,.10,.14,.03]]},
- heavy:{name:'Wrapped carrier',color:0x594d46,sides:9,form:1.1,hood:'roundwrap',
-  rings:[[.50,.27,.212,0],[.71,.39,.266,.04],[.91,.48,.34,.045],[1.11,.47,.36,.05],[1.29,.32,.262,.065],[1.46,.21,.19,.048]],
-  tails:[[.15,1.01,-.27,.46,.19,.10],[-.24,.92,.19,.38,.22,.10]]},
+ heavy:{name:'Split-shoulder Mourner',color:0x514844,sides:7,form:2.5,hood:'cowl',
+  rings:[[.34,.14,.13,.062,-.027],[.69,.169,.16,.05,.008],[.89,.200,.18,.032,.020],[1.12,.269,.196,.009,.036],[1.31,.31,.198,.032,.046],[1.45,.12,.150,.058,.062]],
+  tails:[[-.241,1.228,.136,.76,.194,.34],[.205,1.07,-.159,.88,.17,.10],[.036,.88,.148,.65,.145,.30],[-.116,.91,-.196,.44,.166,.047]]},
  stoop:{name:'Humped carrier',color:0x514a3d,sides:9,form:1.4,hood:'cowl',
   rings:[[.47,.21,.18,.04,-.04],[.76,.30,.23,.06,-.06],[1.04,.37,.28,.11,-.10],[1.25,.34,.29,.14,-.14],[1.46,.19,.21,.09,-.13]],tails:[[-.23,1.00,.19,.53,.17,.14],[.14,.81,-.17,.26,.15,.10]]},
  rainwatch:{name:'Torn rain veil',color:0x4a4a37,sides:7,form:1.5,hood:'rain',
@@ -62,22 +63,29 @@ function shell(s,i){
  for(let k=0;k<n;k++)ix.push(top,top-n+k,top-n+(k+1)%n);
  return geometry(p,ix,c);
 }
-function panels(s){
- const p=[],ix=[],c=[];
- for(const [x,top,z,h,w,sweep] of s.tails){
-  const b=p.length/3;
-  for(let row=0;row<4;row++){
-   const t=row/3;
-   for(let q=0;q<3;q++){
-    const u=q-1;
-    p.push(x+u*w*(.43+.12*t),top-h*t+(row===3?.028*u:0),z+sweep*t*t+(q===1?-.026:.008));
-    const tone=.64-t*.17+(q===1?.10:0);
-    c.push(tone,tone*.97,tone*.90);
-    if(row<3&&q<2){const n=b+row*3+q;ix.push(n,n+1,n+3,n+1,n+4,n+3);}
+function panels(s,style,id){
+ const p=[],ix=[],c=[],pins=[],strips=[],rows=6,cols=5;
+ for(const [piece,[x,top,z,h,w,sweep]] of s.tails.entries()){
+  const b=p.length/3,leaf=(piece%2===0?1:-1)*(piece===0?1:.83);
+  for(let row=0;row<rows;row++){
+   const t=row/(rows-1);
+   for(let q=0;q<cols;q++){
+    const u=q/2-1, end=row===rows-1, pleat=Math.cos(q*2.87+piece*1.2)*.044*style.pleat;
+    const thread=end?(q===1||q===3?.080:-.053)*style.fray:0;
+    const drag=sweep*t*t+pleat*(.48+t*.52);
+    p.push(x+u*w*(.43+.15*t+leaf*.06*t),top-h*t+thread+(end?.03*u:0),z+drag);
+    const tone=.51-t*.18+(q%2?.12:0)+.07*Math.sin(piece*1.3+row*.65);
+    const pale=id==='heavy'?1.07:1;
+    c.push(tone*pale,tone*.93,tone*.86);
+    pins.push(t*t);strips.push(leaf);
+    if(row<rows-1&&q<cols-1){const n=b+row*cols+q;ix.push(n,n+1,n+cols,n+1,n+cols+1,n+cols);}
    }
   }
  }
- return geometry(p,ix,c);
+ const g=geometry(p,ix,c);
+ g.setAttribute('drape',new T.Float32BufferAttribute(pins,1));
+ g.setAttribute('strip',new T.Float32BufferAttribute(strips,1));
+ return g;
 }
 function sculpt( id ){
  const o=new T.Group();
@@ -95,10 +103,12 @@ function sculpt( id ){
   solid(o,canvas,.14,.17,.064,.18,.99,-.239,.12);
   break;
  case 'heavy':
-  oval(o,0x4c3c35,.387,.29,.155,0,1.09,-.217);
-  for(const [y,w,roll] of [[.81,.57,.23],[.93,.67,-.29],[1.10,.63,.21],[1.26,.53,-.21]])
-   solid(o,0x716151,w,.071,.081,0,y,-.311,roll);
-  solid(o,dark,.49,.08,.09,0,.695,-.228,.03);
+  // Thin ribcage line, steep folded collar and one high scapular panel.
+  oval(o,0x413432,.169,.173,.102,.161,1.22,.159,-.28);
+  solid(o,leather,.295,.053,.064,.076,.847,-.171,.07);
+  solid(o,0x675247,.15,.39,.051,.154,1.138,-.201,-.51);
+  solid(o,canvas,.119,.34,.045,-.105,1.172,-.160,.39);
+  for(let i=0;i<5;i++)solid(o,0x7b6b5e,.038,.014,.016,.052+i*.016,1.033-i*.045,-.196,.72);
   break;
  case 'stoop':
   oval(o,0x79664a,.255,.371,.257,-.19,1.23,.34,-.35);
@@ -185,7 +195,7 @@ export function installIntruderSilhouettes(torso,neck){
   const details=sculpt(id),head=hood(id,s.hood);
   details.name=s.name;details.visible=false;torso.add(details);
   head.name=s.name+' head';head.visible=false;neck.add(head);
-  models[id]={details,head,shell:shell(s,i),panels:panels(s),color:s.color,name:s.name};
+  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:s.color,name:s.name};
  }
  return models;
 }
@@ -202,5 +212,6 @@ export function fitIntruderSilhouette(ghost,look){
  parts.robe.material.color.setHex(model.color);
  frayedHems.material.color.setHex(model.color).multiplyScalar(1.08);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;
+ coatMotion.setStyle(look.id);
  coatMotion.replace(parts.robe,frayedHems);
 }

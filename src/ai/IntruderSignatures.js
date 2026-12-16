@@ -26,16 +26,18 @@ export function poseSignature(id,torso,neck,arms,feet,p){
   r.elbow.rotation.x+=.59*live;
   neck.rotation.x+=.20*live;
   break;
- case 'heavy':
-  // The wrapped torso folds under each heel impact and slowly opens again.
-  torso.position.y-=.18*impact;
-  torso.rotation.x-=.28*impact;
-  l.shoulder.rotation.z-=.28+.16*impact;
-  r.shoulder.rotation.z+=.12+.17*impact;
-  l.elbow.rotation.x=.42+.62*impact;
-  r.elbow.rotation.x=.42+.50*impact;
-  neck.rotation.x+=.17*impact;
+ case 'heavy':{
+  // One shoulder hangs high; it snaps down only once the planted boot takes weight.
+  const latch=ramp(t,.53,.70)-ramp(t,.89,1);
+  torso.rotation.x-=.09*impact+.15*latch*live;
+  torso.rotation.z+=.17*live-.23*latch*live;
+  l.shoulder.rotation.x=-.19+step*.43*passing;
+  r.shoulder.rotation.x=-.34*live+.48*latch;
+  l.elbow.rotation.x=.25+.29*passing;
+  r.elbow.rotation.x=.25+.53*latch;
+  neck.rotation.z-=.18*latch*live;
   break;
+ }
  case 'stoop':
   // The low hand follows the dragging leg, then the shoulder catches up.
   torso.rotation.z+=.19*live+.135*step*passing;

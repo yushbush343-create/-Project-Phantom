@@ -9,6 +9,10 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  pilgrim: [
+    'If a stop on its circuit is blocked, it can skip to the next reachable stop instead of waiting at the obstruction.',
+    'It sometimes makes an extra stop near the foyer and marks it with a deliberate heel tap.'
+  ],
   echo: [
     'Sometimes repeats a footstep from a nearby passage after the original goes quiet.',
     'After a failed hunt it can check both sides of its last sighting before leaving.'

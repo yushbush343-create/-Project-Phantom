@@ -95,7 +95,7 @@ export class GhostAI {
     this.stateTime = 0;
     this.entryGraceTime = 0;
     this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
-    this.pilgrimStop = 0; this.pilgrimStride = 0;
+    this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null;
     this.cameraForward = new THREE.Vector3();
@@ -358,7 +358,7 @@ export class GhostAI {
     // A bounded first opening makes one encounter readable without changing
     // other ghosts or making the circuit a standing safe zone.
     if (visible && distance < this.tuning.detectionRange && (this.hasHunted || this.stateTime >= 12)) {
-      this.pilgrimStop = 0; this.pilgrimStride = 0;
+      this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
       this.requestHunt(player,this.tuning.detectionRange);
       return;
     }
@@ -367,13 +367,29 @@ export class GhostAI {
       return;
     }
     const p=this.group.position, x=p.x, z=p.z;
-    const arrived=this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt);
+    const session=this.game.session;
+    const goal=this.waypoints[this.waypoint];
+    if(session?.rareDiaryActive("pilgrim",0)&&this.isBlocked(goal.x,goal.z)){
+      this.pilgrimDetourWait+=dt;
+      if(this.pilgrimDetourWait>=.8){
+        const next=(this.waypoint+1)%this.waypoints.length;
+        const candidate=this.waypoints[next];
+        if(!this.isBlocked(candidate.x,candidate.z)&&this.navigator.findPath(p,candidate).length&&
+           session.witnessRareDiary("pilgrim",0,p,"The footsteps leave the blocked stretch and take a different turn.")){
+          this.waypoint=next;this.pilgrimDetourWait=0;return;
+        }
+        this.pilgrimDetourWait=0;
+      }
+    }else this.pilgrimDetourWait=0;
+    const arrived=this.moveToward(goal,this.tuning.patrolSpeed,dt);
     this.pilgrimStride += Math.hypot(p.x-x,p.z-z);
     if (this.pilgrimStride >= .82) {
       this.pilgrimStride -= .82;
       if (inside) this.game.session?.scrapeAt?.(p,'heel');
     }
     if (!arrived) return;
+    if(this.waypoint===5&&session?.rareDiaryActive("pilgrim",1)&&
+       session.witnessRareDiary("pilgrim",1,p,"The circuit pauses. One heavy heel taps the foyer floor."))this.pilgrimStop=1.3;
     if (PILGRIM_STOPS.has(this.waypoint)) {
       this.pilgrimStop = .82;
       if (inside) this.game.session?.emitPilgrimCrossing?.(p,this.waypoint === 1);
@@ -727,7 +743,7 @@ export class GhostAI {
     this.boundPause=0;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
-    this.pilgrimStop = 0; this.pilgrimStride = 0;
+    this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
     this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;this.shelterSearch=null;this.rareBeamTime=0; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;

@@ -57,8 +57,17 @@ try {
     for(let i=0;i<48;i++)a.update(.04);
     const closetInspection=(s.rareDiary.witnessed&1)!==0&&a.state==='search';
     const shelterIntact=g.isHiding&&!closet.contains(a.group.position,.10)&&!a.group.visible;
-    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched:s.found.size===0,invisible,steadyLight,closetInspection,shelterIntact};
+    g.isHiding=false;
+    start('pilgrim',0,3.8,0,4);
+    const goal=a.waypoints[0], block=[goal.x-.12,goal.x+.12,goal.z-.12,goal.z+.12];
+    g.controls.colliders.push(block);
+    for(let i=0;i<21;i++)a.update(.04);
+    const detour=(s.rareDiary.witnessed&1)!==0&&a.waypoint===1&&a.state==='patrol';
+    g.controls.colliders.pop();
+    a.waypoint=5;a.group.position.copy(a.waypoints[5]);a.update(.04);
+    const heelMark=(s.rareDiary.witnessed&2)!==0&&a.pilgrimStop>1&&!a.group.visible;
+    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched:s.found.size===0,invisible,steadyLight,closetInspection,shelterIntact,detour,heelMark};
   });
-  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true});
-  console.log('PASS: Wraith, Echo and Revenant observed rare behaviors, deferred unlock, save, no false evidence and hunt-only visibility');
+  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true,detour:true,heelMark:true});
+  console.log('PASS: Wraith, Echo, Revenant and Pilgrim observed rare behaviors, deferred unlock, save, no false evidence and hunt-only visibility');
 }finally{await b.close();}

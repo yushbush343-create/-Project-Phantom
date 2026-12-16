@@ -1046,3 +1046,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - [Blackthorn plan](./PROJECT-PHANTOM-DRIFTER-PLAN.md). The Drifter follows a real navigation route between living room and east study. Genuine departure chills the previous room’s glass, not the ghost’s current location. An unconfirmed Cold Spot can relocate after another actual room transition, but the starter Thermometer confirms it only once. Keeps the old living-room Cold Spot intact for other cases, with no new walls, gear, passive model reveal or cooldown rules.
 - Controlled Chromium confirms both actual departures and the same pending record moves; wrong tools, walls, one scan and reset verified. Ordinary earned touch and native Tecno remain open.
+
+## Phase 8v: The Wailer
+
+- [Blackthorn plan](./PROJECT-PHANTOM-WAILER-PLAN.md). A real invisible foyer patrol causes a short, rising, positional wail and a physical stain near existing woodwork. The normal Residue Sampler rental (earned game credits) confirms Spectral Residue around the actual frame. The wail is not a hunt warning, does not disclose the model, and never records audio or needs a microphone. No new map/items/doors, no duplicated Echo clue, and ordinary later hunts and cooldown.
+- Production, rental gate, unique evidence signature, controlled Chromium and real offline Web Audio signal test passed. Ordinary earned touch case and physical Tecno remain open; Drifter’s separate natural run is active.

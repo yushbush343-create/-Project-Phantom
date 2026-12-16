@@ -523,6 +523,22 @@ export function createHouse(scene) {
   box(.023,.038,.023,mat.metal,0,.082,0,caretakerBell);
   bellBase.add(caretakerBell);
 
+  const wailSpore=document.createElement("canvas");wailSpore.width=wailSpore.height=64;
+  const wailArt=wailSpore.getContext("2d");
+  for(let i=0;i<8;i++){
+    const x=18+(i*13)%30,y=17+(i*17)%31,r=6+(i%4)*1.7;
+    const cloud=wailArt.createRadialGradient(x,y,0,x,y,r);
+    cloud.addColorStop(0,"rgba(198,188,166,.88)");
+    cloud.addColorStop(.61,"rgba(148,133,163,.65)");
+    cloud.addColorStop(1,"rgba(83,65,95,0)");
+    wailArt.fillStyle=cloud;wailArt.fillRect(x-r,y-r,r*2,r*2);
+  }
+  const wailPatch=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.MeshBasicMaterial({
+    map:new THREE.CanvasTexture(wailSpore),transparent:true,opacity:0,depthWrite:false
+  }));
+  wailPatch.rotation.y=Math.PI;
+  wailPatch.position.set(-1.98,1.35,5.34);wailPatch.visible=false;group.add(wailPatch);
+
   props.floor("Foyer console",foyer.children.slice(),[-2.8,-1.6,4.9,5.4],[-.19,.13,-.32,0],.81);
   props.item("Visitor register",[folio]);props.item("Vase",[vase]);
   box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
@@ -717,5 +733,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, driftPanes, wailPatch, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

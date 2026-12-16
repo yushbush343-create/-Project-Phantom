@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
 import { FootContacts } from "./FootContacts.js";
 import { CoatMotion } from "./CoatMotion.js";
+import {pressFloorSleeves} from "./SleeveCuts.js";
 import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilhouettes.js";
 import { poseSignature } from "./IntruderSignatures.js";
 import { poseAfterbeat } from "./IntruderAfterbeat.js";
@@ -1014,6 +1015,7 @@ export class GhostAI {
       }
       if(['small','stoop','night-porter','drifter','groundskeeper'].includes(look.id))holdLowHands(ghost,look.id);
       placeGhostFeet(ghost,contacts,look,p);
+      if(look.id==='small'||look.id==='heavy')pressFloorSleeves(armRig);
     }
     this.group.userData.entranceFX.visible=false;
     this.group.userData.air.visible=false;

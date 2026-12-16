@@ -2,6 +2,7 @@ import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
 import {COAT_STYLE} from './CoatStyles.js';
 import {tailoring} from './TailoredClothes.js';
+import {fitSleeveCuts} from './SleeveCuts.js';
 import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
@@ -189,6 +190,7 @@ export function fitIntruderSilhouette(ghost,look){
   if(fresh)material.needsUpdate=true;
  }
  frayedHems.material.color.setHex(model.frayColor).multiplyScalar(1.08);
+ fitSleeveCuts(look.id,parts.armRig);
  const sleeve=parts.armRig[0].shoulder.material;
  if(!sleeve.map)sleeve.needsUpdate=true;
  sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]);

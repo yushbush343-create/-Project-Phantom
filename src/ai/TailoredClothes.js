@@ -116,6 +116,75 @@ export function tailoring(id){
   for(const y of [102,118])tack(132,y,2.3);
   break;
  }
+ // Repair histories on the reverse: use full wrap coordinates so seams
+ // remain legible when the camera loses the face at a corner.
+ const fade=(x,y,rx,ry,c)=>{
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  g.addColorStop(0,c);g.addColorStop(.59,c);g.addColorStop(1,'rgba(21,17,14,0)');
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ };
+ for(const x of [0,256]){
+  ctx.save();ctx.translate(x,0);
+  switch(id){
+  case 'shroud':
+   seam([[-48,39],[-25,52],[4,57],[30,45],[47,29]]);
+   patch([[-14,132],[6,131],[8,148],[-16,151]],'#414245');
+   seam([[7,153],[6,191],[1,238]]);
+   fade(-15,227,27,52,'rgba(33,31,29,.42)');
+   break;
+  case 'small':
+   patch([[-24,52],[-6,47],[12,60],[5,91],[-22,96],[-29,76]],'#69514a');
+   seam([[-48,111],[-21,102],[-9,104],[26,118],[43,110]]);
+   break;
+  case 'heavy':
+   fade(11,74,47,35,'rgba(37,26,27,.47)');
+   line([[-29,54],[-7,62],[3,79],[13,86],[22,111]],shadow,6);
+   for(let i=0;i<8;i++)line([[-24+i*6,50+i*8],[-13+i*6,57+i*8]],thread,1.4);
+   break;
+  case 'rainwatch':
+   for(let i=0;i<4;i++)line([[-48+i*32,21],[-52+i*34,69],[-49+i*31,131],[-46+i*30,231]],thread,1,[9,5]);
+   patch([[-21,105],[26,94],[24,130],[-13,144]],'#49594f');
+   fade(14,195,31,91,'rgba(39,46,36,.46)');
+   break;
+  case 'night-porter':
+   seam([[-43,34],[-26,60],[-11,67],[8,63],[28,52],[44,31]]);
+   for(const m of [-1,1])seam([[m*10,37],[m*17,78],[m*12,110],[m*42,225]]);
+   for(let y=47;y<108;y+=9)tack(4,y,1.65);
+   break;
+  case 'groundskeeper':
+   patch([[-33,55],[8,49],[25,66],[22,111],[-16,119],[-37,97]],'#514a35');
+   seam([[-32,87],[-8,89],[23,79]]);
+   fade(19,117,35,29,'rgba(47,44,27,.44)');
+   break;
+  case 'cinder':
+   patch([[-36,38],[30,42],[24,76],[-28,83]],'#45484a');
+   for(let i=0;i<18;i++){
+    const a=rand()*78-39,y=64+rand()*72;
+    fade(a,y,1.6+rand()*2.5,2+rand()*4,'rgba(33,26,24,.61)');
+   }
+   seam([[-44,97],[-17,109],[12,106],[35,99]]);
+   break;
+  case 'stoop':
+   seam([[-44,33],[-21,43],[11,46],[47,39]]);
+   patch([[-20,52],[5,54],[6,67],[-23,68]],'#a7a28b');
+   line([[-15,56],[-1,59],[-5,65],[-17,64]],'#5d6055',1.3);
+   fade(-7,87,36,69,'rgba(44,51,49,.33)');
+   break;
+  case 'drifter':
+   patch([[-32,33],[-7,48],[22,53],[36,94],[10,112],[-23,94]],'#675451');
+   seam([[-30,78],[-21,82],[-8,96],[10,100],[44,130]]);
+   fade(23,122,24,50,'rgba(45,29,30,.43)');
+   break;
+  case 'warped':
+   poly([[-14,41],[10,43],[12,89],[40,144],[-40,145],[-10,91]],'#382e30');
+   seam([[-25,45],[-21,73],[-9,97],[-26,141]]);
+   seam([[18,46],[19,72],[10,97],[28,140]]);
+   for(let i=0;i<6;i++)line([[-8,64+i*5],[9,65+i*5]],thread,1.1);
+   break;
+  }
+  ctx.restore();
+ }
  // Grain and damp wear are baked and deterministic.
  const phase=rand()*6.28,paint=ctx.getImageData(0,0,256,256);
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){

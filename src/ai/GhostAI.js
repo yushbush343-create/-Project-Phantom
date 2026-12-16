@@ -65,7 +65,7 @@ const DRIFT_PATROL = [[.55,1.46],[1.55,1.44],[3.48,1.52],[4.34,2.38],[3.48,1.52]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const WAIL_PATROL = [[-.68,4.30],[-1.29,3.70],[-1.42,3.04],[-.23,2.73],[.42,3.28]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const LOCAL_PATROLS = {collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -73,7 +73,7 @@ export class GhostAI {
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
-    this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.rattlerOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
+    this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null;
@@ -187,7 +187,7 @@ export class GhostAI {
     if (this.profileKey === "grave" && this.graveOpeningTime > 0) return;
     if (this.profileKey === "usher" && this.usherOpeningTime > 0) return;
     if (this.profileKey === "watcher" && this.watcherOpeningTime > 0) return;
-    if (this.profileKey === "rattler" && this.rattlerOpeningTime > 0) return;
+    if (this.propOpeningTime > 0) return;
     if (this.profileKey === "hush" && this.hushOpeningTime > 0) return;
     if (this.profileKey === "lantern" && this.lanternOpeningTime > 0) return;
     if (this.profileKey === "drifter" && this.driftOpeningTime > 0) return;
@@ -405,7 +405,7 @@ export class GhostAI {
     this.graveOpeningTime = Math.max(0,this.graveOpeningTime-dt);
     this.usherOpeningTime = Math.max(0,this.usherOpeningTime-dt);
     this.watcherOpeningTime = Math.max(0,this.watcherOpeningTime-dt);
-    this.rattlerOpeningTime = Math.max(0,this.rattlerOpeningTime-dt);
+    this.propOpeningTime = Math.max(0,this.propOpeningTime-dt);
     this.hushOpeningTime = Math.max(0,this.hushOpeningTime-dt);
     this.lanternOpeningTime = Math.max(0,this.lanternOpeningTime-dt);
     this.driftOpeningTime = Math.max(0,this.driftOpeningTime-dt);
@@ -440,7 +440,8 @@ export class GhostAI {
         if (this.profileKey === "grave") this.graveOpeningTime = GRAVE_OPENING_SECONDS;
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
-        if (this.profileKey === "rattler") this.rattlerOpeningTime = RATTLER_OPENING_SECONDS;
+        if (this.profileKey === "rattler" || this.profileKey === "collector")
+          this.propOpeningTime = RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
         if (this.profileKey === "drifter") this.driftOpeningTime = DRIFT_OPENING_SECONDS;
@@ -452,7 +453,7 @@ export class GhostAI {
       if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
       else if (this.profileKey === "watcher") this.updateWatcher(player,distance,inside,visible,dt);
-      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.rattlerOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
+      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -463,7 +464,7 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.rattlerOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
+      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This
@@ -567,7 +568,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.rattlerOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
+    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;

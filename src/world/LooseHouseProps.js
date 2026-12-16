@@ -85,7 +85,7 @@ export class LooseHouseProps {
     return "CARRYING PROP · INTERACT TO SET DOWN";
   }
   start(p,dx,dz,distance,air=false,detach=false,style=false){
-    const roll=style===true||style==="roll", skitter=style==="skitter";
+    const roll=style===true||style==="roll", skitter=style==="skitter", gather=style==="gather";
     if(!p || p===this.held || this.jobs.has(p) || p.restUntil>this.game.elapsed)return false;
     const len=Math.hypot(dx,dz);if(len<.001)return false;
     const at=p.mesh.getWorldPosition(new THREE.Vector3());
@@ -108,10 +108,10 @@ export class LooseHouseProps {
       to.y=y+flatY;
     }else if(at.y>flatY+.08)to.y=this.heightAt(to.x,to.z,radius)+flatY;
     this.root.attach(p.mesh);p.unhooked=true;
-    this.jobs.set(p,{at,to,age:0,duration:roll?.62:skitter?.36:detach?.42:air?.46:.24,arc:air?.36:0,detach,roll,baseAngle:p.mesh.rotation.z});
+    this.jobs.set(p,{at,to,age:0,duration:roll?.62:skitter?.36:gather?.55:detach?.42:air?.46:.24,arc:air?.36:0,detach,roll,gather,baseAngle:p.mesh.rotation.z});
     p.restUntil=this.game.elapsed+.94;
-    this.game.session?.scrapeAt(at,skitter?"rattle":roll?"threshold":(detach||air));
-    if(!air&&!roll&&!skitter)this.game.emitNoise(at,detach?5:3.5);
+    this.game.session?.scrapeAt(at,gather?"gather":skitter?"rattle":roll?"threshold":(detach||air));
+    if(!air&&!roll&&!skitter&&!gather)this.game.emitNoise(at,detach?5:3.5);
     return true;
   }
   ghostToss(ghost,strong){
@@ -160,7 +160,7 @@ export class LooseHouseProps {
     for(const [p,job] of this.jobs){
       job.age+=dt;
       const t=Math.min(1,job.age/job.duration);
-      const progress=job.roll ? t*(2-t) : t;
+      const progress=job.roll ? t*(2-t) : job.gather ? t*t*(3-2*t) : t;
       this.target.lerpVectors(job.at,job.to,progress);
       this.target.y+=Math.sin(Math.PI*t)*job.arc;
       p.mesh.position.copy(this.root.worldToLocal(this.target));

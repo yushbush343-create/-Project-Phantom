@@ -4,6 +4,7 @@ import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
+import { CollectorPile, COLLECTOR_REASON } from '../world/CollectorPile.js';
 import { WailResidue, WAIL_REASON } from '../world/WailResidue.js';
 import { DriftCold, DRIFT_REASON } from '../world/DriftCold.js';
 import { LanternLamp, LANTERN_REASON } from '../world/LanternLamp.js';
@@ -65,6 +66,7 @@ export class Session {
     this.lanternLamp = new LanternLamp(game);
     this.driftCold = new DriftCold(game);
     this.wailResidue = new WailResidue(game);
+    this.collectorPile = new CollectorPile(game);
     this.lurkerSightline = new TraceSightline(game.house);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
@@ -519,6 +521,10 @@ export class Session {
   }
   emitTrailMovement(position) {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('ultraviolet')) return null;
+    if(this.ghostCase.behaviorProfile==='collector'){
+      if(this.game.ghostAI.state==='patrol')this.collectorPile.observe(position);
+      return null;
+    }
     if(this.ghostCase.behaviorProfile==='grave'){
       const p=this.game.camera.position;
       if(this.game.ghostAI.state!=='patrol'||!inHouse(p.x,p.z))return null;
@@ -535,7 +541,7 @@ export class Session {
     return record;
   }
   scrapeAt(position,kind='wood') {
-    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold', drip=kind==='drip';
+    const fabric=kind==='fabric', rattle=kind==='rattle', gathering=kind==='gather', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold', drip=kind==='drip';
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -560,15 +566,18 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(drip?1560:heel?210:threshold?730:breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
-    filter.frequency.exponentialRampToValueAtTime(drip?480:heel?86:threshold?215:breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
-    const volume=(drip ? .59 : heel ? .56 : threshold ? .72 : breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(drip?1560:heel?210:threshold?730:breath?1300:electrical?2760:fabric?1140:rattle?1380:gathering?510:850,now);
+    filter.frequency.exponentialRampToValueAtTime(drip?480:heel?86:threshold?215:breath?780:electrical?910:fabric?520:rattle?620:gathering?175:360,now+.44);
+    const volume=(drip ? .59 : heel ? .56 : threshold ? .72 : breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : gathering ? .57 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+(breath ? .08 : .025));
     if (heel || threshold || drip) {
       gain.gain.exponentialRampToValueAtTime(volume*.10,now+.075);
       if (heel || drip) gain.gain.exponentialRampToValueAtTime(volume*.52,now+.109);
       gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
+    } else if(gathering) {
+      gain.gain.exponentialRampToValueAtTime(volume*.64,now+.25);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.48);
     } else {
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
     gain.gain.exponentialRampToValueAtTime(volume*.55,now+.37);
@@ -588,7 +597,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wailResidue,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wailResidue,this.collectorPile,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -605,7 +614,7 @@ export class Session {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
-      return this.wailResidue.canScan(record,p) && this.driftCold.canScan(record,p) && this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
+      return this.collectorPile.canScan(record,p,this.activeTool) && this.wailResidue.canScan(record,p) && this.driftCold.canScan(record,p) && this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
@@ -801,7 +810,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.collectorPile.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -832,6 +841,11 @@ export class Session {
     this.usherLatches.update(dt);
     this.driftCold.update(dt);
     this.wailResidue.update(dt);
+    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='collector'){
+      this.collectorPile.update(dt,this.activeTool,anchor=>this.activity.emit(anchor,this.ghostCase.signature,COLLECTOR_REASON,{
+        ultraviolet:{...EVIDENCE.ultraviolet,trigger:COLLECTOR_REASON}
+      }));
+    }
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')
       this.lanternLamp.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,LANTERN_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:LANTERN_REASON}

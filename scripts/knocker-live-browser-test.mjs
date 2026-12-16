@@ -56,7 +56,12 @@ const run=1;
     await touch('touchStart',x,y);await touch('touchMove',x+side*box.width*.37,y-forward*box.width*.37);
     const start=await elapsed();
     const until=Date.now()+Math.max(48000, seconds*50000);
-    try { while(await elapsed()<start+seconds && Date.now()<until)await nap(33); }
+    try {
+      while(await elapsed()<start+seconds && Date.now()<until){
+        if(await page.locator('#session-title').isVisible()) throw new Error('Case ended during movement');
+        await nap(70);
+      }
+    }
     finally { await touch('touchEnd'); }
     if(await elapsed()<start+seconds)throw new Error('Touch hold missed its elapsed-time target');
   };
@@ -250,11 +255,15 @@ try {
   const entered=await elapsed();
   stage='study door casing';
   if(process.env.INPUT_QUEUE){await go(1.45);await strafe(.76,1);await turn(-.12,0);}
-  else {await go(1.95);await strafe(1.25,1);await go(.55);await turn(.14,-.06);}
+  else {
+    // Follow the successfully walked living-room approach in one continuous
+    // route so the first reply window isn't lost while comparing screenshots.
+    await go(1.45);await strafe(.76,1);await turn(-.083,0);await go(.61);
+  }
   await snap('study-approach');
   await manual('manual-study');
   let target=(await prompt()).includes('KNOCK ON FRAME');
-  for(const [heading,pitch] of [[.14,-.06],[.37,-.05],[-.12,-.05],[.60,-.05],[-.38,-.05],[.14,-.22],[.37,-.22],[-.12,-.22]]) {
+  for(const [heading,pitch] of [[-.083,0],[-.11,0],[-.045,0],[.14,-.06],[.37,-.05],[-.12,-.05],[.60,-.05],[-.38,-.05],[.14,-.22],[.37,-.22],[-.12,-.22]]) {
     if(target)break;
     await turn(heading,pitch);
     if((await prompt()).includes('KNOCK ON FRAME')){target=true;break;}

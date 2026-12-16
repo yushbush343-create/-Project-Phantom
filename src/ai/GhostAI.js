@@ -25,7 +25,11 @@ const ASHEN_PATROL = [[-4.15,-5.58],[-3.08,-5.75],[-3.04,-3.98],[-3.12,-2.27]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const LURKER_PATROL = [[-.75,3.85],[-1.45,2.65],[-.8,1.35],[.6,1.35]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+// The eastern turn uses the room opening north of the study divider.
+const PILGRIM_PATROL = [[-.75,3.85],[-1.15,1.35],[.60,1.35],[3.35,1.58],[.60,1.35],[.50,3.68]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const PILGRIM_STOPS = new Set([1,3]);
+const LOCAL_PATROLS = {pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -34,6 +38,7 @@ export class GhostAI {
     this.stateTime = 0;
     this.entryGraceTime = 0;
     this.ashenOpeningTime = 0;
+    this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null;
     this.cameraForward = new THREE.Vector3();
@@ -140,7 +145,7 @@ export class GhostAI {
 
   hear(position, radius = 6) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
-    if (this.profileKey === "lurker") return;
+    if (this.profileKey === "lurker" || this.profileKey === "pilgrim") return;
     // Finish the opening fixture interaction before following a footstep away.
     if (this.ashenOpeningTime > 0 && this.game.session?.ashenFixture?.recordId === null) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
@@ -255,6 +260,33 @@ export class GhostAI {
     return distance<.3;
   }
 
+  updatePilgrim(player, distance, inside, visible, dt) {
+    // A bounded first opening makes one encounter readable without changing
+    // other ghosts or making the circuit a standing safe zone.
+    if (visible && distance < this.tuning.detectionRange && (this.hasHunted || this.stateTime >= 12)) {
+      this.pilgrimStop = 0; this.pilgrimStride = 0;
+      this.requestHunt(player,this.tuning.detectionRange);
+      return;
+    }
+    if (this.pilgrimStop > 0) {
+      this.pilgrimStop = Math.max(0,this.pilgrimStop-dt);
+      return;
+    }
+    const p=this.group.position, x=p.x, z=p.z;
+    const arrived=this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt);
+    this.pilgrimStride += Math.hypot(p.x-x,p.z-z);
+    if (this.pilgrimStride >= .82) {
+      this.pilgrimStride -= .82;
+      if (inside) this.game.session?.scrapeAt?.(p,'heel');
+    }
+    if (!arrived) return;
+    if (PILGRIM_STOPS.has(this.waypoint)) {
+      this.pilgrimStop = .82;
+      if (inside) this.game.session?.emitPilgrimCrossing?.(p,this.waypoint === 1);
+    }
+    this.waypoint=(this.waypoint+1)%this.waypoints.length;
+  }
+
   updateLurker(player, distance, inside, visible, dt) {
     const position = this.group.position;
     this.whisperCooldown = Math.max(0, this.whisperCooldown - dt);
@@ -316,7 +348,8 @@ export class GhostAI {
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
-      if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
+      if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
+      else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
       else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
@@ -388,7 +421,7 @@ export class GhostAI {
     if (this.state !== "manifest") {
       const activityDistance = Math.hypot(this.group.position.x - this.lastActivityPosition.x, this.group.position.z - this.lastActivityPosition.z);
       const movedThisFrame = previousX !== this.group.position.x || previousZ !== this.group.position.z;
-      if (movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
+      if (this.profileKey !== "pilgrim" && movedThisFrame && activityDistance >= 1.15 && this.activityCooldown <= 0) {
         const disturbance = this.game.session?.emitMovementActivity?.(this.group.position);
         if (disturbance) this.lastActivityPosition.copy(this.group.position);
         // An outdoor or out-of-room movement doesn't spend the opportunity.
@@ -413,6 +446,7 @@ export class GhostAI {
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null;
+    this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;

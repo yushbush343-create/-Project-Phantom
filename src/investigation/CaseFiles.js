@@ -22,7 +22,8 @@ export const ENTITIES = [
   { name: 'The Mimic', profile: 'mimic', minClearance: 3, tell: 'Copies another entity’s habits. One borrowed trace can pass a field scan.', evidence: ['cold', 'imprint', 'displaced', 'static'] },
   { name: 'The Seamstress', profile: 'seamstress', minClearance: 4, tell: 'Haunts the sewing room and pulls nearby hanging fabric taut.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'thread'] },
   { name: 'The Ashen', profile: 'ashen', minClearance: 4, tell: 'A burned presence that pulls the current from kitchen fixtures and leaves fresh soot.', evidence: ['displaced', 'whisper', 'resonance', 'imprint', 'scorch'] },
-  { name: 'The Lurker', profile: 'lurker', minClearance: 4, tell: 'Whispers from blind corners and creeps closer when ignored. Direct flashlight light drives it back before a hunt.', evidence: ['displaced', 'whisper', 'resonance', 'writing', 'imprint'] }
+  { name: 'The Lurker', profile: 'lurker', minClearance: 4, tell: 'Whispers from blind corners and creeps closer when ignored. Direct flashlight light drives it back before a hunt.', evidence: ['displaced', 'whisper', 'resonance', 'writing', 'imprint'] },
+  { name: 'The Pilgrim', profile: 'pilgrim', minClearance: 4, tell: 'Repeats a short route, with the same steps and taps at its crossings. It does not leave the circuit just to investigate a sound.', evidence: ['displaced', 'cold', 'imprint', 'resonance', 'ultraviolet'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, entityEligible, evidenceVariants } from '../src/investigation/CaseFiles.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
+const pilgrim=ENTITIES.find(entity=>entity.profile==='pilgrim');
+assert.ok(pilgrim,'Pilgrim has a regular case');
+assert.equal(entityEligible(pilgrim,STARTER_TOOLS,3),false);
+assert.equal(entityEligible(pilgrim,STARTER_TOOLS,4),true);
+assert.deepEqual(pilgrim.evidence,['displaced','cold','imprint','resonance','ultraviolet']);
+const variants=ENTITIES.flatMap(evidenceVariants).map(keys=>[...keys].sort().join(','));
+assert.equal(new Set(variants).size,variants.length);
+assert.equal(GHOST_PROFILES.pilgrim.tuning.cooldownDuration ?? BASE_TUNING.cooldownDuration,10);
+console.log('PASS: Pilgrim clearance, unique five-clue case, starter equipment and recovery');

@@ -300,6 +300,17 @@ export class Session {
     if (this.phase !== 'playing') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
   }
+  emitPilgrimCrossing(position, livingRoom) {
+    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'pilgrim') return;
+    this.scrapeAt(position,'threshold');
+    const p=this.game.camera.position;
+    if (Math.hypot(position.x-p.x,position.z-p.z)<5.5)
+      this.game.ghostAI.setStatus('FOOTSTEPS · TAP');
+    if (livingRoom) {
+      this.emitMovementActivity(position);
+      this.emitPatrolActivity(position);
+    }
+  }
   emitLurkerWhisper(position) {
     if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'lurker') return;
     const reason = 'lurker-whisper';
@@ -350,7 +361,7 @@ export class Session {
     return record;
   }
   scrapeAt(position,kind='wood') {
-    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath';
+    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold';
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -375,14 +386,20 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
-    filter.frequency.exponentialRampToValueAtTime(breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
-    const volume=(breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(heel?210:threshold?730:breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
+    filter.frequency.exponentialRampToValueAtTime(heel?86:threshold?215:breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
+    const volume=(heel ? .56 : threshold ? .72 : breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+(breath ? .08 : .025));
+    if (heel || threshold) {
+      gain.gain.exponentialRampToValueAtTime(volume*.10,now+.075);
+      if (heel) gain.gain.exponentialRampToValueAtTime(volume*.52,now+.109);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
+    } else {
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
     gain.gain.exponentialRampToValueAtTime(volume*.55,now+.37);
     gain.gain.exponentialRampToValueAtTime(.0001,now+.49);
+    }
     source.connect(filter);filter.connect(gain);
     if(stereo){stereo.pan.value=Math.max(-1,Math.min(1,pan));gain.connect(stereo);stereo.connect(master);}
     else gain.connect(master);

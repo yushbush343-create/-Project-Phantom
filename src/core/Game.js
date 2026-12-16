@@ -99,7 +99,10 @@ export class Game {
   }
   emitNoise(position=this.camera.position,radius=6,source=null){
     if(this.isHiding)return;
-    if(source==='footstep')this.session?.observeMournerStep?.(position,radius);
+    if(source==='footstep'){
+      if(this.session?.hushFootstep?.(position))return;
+      this.session?.observeMournerStep?.(position,radius);
+    }
     this.ghostAI?.hear(position,radius,source);
   }
   collectEquipment(itemId, pickup){
@@ -129,6 +132,7 @@ export class Game {
     pickup.position.set(this.camera.position.x/scale,0,this.camera.position.z/scale);
     pickup.visible=true;
     if(this.session?.rareDiaryActive("wraith",0))this.emitNoise(this.camera.position,6,"dropped-kit");
+    this.ghostAI?.noticeDrifterDrop(this.camera.position);
     if(itemId==="flashlight"){
       this.hasFlashlight=false;
       this.flashlight.visible=false;
@@ -299,5 +303,5 @@ export class Game {
     this.house.wing.interior.visible=!outside || (this.house.door.userData.open && z<=12.9 && Math.abs(x)<2.4);
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
-  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.session?.drownedWetTrail.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

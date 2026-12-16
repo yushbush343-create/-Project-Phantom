@@ -5,10 +5,12 @@ import { GridNavigator } from "./GridNavigator.js";
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
 import { HOUSE_SCALE, WING_BACK, inHouse, inLaundry } from "../world/BlackthornLayout.js";
+import { driftRoomAt } from '../world/DriftCold.js';
 import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
 const ASHEN_OPENING_SECONDS = 6;
 const DROWNED_APPROACH_SECONDS = 5.5;
+const DROWNED_DRY_STUMBLE = 1.08;
 const BELLMAN_OPENING_SECONDS = 5.2;
 const KNOCKER_APPROACH_SECONDS = 6.4;
 const GRAVE_OPENING_SECONDS = 5;
@@ -94,10 +96,11 @@ export class GhostAI {
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
-    this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
+    this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
+    this.driftDiversion=null;
     this.whisperCooldown = 0;
-    this.lurkerRetreat = null;
+    this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0;
     this.cameraForward = new THREE.Vector3();
     this.waypoint = 0;
     this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;this.shelterSearch=null;
@@ -246,6 +249,7 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
+    if(next!=="patrol")this.driftDiversion=null;
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
@@ -262,7 +266,7 @@ export class GhostAI {
       this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
       this.hasHunted = true;
       this.warningRange = 0;
-      this.huntSightTime = 0;this.rareBeamTime=0;
+      this.huntSightTime = 0;this.rareBeamTime=0;this.drownedWasWet=false;this.drownedStumble=0;
       this.statusCooldown = 0;
       this.setStatus("ENTITY HUNTING");
     } else if (next === "investigate") {
@@ -397,25 +401,69 @@ export class GhostAI {
     this.waypoint=(this.waypoint+1)%this.waypoints.length;
   }
 
+  noticeDrifterDrop(position){
+    if(this.profileKey!=="drifter"||this.state!=="patrol"||this.driftDiversion||
+       !this.game.session?.rareDiaryActive("drifter",0))return;
+    const current=this.group.position, room=driftRoomAt(current.x,current.z);
+    if(!room||room!==driftRoomAt(position.x,position.z)||Math.hypot(position.x-current.x,position.z-current.z)>4)return;
+    const index=this.waypoints.findIndex(point=>{
+      const target=driftRoomAt(point.x,point.z);
+      return target&&target!==room&&!this.isBlocked(point.x,point.z)&&this.navigator.findPath(current,point).length;
+    });
+    if(index>=0){this.driftDiversion={room,time:6.5};this.waypoint=index;}
+  }
+
   updateLurker(player, distance, inside, visible, dt) {
     const position = this.group.position;
     this.whisperCooldown = Math.max(0, this.whisperCooldown - dt);
+    this.lurkerRetry=Math.max(0,this.lurkerRetry-dt);
     this.direction.set(position.x-player.x, 1.35-player.y, position.z-player.z).normalize();
     const facing = this.game.camera.getWorldDirection(this.cameraForward).dot(this.direction);
     const lit = visible && distance < 7 && this.game.flashlight.visible &&
       facing >= Math.cos(this.game.flashlight.angle);
-    if (lit || this.lurkerRetreat) {
-      if (!this.lurkerRetreat) {
-        // Pick a reachable retreat down the existing patrol instead of backing through a wall.
-        this.lurkerRetreat = this.waypoints.reduce((best,point) =>
-          point.distanceToSquared(player) > best.distanceToSquared(player) ? point : best);
+    const session=this.game.session;
+    if(lit||this.lurkerRetreat||this.lurkerHold>0){
+      this.lurkerBurst=0;
+      if(this.lurkerHold>0){
+        this.lurkerHold=Math.max(0,this.lurkerHold-dt);
+        return;
       }
-      if (this.moveToward(this.lurkerRetreat, 1.25, dt) && !lit) this.lurkerRetreat = null;
+      if(!this.lurkerRetreat){
+        if(this.lurkerRetry>0)return;
+        this.lurkerRetry=.5;
+        // Pick the furthest waypoint with a usable route, not one blocked by movable props.
+        const options=[...this.waypoints].sort((a,b)=>b.distanceToSquared(player)-a.distanceToSquared(player));
+        this.lurkerRetreat=options.find(point=>!this.isBlocked(point.x,point.z)&&
+          this.navigator.findPath(position,point).length)??null;
+        this.lurkerRetreatLimit=4;
+      }
+      if(!this.lurkerRetreat)return;
+      const moved=this.moveToward(this.lurkerRetreat,1.25,dt);
+      this.lurkerRetreatLimit-=dt;
+      if(!lit&&(moved||this.lurkerRetreatLimit<=0)){
+        this.lurkerRetreat=null;
+        if(moved&&session?.rareDiaryActive("lurker",1)&&session.witnessRareDiary("lurker",1,position,"A breath catches at the far end. Nothing follows.","breath"))
+          this.lurkerHold=1.4;
+      }
       return;
     }
 
     const closing = inside && distance < 5.5 && (!visible || facing < .82);
     const x = position.x, z = position.z;
+    if(this.lurkerBurst>0){
+      this.lurkerBurst=Math.max(0,this.lurkerBurst-dt);
+      if(closing&&visible&&distance>2.35){
+        const safeTime=Math.min(dt,(distance-2.35)/1.5);
+        this.moveToward(player,1.5,safeTime);
+        return;
+      }
+      this.lurkerBurst=0;
+    }else if(closing&&visible&&facing>.05&&distance>3&&distance<4.9&&
+      this.navigator.clearSegment(position,player)&&session?.rareDiaryActive("lurker",0)&&
+      session.witnessRareDiary("lurker",0,position,"Quick steps close in just beyond the edge of your view.","heel")){
+      this.lurkerBurst=.62;
+      return;
+    }
     if (closing && visible && distance < this.tuning.detectionRange && this.whisperCooldown > 0 && this.whisperCooldown < 4.75) {
       this.requestHunt(player,this.tuning.detectionRange);
       return;
@@ -480,6 +528,7 @@ export class GhostAI {
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
     const inside = !this.game.isHiding && inHouse(player.x,player.z);
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
+    if(this.driftDiversion&&(this.driftDiversion.time-=dt)<=0)this.driftDiversion=null;
     const drownedOpening = this.profileKey === "drowned" && !this.hasHunted &&
       this.drownedApproachTime < DROWNED_APPROACH_SECONDS;
     const paleOpening = this.profileKey === "pale" && !this.hasHunted && this.paleApproachTime < PALE_APPROACH_SECONDS;
@@ -610,8 +659,17 @@ export class GhostAI {
         this.huntSightTime += dt;
         this.game.furniture?.ghostContact(this,"hunt",true);
         const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
-        const dampBoost=this.profileKey === "drowned" && inLaundry(this.group.position.x,this.group.position.z) ? .29 : 0;
-        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost + cadence;
+        let dampBoost=0,dryPenalty=0;
+        if(this.profileKey==="drowned"){
+          const at=this.group.position,wet=inLaundry(at.x,at.z);
+          if(this.drownedWasWet&&!wet&&this.game.session?.rareDiaryActive("drowned",1)&&
+             this.game.session.witnessRareDiary("drowned",1,at,"Wet footsteps stumble on the dry side.","drip"))
+            this.drownedStumble=DROWNED_DRY_STUMBLE;
+          this.drownedWasWet=wet;
+          this.drownedStumble=wet?0:Math.max(0,this.drownedStumble-dt);
+          dampBoost=wet?.29:0;dryPenalty=this.drownedStumble>0?.42:0;
+        }
+        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost + cadence - dryPenalty;
         this.moveToward(player,huntSpeed,dt);
         if(marrow&&this.marrowStartPending){
           const dx=this.group.position.x-previousX,dz=this.group.position.z-previousZ;
@@ -707,8 +765,10 @@ export class GhostAI {
         this.game.session?.emitKnockerCall?.(this.group.position);
       if (this.profileKey === "bellman" && movedThisFrame && this.state === "patrol")
         this.game.session?.emitBellmanChime?.(this.group.position);
-      if (this.profileKey === "drowned" && movedThisFrame && this.state === "patrol")
+      if (this.profileKey === "drowned" && movedThisFrame && this.state === "patrol"){
         this.game.session?.emitWasherCondensation?.(this.group.position);
+        this.game.session?.followDrownedPatrol?.(this.group.position);
+      }
       if (this.profileKey === "ashen" && (this.state === "patrol" || this.state === "investigate"))
         this.game.session?.emitFixtureActivity?.(this.group.position,dt);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
@@ -740,9 +800,9 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
+    this.boundPause=0;this.driftDiversion=null;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
-    this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
+    this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
     this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;this.shelterSearch=null;this.rareBeamTime=0; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;

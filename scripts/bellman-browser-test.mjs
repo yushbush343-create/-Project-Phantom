@@ -14,7 +14,7 @@ try {
   // Controlled regression, separate from the ordinary touch case.
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI, bell=s.bellChime;
-    g.stop();s.setEntity(index);a.reset();
+    g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     g.camera.position.set(0,1.65,4.7);
     const chimes=[], play=s.playCaretakerChime.bind(s);
     s.playCaretakerChime=(at,real)=>{chimes.push([real,at.clone()]);play(at,real);};
@@ -79,18 +79,19 @@ try {
       return context.startRendering();
     };
     try {
-      const real=await render(true), fake=await render(false);
+      const real=await render(true), fake=await render(false), reverse=await render("reverse");
       const rms=(buffer,channel,t)=>{
         const values=buffer.getChannelData(channel);
         const slice=values.subarray(Math.floor(t*48000),Math.floor((t+.05)*48000));
         return Math.sqrt(slice.reduce((sum,x)=>sum+x*x,0)/slice.length);
       };
       return {realStart:rms(real,0,.04), realMiddle:rms(real,0,.26), realLate:rms(real,0,.59),
-        fakeStart:rms(fake,0,.04), fakeLate:rms(fake,0,.59), right:rms(real,1,.04)};
+        fakeStart:rms(fake,0,.04), fakeLate:rms(fake,0,.59), reverseLate:rms(reverse,0,.74), right:rms(real,1,.04)};
     }finally{s.audio=audio;s.muted=muted;g.controls.yaw=facing;}
   });
   assert.ok(sound.realStart>.0002&&sound.realMiddle>.0002&&sound.realLate>.0002,'all three real strikes render');
   assert.ok(sound.fakeStart>.0002&&sound.fakeLate<.00001,'decoy audio has no later strikes');
+  assert.ok(sound.reverseLate>.0002&&sound.fakeLate<.00001,'the reversed rare decoy renders a distinct late strike');
   assert.ok(sound.right < sound.realStart*.5,'left-of-player bell pans to the left');
   assert.deepEqual(errors,[]);
   console.log('PASS: live patrol chimes, decoy, anchored resonance, tool/occlusion, hunt visibility and reset',result);

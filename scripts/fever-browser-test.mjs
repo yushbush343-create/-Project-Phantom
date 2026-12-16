@@ -11,7 +11,7 @@ try{
   await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,f=s.feverPulse;
-    g.stop();s.setEntity(index);a.reset();a.hasLineOfSight=()=>false;
+    g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();a.hasLineOfSight=()=>false;
     const tick=n=>{for(let i=0;i<n;i++){g.elapsed+=.05;a.update(.05);s.update(.05);}};
     g.camera.position.set(.36,1.65,4.45);a.setState('patrol');tick(120);
     const outside=f.heat===0&&!f.ring.visible&&!f.recordId;

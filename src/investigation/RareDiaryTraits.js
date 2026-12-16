@@ -9,6 +9,46 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  wailer: [
+    'A shorter echo can follow the Wailer along the foyer after the first cry. It leaves no second stain.',
+    'A Spirit Box pulse during the original cry can delay the Wailer’s approach without clearing its stain.'
+  ],
+  fever: [
+    'A scan beside its rattling saucer can set off a short burst of faster clattering.',
+    'If you stay still and quiet beside the agitated saucer, the fever can break for a moment without clearing its trace.'
+  ],
+  drifter: [
+    'If you set down an instrument while it is roaming your room, it can leave for the other room.',
+    'When it leaves the same room again, the old cold pane can clear and fog over a second time.'
+  ],
+  hush: [
+    'One footstep in the quiet patch can be swallowed completely, so it cannot draw an investigation.',
+    'If you step out while the room is still quiet, a breath follows from the edge before outside sound returns.'
+  ],
+  bellman: [
+    'A distant bell can answer with all three notes in reverse order. The distant answer leaves no reading.',
+    'Scanning with a Spirit Box beside the ringing bell can cut the chime short. The EMF trace remains.'
+  ],
+  drowned: [
+    'A trail of wet drops can follow its patrol after it chills the washer. The drops dry quickly.',
+    'After sprinting out of the laundry, it can briefly stumble on the dry side of the doorway.'
+  ],
+  seamstress: [
+    'A curtain it has just drawn can snap slack and tighten again without a hand on it.',
+    'Knocking down the tightened cloth can make the pull release. The same stitch remains on the cloth.'
+  ],
+  ashen: [
+    'The kitchen lamp can go fully dark once, just after its usual flicker has settled.',
+    'A steady flashlight can quiet a smouldering afterglow without erasing the scorch.'
+  ],
+  knocker: [
+    'If you answer before its first call finishes, it can answer with a slower code. Wait for that code to finish.',
+    'A correctly timed reply can be followed by a softer knock on the far side of the frame.'
+  ],
+  lurker: [
+    'When you look past it without lighting it, it can close the distance in a short burst but stops short of contact.',
+    'After retreating from a held flashlight, it can stay back briefly after the beam goes away.'
+  ],
   pilgrim: [
     'If a stop on its circuit is blocked, it can skip to the next reachable stop instead of waiting at the obstruction.',
     'It sometimes makes an extra stop near the foyer and marks it with a deliberate heel tap.'

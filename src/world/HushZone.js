@@ -17,7 +17,7 @@ export class HushZone {
   }
   reset(){
     this.recordId=null;this.timeLeft=0;this.cooldown=0;
-    this.underHush=false;this.paper.rotation.z=0;
+    this.underHush=false;this.afterHush=0;this.paper.rotation.z=0;
   }
   attempt(position,emit){
     const p=this.game.camera.position;
@@ -34,16 +34,22 @@ export class HushZone {
     this.timeLeft=SPAN;
     this.cooldown=8.7;
   }
-  update(dt,allowed){
+  update(dt,allowed,edge=null){
     this.cooldown=Math.max(0,this.cooldown-dt);
+    const wasTrailing=this.afterHush>0;
+    this.afterHush=allowed?Math.max(0,this.afterHush-dt):0;
     this.timeLeft=allowed ? Math.max(0,this.timeLeft-dt) : 0;
     this.paper.rotation.z=this.timeLeft>0 ? Math.sin((SPAN-this.timeLeft)*18)*.22*(this.timeLeft/SPAN) : 0;
     const p=this.game.camera.position;
     const audible=this.timeLeft>0&&Math.hypot(p.x-this.anchor.x,p.z-this.anchor.z)<HEAR_RADIUS&&
       this.sightline.clear(p,this.anchor);
-    if(audible===this.underHush)return false;
+    const changed=audible!==this.underHush;
+    if(changed&&this.underHush&&!audible&&this.timeLeft>0&&
+       Math.hypot(p.x-this.anchor.x,p.z-this.anchor.z)<HEAR_RADIUS+.65&&edge?.(this.anchor)){
+      this.afterHush=.65;
+    }
     this.underHush=audible;
-    return true;
+    return changed||wasTrailing!==(this.afterHush>0);
   }
   canScan(record,player){
     return record.id!==this.recordId||this.sightline.clear(player,this.anchor);

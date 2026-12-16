@@ -22,11 +22,14 @@ try {
     // Ordinary player interaction cannot mint this clue, nor can another actor.
     s.setEntity(3);
     const wrongEntity=s.emitThreadActivity(s.sewingThread.refreshAnchor().clone(),1);
-    s.setEntity(index);a.reset();
+    s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     s.addEquipment('flashlight');s.addEquipment('uv-light');s.setTool('flashlight');
     const stages={wrongEntity:!!wrongEntity,hidden:!a.group.visible,before:s.sewingThread.recordId,
       start:a.group.position.toArray(),first:a.waypoints.every(p=>!a.isBlocked(p.x,p.z))};
-    g.start();
+    // Deterministic fixture time, not a natural run: run normal fixed-step
+    // game updates on the real patrol so SwiftShader wall time cannot hide a regression.
+    for(let i=0;i<1400&&s.sewingThread.age<.76&&s.phase==='playing';i++)g.update(.05);
+    if(s.sewingThread.age<.76)throw new Error(JSON.stringify({elapsed:g.elapsed,state:a.state,phase:s.phase,position:a.group.position.toArray(),waypoint:a.waypoint,linger:s.sewingThread.linger}));
     return stages;
   },index);
   assert.deepEqual({...pre,start:undefined},{wrongEntity:false,hidden:true,before:null,first:true,start:undefined});

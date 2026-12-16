@@ -59,6 +59,7 @@ export function createAshenFixture(group, box, materials) {
 
 export class AshenFixture {
   constructor(game) {
+    this.game = game;
     this.fixture = game.house.ashenFixture;
     this.light = game.lighting.kitchen;
     this.normalIntensity = this.light.intensity;
@@ -74,6 +75,7 @@ export class AshenFixture {
     this.recordId=null;
     this.age=0;
     this.linger=0;
+    this.darkTime=0;this.ember=0;this.steadyTime=0;this.emberUsed=false;
     this.fixture.stain.visible=false;
     this.light.intensity=this.normalIntensity;
     this.fixture.bulb.emissiveIntensity=.34;
@@ -107,13 +109,33 @@ export class AshenFixture {
     return camera.getWorldDirection(this.forward).dot(this.direction)>=.83;
   }
 
-  update(dt) {
-    if(this.recordId===null || this.age>=LIGHT_RETURN)return;
-    this.age=Math.min(LIGHT_RETURN,this.age+dt);
+  update(dt,traits) {
+    if(this.recordId===null)return;
     let brightness=1;
-    for(const [start,end] of DIPS) {
-      if(this.age>=start && this.age<end) brightness=Math.min(brightness,1-.82*Math.sin(Math.PI*(this.age-start)/(end-start)));
+    if(this.age<LIGHT_RETURN){
+      this.age=Math.min(LIGHT_RETURN,this.age+dt);
+      for(const [start,end] of DIPS){
+        if(this.age>=start&&this.age<end)brightness=Math.min(brightness,1-.82*Math.sin(Math.PI*(this.age-start)/(end-start)));
+      }
+    }else if(traits?.passive){
+      const camera=this.game.camera, player=camera.position;
+      const nearby=this.anchor.distanceToSquared(player)<4.1**2&&this.sightline.clear(player,this.anchor);
+      if(nearby&&traits.witness(0,this.anchor,"The settled kitchen lamp drops completely dark."))this.darkTime=.58;
+      if(nearby&&this.darkTime<=0&&!this.emberUsed&&traits.active(1)&&
+         this.game.flashlight.visible&&this.aimed(camera)){
+        this.emberUsed=true;this.ember=3.1;
+      }
+      if(this.ember>0){
+        this.ember=Math.max(0,this.ember-dt);
+        const held=nearby&&this.game.flashlight.visible&&this.aimed(camera);
+        this.steadyTime=held?this.steadyTime+dt:0;
+        if(this.steadyTime>=.7&&traits.witness(1,this.anchor,"The steady beam calms the glowing fixture."))this.ember=0;
+      }
+    }else{
+      this.darkTime=0;this.ember=0;this.steadyTime=0;
     }
+    if(this.darkTime>0){this.darkTime=Math.max(0,this.darkTime-dt);brightness=.025;}
+    else if(this.ember>0)brightness=1.36+Math.sin(this.ember*19)*.11;
     this.light.intensity=this.normalIntensity*brightness;
     this.fixture.bulb.emissiveIntensity=.34*brightness;
   }

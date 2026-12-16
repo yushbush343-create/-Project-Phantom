@@ -21,6 +21,7 @@ import { LatchSequence, LATCH_REASON } from '../world/LatchSequence.js';
 import { PaleSpool } from '../world/PaleSpool.js';
 import { KnockerTrace, KNOCKER_REASON } from '../world/KnockerTrace.js';
 import { BellChime, BELL_REASON } from '../world/BellChime.js';
+import { DrownedWetTrail } from '../world/DrownedWetTrail.js';
 import { ColdSpot } from '../world/ColdSpot.js';
 import { inHouse, inLaundry } from '../world/BlackthornLayout.js';
 import { WraithTrail } from '../world/WraithTrail.js';
@@ -63,6 +64,7 @@ export class Session {
     this.displaced = new DisplacedObject(game);
     this.coldSpot = new ColdSpot(game);
     this.washerCold = new ColdSpot(game,{pane:game.house.wing.washerCondensation,reach:2.45,eligible:inHouse});
+    this.drownedWetTrail=new DrownedWetTrail(game.scene);
     this.wraithTrail = new WraithTrail(game);
     this.graveTrail = new WraithTrail(game,{damp:true});
     this.automaticWriting = new AutomaticWriting(game);
@@ -272,7 +274,7 @@ export class Session {
     this.skillButton.title = `${this.caseSkill.name} (R)`;
   }
   updateSkillAudio() {
-    if (this.audio) this.audio.ambientMix.gain.setTargetAtTime((this.focusedListening ? .38 : 1)*(this.hushZone.underHush ? .13 : 1)*(this.hollowSilent ? .065 : 1), this.audio.context.currentTime, .04);
+    if (this.audio) this.audio.ambientMix.gain.setTargetAtTime((this.focusedListening ? .38 : 1)*(this.hushZone.underHush ? .13 : this.hushZone.afterHush>0 ? .32 : 1)*(this.hollowSilent ? .065 : 1), this.audio.context.currentTime, .04);
   }
   activateSkill() {
     if (this.phase !== 'playing' || !this.game.hud.panel.hidden || document.hidden || this.skillUsed || !this.caseSkill.duration) return false;
@@ -420,8 +422,12 @@ export class Session {
     if(trace.tryMovement(position,anchor=>this.activity.emit(anchor,this.ghostCase.signature,WAIL_REASON,{
       ectoplasm:{...EVIDENCE.ectoplasm,trigger:WAIL_REASON}
     })))this.playFoyerWail(trace.anchor);
+    if(trace.cryAge>1.30&&trace.cryAge<4.8&&trace.cryOrigin&&
+       Math.hypot(position.x-trace.cryOrigin.x,position.z-trace.cryOrigin.z)>1.25&&
+       this.witnessRareDiary("wailer",0,position,"A shorter cry follows the moving footsteps.",null))
+      this.playFoyerWail(position,true);
   }
-  playFoyerWail(position) {
+  playFoyerWail(position,answer=false) {
     if(!this.audio||this.muted||this.audio.context.state!=='running')return;
     const {context,master}=this.audio,now=context.currentTime;
     const p=this.game.camera.position,dx=position.x-p.x,dz=position.z-p.z,d=Math.hypot(dx,dz);
@@ -429,30 +435,46 @@ export class Session {
     const yaw=this.game.controls.yaw,pan=Math.max(-1,Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,d)));
     const o=context.createOscillator(),gain=context.createGain(),tone=context.createBiquadFilter();
     const stereo=context.createStereoPanner?.();
-    const level=.13/(1+.2*d*d);
+    const length=answer?.62:1;
+    const level=(answer?.075:.13)/(1+.2*d*d);
     o.type='triangle';
-    o.frequency.setValueAtTime(182,now);o.frequency.exponentialRampToValueAtTime(514,now+.37);
-    o.frequency.exponentialRampToValueAtTime(298,now+.83);
+    o.frequency.setValueAtTime(182,now);o.frequency.exponentialRampToValueAtTime(answer?403:514,now+.37*length);
+    o.frequency.exponentialRampToValueAtTime(298,now+.83*length);
     tone.type='bandpass';tone.frequency.value=730;tone.Q.value=1.05;
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(level,now+.32);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+.87);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(level,now+.32*length);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.87*length);
     o.connect(tone);tone.connect(gain);
     if(stereo){stereo.pan.value=pan;gain.connect(stereo);stereo.connect(master);}else gain.connect(master);
     o.onended=()=>{o.disconnect();tone.disconnect();gain.disconnect();stereo?.disconnect();};
-    o.start(now);o.stop(now+.88);
+    o.start(now);o.stop(now+.88*length);
   }
   emitRoomDeparture(position) {
-    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='drifter'||this.found.has('cold'))return;
+    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='drifter')return;
     this.driftCold.observe(position,anchor=>{
+      if(this.found.has('cold'))return null;
       const pending=this.activity.records.find(r=>r.reason===DRIFT_REASON&&!r.consumed);
       if(pending){pending.x=anchor.x;pending.z=anchor.z;return pending;}
       return this.activity.emit(anchor,this.ghostCase.signature,DRIFT_REASON,{
         cold:{...EVIDENCE.cold,trigger:DRIFT_REASON}
       });
+    },(previous,room,point)=>{
+      const ghost=this.game.ghostAI;
+      if(ghost.driftDiversion?.room===previous&&room!==previous){
+        this.witnessRareDiary("drifter",0,point,"The footsteps leave the room where you set down the tool.","heel");
+        ghost.driftDiversion=null;
+      }
+      if(this.rareDiaryActive("drifter",1))this.driftCold.replayFrost(previous,at=>
+        this.witnessRareDiary("drifter",1,at,"The old pane clears and fogs over again.","breath"));
     });
   }
   emitLanternMovement(position) {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')this.lanternLamp.tryMovement(position);
+  }
+  hushFootstep(position){
+    const ghost=this.game.ghostAI;
+    return this.hushZone.underHush&&this.hushZone.timeLeft>0&&
+      ["patrol","investigate"].includes(ghost.state)&&
+      this.rareDiaryActive("hush",0)&&this.witnessRareDiary("hush",0,position,"Your footfall disappears into the quiet.",null);
   }
   emitHushMovement(position) {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='hush')
@@ -496,11 +518,20 @@ export class Session {
     if (this.phase !== 'playing') return false;
     this.scrapeAt(trace.anchor,'threshold');
     if (this.ghostCase.behaviorProfile !== 'knocker' || !this.knockerMayAnswer()) return false;
-    const heard=trace.reply(this.game.camera.position,
+    const player=this.game.camera.position;
+    if(this.rareDiaryActive("knocker",0)&&trace.canReach(player)&&trace.exchange.canSlow()&&
+       this.witnessRareDiary("knocker",0,trace.anchor,"The frame starts its code again, slower this time.","threshold")){
+      trace.exchange.slow(n=>this.knockerStrike(n));
+      return false;
+    }
+    const heard=trace.reply(player,
       anchor=>this.activity.emit(anchor,this.ghostCase.signature,KNOCKER_REASON,{
         imprint:{...EVIDENCE.imprint,trigger:KNOCKER_REASON}
       }));
-    if (heard) this.knockerStrike(2);
+    if (heard) {
+      this.knockerStrike(2);
+      if(this.rareDiaryActive("knocker",1))trace.queueFarSide(player);
+    }
     return heard;
   }
   knockerMayAnswer() {
@@ -518,7 +549,7 @@ export class Session {
         resonance:{...EVIDENCE.resonance,trigger:BELL_REASON}
       }), (anchor,real)=>this.playCaretakerChime(anchor,real));
   }
-  playCaretakerChime(position, real) {
+  playCaretakerChime(position, motif) {
     if (!this.audio || this.muted || this.audio.context.state !== 'running') return;
     const {context,master} = this.audio;
     const {x,z} = this.game.camera.position;
@@ -526,10 +557,13 @@ export class Session {
     if (distance > 10) return;
     const yaw = this.game.controls.yaw;
     const pan = Math.max(-1, Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance)));
-    const volume = (real ? .30 : .19)/(1+.13*distance*distance);
+    const volume = (motif===true ? .30 : .19)/(1+.13*distance*distance);
     const stereo = context.createStereoPanner?.();
-    if (stereo) { stereo.pan.value = pan; stereo.connect(master); }
-    const notes = real ? [[0,782],[.22,659],[.53,878]] : [[0,782]];
+    const ring=motif===true?context.createGain():null;
+    ring?.connect(master);
+    const output=ring||master;
+    if (stereo) { stereo.pan.value = pan; stereo.connect(output); }
+    const notes = motif===true ? [[0,782],[.22,659],[.53,878]] : motif==="reverse" ? [[0,878],[.30,659],[.69,782]] : [[0,782]];
     const now = context.currentTime;
     notes.forEach(([offset,hz],i)=>{
       const start = now+offset, end=start+.32;
@@ -540,14 +574,19 @@ export class Session {
       gain.gain.setValueAtTime(.0001,start);
       gain.gain.exponentialRampToValueAtTime(volume,start+.008);
       gain.gain.exponentialRampToValueAtTime(.0001,end);
-      tone.connect(gain); gain.connect(stereo||master);
+      tone.connect(gain); gain.connect(stereo||output);
       tone.onended = ()=>{
         tone.disconnect(); overtone.disconnect(); partial.disconnect(); gain.disconnect();
-        if (i === notes.length-1) stereo?.disconnect();
+        if (i === notes.length-1) {stereo?.disconnect();ring?.disconnect();}
       };
       tone.start(start); overtone.start(start);
       tone.stop(end); overtone.stop(end);
     });
+    return ring ? ()=>{
+      const now=context.currentTime;
+      ring.gain.cancelScheduledValues(now);
+      ring.gain.setTargetAtTime(0,now,.014);
+    } : null;
   }
   emitPilgrimCrossing(position, livingRoom) {
     if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'pilgrim') return;
@@ -577,8 +616,17 @@ export class Session {
   emitWasherCondensation(position) {
     if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'drowned' || !inLaundry(position.x,position.z)) return null;
     const record=this.washerCold.tryPatrol(position,anchor=>this.emitActivity('state:patrol',anchor));
-    if(record)this.scrapeAt(this.washerCold.anchor,'drip');
+    if(record){
+      this.scrapeAt(this.washerCold.anchor,'drip');
+      if(this.rareDiaryActive("drowned",0))this.drownedWetTrail.prime();
+    }
     return record;
+  }
+  followDrownedPatrol(position){
+    const player=this.game.camera.position;
+    this.drownedWetTrail.observe(position,point=>this.washerCold.sightline.clear(
+      player,this.washerCold.source.copy(point).setY(.15))&&
+      this.witnessRareDiary("drowned",0,point,"Water is dripping in a line across the floor.","drip"));
   }
   emitWritingActivity(position) {
     if (this.phase !== 'playing' || this.ghostCase.behaviorProfile==='scribe' || !this.ghostCase.signature.includes('writing')) return null;
@@ -626,6 +674,12 @@ export class Session {
     if (record) this.scrapeAt(this.displaced.anchor);
     return record;
   }
+  rareFixtureTraits(profile,kind){
+    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!==profile||
+       !['patrol','investigate','search'].includes(this.game.ghostAI.state))return null;
+    return {passive:true,active:index=>this.rareDiaryActive(profile,index),
+      witness:(index,position,cue)=>this.witnessRareDiary(profile,index,position,cue,kind)};
+  }
   rareDiaryActive(profile,index) { return this.rareDiary.active(profile,index); }
   witnessRareDiary(profile,index,position,cue,kind='heel',audibleInShelter=false){
     const p=this.game.camera.position;
@@ -634,7 +688,7 @@ export class Session {
     if(this.phase!=='playing'||(this.game.isHiding&&!audibleInShelter)||!inHouse(p.x,p.z)||
        Math.hypot(position.x-p.x,position.z-p.z)>5.5) return false;
     if(!this.rareDiary.witness(profile,index))return false;
-    this.scrapeAt(position,kind);
+    if(kind)this.scrapeAt(position,kind);
     this.message('UNUSUAL ACTIVITY',cue);
     return true;
   }
@@ -694,7 +748,21 @@ export class Session {
       return;
     }
     const p = this.game.camera.position;
+    if(this.ghostCase.behaviorProfile==='fever')
+      this.feverPulse.onScan(point=>this.witnessRareDiary("fever",0,point,"The scan sets off a sharp run of clattering.","rattle"));
+    const wail=this.wailResidue,ghost=this.game.ghostAI;
+    if(this.activeTool==="spirit-box"&&this.rareDiaryActive("wailer",1)&&ghost.state==="patrol"&&
+       wail.cryAge<1.15&&Math.hypot(wail.anchor.x-p.x,wail.anchor.z-p.z)<2.65&&
+       wail.sightline.clear(p,wail.anchor)&&
+       this.witnessRareDiary("wailer",1,wail.anchor,"The cry falters. The footsteps hang back.","breath")){
+      ghost.wailOpeningTime=Math.max(ghost.wailOpeningTime,2.3)+1.35;
+      return;
+    }
     this.game.emitNoise(p, this.casePerk.scanNoise);
+    if(this.activeTool==="spirit-box"&&this.rareDiaryActive("bellman",1)&&
+       this.bellChime.canInterrupt(p)&&this.witnessRareDiary("bellman",1,this.bellChime.anchor,"The Spirit Box cuts the chime short. The bell still holds its reading.","threshold")){
+      this.bellChime.interrupt();return;
+    }
     const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wailResidue,this.collectorPile,this.marrowMark,this.boundThreshold,this.scribeWriting,this.feverPulse,this.facelessShear,this.undertakerFocus,this.mournerTrace,this.hollowTrace,this.widowTrace,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
@@ -929,7 +997,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.collectorPile.reset(); this.marrowMark.reset(); this.boundThreshold.reset(); this.scribeWriting.reset(); this.feverPulse.reset(); this.facelessShear.reset(); this.undertakerFocus.reset(); this.mournerTrace.reset(); this.hollowTrace.reset(); this.widowTrace.reset(); this.hollowSilent=false; this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.drownedWetTrail.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.collectorPile.reset(); this.marrowMark.reset(); this.boundThreshold.reset(); this.scribeWriting.reset(); this.feverPulse.reset(); this.facelessShear.reset(); this.undertakerFocus.reset(); this.mournerTrace.reset(); this.hollowTrace.reset(); this.widowTrace.reset(); this.hollowSilent=false; this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -968,7 +1036,8 @@ export class Session {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='fever'){
       this.feverPulse.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,FEVER_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:FEVER_REASON}
-      }), (anchor,tension)=>this.scrapeAt(anchor,tension>.68?'rattle':'heel'));
+      }), (anchor,tension)=>this.scrapeAt(anchor,tension>.68?'rattle':'heel'),
+      point=>this.witnessRareDiary("fever",1,point,"The saucer falls suddenly still.",null));
     }
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='collector'){
       this.collectorPile.update(dt,this.activeTool,anchor=>this.activity.emit(anchor,this.ghostCase.signature,COLLECTOR_REASON,{
@@ -979,7 +1048,8 @@ export class Session {
       this.lanternLamp.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,LANTERN_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:LANTERN_REASON}
       }));
-    if(this.hushZone.update(dt,this.phase==='playing' && this.game.ghostAI.state!=='hunt' && !this.game.isHiding))
+    if(this.hushZone.update(dt,this.phase==='playing'&&this.game.ghostAI.state!=='hunt'&&!this.game.isHiding,
+      point=>this.witnessRareDiary("hush",1,point,"A breath follows from the edge of the quiet patch.","breath")))
       this.updateSkillAudio();
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler')
       this.rattleCascade.update(dt,anchor=>this.emitActivity('movement',anchor));
@@ -987,15 +1057,20 @@ export class Session {
       this.paleSpool.update(anchor=>this.emitActivity('movement',anchor),anchor=>this.scrapeAt(anchor,'heel'));
     this.coldSpot.update(dt);
     this.washerCold.update(dt);
-    this.knockerTrace.update(dt,this.phase==='playing' && this.knockerMayAnswer(),this.activeTool==='uv-light',n=>this.knockerStrike(n));
-    this.bellChime.update(dt,this.phase==='playing' && this.game.ghostAI.state==='patrol',
-      (anchor,real)=>this.playCaretakerChime(anchor,real));
+    this.drownedWetTrail.update(dt);
+    this.knockerTrace.update(dt,this.phase==='playing' && this.knockerMayAnswer(),this.activeTool==='uv-light',n=>this.knockerStrike(n),
+      point=>this.witnessRareDiary("knocker",1,point,"A softer answer taps the far side of the frame.","threshold"));
+    const bellState=this.game.ghostAI.state;
+    this.bellChime.update(dt,this.phase==='playing'&&(bellState==='patrol'||
+      (bellState==='investigate'&&this.rareDiaryActive('bellman',0))),
+      (anchor,motif)=>this.playCaretakerChime(anchor,motif),
+      point=>this.witnessRareDiary("bellman",0,point,"The distant answer rings out in reverse order.","threshold"));
     this.wraithTrail.update(this.activeTool);
     this.graveTrail.update(this.activeTool);
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);
-    this.sewingThread.update(dt,this.activeTool);
-    this.ashenFixture.update(dt);
+    this.sewingThread.update(dt,this.activeTool,this.rareFixtureTraits("seamstress","fabric"));
+    this.ashenFixture.update(dt,this.rareFixtureTraits("ashen","electrical"));
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

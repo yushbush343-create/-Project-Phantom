@@ -89,7 +89,7 @@ export class SewingThread {
   }
 
   reset() {
-    this.recordId=null;this.linger=0;this.age=0;
+    this.recordId=null;this.linger=0;this.age=0;this.recoil=0;this.released=false;
     this.stitch.visible=false;this.pose(0);
   }
 
@@ -138,12 +138,29 @@ export class SewingThread {
     return record.id!==this.recordId || this.aimed(player,tool);
   }
 
-  update(dt,tool) {
+  update(dt,tool,traits) {
     if(this.recordId===null)return;
     if(this.age<FINISH){
       this.age=Math.min(FINISH,this.age+dt);
       this.pose(this.age/FINISH);
     }
-    this.stitch.visible=this.aimed(this.game.camera.position,tool);
+    const part=this.object.userData.prop;
+    const player=this.game.camera.position;
+    if(this.age>=FINISH&&traits?.passive){
+      this.refreshAnchor();
+      const nearby=this.anchor.x>.22&&this.anchor.z<-7.14*HOUSE_SCALE&&
+        this.anchor.distanceToSquared(player)<3.4**2&&this.sightline.clear(player,this.anchor);
+      if(nearby&&part?.unhooked&&!this.released&&!this.game.looseProps.carrying(this.object)&&
+         traits.witness(1,this.anchor,"The tension releases as the curtain falls.")){
+        this.released=true;this.recoil=0;this.pose(0);
+      }else if(nearby&&!part?.unhooked&&!this.released&&traits.witness(0,this.anchor,"The cloth snaps slack, then starts to draw tight again.")){
+        this.recoil=1.15;
+      }
+    }
+    if(this.recoil>0){
+      this.recoil=Math.max(0,this.recoil-dt);
+      this.pose(1-Math.sin(Math.PI*this.recoil/1.15)*.93);
+    }
+    this.stitch.visible=this.aimed(player,tool);
   }
 }

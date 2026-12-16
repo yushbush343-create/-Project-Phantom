@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { ENTITIES,rollGhostCase } from '../src/investigation/CaseFiles.js';
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
   const p=await b.newPage({viewport:{width:915,height:401},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   await p.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));await p.waitForFunction(()=>window.projectPhantom);
   await p.locator('#menu-play').tap();await p.locator('#begin-case').tap();
-  const result=await p.evaluate(()=>{
+  const result=await p.evaluate(({knocker,ghostCase})=>{
     // Controlled behavior fixture, not an ordinary live case: fix the rare
     // draw and starting geometry so each genuine runtime mechanic is tractable.
     const g=projectPhantom,s=g.session,a=g.ghostAI;g.stop();
@@ -66,8 +67,48 @@ try {
     g.controls.colliders.pop();
     a.waypoint=5;a.group.position.copy(a.waypoints[5]);a.update(.04);
     const heelMark=(s.rareDiary.witnessed&2)!==0&&a.pilgrimStop>1&&!a.group.visible;
-    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched:s.found.size===0,invisible,steadyLight,closetInspection,shelterIntact,detour,heelMark};
-  });
-  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true,detour:true,heelMark:true});
-  console.log('PASS: Wraith, Echo, Revenant and Pilgrim observed rare behaviors, deferred unlock, save, no false evidence and hunt-only visibility');
+    const scannerUntouched=s.found.size===0;
+    const trace=s.knockerTrace;
+    start('knocker',3.4,-.6,trace.anchor.x,trace.anchor.z+1.05);
+    s.entityIndex=knocker;s.ghostCase=ghostCase;
+    trace.reset();s.activity.clear();
+    const knocks=[];
+    const strike=s.knockerStrike.bind(s);
+    s.knockerStrike=beat=>{knocks.push(beat);strike(beat);};
+    a.group.position.copy(trace.anchor).z+=.7;
+    s.emitKnockerCall(a.group.position);
+    s.update(.18);
+    const early=!s.replyToKnocker()&&(s.rareDiary.witnessed&1)!==0&&trace.recordId===null;
+    for(let i=0;i<18;i++)s.update(.05);
+    const slower=knocks.join(',')==='0,0,1'&&!trace.exchange.canReply();
+    for(let i=0;i<9;i++)s.update(.05);
+    const reply=s.replyToKnocker();
+    const singleRecord=s.activity.records.filter(r=>r.reason==='frame-reply').length;
+    for(let i=0;i<14;i++)s.update(.05);
+    const far=reply&&(s.rareDiary.witnessed&2)!==0&&singleRecord===1&&s.activity.records.length===1&&trace.rareTail===null;
+    const anyClear=()=>{
+      for(let z=-12;z<5;z+=.2)for(let x=-6;x<6;x+=.2)
+        if(!a.isBlocked(x,z)&&a.navigator.clearSegment({x,z},{x,z:z+3.1})&&z+3.1<5.9)return {x,z};
+      throw new Error('No clear approach lane');
+    };
+    start('lurker',0,3.9,0,4.5);
+    const lane=anyClear();
+    a.group.position.set(lane.x,0,lane.z);
+    g.camera.position.set(lane.x,1.65,lane.z+3.1);
+    g.camera.rotation.set(0,1.1,0);a.hasLineOfSight=()=>true;
+    a.update(.05);const before=a.group.position.clone();
+    for(let i=0;i<8;i++)a.update(.05);
+    const burst=(s.rareDiary.witnessed&1)!==0&&a.group.position.distanceTo(before)>.25&&a.state==='patrol'&&!a.group.visible;
+    g.camera.position.set(0,1.65,4.4); g.camera.rotation.set(0,0,0);
+    a.group.position.set(0,0,2.9);a.lurkerBurst=0;g.flashlight.visible=true;a.update(.05);
+    const realRetreat=a.lurkerRetreat;
+    if(realRetreat)a.group.position.copy(realRetreat);
+    g.camera.position.copy(a.group.position).setY(1.65);g.camera.position.z+=.75;
+    g.flashlight.visible=false;a.update(.05);
+    const still=a.group.position.clone();a.update(.05);
+    const hold=!!realRetreat&&(s.rareDiary.witnessed&2)!==0&&a.lurkerHold>1&&a.group.position.distanceTo(still)<.001&&!a.group.visible;
+    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched,invisible,steadyLight,closetInspection,shelterIntact,detour,heelMark,early,slower,far,burst,hold};
+  },{knocker:ENTITIES.findIndex(e=>e.profile==='knocker'),ghostCase:rollGhostCase(ENTITIES.find(e=>e.profile==='knocker'))});
+  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true,detour:true,heelMark:true,early:true,slower:true,far:true,burst:true,hold:true});
+  console.log('PASS: 12 observed rare behaviors across six ghosts, deferred unlock, save, no false evidence and hunt-only visibility');
 }finally{await b.close();}

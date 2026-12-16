@@ -20,7 +20,7 @@ try {
   const start=await page.evaluate(id=>{
     const g=projectPhantom,s=g.session;
     g.stop();g.camera.position.set(0,1.65,4.65);
-    s.setEntity(id);g.ghostAI.reset();
+    s.setEntity(id);s.rareDiary.enabled=0;g.ghostAI.reset();
     s.addEquipment('emf-reader');s.addEquipment('uv-light');s.setTool('emf-reader');
     const initial={dark:!s.ashenFixture.fixture.stain.visible,hidden:!g.ghostAI.group.visible,
       reachable:g.ghostAI.waypoints.every(p=>!g.ghostAI.isBlocked(p.x,p.z))};

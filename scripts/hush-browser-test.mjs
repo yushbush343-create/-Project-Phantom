@@ -7,13 +7,13 @@ try {
  const page=await browser.newPage({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.55});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('project-phantom-profile-v1',JSON.stringify({xp:460,credits:800})));
- await page.goto('http://127.0.0.1:5182');await page.waitForFunction(()=>window.projectPhantom);
+ await page.goto('http://127.0.0.1:'+(process.env.HUSH_TEST_PORT||5182));await page.waitForFunction(()=>window.projectPhantom);
  await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
  const result=await page.evaluate(index=>{
    const g=projectPhantom,s=g.session,a=g.ghostAI,h=s.hushZone;
    g.stop();
    s.progression.runPurchases=['rf-detector'];
-   s.setEntity(index);a.reset();a.hasLineOfSight=()=>true;
+   s.setEntity(index);s.rareDiary.enabled=0;a.reset();a.hasLineOfSight=()=>true;
    const p=g.camera.position;
    p.set(1.65,1.65,.31);
    const audio=s.audio, muted=s.muted, gainTargets=[]; s.muted=true;

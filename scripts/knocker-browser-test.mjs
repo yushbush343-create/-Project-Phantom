@@ -16,7 +16,7 @@ try {
     const g=projectPhantom,s=g.session,a=g.ghostAI,trace=s.knockerTrace;
     g.stop();
     g.camera.position.set(3.2,1.65,-.94);
-    s.setEntity(index);a.reset();
+    s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     a.hasLineOfSight=()=>true;
     a.setState('patrol');
     const knocks=[];
@@ -59,7 +59,7 @@ try {
   const control=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,trace=s.knockerTrace;
     g.stop();s.phase='playing';s.overlay.hidden=true;
-    s.setEntity(index);a.reset();a.hasLineOfSight=()=>false;a.setState('patrol');
+    s.setEntity(index);s.rareDiary.enabled=0;a.reset();a.hasLineOfSight=()=>false;a.setState('patrol');
     const at=trace.anchor;
     g.camera.position.set(at.x,1.65,at.z+1.05);
     g.camera.lookAt(at);

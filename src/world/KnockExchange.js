@@ -4,6 +4,7 @@ export const KNOCK_PATTERN = Object.freeze([0,.19,.62]);
 const REPLY_OPENS = .86;
 const REPLY_CLOSES = 5.4;
 const BETWEEN_CALLS = 9;
+const SLOW_PATTERN = Object.freeze([0,.43,1.02]);
 
 export class KnockExchange {
   constructor() { this.reset(); }
@@ -13,6 +14,8 @@ export class KnockExchange {
     this.cooldown = 0;
     this.pulse = 0;
     this.replied = false;
+    this.pattern = KNOCK_PATTERN;
+    this.replyOpens = REPLY_OPENS;
   }
 
   call(strike) {
@@ -20,6 +23,8 @@ export class KnockExchange {
     this.age = 0;
     this.cooldown = BETWEEN_CALLS;
     this.pulse = 1;
+    this.pattern = KNOCK_PATTERN;
+    this.replyOpens = REPLY_OPENS;
     strike(0);
     return true;
   }
@@ -29,11 +34,18 @@ export class KnockExchange {
     if (this.age === null) return;
     if (!allowed) { this.age = null; return; }
     this.age += dt;
-    while (this.pulse < KNOCK_PATTERN.length && this.age >= KNOCK_PATTERN[this.pulse]) strike(this.pulse++);
+    while (this.pulse < this.pattern.length && this.age >= this.pattern[this.pulse]) strike(this.pulse++);
     if (this.age > REPLY_CLOSES) this.age = null;
   }
 
-  canReply() { return this.age !== null && this.age >= REPLY_OPENS && !this.replied; }
+  canSlow() { return this.age !== null && this.age < REPLY_OPENS && this.pattern === KNOCK_PATTERN; }
+  slow(strike) {
+    if(!this.canSlow())return false;
+    this.age=0;this.pulse=1;this.pattern=SLOW_PATTERN;this.replyOpens=1.25;
+    strike(0);
+    return true;
+  }
+  canReply() { return this.age !== null && this.age >= this.replyOpens && !this.replied; }
 
   reply(confirmPhysicalTrace) {
     if (!this.canReply() || !confirmPhysicalTrace()) return false;

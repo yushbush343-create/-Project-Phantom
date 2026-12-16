@@ -18,7 +18,8 @@ try {
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;
     g.stop();
-    s.setEntity(index);if(a.profileKey!=='lurker')throw new Error('Lurker fixture needs Clearance 4');a.reset();a.setState('patrol');
+    s.setEntity(index);s.rareDiary.enabled=0; // Verify ordinary behavior here; rare variants have their own fixture.
+    if(a.profileKey!=='lurker')throw new Error('Lurker fixture needs Clearance 4');a.reset();a.setState('patrol');
     a.group.position.set(0,0,2.9);
     g.camera.position.set(0,1.65,4.4);
     g.camera.rotation.set(0,0,0);

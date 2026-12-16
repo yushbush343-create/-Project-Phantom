@@ -1199,3 +1199,43 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] When its normal patrol stop is blocked, the rare Pilgrim can skip to the next eligible point rather than trying to walk through the obstacle. The ordinary circuit and hunt logic are unchanged. A separate rare variant pauses for a deliberate heel tap at the extra foyer stop; the ghost stays invisible and neither variant creates a new scanner reading.
 - [x] Cumulative controlled Chromium test verifies both Pilgrim variants with real collision and arrival updates, as well as the previous six variants. Production web build passed; four ghosts have both rare diary entries implemented, 27 pairs remain.
 - [ ] The old ordinary Revenant replay did not reach its clue: the touch route did not recover its front-door interact aim. No JS error or change to door code was observed; do not classify the case as a pass or change collision without reproducing a gameplay defect. A separate earned-save Wraith replay is underway. Native Android remains unverified.
+
+### Knocker and Lurker rare-trait checkpoint
+
+- [x] Knocker can respond to a premature reply with a slower code and a re-timed valid reply window. The rare far-side knock follows a genuinely accepted reply and is cancelled if the hunt starts; it does not grant a second UV trace.
+- [x] Lurker can hurry forward at the edge of the investigator's attention, stopping short of contact while still passive. Another rare response holds its position briefly at the end of a real flashlight retreat. Its ordinary retreat now checks that the waypoint is reachable and is bounded when light is withdrawn; a retry throttle protects the pathfinder if furniture blocks every candidate. Existing hunt, hiding and scanner rules remain intact.
+- [x] Production build and all 12 controlled rare behavior paths passed in Chromium. Ordinary controlled Knocker reply/scan/occlusion and Lurker approach/hunt/cooldown/replay passed as separate checks. Six complete rare pairs; 25 remain.
+- [ ] The previous Wraith touch retest entered and found and scanned the actual UV trail without a JS error, but the older script stopped before reporting because it expected the obsolete two-suspect roster. Update its candidate expectation to use the full current signature catalog; do not count this run as a full report/replay pass. Natural Lurker touch and native Android status remain separate.
+
+### Seamstress, Ashen, and Drowned rare-trait checkpoint
+
+- [x] Genuine Seamstress curtain tension can recoil and draw tight again; unhooking that same cloth can release the pull without erasing or duplicating its existing stitch. The curtain remains movable and the evidence anchor follows it.
+- [x] Ashen’s real, scuffed kitchen fixture can go dark again after ordinary recovery. A separate smouldering afterglow can be calmed with a steady flashlight without cancelling or duplicating the scorch.
+- [x] Drowned can leave a short-lived, visible wet trail from real patrol movement after chilling the washer. During a hunt, leaving the laundry can produce a short stumble on dry ground, with no boost outside the laundry. The drops are not additional tool evidence and cost no dynamic lights.
+- [x] Production build and six targeted controlled Chromium paths passed. Tests checked the actual fabric/light/pool updates, doorway movement, unchanged evidence IDs, and no automatically granted credit. Nine ghost profiles now have both rare traits implemented; 22 remain.
+- [x] Ordinary earned-save Lurker touch retest (previous batch): reached the house, confirmed real Whispering 7 simulated seconds / 18 wall-clock seconds after entry, filed the correct report and replayed successfully. Native Tecno verification remains open.
+
+### Bellman rare-trait checkpoint
+
+- [x] Once the real bell has rung, the distant decoy can answer with a reverse three-note sequence. It is deliberately distinct from the real motif; it never relocates the existing EMF reading or creates a second one.
+- [x] A close, unobstructed Spirit Box scan can cut the vibrating bell and its active audio short in a rare case. The existing resonance can still be confirmed with the EMF Reader. If both variants are enabled, the decoy may still answer during the resulting nonlethal investigation.
+- [x] Controlled Chromium completed both rare paths, the regular Bellman patrol/scan/hunt/replay checks, and offline audio rendering verified the distinct late decoy strike. Ordinary Seamstress passed after running the existing patrol test with fixed simulation frames instead of relying on software-renderer wall time. Ten pairs now implemented; 21 remain.
+
+### Hush and Drifter rare-trait checkpoint
+
+- [x] Hush can swallow one real footstep during a local quiet patch, so that step does not draw the ghost. On leaving while the patch is still active, its separate rare variant trails the player briefly with room-tone attenuation and a breath from the boundary. Neither grants evidence or overrides an active hunt.
+- [x] Actual equipment dropped in Drifter's current room can redirect its patrol across the reachable passage. When it leaves the previously chilled room again, its other rare variant clears and re-fogs the original pane, even after a confirmed reading. No new record or credit is issued.
+- [x] The 12 floor, cloth, sound, light and room-transition rare cases added since the last rare browser fixture verified real updates, not random diary unlocks. Ordinary Hush RF/attenuation and Drifter cold/occlusion/replay checks passed. Together there are now 24 controlled rare paths for 12 profiles, 19 pairs still open. Physical Tecno verification and the cumulative final APK remain open.
+
+### Fever rare-trait checkpoint
+
+- [x] A real scan near an established rattling saucer can amplify the clatter briefly. A separate quiet interval can calm the saucer temporarily without erasing an existing resonance. The ordinary heat, hunt, physical recording and correct-instrument rules remain intact.
+- [x] Both rare paths and ordinary heat/cooling/cue/occlusion/report-reset regressions passed in Chromium. The current production build passes. Thirteen profiles have both rare entries implemented, 18 remain. Native Android verification and publication of locally saved batches remain open.
+
+### Wailer rare-trait checkpoint
+
+- [x] After the first real resonant cry, its separate rare answer follows its actual movement and uses a shorter filtered wail, without leaving a second stain.
+- [x] During the original cry, an unobstructed nearby Spirit Box scan can briefly delay the first approach. It neither consumes nor reclassifies the original physical residue. The existing normal case opener, hunt and cooldown remain.
+- [x] Controlled Chromium verified both new paths, the existing passive cue, scanner, walls, replay and ordinary hunt. The production build passed. Fourteen pairs implemented, 17 still open; current write-access limitations leave these verified updates in a local commit series until publication is possible. Native Tecno verification and cumulative APK delivery remain open.
+
+- [x] The cumulative ordinary Wraith rerun passed with the expanded candidate list: 25 seconds preparing outside, front-door clearance and entry, real UV at 83 wall-clock seconds, correct final report and clean replay. Chromium touchscreen only; not a Tecno test.

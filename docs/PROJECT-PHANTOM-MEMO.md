@@ -1031,3 +1031,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - Normal earned Clearance 5 mobile Chromium case passed on the post-Rattler save. The existing RF Detector was rented with earned game credits and collected from its physical rack. Ordinary touch entry and scan confirmed genuinely generated Radio Static in 6.6 simulation seconds after entry, then filed the correct Hush report and replay cleared the trace. Local ambient gain, restoration, visible paper tell and ordinary later hunt were checked separately in controlled Chromium; they are not a physical phone audio test.
 - Signed Whole House v20 (0.1.36-wholehouse / code 37) retains the unchanged native wrapper, package and signing certificate of v19. Verified ZIP alignment, APK v2/v3 and byte-identical production web assets. SHA-256 `9ce49d5ceed2f9dc23e5cf7a65022bdc07b6968da5dce5a609a03ed34415ea48`. Physical Android input, audio, sustained performance and thermal results remain unverified.
+
+## Phase 8t: The Lantern
+
+- [Blackthorn plan](./PROJECT-PHANTOM-LANTERN-PLAN.md). Clearance 4 starter-only Blackthorn ghost. Genuine invisible patrol makes one nearby existing fixture brighten unevenly, dim, and settle. A steady direct flashlight beam settles the affected lamp sooner; it has no banishing effect during hunts. A starter EMF Reader can confirm Spirit Resonance at the actual fixture. The movable lamp carries its anchor, walls block the reading, and reset restores its ordinary material. No new lights, map, items, or changes to the Ashen’s soot and kitchen effect.
+- Production build, unique case signature and focused Chromium movement/beam/scan/hunt/replay passed. Earned natural touch and native Tecno remain open; no v21 distributed.

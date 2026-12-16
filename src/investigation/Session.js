@@ -4,6 +4,7 @@ import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
+import { LanternLamp, LANTERN_REASON } from '../world/LanternLamp.js';
 import { HushZone, HUSH_REASON } from '../world/HushZone.js';
 import { RattleCascade } from '../world/RattleCascade.js';
 import { LatchSequence, LATCH_REASON } from '../world/LatchSequence.js';
@@ -59,6 +60,7 @@ export class Session {
     this.usherLatches = new LatchSequence(game);
     this.rattleCascade = new RattleCascade(game);
     this.hushZone = new HushZone(game);
+    this.lanternLamp = new LanternLamp(game);
     this.lurkerSightline = new TraceSightline(game.house);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
@@ -313,11 +315,14 @@ export class Session {
   }
   emitActivity(reason, position = this.game.ghostAI.group.position) {
     if (this.phase !== 'playing') return null;
-    if (reason === 'state:hunt' && ['bellman','usher'].includes(this.ghostCase.behaviorProfile)) return null;
+    if (reason === 'state:hunt' && ['bellman','usher','lantern'].includes(this.ghostCase.behaviorProfile)) return null;
     if (reason === 'state:manifest' && this.ghostCase.behaviorProfile === 'knocker') return null;
     if (reason === 'state:investigate' && this.ghostCase.behaviorProfile === 'watcher') return null;
     if (reason === 'state:search' && this.ghostCase.behaviorProfile === 'hush') return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
+  }
+  emitLanternMovement(position) {
+    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')this.lanternLamp.tryMovement(position);
   }
   emitHushMovement(position) {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='hush')
@@ -541,7 +546,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -558,7 +563,7 @@ export class Session {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
-      return this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
+      return this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
@@ -754,7 +759,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -783,6 +788,10 @@ export class Session {
     }
     this.displaced.update(dt);
     this.usherLatches.update(dt);
+    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')
+      this.lanternLamp.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,LANTERN_REASON,{
+        resonance:{...EVIDENCE.resonance,trigger:LANTERN_REASON}
+      }));
     if(this.hushZone.update(dt,this.phase==='playing' && this.game.ghostAI.state!=='hunt' && !this.game.isHiding))
       this.updateSkillAudio();
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler')

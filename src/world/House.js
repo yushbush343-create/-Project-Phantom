@@ -594,7 +594,11 @@ export function createHouse(scene) {
   const lampStart=livingRoom.children.length;
   box(0.3,0.04,0.3,mat.metal,2.0,0.02,-1.3,livingRoom);
   box(0.04,1.55,0.04,mat.metal,2.0,0.8,-1.3,livingRoom);
-  box(0.36,0.3,0.36,mat.paper,2.0,1.65,-1.3,livingRoom).rotation.z = 0.08;
+  const lanternShadeMaterial=mat.paper.clone();
+  lanternShadeMaterial.emissive.setHex(0xc39958);
+  lanternShadeMaterial.emissiveIntensity=0;
+  const lanternShade=box(0.36,0.3,0.36,lanternShadeMaterial,2.0,1.65,-1.3,livingRoom);
+  lanternShade.rotation.z=0.08;
 
   props.floor("Floor lamp",livingRoom.children.slice(lampStart),[1.8,2.2,-1.5,-1.1],[-.06,.29,-.23,.20]);
 
@@ -700,5 +704,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, knockerFrame, studySpool, usherLatches, hushPaper, lanternShade, rattleProps:[rattleKeep,rattleFrame], projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

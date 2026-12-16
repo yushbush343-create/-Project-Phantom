@@ -13,6 +13,10 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  bound: [
+    'When it returns to a marked frame, the tag can pull taut as its footsteps stop for longer.',
+    'An EMF pulse at close range after you confirm the frame can make its tag snap against the pull.'
+  ],
   marrow: [
     'Seeing you again after a break in sight can bring on its warning clicks early, but the full warning still plays.',
     'A lunge that stalls against an obstacle can leave it recovering for longer.'

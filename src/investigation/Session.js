@@ -401,10 +401,15 @@ export class Session {
   }
   emitBoundArrival(position) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='bound')return;
-    const trace=this.boundThreshold;
-    if(trace.tension(position,anchor=>this.activity.emit(anchor,this.ghostCase.signature,BOUND_REASON,{
+    const trace=this.boundThreshold, hadRecord=trace.recordId!==null;
+    if(!trace.tension(position,anchor=>this.activity.emit(anchor,this.ghostCase.signature,BOUND_REASON,{
       resonance:{...EVIDENCE.resonance,trigger:BOUND_REASON}
-    })))this.scrapeAt(trace.anchor,'threshold');
+    })))return false;
+    this.scrapeAt(trace.anchor,'threshold');
+    if(!hadRecord||!trace.nearVisibleTag(this.game.camera.position,3.5)||
+       !this.witnessRareDiary("bound",0,trace.anchor,"The frame tag pulls taut and the footsteps stop.","threshold"))return false;
+    trace.holdTension(1.65);
+    return true;
   }
   playMarrowCue(position,signal) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='marrow')return;
@@ -774,6 +779,13 @@ export class Session {
     if(this.ghostCase.behaviorProfile==='fever')
       this.feverPulse.onScan(point=>this.witnessRareDiary("fever",0,point,"The scan sets off a sharp run of clattering.","rattle"));
     const wail=this.wailResidue,ghost=this.game.ghostAI;
+    const bound=this.boundThreshold;
+    if(this.activeTool==="emf-reader"&&ghost.state==="patrol"&&bound.recordId!==null&&
+       this.found.has("resonance")&&bound.nearVisibleTag(p,2.15)&&
+       this.witnessRareDiary("bound",1,bound.anchor,"The confirmed frame tag snaps against the pull.","threshold")){
+      bound.counterPull=.44;
+      return;
+    }
     if(this.activeTool==="spirit-box"&&this.rareDiaryActive("wailer",1)&&ghost.state==="patrol"&&
        wail.cryAge<1.15&&Math.hypot(wail.anchor.x-p.x,wail.anchor.z-p.z)<2.65&&
        wail.sightline.clear(p,wail.anchor)&&

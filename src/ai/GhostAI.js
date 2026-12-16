@@ -610,8 +610,7 @@ export class GhostAI {
         }else if(this.boundPause>0)this.boundPause=Math.max(0,this.boundPause-dt);
         else if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)){
           if(this.waypoint===2){
-            this.boundPause=.83;
-            this.game.session?.emitBoundArrival?.(this.group.position);
+            this.boundPause=this.game.session?.emitBoundArrival?.(this.group.position)===true?1.9:.83;
           }
           this.waypoint=(this.waypoint+1)%this.waypoints.length;
         }

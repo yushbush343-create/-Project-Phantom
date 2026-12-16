@@ -1268,3 +1268,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] If Marrow loses sight briefly and finds the player again at a safe distance, a new warning click can precede its charge. If an actual collision stalls a charge, it can break into a longer recovery instead of pushing through the obstruction.
 - [x] Both controlled Chromium rare chase paths and the ordinary warning, burst, recovery, resonance, occlusion and replay regression passed. The production build passed. Twenty-one pairs are implemented; ten remain. No new APK or physical Tecno verification.
+
+### Bound rare-trait checkpoint
+
+- [x] On a repeat patrol stop, the Bound can pull its existing frame tag taut and remain inside the foyer boundary for longer. After confirming that frame, a second close EMF pulse can snap the tag back without generating another reading.
+- [x] Controlled Chromium verified both real responses, a wrong tool, one evidence record and reset. Ordinary patrol, hunt and wall checks and the production build passed. Twenty-two profiles have both hidden behaviors; nine remain. No new APK or physical Tecno verification.

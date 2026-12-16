@@ -5,6 +5,7 @@ import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
 import { ColdSpot } from '../world/ColdSpot.js';
+import { inHouse, inLaundry } from '../world/BlackthornLayout.js';
 import { WraithTrail } from '../world/WraithTrail.js';
 import { AutomaticWriting } from '../world/AutomaticWriting.js';
 import { FoyerGrid } from '../world/FoyerGrid.js';
@@ -39,6 +40,7 @@ export class Session {
     this.activity = new EvidenceActivity();
     this.displaced = new DisplacedObject(game);
     this.coldSpot = new ColdSpot(game);
+    this.washerCold = new ColdSpot(game,{pane:game.house.wing.washerCondensation,reach:2.45,eligible:inHouse});
     this.wraithTrail = new WraithTrail(game);
     this.automaticWriting = new AutomaticWriting(game);
     this.foyerGrid = new FoyerGrid(game);
@@ -322,8 +324,14 @@ export class Session {
     this.game.ghostAI.setStatus('FAINT WHISPER NEARBY');
   }
   emitPatrolActivity(position) {
-    if (this.phase !== 'playing' || !this.ghostCase.signature.includes('cold')) return null;
+    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile==='drowned' || !this.ghostCase.signature.includes('cold')) return null;
     return this.coldSpot.tryPatrol(position, anchor => this.emitActivity('state:patrol', anchor));
+  }
+  emitWasherCondensation(position) {
+    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile !== 'drowned' || !inLaundry(position.x,position.z)) return null;
+    const record=this.washerCold.tryPatrol(position,anchor=>this.emitActivity('state:patrol',anchor));
+    if(record)this.scrapeAt(this.washerCold.anchor,'drip');
+    return record;
   }
   emitWritingActivity(position) {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('writing')) return null;
@@ -361,7 +369,7 @@ export class Session {
     return record;
   }
   scrapeAt(position,kind='wood') {
-    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold';
+    const fabric=kind==='fabric', rattle=kind==='rattle', electrical=kind==='electrical', breath=kind==='breath', heel=kind==='heel', threshold=kind==='threshold', drip=kind==='drip';
     if (!this.audio || this.muted) return;
     const { context, master } = this.audio;
     if (context.state !== 'running') return;
@@ -386,14 +394,14 @@ export class Session {
     const stereo=typeof context.createStereoPanner==='function' ? context.createStereoPanner() : null;
     source.buffer=this.scrapeBuffer;
     filter.type='bandpass';
-    filter.frequency.setValueAtTime(heel?210:threshold?730:breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
-    filter.frequency.exponentialRampToValueAtTime(heel?86:threshold?215:breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
-    const volume=(heel ? .56 : threshold ? .72 : breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
+    filter.frequency.setValueAtTime(drip?1560:heel?210:threshold?730:breath?1300:electrical?2760:fabric?1140:rattle?1380:850,now);
+    filter.frequency.exponentialRampToValueAtTime(drip?480:heel?86:threshold?215:breath?780:electrical?910:fabric?520:rattle?620:360,now+.44);
+    const volume=(drip ? .59 : heel ? .56 : threshold ? .72 : breath ? .37 : electrical ? .57 : fabric ? .47 : rattle ? .62 : this.focusedListening ? .70 : .50)/(1+.12*distance*distance);
     gain.gain.setValueAtTime(.0001,now);
     gain.gain.exponentialRampToValueAtTime(volume,now+(breath ? .08 : .025));
-    if (heel || threshold) {
+    if (heel || threshold || drip) {
       gain.gain.exponentialRampToValueAtTime(volume*.10,now+.075);
-      if (heel) gain.gain.exponentialRampToValueAtTime(volume*.52,now+.109);
+      if (heel || drip) gain.gain.exponentialRampToValueAtTime(volume*.52,now+.109);
       gain.gain.exponentialRampToValueAtTime(.0001,now+.19);
     } else {
     gain.gain.exponentialRampToValueAtTime(volume*.19,now+.32);
@@ -414,7 +422,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.wraithTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.wraithTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -431,7 +439,7 @@ export class Session {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
-      return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) &&
+      return this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
@@ -626,7 +634,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -655,6 +663,7 @@ export class Session {
     }
     this.displaced.update(dt);
     this.coldSpot.update(dt);
+    this.washerCold.update(dt);
     this.wraithTrail.update(this.activeTool);
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);

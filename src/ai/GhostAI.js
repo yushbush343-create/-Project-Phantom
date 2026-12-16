@@ -3,10 +3,11 @@ import { GridNavigator } from "./GridNavigator.js";
 
 import { BASE_TUNING, GHOST_PROFILES } from "./GhostProfiles.js";
 
-import { HOUSE_SCALE, WING_BACK, inHouse } from "../world/BlackthornLayout.js";
+import { HOUSE_SCALE, WING_BACK, inHouse, inLaundry } from "../world/BlackthornLayout.js";
 import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
 const ASHEN_OPENING_SECONDS = 6;
+const DROWNED_APPROACH_SECONDS = 5.5;
 const HUNT_WARNING_RETRY = .65;
 const HUNT_WARNING_STATUS = "FABRIC RIPS · TAKE COVER";
 const WAYPOINTS = [
@@ -29,7 +30,9 @@ const LURKER_PATROL = [[-.75,3.85],[-1.45,2.65],[-.8,1.35],[.6,1.35]]
 const PILGRIM_PATROL = [[-.75,3.85],[-1.15,1.35],[.60,1.35],[3.35,1.58],[.60,1.35],[.50,3.68]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const PILGRIM_STOPS = new Set([1,3]);
-const LOCAL_PATROLS = {pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const DROWNED_PATROL = [[-1.32,-9.78],[-2.25,-9.26],[-3.02,-8.05],[-1.36,-8.5]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -37,7 +40,7 @@ export class GhostAI {
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
-    this.ashenOpeningTime = 0;
+    this.ashenOpeningTime = 0; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null;
@@ -334,6 +337,10 @@ export class GhostAI {
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
     const inside = !this.game.isHiding && inHouse(player.x,player.z);
     const visible = inside && distance < this.tuning.sightRange && this.hasLineOfSight(player);
+    const drownedOpening = this.profileKey === "drowned" && !this.hasHunted &&
+      this.drownedApproachTime < DROWNED_APPROACH_SECONDS;
+    if(drownedOpening && this.state !== "manifest" && inside && (inLaundry(player.x,player.z) || visible))
+      this.drownedApproachTime += dt;
 
     if (this.state === "manifest") {
       // Yard preparation still counts toward the old timer, but cannot
@@ -350,7 +357,7 @@ export class GhostAI {
     } else if (this.state === "patrol") {
       if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
-      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime) {
+      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !drownedOpening) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -361,7 +368,7 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
+      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !drownedOpening) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This
@@ -383,7 +390,8 @@ export class GhostAI {
         this.huntSightTime += dt;
         this.game.furniture?.ghostContact(this,"hunt",true);
         const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
-        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp;
+        const dampBoost=this.profileKey === "drowned" && inLaundry(this.group.position.x,this.group.position.z) ? .29 : 0;
+        const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost;
         this.moveToward(player,huntSpeed,dt);
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
@@ -429,6 +437,8 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if (this.profileKey === "drowned" && movedThisFrame && this.state === "patrol")
+        this.game.session?.emitWasherCondensation?.(this.group.position);
       if (this.profileKey === "ashen" && (this.state === "patrol" || this.state === "investigate"))
         this.game.session?.emitFixtureActivity?.(this.group.position,dt);
       if (this.profileKey === "poltergeist") this.game.session?.emitFoyerRattle?.(this.group.position,dt);
@@ -445,7 +455,7 @@ export class GhostAI {
 
   reset() {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.waypoint = 0;
-    this.whisperCooldown = 0; this.lurkerRetreat = null;
+    this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;

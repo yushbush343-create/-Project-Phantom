@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, entityEligible, evidenceVariants } from '../src/investigation/CaseFiles.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
+const drowned=ENTITIES.find(entity=>entity.profile==='drowned');
+assert.ok(drowned,'Drowned has a regular case');
+assert.equal(entityEligible(drowned,STARTER_TOOLS,3),false);
+assert.equal(entityEligible(drowned,STARTER_TOOLS,4),true);
+assert.deepEqual(drowned.evidence,['cold','displaced','whisper','resonance','ultraviolet']);
+const variants=ENTITIES.flatMap(evidenceVariants).map(keys=>[...keys].sort().join(','));
+assert.equal(new Set(variants).size,variants.length);
+assert.equal(GHOST_PROFILES.drowned.tuning.cooldownDuration ?? BASE_TUNING.cooldownDuration,10);
+console.log('PASS: Drowned clearance, distinct five-clue starter case and unchanged recovery');

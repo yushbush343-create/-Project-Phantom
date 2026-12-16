@@ -85,6 +85,13 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   const washer=box(.71,.83,.58,mat.tile,-.73,.42,-10.76,laundry);
   const drum=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.06,16),mat.dark);
   drum.rotation.x=Math.PI/2; drum.position.set(0,.015,.30);washer.add(drum);
+  // Small transparent film attached to the movable washer, not a light or waypoint.
+  const washerCondensation=new THREE.Mesh(new THREE.CircleGeometry(.188,16),
+    new THREE.MeshBasicMaterial({color:0x9fcacb,transparent:true,opacity:0,depthWrite:false}));
+  washerCondensation.position.set(0,.015,.335);
+  washerCondensation.name="WasherCondensation";
+  washerCondensation.visible=false;
+  washer.add(washerCondensation);
   const washerTop=box(.60,.048,.51,mat.chalk,-.73,.86,-10.76,laundry);
   props.floor("Laundry washer",[washer,washerTop],[-1.12,-.35,-11.1,-10.44],[-.01,.08,0,.78],.885);
   for(const x of [-1.4,-1.19]) {
@@ -137,5 +144,5 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
 
   const sewingCurtain=createSewingCurtain(sewing,box,mat,props);
   batchDecor(laundry);batchDecor(sewing);batchDecor(architecture);batchDecor(exterior);batchDecor(interior);
-  return {interior,exterior,sewingCurtain,props:[[-3.30,-1.56,-11.1,-10.48]]};
+  return {interior,exterior,sewingCurtain,washerCondensation,props:[[-3.30,-1.56,-11.1,-10.48]]};
 }

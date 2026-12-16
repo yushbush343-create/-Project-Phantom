@@ -1,0 +1,7 @@
+# Phase 8k design slice: The Drowned
+Next memo-roster ghost after the Pilgrim; use the unchanged Blackthorn laundry.
+- Invisible patrol near the washer and laundry threshold. Reuse the existing cheap translucent panel and directional cue systems: glass mists irregularly, then a drip and persistent moisture on the window. Confirm existing Cold Spot using the starter Thermometer from that room, with wall/closed-door occlusion. Do not add new gear, particles, dynamic lights, water physics or new map. Keep the original living-room Cold Spot available for other signatures.
+- The route has a damp-zone preference. During an actual hunt, speed modestly increases only on the laundry side. Existing visibility, exterior safety, closets and cooldown apply. Counterplay: leave the laundry during a hunt, then return to check its window.
+- Pick a unique existing five-clue signature against the full active roster. Verify trigger locality, evidence positioning, baseline hunt and recovery, same bundle ordinary touch report/replay. Check the signed mobile app separately from browser behavior; physical Tecno remains open.
+
+A first touch attempt reached the laundry, but the Drowned hunted before the player could approach the washer. Keep a 5.5-second opening the first time the player comes into sight or enters the laundry, with unchanged subsequent hunts. The final controlled fixture verifies this delay does not disable the hunt. The original living-room photo and other ghosts remain unchanged.

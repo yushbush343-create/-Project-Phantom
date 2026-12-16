@@ -20,6 +20,10 @@ export function inHouse(x,z) {
   return z<5.05 && (z>-6.7 ? Math.abs(x)<6.7 : z>WING_BACK && Math.abs(x)<WING_HALF);
 }
 
+export function inLaundry(x,z) {
+  return x<0 && z<REAR_WALL_Z*HOUSE_SCALE && inHouse(x,z);
+}
+
 export const CLOSET_PLANS = [
   {name:"HidingCloset",x:1.31,z:2.90,yaw:-Math.PI/2,width:1.34,depth:.82,outward:true},
   {name:"LaundryCloset",x:-5.05,z:-9.15,width:1.9,depth:1.9},

@@ -5,9 +5,11 @@ const ROOM_REACH = 5.65;
 const CONDENSE_SECONDS = 1.1;
 
 export class ColdSpot {
-  constructor(game) {
+  constructor(game, {pane=game.house.coldPane, reach=ROOM_REACH, eligible=null}={}) {
     this.game = game;
-    this.pane = game.house.coldPane;
+    this.pane = pane;
+    this.reach=reach;
+    this.eligible=eligible;
     this.anchor = this.pane.getWorldPosition(new THREE.Vector3());
     this.source = new THREE.Vector3();
     this.sightline = new TraceSightline(game.house);
@@ -28,7 +30,8 @@ export class ColdSpot {
     if(this.game.looseProps?.carrying(this.pane))return null;
     const player = this.game.camera.position;
     if (this.recordId !== null || this.game.isHiding ||
-        Math.abs(player.x) >= 8.04 || player.z >= 6.06 || player.z <= -8.04) return null;
+        (this.eligible ? !this.eligible(player.x,player.z) :
+          Math.abs(player.x) >= 8.04 || player.z >= 6.06 || player.z <= -8.04)) return null;
     if (Math.hypot(position.x-this.anchor.x, position.z-this.anchor.z) > ROOM_REACH) return null;
     this.source.copy(position);
     this.source.y = this.anchor.y;

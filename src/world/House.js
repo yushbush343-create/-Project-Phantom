@@ -278,6 +278,7 @@ export function createHouse(scene) {
     }
   }
   const wetMap = new THREE.CanvasTexture(moisture);
+  wing.washerCondensation.material.map = wetMap;
   wetMap.colorSpace = THREE.SRGBColorSpace;
   const coldPane = new THREE.Mesh(new THREE.PlaneGeometry(.37,.29),new THREE.MeshBasicMaterial({
     map:wetMap,transparent:true,opacity:0,depthWrite:false

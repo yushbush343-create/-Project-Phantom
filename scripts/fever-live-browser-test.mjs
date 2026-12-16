@@ -194,7 +194,6 @@ try {
   }
   assert.ok(found,'ordinary EMF confirms the genuine cup resonance');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
-  await snap('cup-resonance-confirmed');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

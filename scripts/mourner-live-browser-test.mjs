@@ -155,7 +155,6 @@ try {
   assert.ok(found,'Spirit Box confirms Whispering through ordinary touch');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
   const timeToWhisper=Math.round((Date.now()-enteredWall)/1000);
-  await snap('whisper');
   await uiTap(840,319);
   await snap('journal');
   stage='journal and report';

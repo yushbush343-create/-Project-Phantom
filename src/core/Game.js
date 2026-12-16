@@ -133,6 +133,7 @@ export class Game {
     pickup.visible=true;
     if(this.session?.rareDiaryActive("wraith",0))this.emitNoise(this.camera.position,6,"dropped-kit");
     this.ghostAI?.noticeDrifterDrop(this.camera.position);
+    this.session?.observeKitPlaced(this.camera.position);
     if(itemId==="flashlight"){
       this.hasFlashlight=false;
       this.flashlight.visible=false;

@@ -8,12 +8,12 @@ try {
   const page=await browser.newPage({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.55});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>localStorage.setItem('project-phantom-profile-v1',JSON.stringify({xp:460,credits:0})));
-  await page.goto('http://127.0.0.1:5178');
+  await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5178));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap({timeout:24000}); await page.locator('#begin-case').tap({timeout:24000});
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,t=s.graveTrail;
-    g.stop();s.setEntity(index);a.reset();
+    g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     a.hasLineOfSight=()=>false;a.setState('patrol');
     const step=()=>{a.update(.05);s.update(.05);};
     for(let i=0;i<115;i++)step();

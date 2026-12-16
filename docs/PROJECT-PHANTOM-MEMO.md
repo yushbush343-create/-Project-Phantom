@@ -1246,3 +1246,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Lantern can drain a second real lamp after passing its first, visibly flaring before the lamp dims. The second lamp creates no additional field reading. Separately, steadying its chosen lamp with the flashlight can briefly halt its nearby passive patrol, without exposing it or interrupting a hunt.
 - [x] The Pale Child can set its study toy rolling along an additional sideward leg before the first trace settles. Placing the moved toy back on the floor near the ghost can cause another real roll, while preserving the original single evidence record and moving its anchor.
 - [x] Shared rare browser fixture passed all 20 room interactions including these four. Ordinary Lantern lamp/flashlight/tool/replay, Ashen kitchen ownership and Pale Child prop movement/tool/replay regressions passed separately. Sixteen profiles now have both rare diary traits implemented, 15 pairs remain. No APK or native Tecno verification is claimed.
+
+### Gravedigger rare-trait checkpoint
+
+- [x] A real footstep across an existing damp print can send the Gravedigger to inspect that last crossed place. It targets the track, not the player's new position, obeys walls and remains invisible unless it starts an ordinary hunt.
+- [x] Placing an instrument across the damp tracks can temporarily redirect its patrol toward a reachable dry edge. The detour makes no additional evidence and does not change the safe yard, closet protection, normal hunt or cooldown rules.
+- [x] Both new paths, the full 22-case controlled fixture suite, the ordinary Gravedigger UV/yard/wall/hunt/replay regression, and the production build passed in Chromium. Seventeen profiles have two implemented rare diary behaviors; 14 pairs remain. Physical Tecno and cumulative APK delivery remain open.

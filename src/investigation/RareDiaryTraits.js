@@ -9,6 +9,10 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  grave: [
+    'Walking over its damp prints can make it inspect the place you crossed, not where you went after.',
+    'An instrument left across the prints can turn its patrol aside along the dry edge of the foyer.'
+  ],
   pale: [
     'The study toy can pause after its first roll, then turn onto a different line. Check where it finally stops.',
     'After the study toy has moved, setting it back down near the ghost can make it roll again without creating a second clue.'

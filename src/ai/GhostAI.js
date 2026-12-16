@@ -98,7 +98,7 @@ export class GhostAI {
     this.entryGraceTime = 0;
     this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
-    this.driftDiversion=null;this.lanternRareHold=0;
+    this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0;
     this.cameraForward = new THREE.Vector3();
@@ -249,7 +249,7 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
-    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;}
+    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;}
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
@@ -399,6 +399,24 @@ export class GhostAI {
       if (inside) this.game.session?.emitPilgrimCrossing?.(p,this.waypoint === 1);
     }
     this.waypoint=(this.waypoint+1)%this.waypoints.length;
+  }
+
+  followGraveCrossing(point){
+    if(this.profileKey!=="grave"||this.state!=="patrol"||this.graveDetour||this.isBlocked(point.x,point.z))return false;
+    if(!this.navigator.findPath(this.group.position,point).length)return false;
+    if(!this.game.session.witnessRareDiary("grave",0,this.group.position,"Gravel shifts back toward the tracks you crossed.","threshold"))return false;
+    this.noiseSource="grave-crossing";this.noiseTarget=point.clone();this.noiseTimer=4;
+    this.setState("investigate");
+    return true;
+  }
+
+  turnFromGraveKit(point){
+    if(this.profileKey!=="grave"||this.state!=="patrol"||this.graveDetour)return;
+    const current=this.group.position;
+    const candidates=this.waypoints.filter(at=>Math.hypot(at.x-point.x,at.z-point.z)>1.2&&
+      !this.isBlocked(at.x,at.z)&&this.navigator.findPath(current,at).length);
+    const target=candidates.sort((a,b)=>b.distanceToSquared(point)-a.distanceToSquared(point))[0];
+    if(target)this.graveDetour={point:target,time:2.7,start:current.clone()};
   }
 
   noticeDrifterDrop(position){
@@ -566,6 +584,15 @@ export class GhostAI {
       }
     } else if (this.state === "patrol") {
       if(this.profileKey==="lantern"&&this.lanternRareHold>0)this.lanternRareHold=Math.max(0,this.lanternRareHold-dt);
+      else if(this.profileKey==="grave"&&this.graveDetour){
+        const d=this.graveDetour;
+        d.time-=dt;
+        if(this.moveToward(d.point,this.tuning.patrolSpeed,dt)||d.time<=0){
+          if(d.start.distanceToSquared(this.group.position)>.26)this.game.session?.witnessRareDiary?.(
+            "grave",1,this.group.position,"The gravel scrape shifts away from the instrument.","threshold");
+          this.graveDetour=null;
+        }
+      }
       else if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
       else if (this.profileKey === "undertaker") {
         if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
@@ -801,7 +828,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
+    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

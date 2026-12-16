@@ -657,6 +657,19 @@ export class Session {
     if(record)this.scrapeAt(this.sewingThread.anchor,'fabric');
     return record;
   }
+  observeKitPlaced(position){
+    const trace=this.graveTrail;
+    if(this.rareDiaryActive("grave",1)&&trace.recordId!==null&&
+       Math.hypot(trace.anchor.x-position.x,trace.anchor.z-position.z)<1.0)
+      this.game.ghostAI.turnFromGraveKit(trace.anchor);
+  }
+  observeGraveCrossing(){
+    const g=this.game, trace=this.graveTrail, p=g.camera.position;
+    if(!this.rareDiaryActive("grave",0)||trace.recordId===null||g.isHiding||
+       !inHouse(p.x,p.z)||(g.lastMovementDistance??0)<.008||
+       Math.hypot(trace.anchor.x-p.x,trace.anchor.z-p.z)>.76)return;
+    g.ghostAI.followGraveCrossing(trace.anchor);
+  }
   emitTrailMovement(position) {
     if (this.phase !== 'playing' || ['faceless','widow'].includes(this.ghostCase.behaviorProfile) || !this.ghostCase.signature.includes('ultraviolet')) return null;
     if(this.ghostCase.behaviorProfile==='collector'){
@@ -1075,6 +1088,7 @@ export class Session {
       point=>this.witnessRareDiary("bellman",0,point,"The distant answer rings out in reverse order.","threshold"));
     this.wraithTrail.update(this.activeTool);
     this.graveTrail.update(this.activeTool);
+    this.observeGraveCrossing();
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);
     this.sewingThread.update(dt,this.activeTool,this.rareFixtureTraits("seamstress","fabric"));

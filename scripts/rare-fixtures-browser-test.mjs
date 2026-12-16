@@ -11,7 +11,7 @@ try{
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap();await page.locator('#begin-case').tap();
-  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale})=>{
+  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale,grave})=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;
     g.stop();
     // Controlled positions and rare draw; real trace methods, real prop interaction
@@ -198,9 +198,25 @@ try{
       toy.refreshAnchor().distanceTo(placedAnchor)>.10&&toy.recordId===toyId&&
       s.activity.records.filter(r=>r.key==='displaced').length===1;
     if(!turns||!rolledAgain)throw new Error(JSON.stringify({turns,rolledAgain,witnessed:s.rareDiary.witnessed,heldToy,placedToy,first:first.toArray(),original:original.toArray(),placedAnchor:placedAnchor.toArray(),last:toy.refreshAnchor().toArray(),state:a.state,ghost:a.group.position.toArray(),id:toyId}));
-    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,noFreeEvidence};
-  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
-  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,noFreeEvidence:true});
+    s.activity.clear();s.setEntity(grave);s.rareDiary.start('grave',()=>0);
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    g.camera.position.set(0,1.65,5.48);g.lastMovementDistance=0;
+    const graveTrace=s.graveTrail;
+    for(let i=0;i<170&&graveTrace.recordId===null;i++){a.update(.05);s.update(.05);}
+    const graveId=graveTrace.recordId, cross=graveTrace.anchor.clone();
+    g.camera.position.set(cross.x,1.65,cross.z+.16);g.lastMovementDistance=.035;
+    s.update(.05);
+    const crossing=!!graveId&&(s.rareDiary.witnessed&1)!==0&&a.state==='investigate'&&
+      a.noiseTarget?.distanceTo(cross)<.02;
+    a.setState('patrol');
+    s.addEquipment('motion-sensor');s.dropSelected();
+    const authenticDrop=!!a.graveDetour;
+    for(let i=0;i<66&&a.graveDetour;i++){a.update(.05);s.update(.05);}
+    const skirts=authenticDrop&&(s.rareDiary.witnessed&2)!==0&&!a.group.visible&&
+      s.activity.records.filter(r=>r.reason==='movement:trail').length===1&&graveTrace.recordId===graveId;
+    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,crossing,skirts,noFreeEvidence};
+  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale','grave'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
+  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,crossing:true,skirts:true,noFreeEvidence:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS: 20 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
+  console.log('PASS: 22 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
 }finally{await browser.close();}

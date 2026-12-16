@@ -13,6 +13,10 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  undertaker: [
+    'When it reaches a confirmed ledger, it can stop while the first stain spreads slowly across the page.',
+    'After the residue is there, picking up and setting down the ledger can send the stain sliding to the edge.'
+  ],
   faceless: [
     'After losing sight of you mid-chase, it can stop for a breath instead of immediately following your last position.',
     'Hold UV on its after-hunt streak and the scratches can fan apart. They still count as one reading.'

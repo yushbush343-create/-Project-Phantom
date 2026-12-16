@@ -375,7 +375,7 @@ export class Session {
       this.hollowSilent=false;this.updateSkillAudio();
     }
   }
-  undertakerApproach(position) {
+  undertakerApproach(position,dt) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='undertaker')return null;
     return this.undertakerFocus.approach(position,anchor=>{
       const record=this.activity.emit(anchor,this.ghostCase.signature,UNDERTAKER_REASON,{
@@ -383,7 +383,7 @@ export class Session {
       });
       if(record)this.scrapeAt(anchor,'threshold');
       return record;
-    });
+    },dt,this.rareFixtureTraits("undertaker","threshold"));
   }
   emitFacelessShear(position,yaw) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='faceless')return;
@@ -1066,7 +1066,7 @@ export class Session {
     this.boundThreshold.update(dt);
     this.scribeWriting.update(dt,this.rareFixtureTraits("scribe","fabric"));
     this.facelessShear.update(this.activeTool,dt,this.rareFixtureTraits("faceless",null));
-    this.undertakerFocus.update(dt);
+    this.undertakerFocus.update(dt,this.rareFixtureTraits("undertaker","threshold"));
     this.widowTrace.update(this.activeTool);
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='fever'){
       this.feverPulse.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,FEVER_REASON,{

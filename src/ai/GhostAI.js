@@ -598,7 +598,7 @@ export class GhostAI {
         if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
           this.requestHunt(player,this.tuning.detectionRange);
         }else{
-          const focus=this.game.session?.undertakerApproach?.(this.group.position);
+          const focus=this.game.session?.undertakerApproach?.(this.group.position,dt);
           if(focus)this.moveToward(focus,this.tuning.patrolSpeed,dt);
           else if(this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt))
             this.waypoint=(this.waypoint+1)%this.waypoints.length;

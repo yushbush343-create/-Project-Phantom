@@ -1284,3 +1284,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Losing sight during a real chase can briefly stop the pursuit before the standard search. This does not extend the hunt, enable a hit through walls, or move the original after-hunt evidence.
 - [x] Holding the UV beam on its actual after-hunt marks can make the existing streak fan out, without another scan record. The effect is not visible with the flashlight or through a wall.
 - [x] Both rare paths and the ordinary hunt-only silhouette, aim, walls, single credit and reset regression passed controlled Chromium. Production build passed. Twenty-four profiles have both rare traits, seven remain. No new APK or physical Tecno verification.
+
+### Undertaker rare-trait checkpoint
+
+- [x] On reaching the physically verified ledger, the Undertaker can stop while the stain spreads, only then creating its normal residue reading. If a player picks up and places the stained ledger, the existing marks can slip toward the edge without a new reading.
+- [x] Controlled Chromium verified both paths using the real patrol, ledger pickup/drop, two ordinary evidence records, a rented sampler, occlusion, the ordinary hunt and replay. Production build passed. Twenty-five profiles have both rare traits; six remain. No new APK or physical Tecno verification.

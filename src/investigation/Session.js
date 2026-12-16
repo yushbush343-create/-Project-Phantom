@@ -887,7 +887,7 @@ export class Session {
   }
   journal() {
     if (this.closeIdentificationReview) { this.closeIdentificationReview(); return; }
-    if (this.phase === 'journal') { this.phase = 'playing'; this.overlay.hidden = true; document.querySelector('#journal-button').focus({ preventScroll:true }); return; }
+    if (this.phase === 'journal') { this.journalSizeObserver?.disconnect(); this.phase = 'playing'; this.overlay.hidden = true; document.querySelector('#journal-button').focus({ preventScroll:true }); return; }
     if (this.phase !== 'playing') return;
     this.phase = 'journal';
     this.overlay.dataset.view = 'journal';
@@ -899,6 +899,7 @@ export class Session {
     this.renderJournal();
   }
   renderJournal(view = 'case', focus = '#close-journal', scrollTop = 0, clearing = false, profile = null) {
+    this.journalSizeObserver?.disconnect();
     const onNotes = view === 'notes';
     const onGhosts = view === 'ghosts';
     const total = this.ghostCase.signature.length;
@@ -908,29 +909,49 @@ export class Session {
           const tool = this.tools.find(entry => entry.id === item.tool)?.label ?? 'SPECIALIST TOOL';
           return `<div class="evidence-row found"><span class="evidence-index">0${i + 1}</span><div><strong>${item.name}</strong><small>FIELD CONFIRMED · ${tool}</small></div><b>✓</b></div>`;
         }).join('')
-      : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Evidence appears after entity activity</small></div><b>—</b></div>';
+      : '<div class="evidence-row"><span class="evidence-index">—</span><div><strong>No evidence confirmed</strong><small>Scan a trace with its matching tool. Personal notes don’t count as scanner results.</small></div><b>—</b></div>';
     const roster=caseRoster(this.caseClearance).filter(({entity})=>
       entity.profile!=='mimic' || entityEligible(entity,this.progression.ownedTools,this.caseClearance));
     const positions = roster.map(({entity})=>this.notes.assess(entity,this.found));
     const choices = roster.map(({entity,index},i) => {
       const { verifiedConflict, noteConflict, crossed } = positions[i];
       const possible = this.found.size > 0 && !verifiedConflict;
-      const status = verifiedConflict ? 'RULED OUT' : crossed ? 'CROSSED OUT' : noteConflict ? 'NOTES CONFLICT' : possible ? 'POSSIBLE MATCH' : '—';
+      const status = verifiedConflict ? 'RULED OUT' : crossed ? 'CROSSED OUT' : noteConflict ? 'NOTES CONFLICT' : possible ? 'POSSIBLE MATCH' : '';
       return `<button class="entity-choice" data-entity="${index}" data-crossed="${crossed}" data-note-conflict="${!!noteConflict}" ${possible ? '' : 'disabled'}><span><strong>${entity.name}</strong><small>${entity.evidence.map(key => EVIDENCE[key].name).join(' · ')}${entity.profile==='mimic' ? ' · One borrowed trace' : ''}</small><small class="entity-tell">${entity.tell}</small></span><b>${status}</b></button>`;
     }).join('');
     const shortlist = positions.filter(item=>!item.verifiedConflict&&!item.noteConflict&&!item.crossed).length;
     const caseHint = this.notes.hasMarks ? shortlist + ' on your shortlist. Your notes do not prevent filing a scanner-compatible guess.'
       : this.found.size === 0 ? 'Confirm at least one signal before making an identification.'
       : shortlist + ' possible identity match(es). Tap a suspect to review your report.';
-    const caseFile = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Confirmed signals narrow the suspects. The investigation pauses while you read.</p><p class="journal-scroll-hint">↓ SCROLL FOR ENTITY PROFILES</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${caseHint}</p></div></div>`;
+    const caseFile = `<div class="case-kicker"><span class="live-dot"></span> INVESTIGATION JOURNAL <span class="case-number">${this.found.size} / ${total} CONFIRMED</span></div><h2 id="session-title">Evidence <em>log.</em></h2><p class="case-lead">Only suspects available in this case are shown. Open Ghosts for the full diary.</p><div class="journal-columns"><div><div class="section-label">01 / CONFIRMED EVIDENCE</div>${evidence}</div><div><div class="section-label">02 / POSSIBLE IDENTITIES</div>${choices}<p class="journal-hint">${caseHint}</p></div></div>`;
     const available = new Set(roster.map(({entity})=>entity.profile));
     const page = onNotes ? notebookMarkup(this.notes,this.found,FIELD_TOOLS,clearing,roster)
       : onGhosts ? ghostDiaryMarkup(profile,this.notes,this.found,available,key=>this.rareDiary.descriptions(key)) : caseFile;
-    this.content.innerHTML = `<div class="journal-body ${onNotes ? 'notebook-body' : onGhosts ? 'ghost-diary-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : onGhosts ? 'Ghost entries' : 'Evidence and suspects'}">${page}</div>
-      <div class="journal-actions"><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary journal-view-toggle" type="button" id="journal-ghosts" aria-pressed="${onGhosts}">${onGhosts?'CASE FILE':'GHOSTS'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
+    this.content.innerHTML = `<div id="journal-scroll-region" class="journal-body ${onNotes ? 'notebook-body' : onGhosts ? 'ghost-diary-body' : ''}" tabindex="0" aria-label="${onNotes ? 'Personal evidence marks and suspect shortlist' : onGhosts ? 'Ghost entries' : 'Evidence and suspects'}">${page}</div>
+      <div class="journal-actions"><button type="button" id="journal-page" class="journal-page" aria-controls="journal-scroll-region" hidden>More ↓</button><button class="case-secondary" id="close-journal">← RETURN TO INVESTIGATION</button><button class="case-secondary journal-view-toggle" type="button" id="journal-notes">${onNotes ? 'CASE FILE' : 'MY NOTES'}</button><button class="case-secondary journal-view-toggle" type="button" id="journal-ghosts" aria-pressed="${onGhosts}">${onGhosts?'CASE FILE':'GHOSTS'}</button><button class="case-secondary audio-toggle" id="toggle-audio">AUDIO: ${this.muted ? 'OFF' : 'ON'}</button></div>`;
     this.content.querySelector('#close-journal').addEventListener('click', () => this.journal());
     const body = this.content.querySelector('.journal-body');
     body.scrollTop = scrollTop;
+    const pageButton=this.content.querySelector('#journal-page');
+    const scrollInfo=()=>{
+      const remaining=body.scrollHeight-body.clientHeight;
+      const canScroll=remaining>4;
+      if(pageButton.hidden===canScroll)pageButton.hidden=!canScroll;
+      const atBottom=remaining-body.scrollTop<4;
+      const label=atBottom?'Top ↑':'More ↓';
+      if(pageButton.textContent!==label)pageButton.textContent=label;
+      pageButton.setAttribute('aria-label',atBottom?'Go to the top of this journal page':'Read more of this journal page');
+    };
+    const relayout=()=>requestAnimationFrame(()=>{if(body.isConnected&&!body.hidden&&!this.overlay.hidden)scrollInfo();});
+    pageButton.addEventListener('click',()=>{
+      const end=body.scrollHeight-body.clientHeight-body.scrollTop<4;
+      body.scrollTop=end?0:body.scrollTop+Math.max(80,body.clientHeight-32);
+      scrollInfo();
+    });
+    body.addEventListener('scroll',scrollInfo,{passive:true});
+    this.journalSizeObserver=new ResizeObserver(relayout);
+    this.journalSizeObserver.observe(body);
+    relayout();
     const target = this.content.querySelector(focus);
     (target && !target.disabled ? target : this.content.querySelector('#journal-notes')).focus({ preventScroll:true });
     this.content.querySelector('#journal-notes').addEventListener('click', () => this.renderJournal(onNotes ? 'case' : 'notes','#journal-notes'));

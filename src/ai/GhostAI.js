@@ -316,6 +316,8 @@ export class GhostAI {
     this.path = []; this.pathTimer = 0; this.pathTarget = null;
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;
+    const hud=document.querySelector("#game-hud");
+    if(hud)hud.dataset.threat=next;
     if (next === "warning") {
       this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
@@ -377,6 +379,10 @@ export class GhostAI {
   setStatus(message) {
     const status = document.querySelector("#runtime-status");
     if (status && status.textContent !== message) status.textContent = message;
+    if (["hunt","warning","search"].includes(this.state)){
+      const urgent=document.querySelector("#threat-status");
+      if(urgent&&urgent.textContent!==message)urgent.textContent=message;
+    }
   }
 
   requestHunt(player, range) {

@@ -238,7 +238,9 @@ export class Game {
       else prompt=key+"INTERACT";
     }
     if(prompt!==this.lastInteractionPrompt){
-      document.querySelector("#runtime-status").textContent=prompt||"SYSTEM ONLINE";
+      const label=document.querySelector("#interaction-prompt");
+      label.textContent=prompt;
+      label.hidden=!prompt;
       this.lastInteractionPrompt=prompt;
     }
   }
@@ -281,11 +283,18 @@ export class Game {
     this.equipmentBearing.lastElementChild.textContent =
       `${name} · ${atFeet ? "AT YOUR FEET" : Math.max(1,Math.round(distance))+" m"}`;
   }
-  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.145:.162),w<h?-.172:-.230,-.72);}
+  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);this.sceneFramePending=true;if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.145:.162),w<h?-.172:-.230,-.72);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
   tick(){
     if(!this.running)return;this.frameId=window.requestAnimationFrame(this.tick);
-    const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);this.update(dt);this.renderer.render(this.scene,this.camera);
+    const dt=Math.min(this.clock.getDelta(),SETTINGS.maxDeltaSeconds);
+    this.update(dt);
+    // The scene is already paused behind the journal. Keep the last frame
+    // while a phone is reading or scrolling, and redraw if it resizes.
+    if(this.session?.phase!=="journal"||this.sceneFramePending){
+      this.renderer.render(this.scene,this.camera);
+      this.sceneFramePending=false;
+    }
   }
   update(dt){
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;

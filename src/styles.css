@@ -201,3 +201,32 @@
   .diary-spread section+section{border-left:0;border-top:1px solid #88694e62;padding-left:0}
   .session-overlay[data-view=journal] .journal-actions #close-journal{line-height:1.2}
 }
+
+
+/* Phone journal navigation stays reachable when an evidence list is taller
+   than the panel. Keep the scroll surface independent of the action bar. */
+.journal-body{touch-action:pan-y;scroll-padding-block:12px;scrollbar-color:#648175 #0c1515}
+.journal-body .journal-columns>div{min-width:0}
+.session-overlay[data-view=journal] .journal-actions #close-journal{flex:1;min-width:0}
+.journal-actions .journal-page{order:2;flex:0 0 auto;white-space:nowrap;padding:0 10px;background:#22342f;border:1px solid #718f80;color:#ddede2;font-weight:750;cursor:pointer}
+.journal-actions .journal-page[hidden]{display:none}
+.journal-actions .journal-view-toggle,.journal-actions .audio-toggle{flex:0 0 auto}
+.journal-body .entity-choice>span{min-width:0}
+.journal-body .entity-choice b{white-space:normal;text-align:right;flex:0 0 auto;max-width:26%;font-size:clamp(.49rem,1.2vw,.63rem)}
+.notebook-row>b{flex:none}
+@media(max-width:510px){
+  .session-overlay[data-view=journal] .journal-actions:has(#journal-page){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .session-overlay[data-view=journal] .journal-actions:has(#journal-page) #close-journal{grid-column:1/-1;grid-row:1}
+  .session-overlay[data-view=journal] .journal-actions:has(#journal-page:not([hidden])) #close-journal{grid-column:1/3}
+  .session-overlay[data-view=journal] .journal-actions .journal-page{grid-column:3;grid-row:1;min-width:0}
+  .session-overlay[data-view=journal] .journal-actions:has(#journal-page) button{width:100%;white-space:normal}
+}
+.interaction-prompt{position:absolute;top:calc(50% + 25px);left:50%;translate:-50% 0;max-width:min(58vw,360px);padding:6px 10px;background:#0b1517e8;border:1px solid #adc2b45e;color:#e4eee7;letter-spacing:.08em;text-align:center;font-size:.61rem;pointer-events:none}
+.interaction-prompt[hidden],#threat-status,#case-danger{display:none}
+.game-hud:is([data-threat=warning],[data-threat=hunt],[data-threat=search]) #runtime-status,
+.game-hud:is([data-threat=warning],[data-threat=hunt],[data-threat=search]) #case-objective,
+.game-hud:is([data-threat=warning],[data-threat=hunt],[data-threat=search]) #equipment-bearing{display:none}
+.game-hud:is([data-threat=warning],[data-threat=hunt],[data-threat=search]) #threat-status,
+.game-hud:is([data-threat=warning],[data-threat=hunt],[data-threat=search]) #case-danger{display:block;color:#ffe1cc}
+
+.journal-body .entity-choice b:empty{display:none}

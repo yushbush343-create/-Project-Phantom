@@ -10,7 +10,9 @@ const bootSole=new THREE.BoxGeometry(.145,.026,.304);
 const shinBody=new THREE.CylinderGeometry(.077,.055,1,7);
 const thighBody=new THREE.CylinderGeometry(.118,.076,1,7);
 const palmBody=new THREE.CapsuleGeometry(.039,.072,2,5);
-const digitBody=new THREE.BoxGeometry(.015,.089,.019);
+const digitBody=new THREE.CylinderGeometry(.012,.009,.049,5);
+const digitTip=new THREE.CylinderGeometry(.009,.005,.041,5);
+const thumbBody=new THREE.CapsuleGeometry(.012,.037,1,5);
 function mesh(g,m,x=0,y=0,z=0){const p=new THREE.Mesh(g,m);p.position.set(x,y,z);return p;}
 
 export function articulatedArm(side,material,bone){
@@ -24,11 +26,17 @@ export function articulatedArm(side,material,bone){
  elbow.add(mesh(cuffBand,material,0,-.337,0));
  const hand=new THREE.Group();hand.position.set(0,-.375,-.011);elbow.add(hand);
  hand.add(mesh(palmBody,bone,0,-.026,0));
- const digits=[];
+ const digits=[],tips=[];
  for(let j=0;j<4;j++){
-  const finger=mesh(digitBody,bone,side*(j-1.5)*.020,-.092+Math.abs(j-1.5)*.006,-.023);
-  finger.rotation.z=side*(j-1.5)*.04;finger.rotation.x=.51;hand.add(finger);digits.push(finger);
+  const finger=new THREE.Group();finger.position.set(side*(j-1.5)*.021,-.062+Math.abs(j-1.5)*.004,-.012);
+  finger.rotation.z=side*(j-1.5)*.071;finger.rotation.x=.51;hand.add(finger);digits.push(finger);
+  finger.add(mesh(digitBody,bone,0,-.021,0));
+  const hinge=new THREE.Group();hinge.position.y=-.042;hinge.add(mesh(digitTip,bone,0,-.018,0));
+  finger.add(hinge);tips.push(hinge);
  }
+ const thumb=mesh(thumbBody,bone,-side*.038,-.031,-.016);
+ thumb.rotation.z=-side*.67;thumb.rotation.x=.49;hand.add(thumb);
+ const rag=mesh(cuffBand,material,0,-.312,.006);elbow.add(rag);
  const skin=new THREE.MeshStandardMaterial({color:0x766c60,roughness:.94,emissive:0x211c18,emissiveIntensity:.10});
  const wooden=new THREE.MeshStandardMaterial({color:0x564d40,roughness:.96,emissive:0x211c18,emissiveIntensity:.10});
  const tube=new THREE.CylinderGeometry(.034,.028,1,6), elbowCap=new THREE.SphereGeometry(.052,7,4);
@@ -41,7 +49,7 @@ export function articulatedArm(side,material,bone){
  for(const y of [-.07,-.219,-.305]){
   const ring=mesh(cuffBand,wooden,0,y,0);ring.scale.set(.83,.22,.83);bars.add(ring);bands.push(ring);
  }
- return {shoulder,elbow,hand,digits,lower,bars,bands,skin,wooden};
+ return {shoulder,elbow,hand,digits,tips,thumb,rag,lower,bars,bands,skin,wooden};
 }
 
 function makeLeg(ghost,material,leather){

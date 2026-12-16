@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { batchDecor } from '../world/BatchDecor.js';
 import { INTRUDER_MOTION } from './IntruderMotion.js';
+import {fitHandSleeves} from './IntruderHands.js';
 import { fitIntruderKit } from './IntruderKit.js';
 
 // Exactly ten case appearances. The key selects a model, never a ghost.
@@ -118,6 +119,7 @@ export function applyGhostLook(ghost,index){
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
  ghost.userData.frayedHems?.material.color.setHex(look.robe).multiplyScalar(.86);
  fitIntruderKit(ghost,look);
+ fitHandSleeves(ghost,look);
  ghost.scale.set(look.width,1,1);
  return look;
 }

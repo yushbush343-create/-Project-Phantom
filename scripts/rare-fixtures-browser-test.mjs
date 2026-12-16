@@ -11,7 +11,7 @@ try{
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap();await page.locator('#begin-case').tap();
-  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer})=>{
+  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale})=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;
     g.stop();
     // Controlled positions and rare draw; real trace methods, real prop interaction
@@ -159,9 +159,48 @@ try{
     const movingCry=(s.rareDiary.witnessed&1)!==0&&seenW.length===2&&seenW[1][1]===true&&
       seenW[1][0].distanceTo(seenW[0][0])>1.25&&s.activity.records.filter(r=>r.reason==='wail-stain').length===1&&
       traceW.recordId===originalStain&&!a.group.visible;
-    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,noFreeEvidence};
-  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
-  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,noFreeEvidence:true});
+    s.activity.clear();s.setEntity(lantern);s.rareDiary.start('lantern',()=>0);
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    g.camera.position.set(2.61,1.65,.32);g.flashlight.visible=false;
+    const lamp=s.lanternLamp;
+    for(let i=0;i<60&&(!lamp.selected||lamp.age<.28);i++){a.update(.05);s.update(.05);}
+    g.camera.lookAt(lamp.refreshAnchor());g.flashlight.visible=true;
+    for(let i=0;i<15&&lamp.recordId===null;i++){a.update(.05);s.update(.05);}
+    const heldAt=a.group.position.clone();a.update(.10);
+    const lanternHold=lamp.steady>=.65&&a.lanternRareHold>0&&(s.rareDiary.witnessed&2)!==0&&heldAt.distanceTo(a.group.position)<.001&&!a.group.visible;
+    const firstId=lamp.recordId,alternate=lamp.lamps.find(i=>i!==lamp.selected);
+    const lampPoint=alternate.anchor.getWorldPosition(g.camera.position.clone());
+    g.camera.position.set(lampPoint.x+1.05,1.65,lampPoint.z+.88);
+    s.emitLanternMovement(g.camera.position.clone().setY(0));
+    const spike=alternate.material.emissiveIntensity>alternate.base;
+    for(let i=0;i<6;i++)s.update(.05);
+    const dim=alternate.material.emissiveIntensity<alternate.base*.3;
+    for(let i=0;i<16;i++)s.update(.05);
+    const distinctLamp=(s.rareDiary.witnessed&1)!==0&&lamp.secondary===alternate&&spike&&dim&&
+      Math.abs(alternate.material.emissiveIntensity-alternate.base)<1e-6&&lamp.recordId===firstId&&
+      s.activity.records.filter(r=>r.reason==='lamp-dim').length===1;
+    if(!distinctLamp)throw new Error(JSON.stringify({selectedFloor:lamp.selected===lamp.lamps[0],rare:s.rareDiary.witnessed,secondary:lamp.secondary===alternate,spike,dim,brightness:alternate.material.emissiveIntensity,base:alternate.base,realRecords:s.activity.records.filter(r=>r.reason==='lamp-dim').length,at:lampPoint.toArray(),player:g.camera.position.toArray(),visible:lamp.sightline.clear(g.camera.position,lampPoint)}));
+    s.activity.clear();s.setEntity(pale);s.rareDiary.start('pale',()=>0);
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    g.looseProps.reset();
+    g.camera.position.set(5.5,1.65,1.85);
+    const toy=s.paleSpool, original=toy.refreshAnchor().clone();
+    for(let i=0;i<120&&toy.recordId===null;i++){g.elapsed+=.05;g.looseProps.update(.05);a.update(.05);s.update(.05);}
+    const toyId=toy.recordId, first=toy.refreshAnchor().clone();
+    const turns=!!toyId&&(s.rareDiary.witnessed&1)!==0&&Math.abs(first.z-original.z)>.12&&
+      !g.looseProps.jobs.has(toy.prop);
+    g.camera.position.set(first.x,1.65,first.z-1.15);
+    g.camera.lookAt(first);
+    const heldToy=g.looseProps.interact(toy.prop).includes('CARRYING');
+    const placedToy=g.looseProps.drop(), placedAnchor=toy.refreshAnchor().clone();
+    for(let i=0;i<59;i++){g.elapsed+=.05;g.looseProps.update(.05);s.update(.05);}
+    const rolledAgain=heldToy&&placedToy&&(s.rareDiary.witnessed&2)!==0&&
+      toy.refreshAnchor().distanceTo(placedAnchor)>.10&&toy.recordId===toyId&&
+      s.activity.records.filter(r=>r.key==='displaced').length===1;
+    if(!turns||!rolledAgain)throw new Error(JSON.stringify({turns,rolledAgain,witnessed:s.rareDiary.witnessed,heldToy,placedToy,first:first.toArray(),original:original.toArray(),placedAnchor:placedAnchor.toArray(),last:toy.refreshAnchor().toArray(),state:a.state,ghost:a.group.position.toArray(),id:toyId}));
+    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,noFreeEvidence};
+  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
+  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,noFreeEvidence:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS: 16 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
+  console.log('PASS: 20 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
 }finally{await browser.close();}

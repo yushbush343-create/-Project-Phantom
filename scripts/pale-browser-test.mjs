@@ -9,12 +9,12 @@ try {
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(()=>localStorage.setItem('project-phantom-profile-v1',JSON.stringify({xp:460,credits:0})));
-  await page.goto('http://127.0.0.1:5177');
+  await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5177));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap();await page.locator('#begin-case').tap();
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,trace=s.paleSpool;
-    g.stop();s.setEntity(index);a.reset();
+    g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     g.camera.position.set(6.55,1.65,2.95);
     const original=trace.refreshAnchor().clone();
     const held=g.looseProps.interact(trace.prop).includes('CARRYING');

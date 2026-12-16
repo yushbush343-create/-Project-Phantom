@@ -468,7 +468,8 @@ export class Session {
     });
   }
   emitLanternMovement(position) {
-    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')this.lanternLamp.tryMovement(position);
+    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')this.lanternLamp.tryMovement(position,
+      this.rareDiaryActive("lantern",0)?point=>this.witnessRareDiary("lantern",0,point,"A second lamp flares and drops dark.","electrical"):null);
   }
   hushFootstep(position){
     const ghost=this.game.ghostAI;
@@ -505,6 +506,9 @@ export class Session {
         resonance:{...EVIDENCE.resonance,trigger:LATCH_REASON}
       }),
       (anchor,number)=>this.scrapeAt(anchor,number===1?'threshold':'rattle'));
+  }
+  observePlacedProp(mesh){
+    if(this.ghostCase.behaviorProfile==="pale"&&this.rareDiaryActive("pale",1))this.paleSpool.notePlacement(mesh);
   }
   emitSpoolMovement(position) {
     if (this.phase === 'playing' && this.ghostCase.behaviorProfile === 'pale') this.paleSpool.tryMovement(position);
@@ -1047,14 +1051,18 @@ export class Session {
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='lantern')
       this.lanternLamp.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,LANTERN_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:LANTERN_REASON}
-      }));
+      }),point=>{
+        const a=this.game.ghostAI,at=a.group.position;
+        if(a.state==="patrol"&&Math.hypot(at.x-point.x,at.z-point.z)<2.45&&
+          this.witnessRareDiary("lantern",1,at,"The footsteps stop beside the steadied lamp.","heel"))a.lanternRareHold=1.2;
+      });
     if(this.hushZone.update(dt,this.phase==='playing'&&this.game.ghostAI.state!=='hunt'&&!this.game.isHiding,
       point=>this.witnessRareDiary("hush",1,point,"A breath follows from the edge of the quiet patch.","breath")))
       this.updateSkillAudio();
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler')
       this.rattleCascade.update(dt,anchor=>this.emitActivity('movement',anchor));
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='pale')
-      this.paleSpool.update(anchor=>this.emitActivity('movement',anchor),anchor=>this.scrapeAt(anchor,'heel'));
+      this.paleSpool.update(dt,anchor=>this.emitActivity('movement',anchor),anchor=>this.scrapeAt(anchor,'heel'),this.rareFixtureTraits('pale','heel'));
     this.coldSpot.update(dt);
     this.washerCold.update(dt);
     this.drownedWetTrail.update(dt);
@@ -1070,7 +1078,7 @@ export class Session {
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);
     this.sewingThread.update(dt,this.activeTool,this.rareFixtureTraits("seamstress","fabric"));
-    this.ashenFixture.update(dt,this.rareFixtureTraits("ashen","electrical"));
+    if(this.ghostCase.behaviorProfile==="ashen")this.ashenFixture.update(dt,this.rareFixtureTraits("ashen","electrical"));
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;

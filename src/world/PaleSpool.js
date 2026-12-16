@@ -13,7 +13,10 @@ export class PaleSpool {
     this.reset();
   }
 
-  reset() { this.recordId = null; this.rolling = false; }
+  reset() {
+    this.recordId=null;this.rolling=false;
+    this.turnWait=0;this.turnChecked=false;this.placedTime=0;
+  }
 
   refreshAnchor() { return this.mesh.getWorldPosition(this.anchor); }
 
@@ -29,16 +32,46 @@ export class PaleSpool {
     this.rolling = this.game.looseProps.start(this.prop,-1,0,.77,false,false,true);
   }
 
-  update(emit, tap) {
-    if (!this.rolling) return;
-    if (this.game.looseProps.carrying(this.mesh)) { this.rolling = false; return; }
-    if (this.game.looseProps.jobs.has(this.prop)) return;
-    this.rolling = false;
-    const anchor = this.refreshAnchor();
-    const record = emit(anchor);
-    if (!record) return;
-    this.recordId = record.id;
-    tap(anchor);
+  notePlacement(mesh){
+    if(mesh===this.mesh&&this.recordId!==null)this.placedTime=2.1;
+  }
+
+  update(dt, emit, tap, traits) {
+    const loose=this.game.looseProps;
+    if(this.placedTime>0){
+      this.placedTime=Math.max(0,this.placedTime-dt);
+      const a=this.refreshAnchor(),g=this.game.ghostAI.group.position;
+      const dx=a.x-g.x,dz=a.z-g.z;
+      this.origin.copy(g).setY(a.y);
+      if(traits?.active(1)&&a.y<.36&&Math.hypot(dx,dz)<2.6&&this.sightline.clear(this.origin,a)&&
+         loose.start(this.prop,dx,dz,.30,false,false,true)){
+        this.placedTime=0;
+        traits.witness(1,a,"The toy rolls again as you set it down.");
+      }
+    }
+    if(!this.rolling)return;
+    if(loose.carrying(this.mesh)){this.rolling=false;this.turnWait=0;return;}
+    if(loose.jobs.has(this.prop))return;
+    const a=this.refreshAnchor();
+    if(!this.turnChecked){
+      this.turnChecked=true;
+      if(traits?.active(0))this.turnWait=1.0;
+    }
+    if(this.turnWait>0){
+      this.turnWait=Math.max(0,this.turnWait-dt);
+      if(!traits?.active(0))this.turnWait=0;
+      else if(([1,-1]).some(side=>loose.start(this.prop,0,side,.43,false,false,true))){
+        this.turnWait=0;
+        traits.witness(0,a,"The toy pauses, then rolls sideways.");
+        return;
+      }
+      if(this.turnWait>0)return;
+    }
+    this.rolling=false;
+    const record=emit(a);
+    if(!record)return;
+    this.recordId=record.id;
+    tap(a);
   }
 
   canScan(record,p) {

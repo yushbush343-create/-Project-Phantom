@@ -1,11 +1,12 @@
 # Project Phantom — Working Memo
 
-Last updated: 2026-12-07
-Active branch: `Mergeable67` only. Do not inspect, switch to, modify, merge, or delete other branches. Keep `main` untouched.
+Last updated: 2026-12-16
+
+**Current Android/Web work:** `Mergeable67-Chatbbt` only. Do not modify `main`, the old `Mergeable67` baseline, or the Roblox branches. **Blackthorn House is the sole map.** The current playable roster has 30 planned Blackthorn identities plus the original Poltergeist, and the journal contains views for all 31. For the currently shipped Android preview, latest completed rare pairs and test status, use the dated progress checkpoints at the end of this file. Older plans and baseline snapshots below describe historical or unimplemented designs, not the current live build.
 
 ## Ghost diary requirements (clarified)
 
-- The game has three standard ghost types in the current roster. Do not interpret the requested hidden content as two additional secret ghosts.
+- The two locked lines are rare behaviors for each existing ghost. They are not two new or secret ghost identities.
 - Every ghost entry has exactly five yellow-highlighted trait statements, similar in purpose and presentation to Demonology's Aswang journal traits.
 - Three traits are visible by default. Two begin undiscovered and unlock individually only after the player experiences the associated mechanic/behavior during gameplay.
 - Per investigation, the two hidden-trait events use this distribution: **90% neither occurs, 9% exactly one occurs, 1% both occur**. In the 9% case, choose either hidden trait at random. These are chances for hidden trait behaviors to occur in a game, not ghost spawn chances.
@@ -23,7 +24,7 @@ The earlier idea of three regular ghosts plus two secret ghost entities is incor
 
 The player must be able to make an educated identification from partial evidence; do not require all five possible evidence types. The journal should narrow candidates after each confirmed clue, while preserving uncertainty when a test is inconclusive. Instinct may help interpret clues, but it must not replace evidence or silently reveal the answer. Wrong guesses should carry consequences. Keep evidence deduction separate from diary-trait discovery.
 
-## Current verified repository baseline — Mergeable67
+## Historical repository baseline — Mergeable67 (2026-12-07)
 
 - Product: first-person, browser-first paranormal investigation horror game using HTML/CSS/JavaScript, Vite, Three.js/WebGL, and Web Audio API; Android packaging uses the existing Android WebView project.
 - Target device: Tecno Spark 10 Pro (Helio G88, Mali-G52 MC2, Android 13). Desktop/mobile emulation does not replace real-device performance and touch testing.
@@ -1239,3 +1240,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Controlled Chromium verified both new paths, the existing passive cue, scanner, walls, replay and ordinary hunt. The production build passed. Fourteen pairs implemented, 17 still open; current write-access limitations leave these verified updates in a local commit series until publication is possible. Native Tecno verification and cumulative APK delivery remain open.
 
 - [x] The cumulative ordinary Wraith rerun passed with the expanded candidate list: 25 seconds preparing outside, front-door clearance and entry, real UV at 83 wall-clock seconds, correct final report and clean replay. Chromium touchscreen only; not a Tecno test.
+
+### Lantern and Pale Child rare-trait checkpoint
+
+- [x] Lantern can drain a second real lamp after passing its first, visibly flaring before the lamp dims. The second lamp creates no additional field reading. Separately, steadying its chosen lamp with the flashlight can briefly halt its nearby passive patrol, without exposing it or interrupting a hunt.
+- [x] The Pale Child can set its study toy rolling along an additional sideward leg before the first trace settles. Placing the moved toy back on the floor near the ghost can cause another real roll, while preserving the original single evidence record and moving its anchor.
+- [x] Shared rare browser fixture passed all 20 room interactions including these four. Ordinary Lantern lamp/flashlight/tool/replay, Ashen kitchen ownership and Pale Child prop movement/tool/replay regressions passed separately. Sixteen profiles now have both rare diary traits implemented, 15 pairs remain. No APK or native Tecno verification is claimed.

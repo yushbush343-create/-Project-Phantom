@@ -65,6 +65,7 @@ export class LooseHouseProps {
       this.attachToSupport(p,x,y,z);
       p.unhooked=true;this.held=null;
       this.game.session.scrapeAt(new THREE.Vector3(x,y,z));
+      this.game.session.observePlacedProp?.(p.mesh);
       return true;
     }
     return false;

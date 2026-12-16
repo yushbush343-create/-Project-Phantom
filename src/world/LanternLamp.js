@@ -17,15 +17,31 @@ export class LanternLamp {
   }
   reset(){
     this.selected=null;this.recordId=null;this.age=0;this.steady=0;
+    this.secondary=null;this.secondaryAge=0;
     for(const lamp of this.lamps)lamp.material.emissiveIntensity=lamp.base;
   }
   refreshAnchor(){
     if(this.selected)this.selected.anchor.getWorldPosition(this.anchor);
     return this.anchor;
   }
-  tryMovement(position){
+  tryMovement(position,secondDip){
     const p=this.game.camera.position;
-    if(this.selected || this.game.isHiding || !inHouse(p.x,p.z))return;
+    if(this.game.isHiding||!inHouse(p.x,p.z))return;
+    if(this.selected){
+      if(this.recordId===null||this.secondary||!secondDip)return;
+      for(const lamp of this.lamps){
+        if(lamp===this.selected)continue;
+        lamp.anchor.getWorldPosition(this.point);
+        this.source.copy(position).setY(this.point.y);
+        if(this.source.distanceToSquared(this.point)<2.45**2&&p.distanceToSquared(this.point)<4.6**2&&
+           this.sightline.clear(this.source,this.point)&&this.sightline.clear(p,this.point)&&secondDip(this.point)){
+          this.secondary=lamp;this.secondaryAge=.92;
+          lamp.material.emissiveIntensity=lamp.pulse*1.4;
+          return;
+        }
+      }
+      return;
+    }
     for(const lamp of this.lamps){
       lamp.anchor.getWorldPosition(this.point);
       if(Math.hypot(position.x-this.point.x,position.z-this.point.z)>2.45||
@@ -37,7 +53,14 @@ export class LanternLamp {
       return;
     }
   }
-  update(dt,emit){
+  update(dt,emit,hold){
+    if(this.secondaryAge>0){
+      this.secondaryAge=Math.max(0,this.secondaryAge-dt);
+      const elapsed=.92-this.secondaryAge, lamp=this.secondary;
+      lamp.material.emissiveIntensity=elapsed<.18 ? lamp.pulse*(1.4-elapsed*6.8)
+        : elapsed<.42 ? lamp.base*.08
+        : lamp.base*(.08+.92*Math.min(1,(elapsed-.42)/.5));
+    }
     if(!this.selected||this.recordId!==null)return;
     this.age+=dt;
     const a=this.refreshAnchor(),p=this.game.camera.position;
@@ -53,7 +76,10 @@ export class LanternLamp {
     this.selected.material.emissiveIntensity=this.selected.pulse*gain;
     if(readable){
       const r=emit(a);
-      if(r)this.recordId=r.id;
+      if(r){
+        this.recordId=r.id;
+        if(this.steady>=.65)hold?.(a);
+      }
     }
   }
   canScan(record,player){

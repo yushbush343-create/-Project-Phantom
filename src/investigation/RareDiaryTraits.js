@@ -9,6 +9,14 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  pale: [
+    'The study toy can pause after its first roll, then turn onto a different line. Check where it finally stops.',
+    'After the study toy has moved, setting it back down near the ghost can make it roll again without creating a second clue.'
+  ],
+  lantern: [
+    'After one lamp settles, a second lamp can flare and drop dark. The second lamp leaves no new reading.',
+    'A steady flashlight can hold it briefly beside the lamp it disturbed, before it resumes its route.'
+  ],
   wailer: [
     'A shorter echo can follow the Wailer along the foyer after the first cry. It leaves no second stain.',
     'A Spirit Box pulse during the original cry can delay the Wailer’s approach without clearing its stain.'

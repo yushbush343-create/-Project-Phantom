@@ -98,7 +98,7 @@ export class GhostAI {
     this.entryGraceTime = 0;
     this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;
-    this.driftDiversion=null;
+    this.driftDiversion=null;this.lanternRareHold=0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0;
     this.cameraForward = new THREE.Vector3();
@@ -249,7 +249,7 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
-    if(next!=="patrol")this.driftDiversion=null;
+    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;}
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
@@ -565,7 +565,8 @@ export class GhostAI {
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
-      if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
+      if(this.profileKey==="lantern"&&this.lanternRareHold>0)this.lanternRareHold=Math.max(0,this.lanternRareHold-dt);
+      else if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
       else if (this.profileKey === "undertaker") {
         if(visible&&distance<this.tuning.detectionRange&&!this.warningRetry&&!this.propOpeningTime){
           this.requestHunt(player,this.tuning.detectionRange);
@@ -800,7 +801,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.driftDiversion=null;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
+    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

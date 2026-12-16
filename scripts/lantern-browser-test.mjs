@@ -7,11 +7,11 @@ try {
  const page=await browser.newPage({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.55});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('project-phantom-profile-v1',JSON.stringify({xp:460,credits:0})));
- await page.goto('http://127.0.0.1:5183');await page.waitForFunction(()=>window.projectPhantom);
+ await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5183));await page.waitForFunction(()=>window.projectPhantom);
  await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
  const result=await page.evaluate(index=>{
    const g=projectPhantom,s=g.session,a=g.ghostAI,l=s.lanternLamp;
-   g.stop();s.setEntity(index);a.reset();a.hasLineOfSight=()=>true;
+   g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();a.hasLineOfSight=()=>true;
    const p=g.camera.position;p.set(2.61,1.65,.32);
    g.flashlight.visible=false; a.entryGraceTime=5.6;a.stateTime=18.1;
    const step=()=>{a.update(.05);s.update(.05);};

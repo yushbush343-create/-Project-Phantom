@@ -13,6 +13,18 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  mourner: [
+    'After answering two footsteps, it can echo the gap between those actual steps with a second breath.',
+    'A new step near its old answer can draw it back to that spot, not to the new step.'
+  ],
+  hollow: [
+    'When its hunt warning is broken, the room can stay muted for a short time without producing static.',
+    'A steady RF sweep over its real after-warning trace can make the original static ring pulse.'
+  ],
+  widow: [
+    'If you keep watching the empty threshold, the approaching footsteps can turn away from it.',
+    'Moving sideways while aiming UV at the handprint can make its palm pull into a hooked smear.'
+  ],
   undertaker: [
     'When it reaches a confirmed ledger, it can stop while the first stain spreads slowly across the page.',
     'After the residue is there, picking up and setting down the ledger can send the stain sliding to the edge.'

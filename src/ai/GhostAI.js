@@ -86,7 +86,7 @@ export class GhostAI {
   constructor(game) {
     this.game = game;
     this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
-    this.boundPause = 0;
+    this.boundPause = 0;this.widowRecoil=null;
     this.marrowCadence = new MarrowCadence();
     this.marrowStartPending = false;
     this.marrowSignal = signal => {
@@ -226,6 +226,14 @@ export class GhostAI {
     // being overwritten by the footsteps made as the investigator leaves it.
     const rareKit=this.profileKey==="wraith"&&this.game.session?.rareDiaryActive("wraith",0);
     if(rareKit&&this.state==="investigate"&&this.noiseSource==="dropped-kit"&&!this.investigateReached&&source!=="dropped-kit")return;
+    if(this.profileKey==="mourner"&&source==="footstep"){
+      const s=this.game.session,t=s?.mournerTrace,mark=t?.mesh.position;
+      if(mark&&t.recordId!==null&&s.rareDiaryActive("mourner",1)&&
+         Math.hypot(position.x-mark.x,position.z-mark.z)<2.3&&
+         !this.isBlocked(mark.x,mark.z)&&this.navigator.clearSegment(this.group.position,mark)&&
+         s.witnessRareDiary("mourner",1,mark,"The new step draws the footsteps back to the old answer.","heel"))
+        position=mark;
+    }
     this.noiseSource=source;this.rareQuietTime=0;this.rareEchoPhase=0;
     this.noiseTarget = position.clone();
     this.noiseTimer = 5.5;
@@ -249,7 +257,7 @@ export class GhostAI {
 
   setState(next) {
     if (this.state === next) return;
-    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;}
+    if(next!=="patrol"){this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.widowRecoil=null;}
     if (this.state === "hunt" && next !== "hunt") this.huntSightTime = 0;
     this.state = next;
     this.group.visible = next === "hunt";
@@ -356,6 +364,17 @@ export class GhostAI {
     this.group.position.x=destination.x;this.group.position.z=destination.z;
     this.group.rotation.y=Math.atan2(-dx,-dz);
     return distance<.3;
+  }
+
+  tryWidowRecoil(mark){
+    if(this.widowRecoil)return;
+    const here=this.group.position;
+    const away=here.clone().sub(mark).setY(0);
+    if(away.lengthSq()<.04)return;
+    const fallback=away.normalize().multiplyScalar(.56).add(here).setY(0);
+    if(!this.isBlocked(fallback.x,fallback.z)&&this.navigator.clearSegment(here,fallback)&&
+       this.game.session?.witnessRareDiary("widow",0,here,"The footsteps pull away from the watched threshold.","fabric"))
+      this.widowRecoil={point:fallback,time:.85};
   }
 
   updatePilgrim(player, distance, inside, visible, dt) {
@@ -617,6 +636,10 @@ export class GhostAI {
       }
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
       else if (this.profileKey === "watcher") this.updateWatcher(player,distance,inside,visible,dt);
+      else if (this.profileKey === "widow"&&this.widowRecoil&&(!visible||distance>=this.tuning.detectionRange)){
+        const r=this.widowRecoil;r.time-=dt;
+        if(this.moveToward(r.point,this.tuning.patrolSpeed,dt)||r.time<=0)this.widowRecoil=null;
+      }
       else if (visible && distance < this.tuning.detectionRange && !marrowCrowded && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
@@ -851,7 +874,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
+    this.boundPause=0;this.widowRecoil=null;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

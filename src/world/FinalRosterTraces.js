@@ -34,12 +34,17 @@ export class FinalRosterTrace {
   reset(){
     this.recordId=null;this.stepAt=-99;this.steps=0;this.ready=false;this.pending=null;
     this.mesh.position.copy(this.rest);this.mesh.visible=false;
+    this.stepInterval=.42;this.afterBeat=0;this.equipmentHold=0;this.uvOrigin=null;
+    this.mesh.scale.set(1,1,1);
+    for(const part of this.mesh.children)part.rotation.y=0;
   }
   step(p,radius){
     const g=this.game,a=g.ghostAI.group.position;
     if(this.kind!=='mourner'||this.recordId!==null||g.isHiding||!inHouse(p.x,p.z) ||
       Math.hypot(p.x-a.x,p.z-a.z)>Math.min(radius*1.10,5.4))return;
-    this.steps=g.elapsed-this.stepAt<=4.2?this.steps+1:1;
+    const gap=g.elapsed-this.stepAt;
+    this.steps=gap<=4.2?this.steps+1:1;
+    if(this.steps>=2)this.stepInterval=THREE.MathUtils.clamp(gap,.22,.72);
     this.stepAt=g.elapsed;
     if(this.steps>=2)this.ready=true;
   }
@@ -73,9 +78,34 @@ export class FinalRosterTrace {
     this.delta.copy(this.mesh.position).sub(p);
     return this.delta.lengthSq()<22&&this.game.camera.getWorldDirection(this.look).dot(this.delta.normalize())>.76;
   }
-  update(tool){
-    if(this.kind==='widow')this.mesh.visible=this.recordId!==null&&tool==='uv-light'&&
-      this.isAimed(this.game.camera.position)&&this.sightline.clear(this.game.camera.position,this.mesh.position);
+  update(tool,dt=0,rare=null){
+    const p=this.game.camera.position,a=this.mesh.position;
+    if(this.kind==='mourner'&&this.afterBeat>0){
+      this.afterBeat=Math.max(0,this.afterBeat-dt);
+      if(this.afterBeat<=0)rare?.witness(0,a,"The reply repeats the gap between your steps.");
+      return;
+    }
+    if(this.kind==='hollow'){
+      if(this.mesh.scale.x>1)this.mesh.scale.setScalar(Math.max(1,this.mesh.scale.x-dt*.75));
+      const aimed=this.recordId!==null&&tool==='rf-detector'&&rare?.active(1)&&
+        this.isAimed(p)&&this.sightline.clear(p,a);
+      this.equipmentHold=aimed?this.equipmentHold+dt:0;
+      if(this.equipmentHold>=.58&&rare.witness(1,a,"Steady RF makes the static ring pulse.")){
+        this.mesh.scale.setScalar(1.72);
+        this.equipmentHold=0;
+      }
+      return;
+    }
+    if(this.kind!=='widow')return;
+    this.mesh.visible=this.recordId!==null&&tool==='uv-light'&&
+      this.isAimed(p)&&this.sightline.clear(p,a)&&!this.game.isHiding;
+    if(!this.mesh.visible||!rare?.active(1)){this.uvOrigin=null;return;}
+    if(!this.uvOrigin){this.uvOrigin=p.clone();return;}
+    if(Math.hypot(p.x-this.uvOrigin.x,p.z-this.uvOrigin.z)>.48&&
+       rare.witness(1,a,"The side-lit handprint pulls into a hooked smear.")){
+      this.mesh.children[4].rotation.y=.72;
+      this.uvOrigin=null;
+    }
   }
   canScan(record,p,tool){return record.id!==this.recordId||this.sightline.clear(p,this.mesh.position)&&
     (this.kind!=='widow'||tool!=='uv-light'||this.isAimed(p));}

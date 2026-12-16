@@ -1289,3 +1289,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] On reaching the physically verified ledger, the Undertaker can stop while the stain spreads, only then creating its normal residue reading. If a player picks up and places the stained ledger, the existing marks can slip toward the edge without a new reading.
 - [x] Controlled Chromium verified both paths using the real patrol, ledger pickup/drop, two ordinary evidence records, a rented sampler, occlusion, the ordinary hunt and replay. Production build passed. Twenty-five profiles have both rare traits; six remain. No new APK or physical Tecno verification.
+
+### Mourner, Hollow, and Widow rare-trait checkpoint
+
+- [x] Mourner can echo the real interval between two footfalls, or return to its original answer instead of tracking a new step nearby. Hollow can keep the room muted after an interrupted warning, or pulse the existing static ring when held in an unobstructed RF sweep.
+- [x] Under a steady gaze, Widow can physically move back from the empty threshold. Side-lighting its handprint with UV can pull the palm into a smear. Existing evidence anchors, one-credit rules, hiding, and hunt-only visibility stay intact.
+- [x] All six rare paths and the ordinary three-profile Chromium routes passed: actual footfall, canceled and real hunts, observed/unwatched threshold, wrong tools, walls, single readings and replay. The production build passed. Twenty-eight profiles have both rare traits. Three remain: Watcher, Poltergeist and Mimic. No new APK or physical Tecno verification.

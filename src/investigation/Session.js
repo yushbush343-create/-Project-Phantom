@@ -155,6 +155,7 @@ export class Session {
     this.ghostCase = rollGhostCase(entity);
     this.rareDiary.start(entity.profile);
     this.game.ghostAI.setProfile(this.ghostCase.behaviorProfile);
+    this.game.ghostAI.setAppearance();
   }
   refreshTools() {
     this.tools = this.inventory.slots.filter(Boolean).map(id => FIELD_TOOLS.find(tool => tool.id === id)).filter(Boolean);
@@ -786,6 +787,7 @@ export class Session {
       return;
     }
     const p = this.game.camera.position;
+    this.game.fieldVisuals?.trigger('scan',this.activeTool);
     if(this.ghostCase.behaviorProfile==='fever')
       this.feverPulse.onScan(point=>this.witnessRareDiary("fever",0,point,"The scan sets off a sharp run of clattering.","rattle"));
     const wail=this.wailResidue,ghost=this.game.ghostAI;
@@ -865,6 +867,7 @@ export class Session {
       this.undertakerFocus.acknowledge(this.displaced.recordId);
     const evidence = EVIDENCE[result.key];
     this.cue(520);
+    this.game.fieldVisuals?.trigger('confirm',this.activeTool);
     this.message('EVIDENCE CONFIRMED', evidence.name + ' — ' + evidence.description);
     this.updateHUD();
   }
@@ -1008,6 +1011,7 @@ export class Session {
     });
   }
   finish(result) {
+    this.game.fieldVisuals?.reset();
     this.phase = 'result';
     this.skillRemaining = 0;
     this.hushZone.update(0,false);
@@ -1066,7 +1070,7 @@ export class Session {
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
-    this.game.isHiding=false;this.game.lastUsedShelter=null;this.game.controls.resetRun();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
+    this.game.fieldVisuals?.reset();this.game.isHiding=false;this.game.lastUsedShelter=null;this.game.controls.resetRun();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

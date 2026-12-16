@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { batchDecor } from './BatchDecor.js';
+import { addEquipmentConstruction, addEquipmentStructure, equipmentFinish, makeEquipmentFaceplate } from './EquipmentArt.js';
 
 const C = { wood:0x554638, woodDark:0x302b25, metal:0x343b3a, rust:0x76513d, paper:0xb8aa8c, label:0xd2c6a8, amber:0xd39a4f, green:0x8ac59b, glass:0x9dc7d4, black:0x151c1c, leather:0x51483b };
 
@@ -23,8 +25,17 @@ function cylinder(parent,rt,rb,height,material,x,y,z,rotation=[Math.PI/2,0,0],se
 function labelTexture(text, highlighted=false){
  if(typeof document==='undefined')return null;
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
- const ctx=canvas.getContext('2d');ctx.fillStyle=highlighted?'#694c28':'#b9aa8d';ctx.fillRect(0,0,512,128);ctx.fillStyle=highlighted?'#eac78a':'#3b352d';ctx.fillRect(8,8,496,112);
- ctx.fillStyle=highlighted?'#24190f':'#cfc2a4';ctx.font=highlighted?'bold 50px sans-serif':'bold 38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,470);
+ const ctx=canvas.getContext('2d'),outer=highlighted?'#a77d47':'#a29477';
+ ctx.fillStyle=outer;ctx.fillRect(0,0,512,128);
+ ctx.fillStyle=highlighted?'#edcd8d':'#2a2928';ctx.fillRect(7,7,498,114);
+ if(!highlighted){
+  ctx.fillStyle='#8c9c83';ctx.fillRect(19,22,9,84);
+  ctx.fillStyle='#3f423c';ctx.fillRect(38,99,442,3);
+  for(const x of [20,482]){ctx.fillStyle='#706751';ctx.fillRect(x,11,8,7);}
+ }
+ ctx.fillStyle=highlighted?'#24190f':'#e0d4ad';
+ ctx.font=highlighted?'bold 51px sans-serif':'bold 47px sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,highlighted?256:265,61,highlighted?475:445);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }
 function buildTool(p,id,m){
@@ -62,12 +73,24 @@ function makePickup(bay,houseGroup,flashlightPickup,m){
  const pickup=bay.id==='flashlight'?flashlightPickup:new THREE.Group();
  pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay,.62);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
  pickup.userData={interactionType:'equipment',itemId:bay.id,specialist:!bay.starter,stationBay:bay.wall,spawnPosition:pickup.position.clone()};
+ const finish=equipmentFinish(bay.id,m);
  if(bay.id!=='flashlight'){
-  box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);const device=new THREE.Group();device.name="PickupToolModel";buildTool(device,bay.id,m);pickup.add(device);
+  box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);const device=new THREE.Group();device.name="PickupToolModel";buildTool(device,bay.id,finish);pickup.add(device);
   const target=new THREE.Mesh(new THREE.SphereGeometry(.46,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));target.position.set(0,.92,.02);pickup.add(target);
  }else{
   const target=pickup.children.find(child=>child.geometry?.type==='SphereGeometry');if(target)target.position.set(0,.86,.02);
+  for(const old of [...pickup.children])if(old.geometry?.type==='CylinderGeometry')pickup.remove(old);
+  const device=new THREE.Group();device.name='PickupToolModel';pickup.add(device);
  }
+ const device=pickup.getObjectByName('PickupToolModel');
+ const decorative=(mesh)=>{mesh.raycast=()=>{};return mesh;};
+ const modeler={m:finish,box:(...args)=>decorative(box(device,...args)),cylinder:(...args)=>decorative(cylinder(device,...args))};
+ addEquipmentStructure(bay.id,modeler);
+ addEquipmentConstruction(bay.id,modeler);
+ const mark=makeEquipmentFaceplate(bay.id);if(mark)device.add(mark);
+ // This small per-item batch preserves the separate pickup proxy and keeps
+ // the exact same source silhouette in hand after cloning.
+ batchDecor(device);
  houseGroup.add(pickup);
  return pickup;
 }
@@ -94,9 +117,9 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
  const pickups=EQUIPMENT_BAYS.map(bay=>{
   const pickup=makePickup(bay,houseGroup,flashlightPickup,m);
   const texture=labelTexture(bay.label);
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.66,.16),new THREE.MeshBasicMaterial({color:C.label,...(texture ? {map:texture} : {})}));
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(.72,.174),new THREE.MeshBasicMaterial({color:C.label,...(texture ? {map:texture} : {})}));
   const platePosition=transformBayPosition(bay,.78);plate.position.set(platePosition.x,bay.y-.31,platePosition.z);plate.rotation.y=platePosition.rotation;houseGroup.add(plate);pickup.userData.labelPlate=plate;
-  const number=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.035),m.metal);const numberPosition=transformBayPosition({...bay,x:bay.x-.28},.79);number.position.set(numberPosition.x,bay.y-.31,numberPosition.z);number.rotation.y=numberPosition.rotation;number.name='Bay-'+String(EQUIPMENT_BAYS.indexOf(bay)+1).padStart(2,'0');houseGroup.add(number);
+  const number=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.035),m.metal);const numberPosition=transformBayPosition({...bay,x:bay.x-.28},.79);number.position.set(numberPosition.x,bay.y-.435,numberPosition.z);number.rotation.y=numberPosition.rotation;number.name='Bay-'+String(EQUIPMENT_BAYS.indexOf(bay)+1).padStart(2,'0');houseGroup.add(number);
   const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));const pipPosition=transformBayPosition({...bay,x:bay.x+.3},.8);pip.position.set(pipPosition.x,bay.y-.31,pipPosition.z);houseGroup.add(pip);
   return pickup;
  });

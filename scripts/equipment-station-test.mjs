@@ -31,7 +31,10 @@ assert.equal(flashlightPickup.parent, houseGroup, 'existing flashlight pickup re
 assert.equal(station.pickups.find(item => item.userData.itemId === 'flashlight'), flashlightPickup, 'existing flashlight pickup is reused');
 assert.ok(station.pickups.every(item => item.userData.interactionType === 'equipment'), 'all station items use the equipment interaction path');
 assert.ok(station.pickups.every(item => item.userData.spawnPosition instanceof THREE.Vector3), 'every pickup stores its original bay position');
-assert.ok(station.pickups.every(item => item.children.some(child => child.isMesh)), 'each bay contains a visible tool model or holder');
+assert.ok(station.pickups.every(item => {
+ const tool=item.getObjectByName('PickupToolModel');
+ return tool?.children.some(mesh=>mesh.isMesh&&mesh.visible&&mesh.geometry.attributes.position.count>0);
+}), 'all twelve bays have a real, nonempty tool passed to first-person art');
 assert.equal(houseGroup.children.filter(child => child.isLight).length, 0, 'station adds no dynamic lights');
 
 station.setRunPurchases([]);

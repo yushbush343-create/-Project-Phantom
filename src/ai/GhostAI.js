@@ -82,6 +82,8 @@ const SCRIBE_PATROL = [[-1.24,4.17],[-1.60,3.88],[-1.62,3.32],[-.96,3.36],[-.85,
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PATROL,undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:SCRIBE_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
+import { addGhostConstruction, addGhostEntranceFX, applyGhostLook, makeGhostFace, makeGhostMantle, rollGhostLook } from "./GhostLook.js";
+
 export class GhostAI {
   constructor(game) {
     this.game = game;
@@ -120,6 +122,7 @@ export class GhostAI {
     this.navigator = new GridNavigator((x,z) => this.isBlocked(x,z), { minX:-7.32, maxX:7.32, minZ:WING_BACK*HOUSE_SCALE, maxZ:5.76, step:.42 });
     this.group = this.createGhost();
     this.game.scene.add(this.group);
+    this.setAppearance(0);
     this.setProfile("revenant");
     this.group.position.copy(this.waypoints[0]);
     this.lastActivityPosition.copy(this.group.position);
@@ -130,10 +133,10 @@ export class GhostAI {
     const ghost = new THREE.Group();
     ghost.name = "WanderingEntity";
     const robe = new THREE.Mesh(
-      new THREE.ConeGeometry(0.48, 1.45, 7, 1),
-      new THREE.MeshBasicMaterial({ color: 0x182329, transparent: true, opacity: 0.82, depthWrite: false })
+      makeGhostMantle(),
+      new THREE.MeshBasicMaterial({ color: 0x182329, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, vertexColors:true })
     );
-    robe.position.y = 0.78;
+    robe.position.y = 0;
     robe.rotation.y = 0.3;
     ghost.add(robe);
     // A recessed face and torn, asymmetrical shoulders keep the silhouette readable
@@ -144,23 +147,24 @@ export class GhostAI {
     );
     hood.position.y = 1.56; hood.scale.set(.85, 1.18, .86); ghost.add(hood);
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 9, 7),
-      new THREE.MeshBasicMaterial({ color: 0x728686, transparent: true, opacity: 0.7 })
+      makeGhostFace(),
+      new THREE.MeshBasicMaterial({ color: 0x728686, transparent: true, opacity: 0.94, vertexColors:true })
     );
     head.position.set(0, 1.55, -0.19); head.scale.set(.76, 1.15, .55); ghost.add(head);
     const socketMaterial = new THREE.MeshBasicMaterial({ color: 0x0a161a });
     const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xa9ceca });
+    const faceDetails=[];
     for (const x of [-0.083, 0.083]) {
       const socket = new THREE.Mesh(new THREE.SphereGeometry(0.039, 7, 5), socketMaterial);
-      socket.position.set(x, 1.59, -0.313); socket.scale.set(1.1, .55, 1); ghost.add(socket);
+      socket.position.set(x, 1.59, -0.313); socket.scale.set(1.1, .55, 1); ghost.add(socket);faceDetails.push(socket);
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 4), eyeMaterial);
-      eye.position.set(x, 1.59, -0.36); ghost.add(eye);
+      eye.position.set(x, 1.59, -0.36); ghost.add(eye);faceDetails.push(eye);
     }
     // A pair of hairline fractures suggest a face without an exaggerated expression.
     const fracture = new THREE.Mesh(new THREE.BoxGeometry(.1,.009,.012), socketMaterial);
-    fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);
+    fracture.name="old-mouth-left";fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);faceDetails.push(fracture);
     const split = new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.012), socketMaterial);
-    split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);
+    split.name="old-mouth-right";split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);faceDetails.push(split);
     const arms = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Mesh(new THREE.ConeGeometry(.19, 1.15, 6),
@@ -181,7 +185,11 @@ export class GhostAI {
       arc.rotation.z = start; halo.add(arc);
     }
     halo.position.set(0,1.57,.1); ghost.add(halo);
+    for(const mesh of faceDetails)mesh.userData.faceRest=mesh.position.toArray();
+    ghost.userData.faceDetails=faceDetails;
     ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial };
+    addGhostConstruction(ghost);
+    addGhostEntranceFX(ghost);
     return ghost;
   }
 
@@ -191,16 +199,10 @@ export class GhostAI {
     this.profileKey = key;
     this.waypoints = LOCAL_PATROLS[key] ?? WAYPOINTS;
     this.tuning = { ...BASE_TUNING, ...profile.tuning };
-    this.appearance = profile.appearance;
-    const { robe, hood, head, arms, aura, halo, eyeMaterial } = this.group.userData.parts;
-    const style = this.appearance;
-    robe.material.color.setHex(style.robe); hood.material.color.setHex(style.hood);
-    head.material.color.setHex(style.face); aura.material.color.setHex(style.aura);
-    eyeMaterial.color.setHex(style.eyes);
-    hood.scale.x = .85 * style.hoodWidth;
-    arms.forEach(arm => { arm.material.color.setHex(style.arm); arm.scale.y = style.armLength; });
-    halo.visible = style.halo;
-    this.group.scale.set(style.width, 1, 1);
+  }
+
+  setAppearance(index=rollGhostLook()) {
+    this.appearance=applyGhostLook(this.group,index);
   }
 
   hear(position, radius = 6, source = null) {
@@ -891,6 +893,7 @@ export class GhostAI {
         this.group.rotation.x+=(pitch-this.group.rotation.x)*Math.min(1,dt*16);
         this.group.scale.y+=(height-this.group.scale.y)*Math.min(1,dt*14);
       }
+      this.updateGhostVisuals();
       const parts = this.group.userData.parts;
       parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
@@ -903,6 +906,34 @@ export class GhostAI {
         this.group.rotation.x=.09*Math.sin(this.stateTime*7)*(loss+.24);
       }
     }
+  }
+
+  updateGhostVisuals(){
+    const {arms,robe,hood}=this.group.userData.parts;
+    const t=this.stateTime;
+    const waves=Math.sin(t*8.1);
+    robe.rotation.z=waves*.047+.035;
+    robe.rotation.y=.3+Math.sin(t*4.4)*.054;
+    hood.rotation.x=Math.sin(t*6.3+.8)*.078+.06;
+    arms.forEach((arm,i)=>{
+      const side=i===0?-1:1;
+      arm.rotation.x=Math.sin(t*8.1+i*Math.PI)*.22-.16;
+      arm.rotation.z=side*(-.19+.07*Math.sin(t*4.9));
+    });
+    this.group.userData.construction.details.rotation.z=waves*.032+.02;
+    const effect=this.group.userData.entranceFX;
+    effect.visible=this.state==="hunt"&&t<.74;
+    const low=this.game.hud?.graphicsPreset==="performance";
+    const burst=Math.max(0,1-t/.74);
+    effect.material.opacity=burst*(low?.36:.53);
+    effect.rotation.y=t*2.1;
+    effect.scale.set(1+t*.48,1+t*.13,1+t*.48);
+    const air=this.group.userData.air;
+    air.visible=this.state==="hunt"&&!low;
+    air.position.y=.05+.055*Math.sin(t*2.15);
+    air.rotation.y=t*.77;
+    air.scale.set(1+.09*Math.sin(t*4),1,1+.09*Math.sin(t*4));
+    air.material.opacity=.15+.08*Math.sin(t*2.55);
   }
 
   reset() {
@@ -923,7 +954,7 @@ export class GhostAI {
   dispose() {
     this.game.scene.remove(this.group);
     this.group.traverse(object => {
-      if (!object.isMesh) return;
+      if (!object.isMesh&&!object.isPoints) return;
       object.geometry.dispose();
       if (Array.isArray(object.material)) object.material.forEach(material => material.dispose());
       else object.material.dispose();

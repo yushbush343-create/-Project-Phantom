@@ -36,7 +36,7 @@ try {
     for(let i=0;i<75;i++)a.update(.05);
     const cooldown=a.state==='cooldown';
     a.hasLineOfSight=realSight;a.reset();
-    return {key:a.profileKey,heard,displacement,searchAfterSix,cooldown,width:a.group.scale.x,halo:a.group.userData.parts.halo.visible};
+    return {key:a.profileKey,heard,displacement,searchAfterSix,cooldown,width:a.group.scale.x,appearance:a.appearance,halo:a.group.userData.parts.halo.visible};
    }, index);
    results.push(result);
    assert.equal(result.key,key);
@@ -44,8 +44,8 @@ try {
    assert.ok(result.displacement>0 && result.displacement<=(((GHOST_PROFILES[key].tuning.huntSpeed ?? BASE_TUNING.huntSpeed)+(GHOST_PROFILES[key].tuning.huntAcceleration ?? BASE_TUNING.huntAcceleration))*.5)+.001, `${key} speed bounded`);
    assert.equal(result.searchAfterSix,key==='echo',`${key} search length`);
    assert.ok(result.cooldown,`${key} reaches cooldown`);
-   assert.equal(result.width,GHOST_PROFILES[key].appearance.width);
-   assert.equal(result.halo,key==='echo');
+   assert.equal(result.width,result.appearance.width);
+   assert.equal(result.halo,false,'No profile-specific silhouette marker');
    await page.evaluate(index=>{
     const g=projectPhantom;g.session.setEntity(index);g.ghostAI.reset();g.ghostAI.group.visible=true;g.ghostAI.setState('hunt');
     g.camera.position.set(0,1.65,2.8);g.controls.yaw=0;g.controls.pitch=0;g.controls.update(0);g.camera.updateMatrixWorld(true);
@@ -110,7 +110,7 @@ try {
   assert.equal(connection.key,connection.behavior, 'replay applies the newly selected behavior');
   if (ENTITIES[connection.index].profile!=='mimic') assert.equal(connection.key,ENTITIES[connection.index].profile);
   assert.equal(connection.state,'manifest');
-  assert.deepEqual(errors,[]);console.log(`PASS: ${label} profile behavior, reset, silhouette and halo`);
+  assert.deepEqual(errors,[]);console.log(`PASS: ${label} profile behavior, reset and identity-independent appearance`);
   await page.close();
  }
 } finally {await browser.close();}

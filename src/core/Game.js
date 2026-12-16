@@ -12,7 +12,8 @@ import { HUD } from "./HUD.js";
 import { GhostAI } from "../ai/GhostAI.js";
 import { Session } from "../investigation/Session.js";
 import { createEquipmentStation } from "../world/EquipmentStation.js";
-import { createHeldEquipment } from "./HeldEquipment.js";
+import { createHeldEquipment, updateHeldPose } from "./HeldEquipment.js";
+import { FieldVisuals } from "./FieldVisuals.js";
 
 const SPRINT_NOISE_RADIUS=8.4; // Scout reduces walking noise only.
 
@@ -65,13 +66,14 @@ export class Game {
       this.camera.add(mesh);
       return mesh;
     };
-    this.flashlightBeam = makeBeam(1.42, 0.012, 0x8dbde3);
-    this.flashlightBeamMid = makeBeam(0.92, 0.008, 0xb8d8f3);
-    this.flashlightBeamCore = makeBeam(0.48, 0.006, 0xe0f1ff);
+    this.flashlightBeam = makeBeam(1.30, 0.012, 0xa6bec5);
+    this.flashlightBeamMid = makeBeam(0.78, 0.008, 0xcbdad9);
+    this.flashlightBeamCore = makeBeam(0.44, 0.006, 0xe6ecdf);
 
     this.heldAnchor = new THREE.Group();
     this.camera.add(this.heldAnchor);
     this.heldModels = new Map();
+    this.fieldVisuals=new FieldVisuals(this);
     this.equipmentBearing = document.querySelector("#equipment-bearing");
     this.rackWorldPosition = new THREE.Vector3();
     this.equipmentBearingTime = 0;
@@ -241,6 +243,8 @@ export class Game {
     }
   }
   setHeldEquipment(itemId) {
+    if(this.heldEquipment?.userData.itemId===itemId)return;
+    this.heldChangedAt=this.elapsed;
     this.heldAnchor.clear();
     this.heldEquipment = null;
     if (!itemId) return;
@@ -249,7 +253,13 @@ export class Game {
       if (pickup) this.heldModels.set(itemId, createHeldEquipment(pickup, itemId));
     }
     this.heldEquipment = this.heldModels.get(itemId) ?? null;
-    if (this.heldEquipment) this.heldAnchor.add(this.heldEquipment);
+    if (this.heldEquipment){this.heldAnchor.add(this.heldEquipment);this.fieldVisuals?.trigger("equip",itemId);}
+  }
+  updateHeldVisuals(time,dt){
+    if(!this.heldEquipment)return;
+    const moving=Math.min(1,(this.lastMovementDistance??0)/Math.max(.001,dt*2.8));
+    const settle=Math.max(0,Math.min(1,(time-(this.heldChangedAt??time))/.23));
+    updateHeldPose(this.heldEquipment,time,moving,settle);
   }
   flashlightAtRack() {
     const pickup = this.house.flashlightPickup;
@@ -271,7 +281,7 @@ export class Game {
     this.equipmentBearing.lastElementChild.textContent =
       `${name} · ${atFeet ? "AT YOUR FEET" : Math.max(1,Math.round(distance))+" m"}`;
   }
-  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.16:.23),w<h?-.19:-.265,-.71);}
+  onResize(){const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);if(this.heldAnchor)this.heldAnchor.position.set(this.camera.aspect*(w<h?.145:.162),w<h?-.172:-.230,-.72);}
   start(){if(this.running)return;this.running=true;this.clock.start();this.tick();}
   tick(){
     if(!this.running)return;this.frameId=window.requestAnimationFrame(this.tick);
@@ -281,7 +291,7 @@ export class Game {
     if (this.session.phase !== "playing" || !this.hud.panel.hidden || document.hidden) return;
     this.elapsed+=dt;this.controls.update(dt);this.furniture.update(dt);this.looseProps.update(dt);this.updateShelter();this.updateInteractionPrompt(dt);
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
-    if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
+    this.updateHeldVisuals(this.elapsed,dt);this.fieldVisuals?.update(dt);this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.lastMovementDistance=stepDistance;this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
     if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.controls.isRunning?SPRINT_NOISE_RADIUS:this.session.caseClass.footstepRadius,"footstep");this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
@@ -304,5 +314,5 @@ export class Game {
     this.house.wing.interior.visible=!outside || (this.house.door.userData.open && z<=12.9 && Math.abs(x)<2.4);
   }
   stop(){this.running=false;window.cancelAnimationFrame(this.frameId);}
-  dispose(){this.stop();this.controls?.dispose();this.ghostAI?.dispose();this.session?.drownedWetTrail.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
+  dispose(){this.stop();this.controls?.dispose();this.fieldVisuals?.dispose();this.ghostAI?.dispose();this.session?.drownedWetTrail.dispose();this.atmosphere?.dispose();this.environment?.dispose();window.removeEventListener("resize",this.onResize);window.removeEventListener("orientationchange",this.onResize);this.renderer.dispose();}
 }

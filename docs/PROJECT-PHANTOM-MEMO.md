@@ -1322,3 +1322,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] Ran every targeted rare-path suite against the web files extracted from the signed v31 APK. All 62 actual behaviors passed in controlled Chromium: 14 chase/route paths, 28 room/fixture paths, and 20 paths covering Bound through the final trio, Watcher, Poltergeist and Mimic. Confirmed existing record ownership, single credit, replay and deferred unlock persistence.
 - [x] The 12 mobile control checks also passed against the extracted APK: proportional joystick, simultaneous aim, release and recenter, focus loss and journal clearing, touch cancel, settings persistence and no runtime errors. These are Chromium results, not native device verification. No package bytes changed.
+
+### Ordinary v31 Lurker playtest
+
+- [x] Played a naturally rolled Clearance 4 Lurker case using touch controls in Chromium on the web files extracted from the signed v31 APK. Picked up the Spirit Box from its rack, entered Blackthorn and confirmed real Whispering 7.1 simulation seconds (17 wall-clock seconds) after entry. Filed the correct report and verified that replay cleared the clue, activity and retreat state.
+- [x] The run used an earned save and no forced ghost, seeded rank or injected evidence. This verifies an ordinary field route separately from the 62 controlled rare-path checks. Native Tecno testing remains open. No APK bytes changed.

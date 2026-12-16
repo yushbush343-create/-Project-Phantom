@@ -25,13 +25,13 @@ try{
   if(refined){
    const r=held.fieldReadout;
    v.trigger('scan','spirit-box');v.update(.17);
-   const scansReal=r.pulse.position.x>-.03&&r.pulse.material.opacity>.2;
+   const scansReal=r.phase==="scan"&&r.markers.some(x=>x.visible)&&r.signalMaterial.opacity>.2;
    v.trigger('confirm','emf-reader');v.update(.055);
-   const rejectsOtherTool=r.pulse.material.opacity===.18;
+   const rejectsOtherTool=r.phase==="idle"&&r.pilot.visible&&r.markers.every(x=>!x.visible);
    v.trigger('confirm','spirit-box');v.update(.05);
-   const confirmsReal=r.pulse.scale.x>1&&r.pulse.material.opacity>.6;
+   const confirmsReal=r.phase==="confirm"&&r.markers.every(x=>x.visible)&&r.signalMaterial.opacity>.6;
    v.update(1);
-   readout={scansReal,rejectsOtherTool,confirmsReal,idle:r.pulse.material.opacity===.18,unchanged:s.found.size===0,unique:held!==g.equipmentPickups.find(x=>x.userData.itemId==='spirit-box')};
+   readout={scansReal,rejectsOtherTool,confirmsReal,idle:r.phase==="idle"&&r.pilot.visible,unchanged:s.found.size===0,unique:held!==g.equipmentPickups.find(x=>x.userData.itemId==='spirit-box')};
   }
   g.depthReview=(kind)=>{
    const objectIsGhost=kind!=='device';

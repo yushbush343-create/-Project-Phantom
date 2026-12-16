@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ChaseMotion } from "./ChaseMotion.js";
 import { MarrowCadence } from './MarrowCadence.js';
 import { GridNavigator } from "./GridNavigator.js";
 
@@ -89,6 +90,7 @@ import { addFrayedHems, makeGhostSleeve, makeHoodShell, useShroudDepth } from ".
 export class GhostAI {
   constructor(game) {
     this.game = game;
+    this.chaseMotion=new ChaseMotion();
     this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
     this.boundPause = 0;this.widowRecoil=null;
     this.marrowCadence = new MarrowCadence();
@@ -282,6 +284,7 @@ export class GhostAI {
     } else if (next === "hunt") {
       // A Revenant may inspect only the shelter used during this chase.
       this.game.lastUsedShelter = null;
+      this.chaseMotion.reset();
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
@@ -597,6 +600,7 @@ export class GhostAI {
     this.wailOpeningTime = Math.max(0,this.wailOpeningTime-dt);
     const player = this.game.camera.position;
     const previousX = this.group.position.x, previousZ = this.group.position.z;
+    const previousYaw=this.group.rotation.y;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
     // The yard is a temporary safe area; never pursue an unreachable exterior target.
     const inside = !this.game.isHiding && inHouse(player.x,player.z);
@@ -898,7 +902,10 @@ export class GhostAI {
         this.group.rotation.x+=(pitch-this.group.rotation.x)*Math.min(1,dt*16);
         this.group.scale.y+=(height-this.group.scale.y)*Math.min(1,dt*14);
       }
-      this.updateGhostVisuals();
+      const turn=this.group.rotation.y-previousYaw;
+      const angular=Math.atan2(Math.sin(turn),Math.cos(turn))/Math.max(.016,dt);
+      const travel=Math.hypot(this.group.position.x-previousX,this.group.position.z-previousZ);
+      this.updateGhostVisuals(dt,travel/Math.max(.016,dt),angular);
       const parts = this.group.userData.parts;
       parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
@@ -913,24 +920,30 @@ export class GhostAI {
     }
   }
 
-  updateGhostVisuals(){
+  updateGhostVisuals(dt=.05, speed=1.65, yawRate=0){
     const {arms,robe,hood}=this.group.userData.parts;
     const t=this.stateTime;
-    const waves=Math.sin(t*8.1);
-    robe.rotation.z=waves*.047+.035;
-    robe.rotation.y=.3+Math.sin(t*4.4)*.054;
+    const hunting=this.state==="hunt";
+    if(hunting)this.chaseMotion.advance(dt,speed,yawRate);
+    else this.chaseMotion.reset();
+    const p=this.chaseMotion.pose(this.appearance.id,t);
+    robe.rotation.z=p.weightShift*.106-p.bank*.49;
+    robe.rotation.y=.3+p.robeTurn;
+    robe.rotation.x=p.drag*.28-p.reach*.16;
     const hem=this.group.userData.frayedHems;
-    hem.rotation.set(Math.sin(t*4.5)*.09,.30+Math.sin(t*5.3)*.12,waves*.053);
+    hem.rotation.set(p.dragCloth+.028,.30+p.robeTurn*.92,p.weightShift*.14-p.bank*.72);
     hem.scale.y=this.appearance.height;
-    hem.position.y=this.appearance.id==='drifter'?.16:0;
-
-    hood.rotation.x=Math.sin(t*6.3+.8)*.078+.06;
+    hem.position.y=(this.appearance.id==='drifter'?.16:0)+p.breath;
+    hood.rotation.x=p.breath+.06+p.drag*.16-p.reach*.12;
+    hood.rotation.y=-p.bank*.61;
     arms.forEach((arm,i)=>{
       const side=i===0?-1:1;
-      arm.rotation.x=Math.sin(t*8.1+i*Math.PI)*.22-.16;
-      arm.rotation.z=side*(-.19+.07*Math.sin(t*4.9));
+      arm.rotation.x=side*p.swing*.58-p.reach-p.drag*.41;
+      arm.rotation.z=side*(-.21+.14*p.weightShift)+p.bank*.78;
     });
-    this.group.userData.construction.details.rotation.z=waves*.032+.02;
+    const details=this.group.userData.construction.details;
+    details.rotation.z=p.weightShift*.095+p.bank*.44;
+    details.rotation.y=-p.robeTurn*.39;
     const effect=this.group.userData.entranceFX;
     effect.visible=this.state==="hunt"&&t<.74;
     const low=this.game.hud?.graphicsPreset==="performance";
@@ -947,6 +960,7 @@ export class GhostAI {
   }
 
   reset() {
+    this.chaseMotion.reset();
     this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;

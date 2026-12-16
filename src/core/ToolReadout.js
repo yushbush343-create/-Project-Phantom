@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {scanPattern} from './ScanPatterns.js';
 
 // State indicators only: no invented readings or evidence strength.
 const badges={
@@ -27,16 +28,32 @@ export function attachToolReadout(held,id){
  g.add(housing);
  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.120,.034),new THREE.MeshBasicMaterial({map:texture(),color:0xabbeb1,toneMapped:false}));
  screen.position.z=.019;g.add(screen);
- const pulse=new THREE.Mesh(new THREE.PlaneGeometry(.014,.020),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.0,depthWrite:false,toneMapped:false}));
- pulse.position.set(-.045,.001,.020);g.add(pulse);
- held.add(g);held.fieldReadout={pulse,color,id};
+ const base=new THREE.PlaneGeometry(1,1);
+ const pilotMaterial=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18,depthWrite:false,toneMapped:false});
+ const signalMaterial=pilotMaterial.clone();
+ const pilot=new THREE.Mesh(base,pilotMaterial);pilot.position.set(-.044,.001,.020);
+ pilot.scale.set(.010,.009,1);g.add(pilot);
+ const markers=Array.from({length:3},()=>{
+   const dot=new THREE.Mesh(base,signalMaterial);dot.visible=false;g.add(dot);return dot;
+ });
+ held.add(g);held.fieldReadout={pilot,markers,signalMaterial,color,id,phase:'idle',layout:[]};
 }
-export function updateToolReadout(held,kind,id,progress){
+export function updateToolReadout(held,kind,id,progress,low=false){
  const r=held?.fieldReadout;
  if(!r)return;
  const active=r.id===id&&(kind==='scan'||kind==='confirm')&&progress<1;
- r.pulse.material.color.setHex(kind==='confirm'&&active?0xdff7ad:r.color);
- r.pulse.material.opacity=active?(kind==='confirm'?.86-.63*progress:.62-.35*progress):.18;
- r.pulse.position.x=active&&kind==='scan'?-.043+.087*progress:-.044;
- r.pulse.scale.x=active&&kind==='confirm'?2.12:1;
+ r.phase=active?kind:'idle';
+ r.pilot.visible=!active;
+ const layout=active?scanPattern(id,kind,progress):[];
+ r.layout=layout;
+ if(active){
+   r.signalMaterial.color.setHex(kind==='confirm'?0xdff7ad:r.color);
+   r.signalMaterial.opacity=kind==='confirm'?.84-.59*progress:.65-.32*progress;
+ }
+ for(const [i,marker] of r.markers.entries()){
+   const p=layout[i];marker.visible=!!p&&(!low||i<2||kind==='confirm');
+   if(!marker.visible)continue;
+   marker.position.set(p.x,p.y,.021);
+   marker.scale.set(p.w,p.h,1);
+ }
 }

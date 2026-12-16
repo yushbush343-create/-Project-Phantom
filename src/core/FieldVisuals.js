@@ -45,16 +45,17 @@ export class FieldVisuals{
   this.uv.visible=this.game.heldEquipment?.userData.itemId==='uv-light'&&!this.game.isHiding;
   this.uv.material.opacity=.014+(this.tool==='uv-light'&&visible?.018*(1-this.age/this.life):0);
   this.group.visible=visible;
-  updateToolReadout(this.game.heldEquipment,this.kind,this.tool,visible?this.age/this.life:1);
+  updateToolReadout(this.game.heldEquipment,this.kind,this.tool,visible?this.age/this.life:1,this.game.hud?.graphicsPreset==='performance');
   if(!visible)return;
   const t=this.age/this.life,fade=Math.sin(Math.PI*t)*(1-.47*t);
   const radio=['spirit-box','rf-detector'].includes(this.tool);
   const optical=['video-camera','laser-projector','uv-light','motion-sensor'].includes(this.tool);
   this.rim.visible=this.kind!=='equip'&&!radio;
-  this.rimMaterial.opacity=fade*(optical?.78:.56);
+  this.rimMaterial.opacity=fade*(optical?.61:.41);
   this.rim.rotation.z=.33+t*(optical?3.15:2.44);
   this.rim.scale.setScalar(.76+t*.71);
-  this.barMaterial.opacity=fade*(this.kind==='confirm'?.72:.48);
+  // Keep the bright readout on the actual held device, not floating over it.
+  this.barMaterial.opacity=fade*(this.kind==='confirm'?.56:radio?.20:.35);
   this.bar.position.y=.055-.10*t;
   this.bar.scale.x=radio?.52+.45*Math.sin(t*7)**2:.65+t*.43;
   this.secondBar.visible=radio&&this.game.hud?.graphicsPreset!=="performance";

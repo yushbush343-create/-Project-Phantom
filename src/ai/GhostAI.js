@@ -72,7 +72,9 @@ const FEVER_PATROL = [[.31,1.71],[1.1,1.45],[1.32,.66],[1.32,2.39],[.55,2.08]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const FACELESS_PATROL = [[-.58,3.1],[-.29,4.0],[.45,4.06],[.82,3.13],[.30,2.58]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const MARROW_PATROL = [[.12,2.67],[-.39,2.47],[-.78,3.28],[-.49,3.79],[.11,3.40]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -441,6 +443,8 @@ export class GhostAI {
     if(drownedOpening && this.state !== "manifest" && inside && (inLaundry(player.x,player.z) || visible))
       this.drownedApproachTime += dt;
 
+    // Do not start this ghost's first chase already on top of the investigator.
+    const marrowCrowded = this.profileKey==='marrow'&&!this.hasHunted&&distance<2.12;
     if (this.state === "manifest") {
       // Yard preparation still counts toward the old timer, but cannot
       // leave a fresh investigator walking into a hunt at the doorway.
@@ -481,7 +485,7 @@ export class GhostAI {
       }
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
       else if (this.profileKey === "watcher") this.updateWatcher(player,distance,inside,visible,dt);
-      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
+      else if (visible && distance < this.tuning.detectionRange && !marrowCrowded && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -492,7 +496,7 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
+      if(visible && distance<this.tuning.investigateRange && !marrowCrowded && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening && !paleOpening && !knockerOpening && !this.graveOpeningTime && !this.usherOpeningTime && !this.propOpeningTime && !this.hushOpeningTime && !this.lanternOpeningTime && !this.driftOpeningTime && !this.wailOpeningTime) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This

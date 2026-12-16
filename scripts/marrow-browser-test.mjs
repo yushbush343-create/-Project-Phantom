@@ -11,7 +11,12 @@ try{
   await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,m=s.marrowMark;
-    g.stop();s.setEntity(index);a.reset();g.camera.position.set(.42,1.65,4.72);
+    g.stop();s.setEntity(index);a.reset();
+    a.hasLineOfSight=()=>true;a.setState('patrol');
+    g.camera.position.copy(a.group.position).add({x:0,y:1.65,z:.71});
+    a.update(.05);s.update(.05);
+    const noContactStart=a.state==='patrol'&&!a.group.visible;
+    a.reset();g.camera.position.set(.42,1.65,4.72);
     a.group.position.set(.42,0,3.08);a.hasLineOfSight=()=>true;a.setState('hunt');
     const initiallyHidden=!m.mesh.visible&&!s.activity.records.some(r=>r.key==='resonance');
     const cues=[],speed={};let visibleTell=false;
@@ -50,7 +55,7 @@ try{
     const one=!!motion&&motion.consumed&&s.found.has('resonance')&&s.activity.records.filter(r=>r.key==='resonance').length===1;
     s.finish('wrong');s.reset();
     const reset=m.recordId===null&&!m.mesh.visible&&!s.activity.records.length&&!s.found.size&&a.marrowCadence.phase==='pace';
-    return {checks:{initiallyHidden,burst,cadence,visibleTell,safeAfter,wrong,wall,one,reset},details:{speed,cues,q:q.toArray(),clear,blocked}};
+    return {checks:{noContactStart,initiallyHidden,burst,cadence,visibleTell,safeAfter,wrong,wall,one,reset},details:{speed,cues,q:q.toArray(),clear,blocked}};
   },ENTITIES.findIndex(e=>e.profile==='marrow'));
   for(const [key,pass] of Object.entries(result.checks))assert.equal(pass,true,key+': '+JSON.stringify(result));
   assert.deepEqual(errors,[]);

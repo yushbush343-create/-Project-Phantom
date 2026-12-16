@@ -1,5 +1,5 @@
 // Hunt-only cadence. Contact, target selection and navigation stay in GhostAI.
-const TIMING={pace:.78,tell:.67,burst:.73,recover:1.66};
+const TIMING={pace:.57,tell:.64,burst:.73,recover:1.66};
 export class MarrowCadence {
   constructor(){this.reset();}
   reset(){this.phase='pace';this.age=0;this.secondClick=false;}
@@ -23,6 +23,6 @@ export class MarrowCadence {
       else this.enter('pace');
       this.age=over;
     }
-    return this.phase==='burst'?.88:this.phase==='recover'?-.57:0;
+    return this.phase==='burst'?.88:this.phase==='recover'?-.57:this.phase==='tell'?-.25:0;
   }
 }

@@ -133,6 +133,35 @@ const manual=async name=>{
   throw new Error('Touch operator did not issue the next visible action');
 };
 
+// Optional playtester input. Read only the game's normal screen, and deliver
+// actual touch gestures; no coordinates/ghost/evidence state are accepted.
+const operator=async(condition)=>{
+  if(!process.env.MARROW_TOUCH_QUEUE)return false;
+  await snap('touch-operator');
+  const end=Date.now()+180000;
+  for(let i=1;Date.now()<end;i++){
+    let instructions;
+    try{instructions=JSON.parse(await readFile(process.env.MARROW_TOUCH_QUEUE,'utf8'));}
+    catch{await nap(200);continue;}
+    await unlink(process.env.MARROW_TOUCH_QUEUE);
+    for(const [verb,x,y] of instructions){
+      if(verb==='aim')await turn(x,y||0);
+      else if(verb==='forward')await go(x);
+      else if(verb==='back')await back(x);
+      else if(verb==='side')await strafe(x,y);
+      else if(verb==='scan'&&!(await page.locator('#session-title').isVisible()))await tap('#scan-button');
+      else if(verb==='lamp')await tap('#flashlight-button');
+      else if(verb==='interact')await tap('#interact-button');
+      else if(verb==='wait')await nap(Math.min(x,2200));
+    }
+    const status=await ui('#runtime-status'),scan=await feedback();
+    await snap('touch-operator-'+i);log({stage,status,scan,manualTouch:i});
+    if(condition(status,scan))return true;
+    if(await page.locator('#session-title').isVisible())return false;
+  }
+  return false;
+};
+
 try {
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
@@ -166,25 +195,35 @@ try {
   assert.match(await prompt(),/^INTERACT$/);
   await tap('#interact-button');
   assert.equal(await ui('#runtime-status'),'DOOR OPEN');
-  await alignRunner();await go(.76);
+  stage='cross the open front door';log({stage});
+  await tap('#flashlight-button');
+  // The right jamb can clip a nominally straight walk. Aim down enough
+  // to see the lit maroon runner; center it, then walk through the opening.
+  await turn(0,-.15);await alignRunner();await go(.58);
+  await alignRunner();await go(.75);
   const entered=await elapsed();
   stage='porch-side Marrow hunt';log({stage});
-  await tap('#flashlight-button');
-  await go(.42);await turn(0,-.15);
   await snap('watch-entry-boards');
   let sawHunt=false;
-  for(let i=0;i<45;i++){
+  for(let i=0;i<68;i++){
     const status=await ui('#runtime-status');
     if(/hunting|nearby/i.test(status)){sawHunt=true;break;}
     if(/take cover/i.test(status))await back(.15);
     if(await page.locator('#session-title').isVisible())break;
-    if(i===16||i===30)await go(.20);
+    // A normal scanner ping can draw a patrolling ghost to the foyer.
+    // Do not walk past the patrol while waiting, as the prior route did.
+    if(i===22||i===43)await tap('#scan-button');
+    if(i===54)await strafe(.22,-1);
     await nap(290);
+  }
+  if(!sawHunt&&!(await page.locator('#session-title').isVisible())){
+    log({stage,manualTouch:'waiting for investigator input'});
+    sawHunt=await operator(status=>/hunting|nearby/i.test(status));
   }
   assert.ok(sawHunt,'ordinary play saw an actual hunt');
   await snap('first-hunt');
   let found=false;
-  for(const [motion,time,heading,pitch] of [['back',.30,0,-.35],['side',.40,0,-.42],['back',.19,-.26,-.42],['side',.31,-.30,-.53],['forward',.25,-.21,-.52],['back',.18,0,-.58]]){
+  for(const [motion,time,heading,pitch] of [['back',.16,0,-.25],['side',.20,0,-.35],['forward',.15,-.15,-.44],['back',.17,-.20,-.52],['side',.22,-.15,-.47],['back',.23,0,-.58]]){
     await turn(heading,pitch);
     if(motion==='back')await back(time);
     else if(motion==='side')await strafe(time,-1);
@@ -194,6 +233,10 @@ try {
     const scan=await feedback();log({scan,motion,heading});
     if(/evidence confirmed[\s\S]*spirit resonance/i.test(scan)){found=true;break;}
     await nap(470);
+  }
+  if(!found&&!(await page.locator('#session-title').isVisible())){
+    log({stage,manualTouch:'waiting for investigator input'});
+    found=await operator((status,scan)=>/evidence confirmed[\s\S]*spirit resonance/i.test(scan));
   }
   assert.ok(found,'EMF confirms the genuine Marrow burst trace');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));

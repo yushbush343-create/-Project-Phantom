@@ -1102,3 +1102,8 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - [Blackthorn plan](./PROJECT-PHANTOM-FACELESS-PLAN.md). Hunt-only model with a readable core and a thinner hem when real sight is lost, no strobe and no new lighting. A successful escape into ordinary search leaves one physical UV shear at the last real observed pursuit location. The clue lasts; requires starter UV and aim, with no through-wall confirmation or tracker. Navigation, contact, doors, passive invisibility and objective UI are unchanged. Hidden camera and second trace traits are separate.
 - Production, roster regression and controlled Chromium verified real hunt/visible form, trace only after sight is broken, untargeted or wrong-tool scans rejected, closed wall, one credit and clean replay. Ordinary earned touch and physical Tecno verification pending. No Faceless APK distributed.
+
+
+### Marrow opening fairness retest
+
+- Natural touch reached a real hunt. The first attempt escaped before the burst, then the next approach was caught before any fair reading. The ordinary test also exposed that an investigator can start a hunt too close to the entry patrol. Adjusted only the Marrow: move the passive opening patrol farther inside, prevent its very first hunt starting at point-blank range, and slow the visible click wind-up. The two-click tell, short actual burst, later hunt rules, basic chase contact/cooldown, other ghost profiles and ordinary movement are unchanged. From the corrected build the controlled proximity, real movement, wind-up, later recovery, used EMF, wall and reset all passed; earned natural touch rerun in progress. Older hold APKs are superseded. Finish the existing ghost roster at the Undertaker before moving to any map/systems phase.

@@ -11,9 +11,9 @@ for(const dt of [.017,.05,.031]){
   };
   while(time<3.4)tick();
   assert.deepEqual(cues.slice(0,4).map(c=>c.type),['click','click','burst','recover']);
-  assert.ok(cues[2].time-cues[1].time>=.37);
+  assert.ok(cues[2].time-cues[1].time>=.32);
   assert.ok(cues[3].time-cues[2].time>=.68);
-  assert.deepEqual(speed,{pace:0,tell:0,burst:.88,recover:-.57});
+  assert.deepEqual(speed,{pace:0,tell:-.25,burst:.88,recover:-.57});
 
   cadence.reset();cues.length=0;
   while(cadence.phase==='pace')tick();

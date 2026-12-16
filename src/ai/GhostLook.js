@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { batchDecor } from '../world/BatchDecor.js';
+import { fitIntruderKit } from './IntruderKit.js';
 
 const looks=[
- ['shroud',.83,1.07,.89,.95,0x556369,0xa2afa7],
- ['small',.73,.79,1.03,.76,0x695d55,0xa4a295],
- ['heavy',1.22,.96,.90,1.04,0x514c4a,0xb2a390],
- ['stoop',.96,.87,1.08,1.05,0x534d5c,0xc0a9a1],
- ['long-limb',.86,1.02,.93,1.28,0x44595c,0xa7bab0],
- ['veil',1.0,1.00,1.24,.90,0x61636a,0xa6b4b8],
- ['layers',1.09,1.00,1.02,1.06,0x655d58,0xbbaa97],
- ['drifter',.75,1.09,.90,.72,0x465661,0xaeb4b2],
- ['formal',.95,.98,.84,1.00,0x55525d,0xb5b6ad],
- ['warped',1.02,1.02,1.12,1.13,0x514c58,0xb19e9c]
+ ['shroud',.83,1.07,.89,.95,0x665640,0x91816a],
+ ['small',.73,.79,1.03,.76,0x69604c,0xa39377],
+ ['heavy',1.22,.96,.90,1.04,0x4d5344,0x938e79],
+ ['stoop',.96,.87,1.08,1.05,0x625348,0x988570],
+ ['long-limb',.86,1.02,.93,1.28,0x4c5550,0x897c66],
+ ['veil',1.0,1.00,1.24,.90,0x564d40,0x94836d],
+ ['layers',1.09,1.00,1.02,1.06,0x6c5442,0x9b8068],
+ ['drifter',.75,1.09,.90,.72,0x494b42,0x958d70],
+ ['formal',.95,.98,.84,1.00,0x4a4540,0x8b8478],
+ ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167]
 ];
 export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face])=>
   Object.freeze({id,width,height,hoodWidth,armLength,robe,face})));
@@ -65,16 +66,16 @@ export function applyGhostLook(ghost,index){
  if(!look)throw new RangeError('Unknown visual ghost look');
  const {robe,hood,head,arms,aura,halo,eyeMaterial,handMaterial}=ghost.userData.parts;
  robe.material.color.setHex(look.robe);
- robe.scale.set(1,look.height*(look.id==='drifter'?1:.93),1);robe.position.y=look.id==='drifter'?.16:.10;
+ robe.scale.set(1,look.height*(look.id==='drifter'?.98:.91),1);robe.position.y=.112;
  hood.material.color.setHex(look.robe).multiplyScalar(.83);
  hood.position.set(look.id==='warped'?.08:0,1.58*look.height,look.id==='stoop'?-.16:0);
  hood.scale.set(.85*look.hoodWidth,1.14,.88);
  hood.rotation.z=look.id==='warped'?-.23:0;
  head.material.color.setHex(look.face).lerp(new THREE.Color(0x7a8481),.27);
  head.position.set(look.id==='warped'?.08:0,1.55*look.height,-.194+(look.id==='stoop'?-.16:0));
- head.visible=look.id!=='veil';
- aura.material.color.setHex(0x79909c);
- eyeMaterial.color.setHex(0xb6c6bb);
+ head.visible=false;
+ aura.visible=false;
+ eyeMaterial.color.setHex(0x101414);
  handMaterial.color.setHex(look.face).multiplyScalar(.73);
  ghost.userData.walkRig.material.color.setHex(look.robe).multiplyScalar(.59);
  ghost.userData.walkRig.leather.color.setHex(look.robe).multiplyScalar(.83);
@@ -89,13 +90,13 @@ export function applyGhostLook(ghost,index){
  for(const mesh of faceDetails){
   const [x,y,z]=mesh.userData.faceRest;
   mesh.position.set(x+head.position.x,y+(head.position.y-1.55),z+(head.position.z+.194));
-  mesh.visible=head.visible && !/old-mouth/.test(mesh.name);
+  mesh.visible=false;
  }
  const trim=ghost.userData.construction;
  trim.details.scale.y=look.height;
  for(const [i,style] of trim.wardrobe.entries())style.visible=i===index;
  trim.cloth.color.setHex(look.robe).multiplyScalar(.63);
- trim.lining.color.setHex(look.robe).lerp(new THREE.Color(0x9db2a4),.26);
+ trim.lining.color.setHex(look.robe).lerp(new THREE.Color(0x82745c),.25);
  trim.bone.color.setHex(look.face).multiplyScalar(.8);
  trim.brow.visible=head.visible&&look.id!=='small';
  trim.brow.position.set(head.position.x,head.position.y+.056,head.position.z-.151);
@@ -104,7 +105,8 @@ export function applyGhostLook(ghost,index){
  trim.faceShadow.visible=head.visible;
  trim.faceShadow.position.set(head.position.x,head.position.y+.038,head.position.z-.12);
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
- ghost.userData.frayedHems?.material.color.setHex(look.robe).lerp(new THREE.Color(0xa5bac0),.32);
+ ghost.userData.frayedHems?.material.color.setHex(look.robe).multiplyScalar(.86);
+ fitIntruderKit(ghost,look,index);
  ghost.scale.set(look.width,1,1);
  return look;
 }
@@ -116,9 +118,9 @@ function ghostPiece(geometry,material,x,y,z){
 
 export function addGhostConstruction(ghost){
  const details=new THREE.Group();details.name='ShroudShouldersAndHands';ghost.add(details);
- const cloth=new THREE.MeshBasicMaterial({color:0x29383d,transparent:true,opacity:.93});
- const lining=new THREE.MeshBasicMaterial({color:0x738784,transparent:true,opacity:.89});
- const bone=new THREE.MeshBasicMaterial({color:0x879d97,transparent:true,opacity:.96});
+ const cloth=new THREE.MeshStandardMaterial({color:0x413529,roughness:.91,emissive:0x292219,emissiveIntensity:.15});
+ const lining=new THREE.MeshStandardMaterial({color:0x746c57,roughness:.93,emissive:0x2c241b,emissiveIntensity:.16});
+ const bone=new THREE.MeshStandardMaterial({color:0x756451,roughness:.85,emissive:0x30281c,emissiveIntensity:.12});
  const shoulders=[];
  for(const side of [-1,1]){
   const outer=ghostPiece(new THREE.DodecahedronGeometry(.205,0),cloth,side*.285,1.212,.001);

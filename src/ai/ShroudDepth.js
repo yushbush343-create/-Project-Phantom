@@ -52,7 +52,7 @@ export function addFrayedHems(ghost){
  }
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();
- const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.84,depthWrite:false});
+ const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.94,emissive:0x302719,emissiveIntensity:.13});
  mat.customProgramCacheKey=()=> 'blackthorn-hem';
  const mesh=new THREE.Mesh(g,mat);mesh.name='FrayedMantleEnds';ghost.add(mesh);
  return mesh;

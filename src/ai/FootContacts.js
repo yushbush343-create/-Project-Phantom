@@ -10,7 +10,7 @@ export class FootContacts{
  constructor(){this.feet=[foot(),foot()];this.reset();}
  reset(){
   this.initial=false;this.x=0;this.z=0;this.distance=0;this.swing=-1;this.next=0;this.hadSpeed=false;
-  this.ease=0;this.support=0;this.rise=0;this.brake=0;
+  this.ease=0;this.support=0;this.rise=0;this.brake=0;this.drive=0;this.lastSpeed=0;
   for(const f of this.feet){f.t=1;f.y=.066;}
  }
  target(f,x,z,yaw,side,lead){
@@ -34,7 +34,12 @@ export class FootContacts{
   const movement=speed>.18;
   const blend=1-Math.exp(-dt*9);
   this.ease+=(clamp(speed/2.1,0,1.13)-this.ease)*blend;
-  this.brake+=((this.hadSpeed&&!movement?1:0)-this.brake)*(movement?blend:.20);
+  // Visual-only acceleration/brake accents. Carry deceleration through the
+  // final contact instead of returning to the idle pose on the first stopped frame.
+  const change=(speed-this.lastSpeed)/Math.max(.018,dt);
+  this.drive=Math.max(this.drive*Math.exp(-dt*5.0),clamp(change*.096,0,.91));
+  this.brake=Math.max(this.brake*Math.exp(-dt*3.6),clamp(-change*.11,0,.94));
+  this.lastSpeed=speed;
   if(movement){
    this.distance+=step;
    if(!this.hadSpeed)this.distance+=.24;
@@ -59,7 +64,7 @@ export class FootContacts{
    f.span=clamp(.248-speed*.025,.14,.23);
    f.lift=clamp(.11+speed*.045,.11,.24);
    const strikeYaw=yaw+clamp(yawRate*.064,-.34,.34);
-   this.target(f,x,z,strikeYaw,i===0?-1:1,clamp(speed*f.span*.72+.13,.15,.48));
+   this.target(f,x,z,strikeYaw,(i===0?-1:1)*(1+clamp(Math.abs(yawRate)*.10,0,.29)),clamp(speed*f.span*.72+.13,.15,.48));
   }
   const targetRise=this.swing<0?0:Math.sin(this.feet[this.swing].t*Math.PI)*.049*this.ease;
   this.rise+=(targetRise-this.rise)*blend;

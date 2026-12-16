@@ -38,8 +38,8 @@ function makeLeg(ghost,material,leather){
 }
 
 export function installGhostLimbs(ghost){
- const material=new THREE.MeshBasicMaterial({color:0x293831});
- const leather=new THREE.MeshBasicMaterial({color:0x4a574f});
+ const material=new THREE.MeshStandardMaterial({color:0x373d31,roughness:.93,emissive:0x261f15,emissiveIntensity:.16});
+ const leather=new THREE.MeshStandardMaterial({color:0x53483c,roughness:.81,emissive:0x262018,emissiveIntensity:.15});
  ghost.userData.walkRig={legs:[makeLeg(ghost,material,leather),makeLeg(ghost,material,leather)],
   material,leather,inverse:new THREE.Matrix4(),rotation:new THREE.Quaternion(),yaw:new THREE.Quaternion()};
 }
@@ -52,7 +52,7 @@ function bone(mesh,a,b,delta){
 
 export function placeGhostFeet(ghost,contacts,look,pose){
  const rig=ghost.userData.walkRig;
- const living=look.id!=='drifter';
+ const living=true;
  ghost.updateWorldMatrix(true,false);
  rig.inverse.copy(ghost.matrixWorld).invert();
  ghost.getWorldQuaternion(rig.rotation).invert();

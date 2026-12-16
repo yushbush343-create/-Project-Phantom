@@ -22,9 +22,9 @@ try{
   const look=a.appearance.id; a.reset();const stableReset=look===a.appearance.id;
   a.setState('hunt');a.stateTime=.28;
   g.hud.setGraphicsPreset('performance');a.updateGhostVisuals();
-  const performance=a.group.visible&&!a.group.userData.air.visible&&a.group.userData.entranceFX.visible;
+  const performance=a.group.visible&&!a.group.userData.air.visible&&!a.group.userData.entranceFX.visible;
   g.hud.setGraphicsPreset('balanced');a.updateGhostVisuals();
-  const balanced=a.group.userData.air.visible;
+  const balanced=a.group.visible&&!a.group.userData.air.visible&&!a.group.userData.entranceFX.visible;
   a.setState('search');a.updateGhostVisuals();
   const noGhostLeak=!a.group.visible&&!a.group.userData.entranceFX.visible&&!a.group.userData.air.visible;
   return {scanFx,noNewEvidence,expired,hidingDark,stableReset,performance,balanced,noGhostLeak};

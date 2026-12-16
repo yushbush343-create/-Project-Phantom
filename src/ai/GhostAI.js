@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ChaseMotion } from "./ChaseMotion.js";
 import { FootContacts } from "./FootContacts.js";
+import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
 import { GridNavigator } from "./GridNavigator.js";
@@ -87,7 +88,7 @@ const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PAT
 
 import { addGhostConstruction, addGhostEntranceFX, applyGhostLook, makeGhostFace, makeGhostMantle, rollGhostLook } from "./GhostLook.js";
 
-import { addFrayedHems, makeGhostSleeve, makeHoodShell, useShroudDepth } from "./ShroudDepth.js";
+import { addFrayedHems, makeGhostSleeve, makeHoodShell } from "./ShroudDepth.js";
 
 export class GhostAI {
   constructor(game) {
@@ -141,9 +142,8 @@ export class GhostAI {
     ghost.name = "WanderingEntity";
     const robe = new THREE.Mesh(
       makeGhostMantle(),
-      new THREE.MeshBasicMaterial({ color: 0x182329, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, vertexColors:true })
+      new THREE.MeshStandardMaterial({color:0x5e503c,roughness:.92,emissive:0x2a2318,emissiveIntensity:.19,side:THREE.DoubleSide,vertexColors:true})
     );
-    useShroudDepth(robe.material);
     robe.position.y = 0;
     robe.rotation.y = 0.3;
     ghost.add(robe);
@@ -151,9 +151,8 @@ export class GhostAI {
     // without relying on expensive skinned meshes or screen-space effects.
     const hood = new THREE.Mesh(
       makeHoodShell(),
-      new THREE.MeshBasicMaterial({ color: 0x1a282d, transparent: true, opacity: .95, side:THREE.DoubleSide,vertexColors:true })
+      new THREE.MeshStandardMaterial({color:0x4b4030,roughness:.94,emissive:0x282017,emissiveIntensity:.17,side:THREE.DoubleSide,vertexColors:true})
     );
-    useShroudDepth(hood.material);
     hood.position.y = 1.56; hood.scale.set(.85, 1.18, .86); ghost.add(hood);
     const head = new THREE.Mesh(
       makeGhostFace(),
@@ -174,8 +173,8 @@ export class GhostAI {
     fracture.name="old-mouth-left";fracture.position.set(.012,1.45,-.326); fracture.rotation.z=-.12; ghost.add(fracture);faceDetails.push(fracture);
     const split = new THREE.Mesh(new THREE.BoxGeometry(.04,.008,.012), socketMaterial);
     split.name="old-mouth-right";split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);faceDetails.push(split);
-    const limbMaterial=new THREE.MeshBasicMaterial({color:0x324043,side:THREE.DoubleSide});
-    const handMaterial=new THREE.MeshBasicMaterial({color:0x8caaa1});
+    const limbMaterial=new THREE.MeshStandardMaterial({color:0x4b4434,roughness:.96,emissive:0x29251b,emissiveIntensity:.17,side:THREE.DoubleSide});
+    const handMaterial=new THREE.MeshStandardMaterial({color:0x786447,roughness:.9,emissive:0x27201a,emissiveIntensity:.12});
     const armRig=[-1,1].map(side=>articulatedArm(side,limbMaterial,handMaterial));
     const arms=armRig.map(r=>r.shoulder);
     for(const arm of arms)ghost.add(arm);
@@ -197,6 +196,7 @@ export class GhostAI {
     ghost.userData.faceDetails=faceDetails;
     ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial, armRig, handMaterial };
     addGhostConstruction(ghost);
+    addIntruderKit(ghost);
     addGhostEntranceFX(ghost);
     ghost.userData.frayedHems=addFrayedHems(ghost);
     const torso=new THREE.Group();torso.name="VisualTorso";
@@ -919,6 +919,7 @@ export class GhostAI {
         // line of sight fails. No whole-screen flicker or map/lighting changes.
         const loss=Math.min(1,this.lostSightTime/this.tuning.sightGrace);
         parts.robe.material.opacity=.89-.22*loss;
+        parts.robe.material.color.setHex(this.appearance.robe).multiplyScalar(1-.32*loss);
         parts.aura.material.opacity=.10+.10*loss;
         this.group.rotation.x=.09*Math.sin(this.stateTime*7)*(loss+.24);
       }
@@ -935,25 +936,24 @@ export class GhostAI {
     const p=this.chaseMotion.pose(look.id,t);
     const f=this.footContacts;
     const contacts=hunting?f.advance(dt,ghost.position.x,ghost.position.z,ghost.rotation.y,speed,yawRate):f.feet;
-    const floating=look.id==='drifter';
-    const groundedRise=floating?.045*Math.sin(t*4.2):f.rise;
-    p.rise=groundedRise;p.brake=floating?0:f.brake;
-    torso.position.set(p.weightShift*.072-p.bank*.08,groundedRise-(floating?0:ghost.position.y)/ghost.scale.y,p.brake*.025);
-    torso.rotation.set(.062+f.ease*.11-p.brake*.19,p.bank*.37,p.weightShift*.064-p.bank*.56);
+    p.rise=f.rise;p.brake=f.brake;
+    torso.position.set(p.weightShift*.068-p.bank*.13,f.rise-f.brake*.115-ghost.position.y/ghost.scale.y,p.brake*.20-f.drive*.09);
+    torso.rotation.set(.053+f.ease*.072+f.drive*.31-f.brake*.36,p.bank*.48,p.weightShift*.051-p.bank*.79);
     robe.rotation.z=p.weightShift*.075-p.bank*.28;
     robe.rotation.y=.3+p.robeTurn;
     robe.rotation.x=p.drag*.24-p.reach*.14;
     const hem=ghost.userData.frayedHems;
     hem.rotation.set(p.dragCloth+.036,.30+p.robeTurn*.92,p.weightShift*.16-p.bank*.57);
     hem.scale.y=look.height;
-    hem.position.y=(floating?.16:.075)+p.breath;
+    hem.position.y=.079+p.breath;
     hood.rotation.x=p.breath+.035+p.drag*.16-p.reach*.09;
-    hood.rotation.y=-p.bank*.58;
+    hood.rotation.y=-p.bank*.69;
+    ghost.userData.intruderKit.mask.rotation.y=hood.rotation.y*.8;
     armRig.forEach((joint,i)=>{
       const side=i===0?-1:1;
-      joint.shoulder.rotation.x=side*p.swing*.72-p.reach-p.drag*.41;
+      joint.shoulder.rotation.x=side*p.swing*.89-p.reach-p.drag*.27-f.drive*.24+f.brake*.28;
       joint.shoulder.rotation.z=side*(-.18+.14*p.weightShift)+p.bank*.61;
-      joint.elbow.rotation.x=-.37-.45*Math.max(0,side*p.swing)-p.brake*.23;
+      joint.elbow.rotation.x=-.35-.48*Math.max(0,side*p.swing)-f.drive*.25+f.brake*.21;
       joint.elbow.rotation.z=side*.14;
       joint.hand.rotation.x=.11+side*p.swing*.16;
     });
@@ -961,19 +961,8 @@ export class GhostAI {
     details.rotation.z=p.weightShift*.073+p.bank*.26;
     details.rotation.y=-p.robeTurn*.29;
     if(hunting)placeGhostFeet(ghost,contacts,look,p);
-    const effect=this.group.userData.entranceFX;
-    effect.visible=this.state==="hunt"&&t<.74;
-    const low=this.game.hud?.graphicsPreset==="performance";
-    const burst=Math.max(0,1-t/.74);
-    effect.material.opacity=burst*(low?.36:.53);
-    effect.rotation.y=t*2.1;
-    effect.scale.set(1+t*.48,1+t*.13,1+t*.48);
-    const air=this.group.userData.air;
-    air.visible=this.state==="hunt"&&!low;
-    air.position.y=.05+.055*Math.sin(t*2.15);
-    air.rotation.y=t*.77;
-    air.scale.set(1+.09*Math.sin(t*4),1,1+.09*Math.sin(t*4));
-    air.material.opacity=.15+.08*Math.sin(t*2.55);
+    this.group.userData.entranceFX.visible=false;
+    this.group.userData.air.visible=false;
   }
 
   reset() {

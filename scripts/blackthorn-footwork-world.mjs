@@ -35,12 +35,12 @@ try{
   }
   const stopped=a.footContacts.swing===-1;
   a.setAppearance(7);a.updateGhostVisuals(.04,0,0);
-  const footless=rig.legs.every(l=>!l.foot.visible&&!l.upper.visible&&!l.lower.visible);
+  const allGrounded=rig.legs.every(l=>l.foot.visible&&l.upper.visible&&l.lower.visible);
   a.setState('search');a.updateGhostVisuals(.04,0,0);
-  return {maxSkate,skew,sameSide,minGround,elbowRange:maxElbow-minElbow,stopped,footless,hidden:!root.visible};
+  return {maxSkate,skew,sameSide,minGround,elbowRange:maxElbow-minElbow,stopped,allGrounded,hidden:!root.visible};
  });
  assert.deepEqual(errors,[]);
  assert.ok(out.sameSide>20&&out.maxSkate<.0001&&out.skew<.0001&&out.minGround>.06,JSON.stringify(out));
- assert.ok(out.elbowRange>.35&&out.stopped&&out.footless&&out.hidden,JSON.stringify(out));
- console.log('PASS actual rendered boot world transform, independent elbow, and footless look',out);
+ assert.ok(out.elbowRange>.35&&out.stopped&&out.allGrounded&&out.hidden,JSON.stringify(out));
+ console.log('PASS actual rendered boot world transform, independent elbow, and grounded long-coat look',out);
 }finally{await b.close();}

@@ -12,7 +12,7 @@ const browser=await chromium.launch({headless:true,executablePath:process.env.CH
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 let success=false;
 try {
-const ctx=await browser.newContext({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.67,
+const ctx=await browser.newContext({viewport:{width:915,height:401},isMobile:true,hasTouch:true,deviceScaleFactor:.53,
   storageState:process.env.BELLMAN_STATE_IN||undefined});
 if(!process.env.BELLMAN_STATE_IN)await ctx.addInitScript(()=>{
   if(!localStorage.getItem('project-phantom-profile-v1'))
@@ -48,9 +48,10 @@ const run=1;
     const x=box.x+box.width/2,y=box.y+box.height/2;
     await touch('touchStart',x,y);await touch('touchMove',x+side*box.width*.37,y-forward*box.width*.37);
     const start=await elapsed();
-    const until=Date.now()+Math.max(7000, seconds*6500);
+    const until=Date.now()+Math.max(7000, seconds*12000);
     try { while(await elapsed()<start+seconds && Date.now()<until)await nap(33); }
     finally { await touch('touchEnd'); }
+    if(await elapsed()<start+seconds)throw new Error('Touch hold missed its elapsed-time target');
   };
   const prompt = async () => {await nap(400);return ui('#runtime-status');};
   const pickup = async (label, heading, elevation) => {
@@ -106,7 +107,10 @@ try {
   await tap('#begin-case');
   stage='EMF rack';
   await turn(.83);await go(2.38);await turn(0);await back(1.36);
-  await pickup('EMF READER',1.66,.54);
+  // Failures at the left rack left its visible EMF screen below and left of the reticle.
+  try { await pickup('EMF READER',1.66,.54); }
+  catch { await pickup('EMF READER',2.26,.30); }
+  await snap('emf-rack');
   stage='front door';
   await turn(0);await go(.69);await strafe(2.18,1);await back(.25);await strafe(.92,1);await go(.43);
   for(let n=0;n<5 && !(await prompt()).includes('INTERACT');n++)await strafe(.16,1);

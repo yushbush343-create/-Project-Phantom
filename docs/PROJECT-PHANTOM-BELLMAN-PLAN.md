@@ -6,4 +6,4 @@
 
 ## Verification
 
-- Production build, Node case/evidence/inventory/progression, and controlled Chromium passed. Controlled checks exercised movement, recurring triple and evidence-free decoy sources, visual vibration, normal eventual hunt, sightline and tool gates, one credit and reset. Full ordinary touch field case and native Tecno testing remain open.
+- Production build, Node case/evidence/inventory/progression, and controlled Chromium passed. Controlled checks exercised movement, recurring triple and evidence-free decoy sources, visual vibration, normal eventual hunt, sightline and tool gates, one credit and reset. The earned Clearance 5 case used the normal equipment rack and touch controls, with no forced state, granted tools, evidence injection or hidden-coordinate navigation. Starter EMF confirmed Spirit Resonance at the foyer console six simulation seconds after entry. Correct report and clean replay verified. Revised controlled tests rendered the actual Web Audio signal and distinguished three real strikes, the single decoy, and left panning. Existing desktop/mobile ghost, scanner and touch regressions passed. Native Tecno still unverified.

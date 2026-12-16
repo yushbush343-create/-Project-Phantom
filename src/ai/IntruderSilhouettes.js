@@ -73,6 +73,8 @@ function sculpt(id){
    rib(o,ink,s*.12,.513,-.172,.058,.52,.016,s*.04);
   }
   for(const y of [.99,.86,.715])rib(o,ash,.019,y,-.183,.018,.023,.015,.08);
+  for(const side of [-1,1])rib(o,ink,side*.136,1.31,.102,.108,.221,.178,-side*.29);
+  rib(o,worn,0,.963,.181,.051,.67,.035,.02);
   break;
  case 'small':
   for(const s of [-1,1]){
@@ -80,15 +82,18 @@ function sculpt(id){
    rib(o,rope,s*.112,1.142,-.204,.043,.44,.032,-s*.37);
   }
   rib(o,linen,.031,1.02,-.232,.08,.087,.052,.67);
+  for(let i=0;i<3;i++)rib(o,paper,.208,1.17-i*.100,.159,.151,.036,.032,-.44+i*.11);
   break;
  case 'heavy':
   for(let row=0;row<6;row++)rib(o,row%3===0?linen:paper,.066*Math.sin(row*.9),.793+row*.086,-.22,.394-row*.02,.035,.023,Math.sin(row*1.1)*.24);
+  for(const s of [-1,1])rib(o,paper,s*.188,.888,.158,.161,.316,.041,s*.30);
   break;
  case 'rainwatch':
   for(let i=0;i<5;i++){
    const side=(i-2)*.105,s=.82-i*.08;
    rib(o,linen,side,1.065-i*.11,-.168+i*.022,.088,s,.025,side*.61);
   }
+  for(const side of [-1,1])rib(o,0x534948,side*.196,1.108,.143,.062,.347,.048,side*.33);
   break;
  case 'night-porter':
   for(const s of [-1,1]){
@@ -97,11 +102,15 @@ function sculpt(id){
    rib(o,ink,s*.175,.712,-.188,.094,.46,.034,-s*.53);
   }
   for(let i=0;i<4;i++)rib(o,paper,0,1.27-i*.049,-.191,.021,.017,.026,.11);
+  rib(o,ink,.045,1.321,.120,.292,.158,.166,-.24);
+  rib(o,0x494044,-.119,.936,.165,.147,.429,.051,.47);
   break;
  case 'groundskeeper':
   oval(o,paper,.226,.228,.164,-.278,1.225,.069,-.25);
   for(let i=0;i<5;i++)rib(o,rope,-.19+.067*i,1.158-.067*i,-.195,.060,.19,.033,-.96);
   for(const s of [-1,1])rib(o,ash,s*.161,.772,-.173,.067,.239,.034,s*.51);
+  for(let i=0;i<6;i++)rib(o,rope,-.116+.033*i,1.262-.046*i,.190-i*.008,.104,.016,.044,-.49);
+  rib(o,0x615447,-.252,1.175,.158,.087,.331,.092,-.35);
   break;
  case 'cinder':
   for(const s of [-1,1]){
@@ -110,21 +119,27 @@ function sculpt(id){
   }
   rib(o,rope,0,.865,-.178,.443,.062,.055,0);
   rib(o,paper,.026,.868,-.213,.090,.064,.021,0);
+  for(const side of [-1,1])rib(o,rope,side*.138,1.085,.179,.044,.546,.032,-side*.31);
+  rib(o,ash,.217,1.107,.116,.104,.175,.111,.07);
   break;
  case 'stoop':
   for(let i=0;i<8;i++)rib(o,i%3===0?linen:paper,-.258+i*.071,1.052,-.193,.017,.49,.017,.08*Math.sin(i));
   for(const s of [-1,1])oval(o,worn,.13,.119,.153,s*.281,1.202,-.012,s*.23);
+  for(let i=0;i<4;i++)rib(o,i%2?linen:paper,-.152+i*.101,1.057,.189,.026,.438,.022,.15+i*.039);
   break;
  case 'drifter':
   for(let i=0;i<7;i++)rib(o,i%3===0?linen:ash,.012*Math.sin(i),.899+i*.066,-.176,.295+i*.023,.049,.042,Math.sin(i*2)*.32);
   rib(o,rope,.152,.989,-.162,.084,.379,.035,.51);
   rib(o,0x643d38,-.195,.829,-.177,.071,.41,.035,-.54);
+  for(let i=0;i<7;i++)rib(o,i%2?ash:rope,.04+.031*Math.sin(i),.861+i*.065,.170,.074,.048,.036,Math.sin(i*.77)*.48);
   break;
  case 'warped':
   for(const s of [-1,1])rib(o,worn,s*.118,1.188,-.185,.096,.339,.036,s*.36);
   rib(o,paper,.005,1.23,-.178,.100,.243,.018,.05);
   rib(o,ink,-.004,1.202,-.193,.037,.201,.024,-.066);
   for(const y of [1.10,.98,.87])rib(o,ash,.048,y,-.182,.020,.025,.018,.02);
+  for(const side of [-1,1])rib(o,ash,side*.189,1.218,.095,.129,.081,.146,side*.12);
+  rib(o,worn,0,1.261,.154,.175,.201,.109,-.067);
   break;
  }
  batchDecor(o);return o;

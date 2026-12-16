@@ -5,6 +5,7 @@ import { CoatMotion } from "./CoatMotion.js";
 import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilhouettes.js";
 import { poseSignature } from "./IntruderSignatures.js";
 import { poseAfterbeat } from "./IntruderAfterbeat.js";
+import { IntruderTurn,poseIntruderTurn } from "./IntruderTurn.js";
 import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet,placeBridgeHands,holdLowHands } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
@@ -100,6 +101,7 @@ export class GhostAI {
     this.chaseMotion=new ChaseMotion();
     this.footContacts=new FootContacts();
     this.bridgeContacts=new FootContacts();
+    this.intruderTurn=new IntruderTurn();
     this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
     this.boundPause = 0;this.widowRecoil=null;
     this.marrowCadence = new MarrowCadence();
@@ -315,7 +317,7 @@ export class GhostAI {
     } else if (next === "hunt") {
       // A Revenant may inspect only the shelter used during this chase.
       this.game.lastUsedShelter = null;
-      this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.group.userData.coatMotion.reset();
+      this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.intruderTurn.reset();this.group.userData.coatMotion.reset();
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
@@ -994,6 +996,9 @@ export class GhostAI {
       const hipY=torso.position.y;
       poseSignature(look.id,torso,ghost.userData.neck,armRig,f,p);
       poseAfterbeat(look.id,torso,ghost.userData.neck,armRig,f,this.chaseMotion.stillFor,p);
+      this.intruderTurn.advance(dt,speed,yawRate);
+      poseIntruderTurn(look.id,this.intruderTurn,torso,ghost.userData.neck,armRig,
+        ghost.userData.intruderKit.faces[look.id],f);
       if(look.id!=='heavy')p.rise+=torso.position.y-hipY;
       else {
         p.rise+=.14;
@@ -1010,7 +1015,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.group.userData.coatMotion.reset();
+    this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.intruderTurn.reset();this.group.userData.coatMotion.reset();
     this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;

@@ -39,6 +39,7 @@ function seam(p,c,a,b,n,lean=.024,z=-.072){
  }
 }
 const oval=[[-.142,.147],[.095,.173],[.154,.091],[.133,-.058],[.079,-.178],[-.067,-.167],[-.143,-.087],[-.155,.055]];
+const woodDust=()=>0x5c4b3d;
 function backing(o,rx=.15,ry=.18){round(o,ink,0,0,.053,rx,ry,.087);}
 function porcelain(o,rx,ry,withEyes=false,damage=0){
  const cx=[[-.42,.99],[.35,.97],[.81,.61],[.96,.18],[.81,-.39],[.52,-.78],
@@ -67,6 +68,7 @@ function wearRim(parent,points,damage){
  return o;
 }
 function hair(o,length,volume,seed){
+ const locks=new T.Group();locks.name='Trailing locks';o.add(locks);
  // Modeled dark locks, not alpha cards. Separate tip paths break the outline.
  for(let i=0;i<23;i++){
   const phase=i*.417+seed,spread=Math.sin(phase),z=.035+.145*Math.cos(phase);
@@ -75,12 +77,17 @@ function hair(o,length,volume,seed){
   const path=new T.CatmullRomCurve3([[x,top,z],[x*1.22,top-.137,z-.031],
     [x*1.02+.019*Math.sin(phase*3),top-end*.62,z-.07],
     [x*.68+.046*Math.cos(i*2.3),top-end,z-.09]].map(v=>new T.Vector3(...v)));
-  put(o,new T.TubeGeometry(path,6,.008+(i%6)*.0017,4,false),i%6===0?0x2b2726:0x151516);
+  put(locks,new T.TubeGeometry(path,6,.008+(i%6)*.0017,4,false),i%6===0?0x2b2726:0x151516);
  }
+ batchDecor(locks);
 }
 const faces={
- shroud(o){porcelain(o,.112,.193,false,0);},
- small(o){porcelain(o,.242,.269,true,1);},
+ shroud(o){porcelain(o,.112,.193,false,0);
+  for(const x of [-.104,.104])box(o,soot,x,.04,.025,.020,.048,.158,x*.2);
+ },
+ small(o){porcelain(o,.242,.269,true,1);
+  for(const x of [-.20,.20])box(o,cloth,x,-.01,.046,.042,.081,.198,x*.39);
+ },
  heavy(o){backing(o,.146,.156);hair(o,.71,.170,1.3);},
  rainwatch(o){
   backing(o,.111,.222);
@@ -108,16 +115,33 @@ const faces={
   plate(o,nickel,[[-.126,.194],[.117,.162],[.162,.107],[.134,-.129],[.082,-.202],[-.13,-.179],[-.158,.052]],
    [[-.003,.086,.095,.038,-.06]],-.071,.104);
   box(o,soot,-.009,.086,-.026,.208,.081,.012,-.06);
+  for(const side of [-1,1]){
+   const pin=put(o,new T.CylinderGeometry(.041,.041,.039,7),nickel,side*.162,.018,.070);
+   pin.rotation.z=Math.PI/2;
+   box(o,ink,side*.174,-.019,.137,.046,.083,.164,side*.08);
+  }
   cord(o,raw,[-.113,-.095,-.082],[-.065,-.152,-.082],.006);
  },
  stoop(o){backing(o,.162,.17);hair(o,.79,.176,2.28);},
  drifter(o){porcelain(o,.139,.207,false,2);},
- warped(o){porcelain(o,.137,.181,false,1);}
+ warped(o){porcelain(o,.137,.181,false,1);
+  for(const x of [-.109,.109])round(o,woodDust(),x,-.143,.026,.039,.042,.048);
+ }
+};
+// Dark backing joins the mask physically to the skull in profile; the thin
+// face shell and visor should never appear to hover ahead of the cowl.
+const mount={
+ shroud:[.106,.143,cloth],small:[.177,.185,cloth],rainwatch:[.131,.175,soot],
+ 'night-porter':[.092,.123,soot],groundskeeper:[.133,.146,cloth],cinder:[.136,.175,soot],
+ drifter:[.110,.158,cloth],warped:[.112,.154,cloth]
 };
 export function makeWardrobeMasks(parent){
  const all={};
  for(const [key,make] of Object.entries(faces)){
-  const group=new T.Group();group.name='Face-'+key;make(group);batchDecor(group);group.visible=false;
+  const group=new T.Group();group.name='Face-'+key;make(group);
+  const shape=mount[key];
+  if(shape)round(group,shape[2],0,.02,.162,shape[0],shape[1],.170);
+  batchDecor(group);group.visible=false;
   parent.add(group);all[key]=group;
  }
  return all;

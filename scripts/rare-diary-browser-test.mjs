@@ -4,9 +4,10 @@ import { ENTITIES,rollGhostCase } from '../src/investigation/CaseFiles.js';
 const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try {
   const p=await b.newPage({viewport:{width:915,height:401},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+  await p.addInitScript(()=>localStorage.setItem("project-phantom-profile-v1",JSON.stringify({xp:460,credits:0})));
   await p.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));await p.waitForFunction(()=>window.projectPhantom);
   await p.locator('#menu-play').tap();await p.locator('#begin-case').tap();
-  const result=await p.evaluate(({knocker,ghostCase})=>{
+  const result=await p.evaluate(({knocker,ghostCase,marrow})=>{
     // Controlled behavior fixture, not an ordinary live case: fix the rare
     // draw and starting geometry so each genuine runtime mechanic is tractable.
     const g=projectPhantom,s=g.session,a=g.ghostAI;g.stop();
@@ -107,8 +108,25 @@ try {
     g.flashlight.visible=false;a.update(.05);
     const still=a.group.position.clone();a.update(.05);
     const hold=!!realRetreat&&(s.rareDiary.witnessed&2)!==0&&a.lurkerHold>1&&a.group.position.distanceTo(still)<.001&&!a.group.visible;
-    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched,invisible,steadyLight,closetInspection,shelterIntact,detour,heelMark,early,slower,far,burst,hold};
-  },{knocker:ENTITIES.findIndex(e=>e.profile==='knocker'),ghostCase:rollGhostCase(ENTITIES.find(e=>e.profile==='knocker'))});
-  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true,detour:true,heelMark:true,early:true,slower:true,far:true,burst:true,hold:true});
-  console.log('PASS: 12 observed rare behaviors across six ghosts, deferred unlock, save, no false evidence and hunt-only visibility');
+    s.activity.clear();s.setEntity(marrow);
+    start('marrow',0,3.7,0,5.25);a.setState('hunt');
+    g.camera.position.set(-3.3,1.65,3.7);
+    a.hasLineOfSight=()=>true;a.update(.04);
+    a.hasLineOfSight=()=>false;for(let i=0;i<6;i++)a.update(.04);
+    a.hasLineOfSight=()=>true;a.update(.04);
+    const earlyClicks=(s.rareDiary.witnessed&1)!==0&&a.marrowCadence.phase==='tell'&&a.marrowCadence.age<.10;
+    a.group.position.set(0,0,3.7);
+    // Physical obstruction fixture: a closed aisle, but a controlled clear
+    // upper sightline. No movement is stubbed; route and collision are real.
+    const boxes=[[-.65,.65,3.10,3.17],[-.65,.65,4.23,4.30],[-.65,-.58,3.1,4.30],[.58,.65,3.1,4.30]];
+    g.controls.colliders.push(...boxes);
+    a.path=[];a.pathTarget=null;a.pathTimer=0;
+    a.marrowCadence.enter('burst');
+    for(let i=0;i<8;i++)a.update(.04);
+    const stalledLunge=(s.rareDiary.witnessed&2)!==0&&a.marrowCadence.phase==='recover'&&a.marrowCadence.recoverExtra>.60;
+    g.controls.colliders.splice(-boxes.length);
+    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched,invisible,steadyLight,closetInspection,shelterIntact,detour,heelMark,early,slower,far,burst,hold,earlyClicks,stalledLunge};
+  },{knocker:ENTITIES.findIndex(e=>e.profile==='knocker'),ghostCase:rollGhostCase(ENTITIES.find(e=>e.profile==='knocker')),marrow:ENTITIES.findIndex(e=>e.profile==='marrow')});
+  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true,detour:true,heelMark:true,early:true,slower:true,far:true,burst:true,hold:true,earlyClicks:true,stalledLunge:true});
+  console.log('PASS: 14 observed rare behaviors across seven ghosts, deferred unlock, save, no false evidence and hunt-only visibility');
 }finally{await b.close();}

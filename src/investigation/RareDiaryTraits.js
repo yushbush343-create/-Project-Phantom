@@ -9,6 +9,14 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  watcher: [
+    'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
+    'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
+  ],
+  marrow: [
+    'Seeing you again after a break in sight can bring on its warning clicks early, but the full warning still plays.',
+    'A lunge that stalls against an obstacle can leave it recovering for longer.'
+  ],
   collector: [
     'Sometimes it sorts the photograph before the other keepsake. The photograph still carries the UV trace.',
     'If a keepsake is moved after the pile is complete, it can put that object back without changing the reading.'

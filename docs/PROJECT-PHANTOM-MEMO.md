@@ -1263,3 +1263,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] Rattler can wait for its first rolling object to settle before moving the second, or make the second react to an actual pickup of the first. Both use real prop movement and retain the same single evidence record.
 - [x] Collector can sort the photograph first, or return a placed keepsake to the pile afterward. The UV trace stays attached to its original photograph and the ghost never moves field equipment.
 - [x] The four new rare paths, the 28 fixture/room variants, and both ordinary prop/tool/hunt/reset browser fixtures passed, plus the production web build. Combined with the controlled chase/route fixture, 40 field behaviors are implemented across 20 profiles. Eleven pairs remain: Poltergeist, Mimic, Watcher, Marrow, Bound, Scribe, Faceless, Undertaker, Mourner, Hollow, and Widow. No native Tecno or new APK result.
+
+### Marrow rare-trait checkpoint
+
+- [x] If Marrow loses sight briefly and finds the player again at a safe distance, a new warning click can precede its charge. If an actual collision stalls a charge, it can break into a longer recovery instead of pushing through the obstruction.
+- [x] Both controlled Chromium rare chase paths and the ordinary warning, burst, recovery, resonance, occlusion and replay regression passed. The production build passed. Twenty-one pairs are implemented; ten remain. No new APK or physical Tecno verification.

@@ -263,7 +263,7 @@ export class GhostAI {
     if (next === "warning") {
       this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
-      this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
+      this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;
       this.hasHunted = true;
       this.warningRange = 0;
       this.huntSightTime = 0;this.rareBeamTime=0;this.drownedWasWet=false;this.drownedStumble=0;
@@ -665,9 +665,17 @@ export class GhostAI {
       }
     } else if (this.state === "hunt") {
       const marrow = this.profileKey==='marrow';
+      if(marrow&&visible&&this.marrowHadSight&&this.lostSightTime>=.22&&
+         this.marrowCadence.phase!=="burst"&&this.marrowCadence.phase!=="tell"&&distance>2.2&&
+         this.game.session?.rareDiaryActive("marrow",0)&&
+         this.game.session.witnessRareDiary("marrow",0,this.group.position,"The clicking starts again as it spots you.",null)){
+        this.marrowCadence.recoverExtra=0;
+        this.marrowCadence.beginWarning(this.marrowSignal);
+      }
       const cadence = marrow ? this.marrowCadence.advance(dt,visible,this.marrowSignal) : 0;
       if(marrow&&this.marrowCadence.phase!=='burst')this.marrowStartPending=false;
       if(visible) {
+        if(marrow)this.marrowHadSight=true;
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
         if(this.profileKey==="revenant"&&this.game.session?.rareDiaryActive("revenant",1)){
           const lamp=this.game.flashlight;
@@ -699,6 +707,16 @@ export class GhostAI {
         }
         const huntSpeed = this.tuning.huntSpeed + this.tuning.huntAcceleration * ramp + dampBoost + cadence - dryPenalty;
         this.moveToward(player,huntSpeed,dt);
+        if(marrow&&this.marrowCadence.phase==="burst"&&this.game.session?.rareDiaryActive("marrow",1)){
+          const stalled=distance>1.05&&Math.hypot(this.group.position.x-previousX,this.group.position.z-previousZ)<dt*.25&&
+            !this.navigator.clearSegment(this.group.position,player);
+          this.marrowStall=stalled?this.marrowStall+dt:0;
+          if(this.marrowStall>=.16&&this.game.session.witnessRareDiary("marrow",1,this.group.position,
+            "The lunge catches. It takes longer to get moving again.",null)){
+            this.marrowCadence.recoverFromStall(this.marrowSignal);
+            this.marrowStartPending=false;this.marrowStall=0;
+          }
+        }else if(marrow)this.marrowStall=0;
         if(marrow&&this.marrowStartPending){
           const dx=this.group.position.x-previousX,dz=this.group.position.z-previousZ;
           if(Math.hypot(dx,dz)>.02){
@@ -828,7 +846,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
+    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

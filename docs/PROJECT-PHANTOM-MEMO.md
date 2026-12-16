@@ -1311,3 +1311,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 - [x] When its hunt ends, the Mimic can briefly backtrack before resuming the same borrowed search. Repeating the correct scan on its already-confirmed borrowed trace can give a second instrument pulse without generating or awarding another record.
 - [x] Controlled Chromium verified the real backstep, the repeated pulse, the original genuine RF reading, the normal report reveal and clean replay. All four ordinary disguises passed separate scanning, deduction, report and reset tests.
 - [x] All 31 Blackthorn ghosts now have full diary entries, three visible traits, and two implemented and controlled-tested rare traits each. Verified the 90% neither / 9% one / 1% both per-case roll, spoiler-free in-case journal, deferred persisted unlocks, full catalog coverage, and a successful production web build. Blackthorn remains the only map.
+
+### Whole House v31 Android preview
+
+- Web build input matched the 73 versioned files at `52f3d66a96ebc26d73b6d9a35158c46c0d69243d`. The signed 0.1.47-wholehouse (versionCode 48) updates the prior preview app: unchanged package name, certificate and native wrapper. APK alignment and v2/v3 signatures verified; all four embedded web files matched the production build byte for byte.
+- Exact embedded assets passed Chromium mobile boot, the 31-entry touch diary, cross-outs and separated evidence, and the cumulative 14 chase/route plus 28 fixture/room rare branches. The other profile-specific rare tests and all four ordinary Mimic disguises passed on the source builds. Earlier natural earned-save Wraith and Lurker touch cases passed separately.
+- APK SHA-256: `bf32e40f4886c10a90782c75c253f1b2b885d8c709bffc8e25fa1fb9a5263c0e`. Actual Android WebView, frame pacing, thermals and device audio on the Tecno Spark 10 Pro remain unverified.

@@ -1,10 +1,11 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
+import {wornSurface} from './WornSurfaces.js';
 
 const cloth=0x3c3831, raw=0x77675a, bone=0x8b7e68, soot=0x1f2120, ink=0x131312, rust=0x574137, nickel=0x534c44;
 const mats=new Map();
 function mat(c) {
- if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c).multiplyScalar(.72),roughness:.96,metalness:.04,side:T.DoubleSide}));
+ if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:new T.Color(c).multiplyScalar(.79),roughness:.96,metalness:.04,side:T.DoubleSide,map:wornSurface(c===bone?'porcelain':c===nickel?'iron':(c===0x151516||c===0x2b2726)?'hair':'linen')}));
  return mats.get(c);
 }
 function put(parent,g,c,x=0,y=0,z=0){
@@ -45,6 +46,8 @@ function porcelain(o,rx,ry,withEyes=false,damage=0){
  round(o,ink,0,0,.034,rx*.91,ry*.89,.08);
  const cuts=withEyes?[[-.37*rx,.11*ry,.19*rx,.255*ry,-.20],[.40*rx,.17*ry,.15*rx,.235*ry,.22]]:[];
  const shell=plate(o,bone,cx,cuts,-.073,.097);
+ const rim=wearRim(o,cx,damage);
+ rim.rotation.z=damage*.065;
  shell.rotation.z=damage*.065;
  if(damage){
   for(const [a,b] of [[[-.35,.94],[-.20,.61]],[[-.20,.61],[-.43,.35]],[[.67,.66],[.49,.36]],[[.49,.36],[.76,.28]]]){
@@ -52,6 +55,16 @@ function porcelain(o,rx,ry,withEyes=false,damage=0){
   }
  }
  return shell;
+}
+function wearRim(parent,points,damage){
+ const o=new T.Group();parent.add(o);
+ if(!damage)return o;
+ for(const [i,[x,y]] of points.entries()){
+  if(i%3!==0)continue;
+  const scale=.91+(i%2)*.04;
+  cord(o,i%2?cloth:raw,[x*scale,y*scale,-.083],[x*.97,y*.91,-.084],.006);
+ }
+ return o;
 }
 function hair(o,length,volume,seed){
  // Modeled dark locks, not alpha cards. Separate tip paths break the outline.

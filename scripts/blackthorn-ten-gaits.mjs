@@ -28,7 +28,7 @@ try{
   },i);
   // Preserve the same route and speed for all looks; sample the visual rig at
   // 60 Hz and capture every fifth pose, so the camera does not dictate gait.
-  for(let frame=0;frame<36;frame++){
+  for(let frame=0;frame<Number(process.env.GAIT_FRAMES||36);frame++){
    const jpg=await p.evaluate(frame=>{
     const g=projectPhantom,a=g.ghostAI,o=g.gaitProbe,root=a.group,dt=1/60;
     let speed=0;

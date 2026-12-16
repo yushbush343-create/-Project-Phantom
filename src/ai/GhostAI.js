@@ -4,6 +4,7 @@ import { FootContacts } from "./FootContacts.js";
 import { CoatMotion } from "./CoatMotion.js";
 import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilhouettes.js";
 import { poseSignature } from "./IntruderSignatures.js";
+import { poseAfterbeat } from "./IntruderAfterbeat.js";
 import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet,placeBridgeHands,holdLowHands } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
@@ -992,6 +993,7 @@ export class GhostAI {
     if(hunting){
       const hipY=torso.position.y;
       poseSignature(look.id,torso,ghost.userData.neck,armRig,f,p);
+      poseAfterbeat(look.id,torso,ghost.userData.neck,armRig,f,this.chaseMotion.stillFor,p);
       if(look.id!=='heavy')p.rise+=torso.position.y-hipY;
       else {
         p.rise+=.14;

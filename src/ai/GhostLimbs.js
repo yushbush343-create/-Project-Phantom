@@ -24,9 +24,10 @@ export function articulatedArm(side,material,bone){
  elbow.add(mesh(cuffBand,material,0,-.337,0));
  const hand=new THREE.Group();hand.position.set(0,-.375,-.011);elbow.add(hand);
  hand.add(mesh(palmBody,bone,0,-.026,0));
+ const digits=[];
  for(let j=0;j<4;j++){
   const finger=mesh(digitBody,bone,side*(j-1.5)*.020,-.092+Math.abs(j-1.5)*.006,-.023);
-  finger.rotation.z=side*(j-1.5)*.04;finger.rotation.x=.51;hand.add(finger);
+  finger.rotation.z=side*(j-1.5)*.04;finger.rotation.x=.51;hand.add(finger);digits.push(finger);
  }
  const skin=new THREE.MeshStandardMaterial({color:0x766c60,roughness:.94,emissive:0x211c18,emissiveIntensity:.10});
  const wooden=new THREE.MeshStandardMaterial({color:0x564d40,roughness:.96,emissive:0x211c18,emissiveIntensity:.10});
@@ -40,7 +41,7 @@ export function articulatedArm(side,material,bone){
  for(const y of [-.07,-.219,-.305]){
   const ring=mesh(cuffBand,wooden,0,y,0);ring.scale.set(.83,.22,.83);bars.add(ring);bands.push(ring);
  }
- return {shoulder,elbow,hand,lower,bars,bands,skin,wooden};
+ return {shoulder,elbow,hand,digits,lower,bars,bands,skin,wooden};
 }
 
 function makeLeg(ghost,material,leather){

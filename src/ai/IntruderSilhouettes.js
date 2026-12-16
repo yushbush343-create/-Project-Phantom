@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
 import {COAT_STYLE} from './CoatStyles.js';
+import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
 const materials={};
@@ -36,7 +37,7 @@ function shell(s,i){
  const top=p.length/3,last=s.rings.at(-1);
  p.push(last[4]??0,last[0],last[3]??0);c.push(.66,.65,.62);
  for(let k=0;k<n;k++)ix.push(top,top-n+k,top-n+(k+1)%n);
- return geometry(p,ix,c);
+ return mapWornGarment(geometry(p,ix,c));
 }
 function panels(s,style,id){
  const p=[],ix=[],c=[],pins=[],strips=[],rows=6,cols=5;
@@ -57,7 +58,7 @@ function panels(s,style,id){
    }
   }
  }
- const g=geometry(p,ix,c);
+ const g=mapWornGarment(geometry(p,ix,c));
  g.setAttribute('drape',new T.Float32BufferAttribute(pins,1));
  g.setAttribute('strip',new T.Float32BufferAttribute(strips,1));
  return g;
@@ -164,7 +165,7 @@ export function installIntruderSilhouettes(torso,neck){
   const details=sculpt(id),head=hood(id);
   details.name=s.name;details.visible=false;torso.add(details);
   head.name=s.name+' head';head.visible=false;neck.add(head);
-  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:s.color,name:s.name};
+  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:s.color,name:s.name,surface:garmentSurface[id]};
  }
  return models;
 }
@@ -179,6 +180,12 @@ export function fitIntruderSilhouette(ghost,look){
  model.head.position.y-=.02;
  model.head.position.z-=.12;
  parts.robe.material.color.setHex(model.color);
+ const tex=wornSurface(model.surface);
+ for(const material of [parts.robe.material,frayedHems.material]){
+  const fresh=!material.map;
+  material.map=tex;
+  if(fresh)material.needsUpdate=true;
+ }
  frayedHems.material.color.setHex(model.color).multiplyScalar(1.08);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;
  coatMotion.setStyle(look.id);

@@ -26,3 +26,13 @@ assert.equal(actual.includes(ENTITIES.findIndex(e=>e.profile==='marrow')),true);
 assert.equal(actual.includes(ENTITIES.findIndex(e=>e.profile==='bound')),true);
 
 console.log('PASS: unique five-reading variants, valid instruments, clearance and ordinary starter-case eligibility');
+
+const planned=[
+  'revenant','wraith','echo','mourner','hollow','widow','bellman','drowned','ashen','lurker','pilgrim','knocker',
+  'pale','seamstress','grave','usher','mimic','watcher','rattler','hush','lantern','drifter','wailer','collector',
+  'marrow','bound','scribe','fever','faceless','undertaker'
+];
+assert.equal(planned.length,30);
+assert.deepEqual(new Set(ENTITIES.map(e=>e.profile)),new Set([...planned,'poltergeist']));
+assert.equal(ENTITIES.length,31);
+console.log('PASS: all 30 named roadmap ghosts plus the existing Poltergeist, no replacements');

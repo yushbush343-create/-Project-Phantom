@@ -97,7 +97,11 @@ export class Game {
     document.querySelector("#flashlight-button").addEventListener("click",toggle);document.querySelector("#interact-button").addEventListener("click",interact);
     window.addEventListener("keydown",e=>{if(e.code==="KeyF")toggle();if(e.code==="KeyE")interact();});
   }
-  emitNoise(position=this.camera.position,radius=6){if(!this.isHiding)this.ghostAI?.hear(position,radius);}
+  emitNoise(position=this.camera.position,radius=6,source=null){
+    if(this.isHiding)return;
+    if(source==='footstep')this.session?.observeMournerStep?.(position,radius);
+    this.ghostAI?.hear(position,radius);
+  }
   collectEquipment(itemId, pickup){
     const result=this.session?.addEquipment(itemId);
     if(!result?.ok){
@@ -138,7 +142,7 @@ export class Game {
     this.isHiding=this.house.closets.some(closet=>closet.contains(p,r));
     if(previous!==this.isHiding){
       this.footstepDistance=0;
-      if(!this.isHiding) this.emitNoise(p,this.session.caseClass.footstepRadius);
+      if(!this.isHiding) this.emitNoise(p,this.session.caseClass.footstepRadius,"footstep");
     }
   }
   interactionTarget(){
@@ -270,7 +274,7 @@ export class Game {
     this.equipmentBearingTime-=dt;if(this.equipmentBearingTime<=0){this.equipmentBearingTime=.13;this.updateEquipmentBearing();}
     if(this.heldEquipment)this.heldEquipment.position.y=Math.sin(this.elapsed*1.8)*.006;this.atmosphere?.update(dt);this.environment?.update(dt);
     const stepDistance=this.camera.position.distanceTo(this.lastFootstepPosition);this.footstepDistance+=stepDistance;this.lastFootstepPosition.copy(this.camera.position);
-    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.controls.isRunning?SPRINT_NOISE_RADIUS:this.session.caseClass.footstepRadius);this.footstepDistance=0;}
+    if(this.footstepDistance>1.8){this.emitNoise(this.camera.position,this.controls.isRunning?SPRINT_NOISE_RADIUS:this.session.caseClass.footstepRadius,"footstep");this.footstepDistance=0;}
     this.ghostAI?.update(dt);this.session.update(dt);
     this.updateArchitectureVisibility();
     const p=this.camera.position,d=new THREE.Vector3();this.camera.getWorldDirection(d);

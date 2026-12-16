@@ -29,6 +29,18 @@ export const GHOST_PROFILES = Object.freeze({
     tuning: { patrolSpeed:.72, huntSpeed:1.81, detectionRange:4.65, investigateRange:4.3, hearingMultiplier:.88 },
     appearance: { width:1.05, hoodWidth:1.04, armLength:.98, robe:0x292624, hood:0x37312a, arm:0x42372d, face:0x8b6f58, aura:0x927159, eyes:0xf1ba78, halo:false }
   },
+  mourner: {
+    tuning: {patrolSpeed:.79, detectionRange:2.42, investigateRange:2.32, huntSpeed:1.77, hearingMultiplier:1.10},
+    appearance: {width:.95, hoodWidth:1.07, armLength:1.14, robe:0x343038, hood:0x403742, arm:0x473d42, face:0xad9a92, aura:0x857786, eyes:0xe7d1d5, halo:false}
+  },
+  hollow: {
+    tuning: {patrolSpeed:.83, detectionRange:2.94, investigateRange:2.65, huntSpeed:1.78, hearingMultiplier:.82, firstHuntWarning:1.32},
+    appearance: {width:1.04, hoodWidth:1.04, armLength:1.13, robe:0x222126, hood:0x2d2a31, arm:0x3a3238, face:0x827681, aura:0x67586d, eyes:0xbca5bb, halo:false}
+  },
+  widow: {
+    tuning: {patrolSpeed:.76, detectionRange:2.41, investigateRange:2.25, huntSpeed:1.81, hearingMultiplier:.77},
+    appearance: {width:.91, hoodWidth:.94, armLength:1.15, robe:0x37302f, hood:0x47373b, arm:0x503943, face:0xb09a97, aura:0x90717b, eyes:0xe4bac9, halo:false}
+  },
   undertaker: {
     tuning: {patrolSpeed:.81, detectionRange:2.42, investigateRange:2.36, huntSpeed:1.82, hearingMultiplier:.85},
     appearance: {width:1.13, hoodWidth:1.10, armLength:1.08, robe:0x2b2827, hood:0x373117, arm:0x443931, face:0xa29577, aura:0x7b7057, eyes:0xe4cba2, halo:false}

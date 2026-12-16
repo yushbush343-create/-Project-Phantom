@@ -74,7 +74,9 @@ const FACELESS_PATROL = [[-.58,3.1],[-.29,4.0],[.45,4.06],[.82,3.13],[.30,2.58]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const MARROW_PATROL = [[.12,2.67],[-.39,2.47],[-.78,3.28],[-.49,3.79],[.11,3.40]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const WIDOW_PATROL = [[1.18,1.51],[2.17,1.56],[3.07,1.50],[3.58,2.18],[2.73,1.48]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PATROL,undertaker:FEVER_PATROL,faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:MARROW_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -245,7 +247,7 @@ export class GhostAI {
     const indicator = document.querySelector("#hud-status");
     if (indicator) indicator.dataset.threat = next;
     if (next === "warning") {
-      this.setStatus(HUNT_WARNING_STATUS);
+      this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
       this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
       this.hasHunted = true;
@@ -460,7 +462,7 @@ export class GhostAI {
         if (this.profileKey === "grave") this.graveOpeningTime = GRAVE_OPENING_SECONDS;
         if (this.profileKey === "usher") this.usherOpeningTime = USHER_OPENING_SECONDS;
         if (this.profileKey === "watcher") this.watcherOpeningTime = WATCHER_OPENING_SECONDS;
-        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe" || this.profileKey === "fever" || this.profileKey === "undertaker")
+        if (this.profileKey === "rattler" || this.profileKey === "collector" || this.profileKey === "bound" || this.profileKey === "scribe" || this.profileKey === "fever" || this.profileKey === "undertaker" || this.profileKey === "mourner" || this.profileKey === "widow")
           this.propOpeningTime = RATTLER_OPENING_SECONDS;
         if (this.profileKey === "hush") this.hushOpeningTime = HUSH_OPENING_SECONDS;
         if (this.profileKey === "lantern") this.lanternOpeningTime = LANTERN_OPENING_SECONDS;
@@ -511,7 +513,7 @@ export class GhostAI {
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This
       // state cannot chase, reveal the model, or deal contact damage.
-      this.setStatus(HUNT_WARNING_STATUS);
+      this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
       if (this.stateTime >= this.tuning.firstHuntWarning) {
         if (visible && distance < this.warningRange) {
           this.lastKnownPosition = player.clone();
@@ -593,6 +595,9 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if(movedThisFrame&&((this.profileKey==="mourner"&&(this.state==="patrol"||this.state==="investigate"))||
+         (this.profileKey==="widow"&&this.state==="patrol")))
+        this.game.session?.emitLastRosterMovement?.(this.profileKey,this.group.position);
       if(this.profileKey==="scribe"&&movedThisFrame&&this.state==="patrol")
         this.game.session?.emitScribePass?.(this.group.position);
       if (this.profileKey === "wailer" && movedThisFrame && this.state === "patrol")

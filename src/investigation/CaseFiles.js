@@ -42,7 +42,10 @@ export const ENTITIES = [
   { name: 'The Scribe', profile: 'scribe', minClearance: 4, tell: 'The register starts to write while it roams. Let go of the register and come back; it has changed the line.', evidence: ['writing', 'ultraviolet', 'cold', 'displaced', 'imprint'] },
   { name: 'The Fever', profile: 'fever', minClearance: 4, tell: 'The brass cup rattles faster the longer you linger in the living room. Step out and it quiets, but the saucer can retain an EMF reading.', evidence: ['resonance', 'cold', 'whisper', 'ultraviolet', 'imprint'] },
   { name: 'The Faceless', profile: 'faceless', minClearance: 4, tell: 'Its shape tears at the edge when you break sight during a hunt. Check the last place it held together with UV after the pursuit.', evidence: ['ultraviolet', 'cold', 'imprint', 'displaced', 'whisper'] },
-  { name: 'The Undertaker', profile: 'undertaker', minClearance: 4, tell: 'It returns to the ledger after you confirm the disturbance. Inspect the new residue with the Sampler; your original evidence stays recorded.', evidence: ['displaced', 'ectoplasm', 'cold', 'imprint', 'writing'] }
+  { name: 'The Undertaker', profile: 'undertaker', minClearance: 4, tell: 'It returns to the ledger after you confirm the disturbance. Inspect the new residue with the Sampler; your original evidence stays recorded.', evidence: ['displaced', 'ectoplasm', 'cold', 'imprint', 'writing'] },
+  { name: 'The Mourner', profile: 'mourner', minClearance: 4, tell: 'Two sets of footsteps draw a low, grieving reply near the study. Listen there with the Spirit Box rather than following it blindly.', evidence: ['whisper', 'resonance', 'displaced', 'ultraviolet', 'imprint'] },
+  { name: 'The Hollow', profile: 'hollow', minClearance: 4, tell: 'The room goes dead just before it hunts. After you get clear, check where the silence began with an RF Detector.', evidence: ['static', 'resonance', 'imprint', 'ultraviolet', 'writing'] },
+  { name: 'The Widow', profile: 'widow', minClearance: 4, tell: 'It lingers at the study threshold when it is not watched. Look for an ultraviolet hand trace after the wood creaks.', evidence: ['ultraviolet', 'displaced', 'whisper', 'writing', 'cold'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

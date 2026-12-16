@@ -4,6 +4,7 @@ import { Progression } from '../progression/Progression.js';
 import { EvidenceActivity } from './EvidenceActivity.js';
 import { Inventory } from './Inventory.js';
 import { DisplacedObject } from '../world/DisplacedObject.js';
+import { FinalRosterTrace, FINAL_REASONS } from '../world/FinalRosterTraces.js';
 import { UndertakerFocus, UNDERTAKER_REASON } from '../world/UndertakerFocus.js';
 import { FacelessShear, FACELESS_REASON } from '../world/FacelessShear.js';
 import { FeverPulse, FEVER_REASON } from '../world/FeverPulse.js';
@@ -79,6 +80,10 @@ export class Session {
     this.feverPulse = new FeverPulse(game);
     this.facelessShear = new FacelessShear(game);
     this.undertakerFocus = new UndertakerFocus(game);
+    this.mournerTrace = new FinalRosterTrace(game,'mourner');
+    this.hollowTrace = new FinalRosterTrace(game,'hollow');
+    this.widowTrace = new FinalRosterTrace(game,'widow');
+    this.hollowSilent = false;
     this.lurkerSightline = new TraceSightline(game.house);
     this.progression = new Progression();
     this.caseClearance = this.progression.level;
@@ -260,7 +265,7 @@ export class Session {
     this.skillButton.title = `${this.caseSkill.name} (R)`;
   }
   updateSkillAudio() {
-    if (this.audio) this.audio.ambientMix.gain.setTargetAtTime((this.focusedListening ? .38 : 1)*(this.hushZone.underHush ? .13 : 1), this.audio.context.currentTime, .04);
+    if (this.audio) this.audio.ambientMix.gain.setTargetAtTime((this.focusedListening ? .38 : 1)*(this.hushZone.underHush ? .13 : 1)*(this.hollowSilent ? .065 : 1), this.audio.context.currentTime, .04);
   }
   activateSkill() {
     if (this.phase !== 'playing' || !this.game.hud.panel.hidden || document.hidden || this.skillUsed || !this.caseSkill.duration) return false;
@@ -335,10 +340,31 @@ export class Session {
     if (this.phase !== 'playing') return null;
     if (reason === 'state:hunt' && ['bellman','usher','lantern','marrow','bound','fever'].includes(this.ghostCase.behaviorProfile)) return null;
     if (reason === 'state:manifest' && this.ghostCase.behaviorProfile === 'knocker') return null;
-    if (reason === 'state:investigate' && this.ghostCase.behaviorProfile === 'watcher') return null;
-    if (reason === 'state:search' && this.ghostCase.behaviorProfile === 'hush') return null;
+    if (reason === 'state:investigate' && ['watcher','mourner'].includes(this.ghostCase.behaviorProfile)) return null;
+    if (reason === 'state:search' && ['hush','hollow'].includes(this.ghostCase.behaviorProfile)) return null;
     if (reason === 'state:cooldown' && ['wailer','undertaker'].includes(this.ghostCase.behaviorProfile)) return null;
     return this.activity.emit(position, this.ghostCase.signature, reason, EVIDENCE);
+  }
+  observeMournerStep(position,radius){
+    if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='mourner')this.mournerTrace.step(position,radius);
+  }
+  emitLastRosterMovement(kind,position){
+    if(this.phase!=='playing'||this.ghostCase.behaviorProfile!==kind)return;
+    const trace=kind==='mourner'?this.mournerTrace:this.widowTrace,key=kind==='mourner'?'whisper':'ultraviolet',reason=FINAL_REASONS[kind];
+    if(trace.visit(position,anchor=>this.activity.emit(anchor,this.ghostCase.signature,reason,{[key]:{...EVIDENCE[key],trigger:reason}})))
+      this.scrapeAt(trace.mesh.position,kind==='mourner'?'breath':'threshold');
+  }
+  stepHollow(previous,current,position){
+    const trace=this.hollowTrace;
+    if(current==='warning'){
+      trace.warning(position);this.hollowSilent=true;this.updateSkillAudio();
+    }else if(previous==='warning'){
+      if(current==='hunt'){
+        const reason=FINAL_REASONS.hollow;
+        trace.beginHunt(anchor=>this.activity.emit(anchor,this.ghostCase.signature,reason,{static:{...EVIDENCE.static,trigger:reason}}));
+      }else trace.pending=null;
+      this.hollowSilent=false;this.updateSkillAudio();
+    }
   }
   undertakerApproach(position) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='undertaker')return null;
@@ -573,7 +599,7 @@ export class Session {
     return record;
   }
   emitTrailMovement(position) {
-    if (this.phase !== 'playing' || this.ghostCase.behaviorProfile==='faceless' || !this.ghostCase.signature.includes('ultraviolet')) return null;
+    if (this.phase !== 'playing' || ['faceless','widow'].includes(this.ghostCase.behaviorProfile) || !this.ghostCase.signature.includes('ultraviolet')) return null;
     if(this.ghostCase.behaviorProfile==='collector'){
       if(this.game.ghostAI.state==='patrol')this.collectorPile.observe(position);
       return null;
@@ -650,7 +676,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wailResidue,this.collectorPile,this.marrowMark,this.boundThreshold,this.scribeWriting,this.feverPulse,this.facelessShear,this.undertakerFocus,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.usherLatches,this.rattleCascade,this.hushZone,this.lanternLamp,this.driftCold,this.wailResidue,this.collectorPile,this.marrowMark,this.boundThreshold,this.scribeWriting,this.feverPulse,this.facelessShear,this.undertakerFocus,this.mournerTrace,this.hollowTrace,this.widowTrace,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -667,7 +693,7 @@ export class Session {
         const source=p.clone().set(record.x,1.35,record.z);
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
-      return this.undertakerFocus.canScan(record,p) && this.facelessShear.canScan(record,p,this.activeTool) && this.feverPulse.canScan(record,p) && this.scribeWriting.canScan(record,p) && this.boundThreshold.canScan(record,p) && this.marrowMark.canScan(record,p) && this.collectorPile.canScan(record,p,this.activeTool) && this.wailResidue.canScan(record,p) && this.driftCold.canScan(record,p) && this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
+      return this.mournerTrace.canScan(record,p,this.activeTool) && this.hollowTrace.canScan(record,p,this.activeTool) && this.widowTrace.canScan(record,p,this.activeTool) && this.undertakerFocus.canScan(record,p) && this.facelessShear.canScan(record,p,this.activeTool) && this.feverPulse.canScan(record,p) && this.scribeWriting.canScan(record,p) && this.boundThreshold.canScan(record,p) && this.marrowMark.canScan(record,p) && this.collectorPile.canScan(record,p,this.activeTool) && this.wailResidue.canScan(record,p) && this.driftCold.canScan(record,p) && this.lanternLamp.canScan(record,p) && this.hushZone.canScan(record,p) && this.rattleCascade.canScan(record,p) && this.usherLatches.canScan(record,p) && this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
         this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
@@ -865,7 +891,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.collectorPile.reset(); this.marrowMark.reset(); this.boundThreshold.reset(); this.scribeWriting.reset(); this.feverPulse.reset(); this.facelessShear.reset(); this.undertakerFocus.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.usherLatches.reset(); this.rattleCascade.reset(); this.hushZone.reset(); this.lanternLamp.reset(); this.driftCold.reset(); this.wailResidue.reset(); this.collectorPile.reset(); this.marrowMark.reset(); this.boundThreshold.reset(); this.scribeWriting.reset(); this.feverPulse.reset(); this.facelessShear.reset(); this.undertakerFocus.reset(); this.mournerTrace.reset(); this.hollowTrace.reset(); this.widowTrace.reset(); this.hollowSilent=false; this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -900,6 +926,7 @@ export class Session {
     this.scribeWriting.update(dt);
     this.facelessShear.update(this.activeTool);
     this.undertakerFocus.update(dt);
+    this.widowTrace.update(this.activeTool);
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='fever'){
       this.feverPulse.update(dt,anchor=>this.activity.emit(anchor,this.ghostCase.signature,FEVER_REASON,{
         resonance:{...EVIDENCE.resonance,trigger:FEVER_REASON}
@@ -934,7 +961,8 @@ export class Session {
     this.feedbackTime -= dt;
     if (this.feedbackTime <= 0) this.feedback.classList.remove('is-visible');
     const ghost = this.game.ghostAI;
-    if (ghost.state === 'warning' && this.lastGhostState !== 'warning') this.cueHuntWarning();
+    if(this.ghostCase.behaviorProfile==='hollow'&&ghost.state!==this.lastGhostState)this.stepHollow(this.lastGhostState,ghost.state,ghost.group.position);
+    if(ghost.state==='warning'&&this.lastGhostState!=='warning'&&this.ghostCase.behaviorProfile!=='hollow')this.cueHuntWarning();
     if (ghost.state === 'hunt' && this.lastGhostState !== 'hunt') this.cue(120, 1.2);
     if (ghost.state === 'search' && this.lastGhostState === 'hunt') this.cue(205, .6);
     this.lastGhostState = ghost.state;

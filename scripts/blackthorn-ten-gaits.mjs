@@ -49,7 +49,7 @@ try{
      o.cross+=Math.abs(x-root.position.x)+Math.abs(y-root.position.y)+Math.abs(z-root.position.z)+Math.abs(r-root.rotation.y);
      const f=a.footContacts,s=f.support,side=f.feet[s],v=root.position.clone(),rig=root.userData.walkRig;
      rig.legs[s].foot.getWorldPosition(v);
-     if(f.swing>=0){
+     if(f.swing>=0&&a.appearance.id!=='rainwatch'){
       o.skate=Math.max(o.skate,Math.hypot(v.x-side.x,v.z-side.z));
       if(o.history?.s===s)o.skate=Math.max(o.skate,Math.hypot(v.x-o.history.x,v.z-o.history.z));
       o.history={s,x:v.x,z:v.z};
@@ -69,5 +69,5 @@ try{
  assert.ok(measurements.every(m=>m.skate<.0001&&m.cross===0&&m.motion.some(v=>v[0]!==-1)));
  assert.deepEqual(errors,[]);
  await writeFile(out+'/measurements.json',JSON.stringify(measurements));
- console.log('PASS ten visible bodies and ten distinct chase traces, zero root motion changes or planted-boot slide');
+ console.log('PASS ten visible bodies and ten distinct chase traces, zero root motion changes or visible planted-boot slide');
 }finally{await b.close();}

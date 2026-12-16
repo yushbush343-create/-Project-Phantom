@@ -5,16 +5,16 @@ import { fitIntruderKit } from './IntruderKit.js';
 
 // Exactly ten case appearances. The key selects a model, never a ghost.
 const looks=[
- ['shroud',.83,1.07,.89,.95,0x665640,0x91816a,[.05,.02,.04]],
- ['small',.73,.79,1.03,.76,0x69604c,0xa39377,[.22,-.08,.02]],
- ['heavy',.92,1.10,.79,1.11,0x514844,0x837465,[.18,.03,.14]],
- ['stoop',.96,.87,1.08,1.05,0x625348,0x988570,[.00,.04,.08]],
- ['rainwatch',.99,1.07,1.13,.98,0x524525,0x8f682e,[-.02,.17,.07]],
- ['cinder',.75,1.13,.89,1.17,0x413f3b,0x5f554e,[.36,-.04,.01]],
- ['groundskeeper',1.03,1.01,1.04,1.02,0x4b5440,0x795142,[.12,.11,.15]],
- ['drifter',.75,1.09,.90,.72,0x494b42,0x958d70,[-.04,.02,.10]],
- ['night-porter',.91,1.05,.88,1.06,0x343d44,0x8b8e7b,[-.05,-.11,.13]],
- ['warped',1.02,1.02,1.12,1.13,0x58483b,0x9a8167,[.04,.02,.10]]
+ ['shroud',.82,1.11,.79,1.14,0x252526,0x8c8274,[.05,.02,.04]],
+ ['small',.88,.94,1.05,1.04,0x444349,0x9a8f7c,[.22,-.08,.02]],
+ ['heavy',.95,1.0,.88,1.28,0x68676a,0x897f79,[.18,.03,.14]],
+ ['rainwatch',.95,1.05,1.09,.79,0x777069,0x3d3938,[-.02,.17,.07]],
+ ['night-porter',.91,1.02,.89,.95,0x282528,0x8d806d,[-.05,-.11,.13]],
+ ['groundskeeper',.98,1.02,1.03,1.07,0x665943,0x85725c,[.12,.11,.15]],
+ ['cinder',.94,1.02,.89,1.15,0x313438,0x5b5047,[.36,-.04,.01]],
+ ['stoop',.96,1.02,1.08,1.24,0x555357,0x665c57,[.00,.04,.08]],
+ ['drifter',.83,1.03,.90,1.09,0x6f6558,0x8c7e70,[-.04,.02,.10]],
+ ['warped',.88,1.04,1.12,1.11,0x403b38,0x8c8274,[.04,.02,.10]]
 ];
 export const GHOST_LOOKS=Object.freeze(looks.map(([id,width,height,hoodWidth,armLength,robe,face,cut])=>
   Object.freeze({id,width,height,hoodWidth,armLength,robe,face,cut:Object.freeze(cut),motion:INTRUDER_MOTION[id]})));
@@ -72,7 +72,7 @@ export function applyGhostLook(ghost,index){
  hood.material.color.setHex(look.robe).multiplyScalar(.83);
  hood.position.set(look.id==='warped'?.08:0,1.58*look.height,look.id==='stoop'?-.16:0);
  hood.scale.set(.85*look.hoodWidth,1.14,.88);
- hood.visible=!['cinder','groundskeeper','night-porter'].includes(look.id);
+ hood.visible=false;
  hood.rotation.z=look.id==='warped'?-.23:0;
  head.material.color.setHex(look.face).lerp(new THREE.Color(0x7a8481),.27);
  head.position.set(look.id==='warped'?.08:0,1.55*look.height,-.194+(look.id==='stoop'?-.16:0));
@@ -87,7 +87,15 @@ export function applyGhostLook(ghost,index){
   const side=i===0?-1:1;
   arm.material.color.setHex(look.robe).multiplyScalar(.9);
   arm.position.set(side*.42*look.motion.body.shoulders,1.19*look.height+side*look.motion.pose.roll*.23,0);
-  arm.scale.set(look.motion.body.armBulk,look.armLength*look.motion.body.arms*(look.id==='warped'&&i===1?.76:1),look.motion.body.armBulk);
+  arm.visible=look.id!=='rainwatch';
+  const width=['shroud','drifter','warped'].includes(look.id)?.68:look.motion.body.armBulk;
+  arm.scale.set(width,look.armLength*look.motion.body.arms*(look.id==='warped'&&i===1?.94:1),width);
+  const {hand,bars,lower,wooden,skin}=ghost.userData.parts.armRig[i];
+  const jointed=look.id==='warped'||look.id==='groundskeeper'&&i===1;
+  bars.visible=jointed;lower.visible=!jointed;
+  wooden.color.setHex(look.id==='warped'?0x3c3429:0x62503b);
+  skin.color.setHex(look.id==='warped'?0x776e5a:0x5f5142);
+  hand.position.z=-.011;
  });
  const faceDetails=ghost.userData.faceDetails;
  for(const mesh of faceDetails){

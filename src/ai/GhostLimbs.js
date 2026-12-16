@@ -28,7 +28,19 @@ export function articulatedArm(side,material,bone){
   const finger=mesh(digitBody,bone,side*(j-1.5)*.020,-.092+Math.abs(j-1.5)*.006,-.023);
   finger.rotation.z=side*(j-1.5)*.04;finger.rotation.x=.51;hand.add(finger);
  }
- return {shoulder,elbow,hand};
+ const skin=new THREE.MeshStandardMaterial({color:0x766c60,roughness:.94,emissive:0x211c18,emissiveIntensity:.10});
+ const wooden=new THREE.MeshStandardMaterial({color:0x564d40,roughness:.96,emissive:0x211c18,emissiveIntensity:.10});
+ const tube=new THREE.CylinderGeometry(.034,.028,1,6), elbowCap=new THREE.SphereGeometry(.052,7,4);
+ const bars=new THREE.Group();elbow.add(bars);bars.visible=false;
+ for(const x of [-.033,.031]){
+  const rod=mesh(tube,wooden,x,-.163,0);rod.scale.y=.305;bars.add(rod);
+ }
+ bars.add(mesh(elbowCap,skin),mesh(elbowCap,wooden,0,-.318,0));
+ const bands=[];
+ for(const y of [-.07,-.219,-.305]){
+  const ring=mesh(cuffBand,wooden,0,y,0);ring.scale.set(.83,.22,.83);bars.add(ring);bands.push(ring);
+ }
+ return {shoulder,elbow,hand,lower,bars,bands,skin,wooden};
 }
 
 function makeLeg(ghost,material,leather){
@@ -57,7 +69,7 @@ function bone(mesh,a,b,delta){
 export function placeGhostFeet(ghost,contacts,look,pose){
  const rig=ghost.userData.walkRig;
  const build=look.motion.body;
- const living=true;
+ const living=look.id!=='rainwatch';
  ghost.updateWorldMatrix(true,false);
  rig.inverse.copy(ghost.matrixWorld).invert();
  ghost.getWorldQuaternion(rig.rotation).invert();
@@ -81,5 +93,50 @@ export function placeGhostFeet(ghost,contacts,look,pose){
   rig.yaw.setFromAxisAngle(up,f.yaw);
   leg.foot.quaternion.copy(rig.rotation).multiply(rig.yaw);
   if(f.t<1)leg.foot.rotateX(-Math.sin(f.t*Math.PI*2)*.29);
+ }
+}
+
+const down=new THREE.Vector3(0,-1,0);
+const handTarget=new THREE.Vector3(),line=new THREE.Vector3(),bendDir=new THREE.Vector3(),elbowAt=new THREE.Vector3();
+const invUpper=new THREE.Quaternion();
+function aimArm(torso,joint,target,side,uniform){
+ const {shoulder,elbow,hand}=joint;
+ torso.worldToLocal(target);
+ if(uniform)shoulder.scale.setScalar(1.38);
+ hand.position.z=0;
+ line.copy(target).sub(shoulder.position);
+ const upper=.402*shoulder.scale.y,lower=.375*shoulder.scale.y;
+ const dist=Math.min(upper+lower-.006,Math.max(.10,line.length()));
+ line.normalize();
+ const along=(upper*upper+dist*dist-lower*lower)/(2*dist);
+ bendDir.set(side,.19,0).addScaledVector(line,-bendDir.dot(line)).normalize();
+ elbowAt.copy(shoulder.position).addScaledVector(line,along).addScaledVector(bendDir,Math.sqrt(Math.max(0,upper*upper-along*along)));
+ shoulder.quaternion.setFromUnitVectors(down,bendDir.copy(elbowAt).sub(shoulder.position).normalize());
+ invUpper.copy(shoulder.quaternion).invert();
+ bendDir.copy(shoulder.position).addScaledVector(line,dist).sub(elbowAt).applyQuaternion(invUpper).normalize();
+ elbow.quaternion.setFromUnitVectors(down,bendDir);
+ hand.rotation.set(.49,side*.15,side*.09);
+}
+export function placeBridgeHands(ghost,contacts){
+ const torso=ghost.userData.torso;
+ ghost.updateWorldMatrix(true,true);
+ for(let i=0;i<2;i++){
+  const joint=ghost.userData.parts.armRig[i],f=contacts[i],side=i===0?-1:1;
+  aimArm(torso,joint,handTarget.set(f.x,f.y+.055,f.z),side,true);
+ }
+}
+export function holdLowHands(ghost,id){
+ const torso=ghost.userData.torso,mourner=id==='night-porter';
+ ghost.updateWorldMatrix(true,true);
+ for(let i=0;i<2;i++){
+  const joint=ghost.userData.parts.armRig[i],side=i===0?-1:1;
+  if(mourner){
+   handTarget.set(side*.047,.775,-.315);torso.localToWorld(handTarget);
+  }else{
+   joint.hand.getWorldPosition(handTarget);
+   if(handTarget.y>=.156)continue;
+   handTarget.y=.156;
+  }
+  aimArm(torso,joint,handTarget,side,false);
  }
 }

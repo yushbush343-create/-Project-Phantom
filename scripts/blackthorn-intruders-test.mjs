@@ -33,7 +33,7 @@ try{
    a.setState('hunt');a.updateGhostVisuals(.04,0,0);
    opaque&&=!root.userData.parts.robe.material.transparent&&!root.userData.parts.head.visible&&
     Object.values(kit.faces).filter(x=>x.visible).length===1&&!root.userData.air.visible&&!root.userData.entranceFX.visible;
-   grounded&&=root.userData.walkRig.legs.every(l=>l.foot.visible);
+   grounded&&=root.userData.walkRig.legs.every(l=>l.foot.visible===(id!=='rainwatch'));
    a.setState('search');a.updateGhostVisuals(.04,0,0);
    hidden&&=!root.visible;
   }
@@ -41,5 +41,5 @@ try{
  });
  assert.deepEqual(errors,[]);
  assert.ok(Object.values(out).every(Boolean),JSON.stringify(out));
- console.log('PASS opaque physical looks, all ten grounded, visual-only acceleration and braking',out);
+ console.log('PASS ten opaque looks, nine grounded and one legless, visual-only chase',out);
 }finally{await b.close();}

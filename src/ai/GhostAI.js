@@ -5,7 +5,7 @@ import { CoatMotion } from "./CoatMotion.js";
 import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilhouettes.js";
 import { poseSignature } from "./IntruderSignatures.js";
 import { addIntruderKit } from "./IntruderKit.js";
-import { articulatedArm, installGhostLimbs, placeGhostFeet } from "./GhostLimbs.js";
+import { articulatedArm, installGhostLimbs, placeGhostFeet,placeBridgeHands,holdLowHands } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
 import { GridNavigator } from "./GridNavigator.js";
 
@@ -98,6 +98,7 @@ export class GhostAI {
     this.game = game;
     this.chaseMotion=new ChaseMotion();
     this.footContacts=new FootContacts();
+    this.bridgeContacts=new FootContacts();
     this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
     this.boundPause = 0;this.widowRecoil=null;
     this.marrowCadence = new MarrowCadence();
@@ -208,6 +209,9 @@ export class GhostAI {
     ghost.add(torso);ghost.userData.torso=torso;
     const neck=new THREE.Group();neck.name="IntruderNeck";
     torso.add(neck);neck.add(hood,ghost.userData.intruderKit.mask);ghost.userData.neck=neck;
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.029,.053,.367,7),new THREE.MeshStandardMaterial({color:0x3e3431,roughness:.96}));
+    stem.name="Mourner collar stem";stem.rotation.z=-.37;stem.position.set(.063,1.52,.035);stem.visible=false;
+    torso.add(stem);ghost.userData.mournerStem=stem;
     ghost.userData.silhouettes=installIntruderSilhouettes(torso,neck);
     installGhostLimbs(ghost);
     return ghost;
@@ -229,6 +233,11 @@ export class GhostAI {
     parts.hood.position.sub(neck.position);
     intruderKit.mask.position.sub(neck.position);
     neck.scale.setScalar(this.appearance.motion.body.head);
+    if(this.appearance.id==='night-porter'){
+      neck.position.y+=.265;neck.position.x+=.134;
+      for(const item of intruderKit.mask.children)item.rotation.z=-.16;
+    }else for(const item of intruderKit.mask.children)item.rotation.z=0;
+    this.group.userData.mournerStem.visible=this.appearance.id==='night-porter';
     this.group.userData.torso.scale.y=this.appearance.motion.body.chest;
     fitIntruderSilhouette(this.group,this.appearance);
   }
@@ -305,7 +314,7 @@ export class GhostAI {
     } else if (next === "hunt") {
       // A Revenant may inspect only the shelter used during this chase.
       this.game.lastUsedShelter = null;
-      this.chaseMotion.reset();this.footContacts.reset();this.group.userData.coatMotion.reset();
+      this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.group.userData.coatMotion.reset();
       this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
@@ -983,7 +992,15 @@ export class GhostAI {
     if(hunting){
       const hipY=torso.position.y;
       poseSignature(look.id,torso,ghost.userData.neck,armRig,f,p);
-      p.rise+=torso.position.y-hipY;
+      if(look.id!=='heavy')p.rise+=torso.position.y-hipY;
+      else {
+        p.rise+=.14;
+        const yaw=ghost.rotation.y,offset=.62,reach=this.bridgeContacts.advance(dt,
+          ghost.position.x+Math.sin(yaw)*offset,ghost.position.z+Math.cos(yaw)*offset,yaw,speed,yawRate,
+          {cadence:.91,span:.82,lift:.60,stance:1.40,limp:-.10,rise:1});
+        placeBridgeHands(ghost,reach);
+      }
+      if(['small','stoop','night-porter'].includes(look.id))holdLowHands(ghost,look.id);
       placeGhostFeet(ghost,contacts,look,p);
     }
     this.group.userData.entranceFX.visible=false;
@@ -991,7 +1008,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.chaseMotion.reset();this.footContacts.reset();this.group.userData.coatMotion.reset();
+    this.chaseMotion.reset();this.footContacts.reset();this.bridgeContacts.reset();this.group.userData.coatMotion.reset();
     this.boundPause=0;this.widowRecoil=null;this.mimicBackstep=null;this.driftDiversion=null;
     this.watcherLookTime=0;this.watcherSide=null;this.watcherRarePace=0;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;

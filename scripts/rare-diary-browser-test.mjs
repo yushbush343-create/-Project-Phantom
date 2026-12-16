@@ -34,8 +34,31 @@ try {
     a.lastKnownPosition=a.group.position.clone();a.setState('hunt');a.setState('search');
     for(let i=0;i<110;i++)a.update(.05);
     const second=(s.rareDiary.witnessed&2)!==0;
-    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched:s.found.size===0,invisible:!a.group.visible};
+    const invisible=!a.group.visible;
+    start('revenant',0,3.9,-4.5,3.9);
+    a.hasLineOfSight=()=>true;
+    a.setState('hunt');
+    g.flashlight.visible=true;
+    g.camera.lookAt(a.group.position.clone().setY(1.35));
+    for(let i=0;i<20;i++)a.update(.04);
+    const steadyLight=(s.rareDiary.witnessed&2)!==0&&a.state==='search'&&!a.group.visible;
+    g.flashlight.visible=false;
+    // Use the genuine closet entry and real bounding geometry. The fixture
+    // seeds the last sighting at the threshold without placing the ghost inside.
+    const closet=g.house.closets[0];
+    const approach=closet.group.localToWorld(g.camera.position.clone().set(0,0,.65));
+    const [x0,x1,z0,z1]=closet.safeBounds;
+    a.setState('hunt');
+    a.lastKnownPosition=approach.clone();
+    a.group.position.copy(approach);
+    a.hasLineOfSight=()=>false;
+    g.camera.position.set((x0+x1)/2,1.65,(z0+z1)/2);
+    g.updateShelter();
+    for(let i=0;i<48;i++)a.update(.04);
+    const closetInspection=(s.rareDiary.witnessed&1)!==0&&a.state==='search';
+    const shelterIntact=g.isHiding&&!closet.contains(a.group.position,.10)&&!a.group.visible;
+    return {landing,quiet,repeat,second,stillHidden,persisted,scannerUntouched:s.found.size===0,invisible,steadyLight,closetInspection,shelterIntact};
   });
-  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true});
-  console.log('PASS: Wraith and Echo observed rare behaviors, deferred unlock, save, no false evidence and hunt-only visibility');
+  assert.deepEqual(result,{landing:true,quiet:true,repeat:true,second:true,stillHidden:true,persisted:true,scannerUntouched:true,invisible:true,steadyLight:true,closetInspection:true,shelterIntact:true});
+  console.log('PASS: Wraith, Echo and Revenant observed rare behaviors, deferred unlock, save, no false evidence and hunt-only visibility');
 }finally{await b.close();}

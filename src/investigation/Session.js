@@ -627,11 +627,11 @@ export class Session {
     return record;
   }
   rareDiaryActive(profile,index) { return this.rareDiary.active(profile,index); }
-  witnessRareDiary(profile,index,position,cue,kind='heel'){
+  witnessRareDiary(profile,index,position,cue,kind='heel',audibleInShelter=false){
     const p=this.game.camera.position;
     // No discovery while hiding/outside, for off-screen/distant events, or
     // from a Mimic borrowing a profile. Captions work with audio muted.
-    if(this.phase!=='playing'||this.game.isHiding||!inHouse(p.x,p.z)||
+    if(this.phase!=='playing'||(this.game.isHiding&&!audibleInShelter)||!inHouse(p.x,p.z)||
        Math.hypot(position.x-p.x,position.z-p.z)>5.5) return false;
     if(!this.rareDiary.witness(profile,index))return false;
     this.scrapeAt(position,kind);
@@ -940,7 +940,7 @@ export class Session {
     this.inventory.reset(this.caseClass.baseCapacity);
     this.game.flashlight.distance = this.casePerk.flashlightDistance;
     this.refreshTools();
-    this.game.isHiding=false;this.game.controls.resetRun();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
+    this.game.isHiding=false;this.game.lastUsedShelter=null;this.game.controls.resetRun();this.game.heldAnchor.visible=true;this.game.hasFlashlight=false;this.game.equipmentStation.setRunPurchases(this.progression.runPurchases);this.game.house.closets.forEach(closet=>closet.setOpen(false));
     this.game.camera.position.copy(this.game.house.spawn);
     this.game.house.door.userData.open = false; this.game.house.door.rotation.y = 0;
     this.game.house.roofGroup.visible = false;

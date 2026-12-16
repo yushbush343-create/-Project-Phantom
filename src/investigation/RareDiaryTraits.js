@@ -1,6 +1,10 @@
 // Keep these unlocked only after genuine observed events. Until a pair is
 // implemented and tested, its profile has no rare roll and shows sealed lines.
 export const RARE_DIARY_TRAITS = {
+  revenant: [
+    'If it saw you near a hiding place, it can check the entrance after losing sight. It cannot enter.',
+    'A steady flashlight beam can break an active pursuit if it is still a few steps away.'
+  ],
   wraith: [
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'

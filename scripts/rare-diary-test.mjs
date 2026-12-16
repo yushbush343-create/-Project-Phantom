@@ -28,7 +28,7 @@ assert.equal(diary.settle(),1);
 assert.deepEqual(new RareDiaryTraits(mock).descriptions('echo'),[null,'After a failed hunt it can check both sides of its last sighting before leaving.']);
 diary.start('wraith',()=>0);
 diary.witness('wraith',0);
-diary.start('revenant',()=>0);
+diary.start('pilgrim',()=>0);
 assert.equal(diary.settle(),0,'A new case cannot credit a previous case or unimplemented pair');
 assert.deepEqual(diary.descriptions('wraith'),[null,null]);
 assert.deepEqual(new Set(Object.keys(GHOST_DIARY)),new Set(ENTITIES.map(e=>e.profile)));

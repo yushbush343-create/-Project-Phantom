@@ -1187,3 +1187,9 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 - [ ] Recheck the locked/ruled-out entry UX and run final natural touch cases on the cumulative build; packaging and physical Android checks are separate.
 
 Initial controlled Chromium tests: old build reproduced the blocked Echo sweep and Wraith relistening issue; both passed after the fix. Touch regression opened all 31 pages, crossed out and reopened Echo, checked compact landscape and portrait controls, and verified reading didn't create evidence or unlock filing. Rare behavior fixture fixed the rare draw to exercise all four paths and separately verified deferred disclosure, saved state, and no evidence. Physical Tecno not tested.
+
+### Revenant rare-trait checkpoint
+
+- [x] Real rare Revenant variants: after a hunt loses sight near an actual entered hiding place, it can check the exterior threshold, never enter the shelter or strike in search. The search uses its last visible position and a nearby reachable threshold, not the player's live location. In a separate rare case, holding a steady flashlight beam on the approaching Revenant from a few steps away for 0.72 seconds breaks the hunt into nonlethal search. Neither variant changes default chase acceleration, cooldown, or evidence.
+- [x] Controlled Chromium tests now exercise six observed behaviors across Wraith, Echo and Revenant; flashlight counterplay, real closet entry, no ghost access to the shelter, settled persistence, ordinary evidence filtering, and hunt-only visibility. Production build and roster, scanner, progression, evidence, inventory and equipment checks passed in this diary pass.
+- [ ] 28 playable ghosts still need their rare pairs. Next use authored Blackthorn interactions for the remaining single-player cases, not invented unlocks. The earlier 29-pair count is superseded. Natural browser retests on the latest build and native Tecno validation remain separate.

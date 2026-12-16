@@ -140,7 +140,10 @@ export class Game {
   }
   updateShelter(){
     const previous=this.isHiding, p=this.camera.position, r=this.controls.radius;
-    this.isHiding=this.house.closets.some(closet=>closet.contains(p,r));
+    const shelter=this.house.closets.find(closet=>closet.contains(p,r));
+    this.isHiding=!!shelter;
+    if(shelter&&!previous&&this.ghostAI.state==="hunt"&&this.session?.rareDiaryActive("revenant",0))
+      this.lastUsedShelter=shelter;
     if(previous!==this.isHiding){
       this.footstepDistance=0;
       if(!this.isHiding) this.emitNoise(p,this.session.caseClass.footstepRadius,"footstep");

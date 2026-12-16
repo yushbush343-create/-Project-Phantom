@@ -100,7 +100,7 @@ export class GhostAI {
     this.lurkerRetreat = null;
     this.cameraForward = new THREE.Vector3();
     this.waypoint = 0;
-    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;
+    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;this.shelterSearch=null;
     this.noiseTimer = 0;
     this.lostSightTime = 0;
     this.statusCooldown = 0;
@@ -262,7 +262,7 @@ export class GhostAI {
       this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
       this.hasHunted = true;
       this.warningRange = 0;
-      this.huntSightTime = 0;
+      this.huntSightTime = 0;this.rareBeamTime=0;
       this.statusCooldown = 0;
       this.setStatus("ENTITY HUNTING");
     } else if (next === "investigate") {
@@ -271,7 +271,14 @@ export class GhostAI {
     } else if (next === "search") {
       this.nextWritingCheck = 2;
       this.writingActivityEmitted = false;
-      this.searchSweepStarted = false;this.rareSecondSweep=false;
+      this.searchSweepStarted = false;this.rareSecondSweep=false;this.shelterSearch=null;
+      if(this.profileKey==="revenant"&&this.game.lastUsedShelter&&this.lastKnownPosition&&
+         this.game.session?.rareDiaryActive("revenant",0)){
+        const approach=this.game.lastUsedShelter.group.localToWorld(new THREE.Vector3(0,0,.65));
+        const last=this.lastKnownPosition;
+        if(Math.hypot(last.x-approach.x,last.z-approach.z)<1.5&&!this.isBlocked(approach.x,approach.z)&&
+           this.navigator.clearSegment(last,approach))this.shelterSearch=approach;
+      }
       const radius = this.tuning.searchSweepRadius;
       this.searchSweepTarget = radius > 0 ? this.localSweepTarget(this.lastKnownPosition,radius) : null;
       this.setStatus("ENTITY SEARCHING");
@@ -569,6 +576,17 @@ export class GhostAI {
       if(marrow&&this.marrowCadence.phase!=='burst')this.marrowStartPending=false;
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
+        if(this.profileKey==="revenant"&&this.game.session?.rareDiaryActive("revenant",1)){
+          const lamp=this.game.flashlight;
+          const facing=this.game.camera.getWorldDirection(this.cameraForward);
+          const toward=this.direction.copy(this.group.position).sub(player);
+          toward.y+=1.35;toward.normalize();
+          const beam=lamp.visible&&distance>1.3&&distance<6&&facing.dot(toward)>=Math.cos(lamp.angle);
+          this.rareBeamTime=beam?this.rareBeamTime+dt:0;
+          if(this.rareBeamTime>=.72&&this.game.session.witnessRareDiary("revenant",1,this.group.position,"The shape pulls away from the steady light.","heel")){
+            this.setState("search");return;
+          }
+        }
         if(this.profileKey==='faceless'){
           this.facelessHadSight=true;
           this.facelessAnchor.copy(this.group.position);
@@ -589,6 +607,7 @@ export class GhostAI {
         if(distance<2.1 && this.statusCooldown<=0) {this.setStatus("ENTITY IS NEARBY");this.statusCooldown=2.2;}
       } else {
         this.game.furniture?.ghostContact(this,"hunt");
+        this.rareBeamTime=0;
         this.lostSightTime+=dt;
         this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
         if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed+cadence,dt);
@@ -601,9 +620,13 @@ export class GhostAI {
     } else if (this.state === "search") {
       // Finish the non-lethal search and recovery even if the player is seen again.
       if(this.lastKnownPosition) {
-        const destination = this.searchSweepStarted && this.searchSweepTarget
-          ? this.searchSweepTarget : this.lastKnownPosition;
+        const destination = this.shelterSearch ?? (this.searchSweepStarted && this.searchSweepTarget
+          ? this.searchSweepTarget : this.lastKnownPosition);
         const arrived=this.moveToward(destination,this.tuning.investigateSpeed,dt);
+        if(arrived&&this.shelterSearch){
+          this.game.session?.witnessRareDiary?.("revenant",0,this.group.position,"Heavy footsteps stop outside the closet.","threshold",true);
+          this.shelterSearch=null;
+        }
         if(arrived&&this.profileKey==="echo"&&this.searchSweepStarted&&!this.rareSecondSweep&&
            this.game.session?.rareDiaryActive("echo",1)){
           const origin=this.lastKnownPosition, first=this.searchSweepTarget;
@@ -705,7 +728,7 @@ export class GhostAI {
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
-    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
+    this.noiseTarget = null; this.noiseSource=null; this.rareQuietTime=0; this.rareEchoPhase=0; this.rareSecondSweep=false;this.shelterSearch=null;this.rareBeamTime=0; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;
     this.lastKnownPosition = null;
     this.huntSightTime = 0; this.hasHunted = false; this.warningRange = 0; this.warningRetry = 0; this.investigateReached = false;
     this.searchSweepStarted = false; this.searchSweepTarget = null; this.activityCooldown = 0; this.writingActivityEmitted = false; this.group.scale.set(this.appearance.width, 1, 1); this.path = []; this.pathTarget = null; this.pathTimer = 0; this.pathDoorOpen = false;

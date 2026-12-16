@@ -13,7 +13,8 @@ export function poseSignature(id,torso,neck,arms,feet,p){
   r.shoulder.rotation.z+=.34*live;
   r.elbow.rotation.x=.29+.48*feet.drive+.13*impact;
   r.hand.rotation.x+=.28*live;
-  neck.rotation.y*=.48;
+  neck.rotation.y*=.30;
+  neck.rotation.x-=.10*live;
   break;
  case 'small':
   // A crouching, tucked runner with elbow bursts rather than long swings.
@@ -26,11 +27,11 @@ export function poseSignature(id,torso,neck,arms,feet,p){
   neck.rotation.x+=.20*live;
   break;
  case 'heavy':
-  // A heel strike drops shoulders and spreads heavy sleeve pads.
+  // The wrapped torso folds under each heel impact and slowly opens again.
   torso.position.y-=.18*impact;
   torso.rotation.x-=.28*impact;
-  l.shoulder.rotation.z-=.21+.18*impact;
-  r.shoulder.rotation.z+=.21+.18*impact;
+  l.shoulder.rotation.z-=.28+.16*impact;
+  r.shoulder.rotation.z+=.12+.17*impact;
   l.elbow.rotation.x=.42+.62*impact;
   r.elbow.rotation.x=.42+.50*impact;
   neck.rotation.x+=.17*impact;
@@ -56,22 +57,29 @@ export function poseSignature(id,torso,neck,arms,feet,p){
   neck.rotation.x-=.24*live+.09*feet.brake;
   break;
  case 'cinder':{
-  // A deliberate ratchet motion: hang, catch, lock. Uses swing progress,
-  // not frame counting or random flicker, so it reads the same at any FPS.
-  const catchUp=ramp(t,.34,.54)-ramp(t,.82,.98);
-  torso.rotation.y+=step*.23*catchUp*live;
-  l.shoulder.rotation.x=-.21+(s===0?.49:-.32)*catchUp*live;
-  r.shoulder.rotation.x=-.21+(s===1?.49:-.32)*catchUp*live;
-  l.elbow.rotation.x=.51+.22*catchUp;
-  r.elbow.rotation.x=.51+.22*catchUp;
-  neck.rotation.y-=step*.15*catchUp*live;
+  // A spindly runner folds over the forward boot, briefly keeping the wire
+  // mask upright and then catching it up over the last quarter of each step.
+  const fold=ramp(t,.05,.66)-ramp(t,.70,1);
+  torso.rotation.x-=.37*fold*live;
+  torso.rotation.y+=step*.235*fold*live;
+  l.shoulder.rotation.x=-.16+(s===0?.68:-.29)*fold*live;
+  r.shoulder.rotation.x=-.16+(s===1?.68:-.29)*fold*live;
+  l.elbow.rotation.x=.48+.29*fold;
+  r.elbow.rotation.x=.56+.17*fold;
+  neck.rotation.x+=.23*fold*live;
+  neck.rotation.y-=step*.30*(ramp(t,.44,.82))*live;
   break;
  }
  case 'groundskeeper':
-  torso.rotation.z+=step*.24*passing*live;
-  l.shoulder.rotation.x+=.26*step*passing;
-  r.shoulder.rotation.z+=.19*passing;
-  r.elbow.rotation.x+=.37*ramp(t,.54,.92);
+  // Wide arm carry, peeking from under the brim a beat after turning.
+  torso.rotation.z+=step*.17*passing*live;
+  l.shoulder.rotation.x+=.19*step*passing;
+  r.shoulder.rotation.x-=.24*passing*live;
+  l.shoulder.rotation.z-=.36*live;
+  r.shoulder.rotation.z+=.45*live;
+  r.elbow.rotation.x=.32+.25*ramp(t,.56,.93);
+  l.elbow.rotation.x=.18+.23*ramp(t,.33,.71);
+  neck.rotation.z+=.22*step*ramp(t,.63,.95)*live;
   l.hand.rotation.x+=.25*live;
   break;
  case 'drifter':
@@ -93,7 +101,8 @@ export function poseSignature(id,torso,neck,arms,feet,p){
   r.hand.rotation.z=-.28;
   l.shoulder.rotation.x=.055+.12*p.swing;
   l.elbow.rotation.x=.17+.15*impact;
-  neck.rotation.z*=.41;
+  neck.rotation.z*=.51;
+  neck.rotation.x-=.084*live;
   break;
  case 'warped':
   // The padded side dips late; wrist and head roll back in the last quarter.

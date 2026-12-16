@@ -17,7 +17,7 @@ export const INTRUDER_MOTION=Object.freeze({
   {cadence:1.10,span:1.03,lift:.83,stance:1.08,limp:.57,rise:.87},{lean:-.24,sway:1.07,twist:1.16,arm:.67,guard:.59,roll:.17,chin:-.055,wrist:.13,tilt:.29,hold:.24,accent:.08}),
  rainwatch:style('Long, tucked stride',{chest:.98,shoulders:1.10,arms:.96,armBulk:1.14,legs:1.10,hips:1.05,head:1.03},
   {cadence:1.19,span:1.03,lift:1.27,stance:1.02,rise:1.06},{lean:-.14,sway:.62,twist:1.13,arm:1.10,guard:.72,chin:-.13,tilt:.14,hold:.42}),
- cinder:style('Stiff, square steps',{chest:1.03,shoulders:1.13,arms:.93,armBulk:1.20,legs:1.23,hips:1.18,head:.98},
+ cinder:style('Folded spine and quick catches',{chest:1.08,shoulders:.88,arms:1.04,armBulk:.72,legs:.78,hips:.87,head:.99},
   {cadence:1.07,span:.94,lift:.68,stance:1.27,rise:.37},{lean:-.03,sway:.35,twist:.37,bob:1.43,arm:.52,guard:1.22,wrist:.15,chin:.05,headLock:.65,turnLag:8,tilt:.17,hold:.58}),
  groundskeeper:style('Uneven shoulder roll',{chest:1.01,shoulders:1.06,arms:1.05,armBulk:1.09,legs:1.17,hips:1.05,head:.98},
   {cadence:1.02,span:.95,lift:.99,stance:1.21,limp:-.39,rise:1.04},{lean:-.10,sway:1.40,twist:1.29,arm:1.14,guard:.60,roll:-.11,wrist:-.08,chin:-.06,tilt:.24,hold:.30,accent:.10}),

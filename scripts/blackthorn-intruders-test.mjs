@@ -32,7 +32,7 @@ try{
    a.setProfile(i%2?'revenant':'echo');detachedFromIdentity&&=id===a.appearance.id;
    a.setState('hunt');a.updateGhostVisuals(.04,0,0);
    opaque&&=!root.userData.parts.robe.material.transparent&&!root.userData.parts.head.visible&&
-    [kit.flap,kit.grille,kit.visor,...kit.variants].filter(x=>x.visible).length===1&&!root.userData.air.visible&&!root.userData.entranceFX.visible;
+    Object.values(kit.faces).filter(x=>x.visible).length===1&&!root.userData.air.visible&&!root.userData.entranceFX.visible;
    grounded&&=root.userData.walkRig.legs.every(l=>l.foot.visible);
    a.setState('search');a.updateGhostVisuals(.04,0,0);
    hidden&&=!root.visible;

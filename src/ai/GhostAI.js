@@ -934,7 +934,7 @@ export class GhostAI {
         // line of sight fails. No whole-screen flicker or map/lighting changes.
         const loss=Math.min(1,this.lostSightTime/this.tuning.sightGrace);
         parts.robe.material.opacity=.89-.22*loss;
-        parts.robe.material.color.setHex(this.appearance.robe).multiplyScalar(1-.32*loss);
+        parts.robe.material.color.setHex(this.group.userData.silhouettes[this.appearance.id].color).multiplyScalar(1-.32*loss);
         parts.aura.material.opacity=.10+.10*loss;
         this.group.rotation.x=.09*Math.sin(this.stateTime*7)*(loss+.24);
       }

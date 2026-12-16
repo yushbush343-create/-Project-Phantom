@@ -32,7 +32,7 @@ try{
    g.flashlight.visible=true;g.flashlight.position.copy(cam.position);g.flashlightTarget.position.set(0,1.03,1.65);
    a.stateTime=.84;a.updateGhostVisuals(.04,0,0);
    const k=a.group.userData.intruderKit;
-   const mask=[k.flap,k.grille,k.visor,...k.variants].filter(x=>x.visible);
+   const mask=Object.values(k.faces).filter(x=>x.visible);
    g.renderer.render(g.scene,cam);
    const draws=g.renderer.info.render.calls;
    const copy=g.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1];

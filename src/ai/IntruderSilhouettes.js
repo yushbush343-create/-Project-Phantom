@@ -4,25 +4,29 @@ import {batchDecor} from '../world/BatchDecor.js';
 // [height, half-width, half-depth, forward offset, lateral offset].
 // These are separate garment meshes, not scales on a shared coat.
 const specs={
- shroud:{name:'Sealed sack',color:0x716657,sides:8,form:2,hood:'sack',
+ shroud:{name:'Blind sack',color:0x5c534b,sides:8,form:2,hood:'sack',
   rings:[[.29,.25,.18,0,0],[.55,.28,.20,0,0],[.82,.30,.21,0,0],[1.15,.30,.21,0,0],[1.39,.19,.16,0,0]],tails:[[-.17,.60,.17,.30,.20,.10],[.16,.64,.21,.29,.19,.10]]},
- small:{name:'Low runner',color:0x565d48,sides:8,form:2,hood:'close',
+ small:{name:'Low runner',color:0x43473e,sides:8,form:2,hood:'close',
   rings:[[.76,.24,.185,-.02],[.86,.25,.182,0],[1.02,.29,.205,-.03],[1.25,.35,.23,-.065],[1.40,.19,.14,-.05]],tails:[[-.23,.81,.24,.12,.14,.03],[.22,.83,.26,.10,.14,.03]]},
- heavy:{name:'Kiln suit',color:0x6d473a,sides:8,form:1.3,hood:'bell',
-  rings:[[.65,.34,.24,0],[.81,.35,.28,0],[1.02,.42,.30,0],[1.25,.43,.29,0],[1.42,.28,.23,0]],tails:[[0,.86,-.28,.40,.34,.09]]},
+ heavy:{name:'Wrapped carrier',color:0x594d46,sides:9,form:1.1,hood:'roundwrap',
+  rings:[[.50,.27,.212,0],[.71,.39,.266,.04],[.91,.48,.34,.045],[1.11,.47,.36,.05],[1.29,.32,.262,.065],[1.46,.21,.19,.048]],
+  tails:[[.15,1.01,-.27,.46,.19,.10],[-.24,.92,.19,.38,.22,.10]]},
  stoop:{name:'Humped carrier',color:0x514a3d,sides:9,form:1.4,hood:'cowl',
   rings:[[.47,.21,.18,.04,-.04],[.76,.30,.23,.06,-.06],[1.04,.37,.28,.11,-.10],[1.25,.34,.29,.14,-.14],[1.46,.19,.21,.09,-.13]],tails:[[-.23,1.00,.19,.53,.17,.14],[.14,.81,-.17,.26,.15,.10]]},
- rainwatch:{name:'Storm cape',color:0x776844,sides:7,form:1.3,hood:'rain',
-  rings:[[.22,.42,.30,.04],[.51,.50,.34,.03],[.79,.48,.30,.03],[1.11,.40,.24,.01],[1.29,.32,.23,0],[1.44,.17,.16,0]],tails:[[-.31,.69,.25,.45,.22,.17],[.26,.68,.27,.38,.25,.12]]},
- cinder:{name:'Furnace frame',color:0x4a5359,sides:4,form:1.4,hood:null,
-  rings:[[.65,.20,.185,0],[.85,.18,.17,0],[1.04,.24,.20,0],[1.22,.35,.24,0],[1.39,.19,.17,0]],tails:[[0,.86,.17,.22,.21,.07]]},
- groundskeeper:{name:'Harvest apron',color:0x526348,sides:7,form:1.8,hood:null,
-  rings:[[.70,.29,.19,0],[.89,.31,.22,0],[1.06,.30,.225,0],[1.22,.34,.215,0],[1.37,.18,.15,0]],tails:[[-.07,1.06,-.245,.59,.49,.045],[.25,.79,.16,.23,.16,.08]]},
- drifter:{name:'Split duster',color:0x34353d,sides:7,form:1.4,hood:'tower',
+ rainwatch:{name:'Torn rain veil',color:0x4a4a37,sides:7,form:1.5,hood:'rain',
+  rings:[[.27,.28,.22,.14,.11],[.48,.43,.31,.13,.09],[.75,.54,.37,.08,.07],[1.01,.49,.31,.035,.04],[1.26,.30,.23,0,0],[1.46,.15,.16,0,0]],
+  tails:[[-.32,.96,.27,.62,.20,.17],[.25,.80,.24,.34,.25,.13]]},
+ cinder:{name:'Wire-hood runner',color:0x303633,sides:5,form:1.18,hood:null,
+  rings:[[.78,.17,.146,0],[.95,.161,.168,0],[1.09,.210,.176,0],[1.20,.336,.213,0],[1.33,.319,.212,0],[1.46,.11,.127,0]],
+  tails:[[.02,1.04,.177,.53,.13,.21],[-.12,.72,-.117,.16,.11,.07]]},
+ groundskeeper:{name:'Harvest effigy',color:0x4d4734,sides:8,form:2.1,hood:null,
+  rings:[[.49,.35,.21,.015,-.035],[.68,.37,.205,0,-.03],[.90,.27,.20,0,-.02],[1.11,.26,.20,0],[1.32,.34,.19,0],[1.46,.15,.13,0]],
+  tails:[[-.17,1.00,-.229,.64,.33,.075],[.27,.87,.17,.22,.15,.079],[-.25,.71,.08,.46,.10,.13]]},
+ drifter:{name:'Split duster',color:0x2c3033,sides:7,form:1.4,hood:'tower',
   rings:[[.36,.18,.17,.05],[.65,.22,.18,.025],[.86,.21,.18,0],[1.16,.26,.19,0],[1.40,.13,.12,0]],tails:[[-.15,.86,.16,.68,.19,.26],[.15,.81,.19,.61,.17,.24],[.03,.64,-.165,.44,.12,.06]]},
- 'night-porter':{name:'Station uniform',color:0x34495a,sides:8,form:2.6,hood:null,
+ 'night-porter':{name:'Porcelain usher',color:0x353537,sides:8,form:2.6,hood:null,
   rings:[[.57,.24,.18,0],[.72,.25,.185,0],[.91,.20,.18,0],[1.13,.29,.21,0],[1.31,.35,.217,0],[1.43,.18,.14,0]],tails:[[-.12,.76,.156,.29,.17,.14],[.13,.77,.156,.27,.17,.11]]},
- warped:{name:'One-sided padding',color:0x655063,sides:8,form:1.5,hood:'band',
+ warped:{name:'Uneven ward',color:0x53413d,sides:8,form:1.5,hood:'band',
   rings:[[.63,.23,.18,0,.04],[.79,.25,.22,0,.04],[1.04,.35,.21,-.02,.10],[1.23,.39,.27,-.02,.12],[1.43,.19,.16,0,.045]],tails:[[.29,.92,.15,.50,.23,.11],[-.18,.73,.02,.14,.15,.03]]}
 };
 const materials={};
@@ -91,10 +95,10 @@ function sculpt( id ){
   solid(o,canvas,.14,.17,.064,.18,.99,-.239,.12);
   break;
  case 'heavy':
-  for(const x of [-.38,.38])oval(o,leather,.205,.199,.196,x,1.234,.01,Math.sign(x)*.17);
-  oval(o,0x896d4f,.34,.23,.11,0,1.11,-.249);
-  for(const y of [.94,1.027,1.114,1.2])solid(o,steel,.386,.031,.078,0,y,-.336,.035);
-  solid(o,dark,.49,.08,.07,0,.81,-.285);
+  oval(o,0x4c3c35,.387,.29,.155,0,1.09,-.217);
+  for(const [y,w,roll] of [[.81,.57,.23],[.93,.67,-.29],[1.10,.63,.21],[1.26,.53,-.21]])
+   solid(o,0x716151,w,.071,.081,0,y,-.311,roll);
+  solid(o,dark,.49,.08,.09,0,.695,-.228,.03);
   break;
  case 'stoop':
   oval(o,0x79664a,.255,.371,.257,-.19,1.23,.34,-.35);
@@ -108,16 +112,17 @@ function sculpt( id ){
   for(const x of [-.091,0,.091])solid(o,leather,.024,.027,.031,x,1.22,-.267);
   break;
  case 'cinder':
-  for(const x of [-.366,.366])solid(o,0x6a6d68,.213,.135,.376,x,1.23,.04,Math.sign(x)*.22);
-  solid(o,steel,.302,.30,.074,0,1.10,-.232,.07);
-  for(const x of [-.097,0,.097])solid(o,leather,.022,.204,.027,x,1.10,-.281,.07);
-  solid(o,dark,.174,.193,.22,.118,1.029,.267,-.09);
+  // Bare silhouette around the waist; vertical canvas ribs, not plates.
+  for(const x of [-.137,0,.137])solid(o,x===0?leather:0x5a5747,.034,.56,.042,x,1.113,-.197,x*.78);
+  solid(o,canvas,.335,.060,.062,0,1.24,-.209,.14);
+  for(const side of [-1,1])oval(o,0x353831,.117,.098,.133,side*.316,1.179,0,side*.26);
+  solid(o,leather,.337,.085,.075,0,.843,-.182,-.08);
+  oval(o,0x50493e,.118,.241,.126,0,1.097,.255);
   break;
  case 'groundskeeper':
-  for(const x of [-.145,.145])solid(o,leather,.042,.385,.05,x,1.18,-.243,x*.6);
-  solid(o,0x80694c,.399,.21,.052,-.062,1.085,-.265,-.05);
-  solid(o,leather,.18,.079,.035,.02,1.045,-.304,.09);
-  solid(o,canvas,.35,.046,.039,-.063,.87,-.234,-.14);
+  solid(o,0x6b5b3e,.353,.302,.051,-.136,1.101,-.232,-.13);
+  for(let i=0;i<4;i++)solid(o,leather,.041,.366,.045,-.285+i*.09,1.16,-.251,-.25);
+  solid(o,canvas,.558,.079,.046,-.043,.83,-.25,-.10);
   break;
  case 'drifter':
   for(const side of [-1,1])solid(o,0x524e50,.080,.52,.058,side*.135,1.04,-.173,-side*.17);
@@ -132,7 +137,7 @@ function sculpt( id ){
   solid(o,canvas,.147,.038,.018,.171,1.232,-.233,.05);
   break;
  case 'warped':
-  oval(o,0x77665b,.281,.194,.196,.41,1.208,.07,-.46);
+  oval(o,0x654746,.281,.194,.196,.41,1.208,.07,-.46);
   for(let i=0;i<4;i++)solid(o,canvas,.158,.041,.06,.425-i*.029,1.22-i*.075,-.138,-.48);
   solid(o,leather,.083,.61,.042,.15,1.035,-.238,.64);
   break;
@@ -151,9 +156,9 @@ function hood(id,type){
   oval(h,black,.197,.192,.204,0,.031,.131);
   solid(h,0x605a41,.312,.087,.303,0,.114,.133,-.04);
   break;
- case 'bell':
-  oval(h,0x6b4e3c,.293,.233,.256,0,.041,.09);
-  solid(h,0x6d5d49,.55,.094,.391,0,-.135,.095);
+ case 'roundwrap':
+  oval(h,0x56463c,.251,.261,.243,0,.044,.088);
+  oval(h,0x3e3933,.251,.128,.178,0,-.160,.095);
   break;
  case 'cowl':
   oval(h,0x625a49,.185,.208,.162,-.035,.022,.067,-.22);
@@ -185,12 +190,11 @@ export function installIntruderSilhouettes(torso,neck){
  return models;
 }
 export function fitIntruderSilhouette(ghost,look){
- const {silhouettes,parts,coatMotion,intruderKit,neck,frayedHems}=ghost.userData;
+ const {silhouettes,parts,coatMotion,frayedHems}=ghost.userData;
  const model=silhouettes[look.id];
  for(const s of Object.values(silhouettes)){s.details.visible=s===model;s.head.visible=s===model;}
  parts.hood.visible=false;
  ghost.userData.construction.details.visible=false;
- intruderKit.gear.visible=false;
  model.details.scale.y=look.height;
  model.head.position.copy(parts.hood.position);
  model.head.position.y-=.02;

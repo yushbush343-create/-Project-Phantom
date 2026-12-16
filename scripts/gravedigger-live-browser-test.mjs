@@ -256,11 +256,13 @@ try {
   stage='foyer damp tread';
   // No waypoint or hidden coordinates. Aim the ordinary UV at the visible
   // entry runner and the worn boards on either side of it.
-  await turn(0,-.60);await go(.30);await snap('threshold');
+  // Pause on the entry rug and examine the floor underfoot, not only
+  // the boards farther inside. The damp trail can form behind the reticle.
+  await turn(0,-1.08);await snap('threshold');
   let found=false;
-  for(const [heading,pitch] of [[0,-.60],[.35,-.57],[-.26,-.60],[.52,-.67],[-.43,-.62],[0,-.55]]){
+  for(const [heading,pitch] of [[0,-1.08],[3.06,-1.04],[1.49,-.94],[-1.49,-.94],[0,-.75]]){
     await turn(heading,pitch);
-    for(let n=0;n<3;n++){
+    for(let n=0;n<4;n++){
       if(await page.locator('#session-title').isVisible())break;
       await tap('#scan-button');
       const scan=await feedback();log({scan,heading});

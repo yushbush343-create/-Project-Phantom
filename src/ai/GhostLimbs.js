@@ -52,10 +52,10 @@ export function articulatedArm(side,material,bone){
  return {shoulder,elbow,hand,digits,tips,thumb,rag,lower,bars,bands,skin,wooden};
 }
 
-function makeLeg(ghost,material,leather){
+function makeLeg(ghost,material,leather,sole){
  const upper=mesh(thighBody,material), lower=mesh(shinBody,material);
  const foot=new THREE.Group();
- foot.add(mesh(bootBody,leather,0,-.013,-.077),mesh(bootSole,material,0,-.061,-.079));
+ foot.add(mesh(bootBody,leather,0,-.013,-.077),mesh(bootSole,sole,0,-.061,-.079));
  ghost.add(upper,lower,foot);
  return {upper,lower,foot,ankle:new THREE.Vector3(),hip:new THREE.Vector3(),knee:new THREE.Vector3(),
   axis:new THREE.Vector3(),bend:new THREE.Vector3(),scratch:new THREE.Vector3(),
@@ -63,9 +63,10 @@ function makeLeg(ghost,material,leather){
 }
 
 export function installGhostLimbs(ghost){
- const material=new THREE.MeshStandardMaterial({color:0x373d31,roughness:.93,emissive:0x261f15,emissiveIntensity:.16});
+ const material=new THREE.MeshStandardMaterial({color:0x373d31,roughness:.97,vertexColors:true,emissive:0x261f15,emissiveIntensity:.12});
+ const sole=new THREE.MeshStandardMaterial({color:0x342c26,roughness:.95,emissive:0x261f15,emissiveIntensity:.12});
  const leather=new THREE.MeshStandardMaterial({color:0x53483c,roughness:.90,side:THREE.DoubleSide,vertexColors:true,emissive:0x262018,emissiveIntensity:.12});
- ghost.userData.walkRig={legs:[makeLeg(ghost,material,leather),makeLeg(ghost,material,leather)],
+ ghost.userData.walkRig={legs:[makeLeg(ghost,material,leather,sole),makeLeg(ghost,material,leather,sole)],
   material,leather,inverse:new THREE.Matrix4(),rotation:new THREE.Quaternion(),yaw:new THREE.Quaternion()};
 }
 function bone(mesh,a,b,delta){

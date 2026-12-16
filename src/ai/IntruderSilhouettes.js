@@ -5,6 +5,7 @@ import {tailoring} from './TailoredClothes.js';
 import {fitSleeveCuts} from './SleeveCuts.js';
 import {headCovering} from './HeadCoverings.js';
 import {fitFootwear} from './Footwear.js';
+import {fitLegTailoring} from './LegTailoring.js';
 import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
@@ -196,8 +197,7 @@ export function fitIntruderSilhouette(ghost,look){
  const sleeve=parts.armRig[0].shoulder.material;
  if(!sleeve.map)sleeve.needsUpdate=true;
  sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]);
- const {material}=ghost.userData.walkRig;
- material.color.setHex(sleeves[look.id]).multiplyScalar(.66);
+ fitLegTailoring(ghost,look.id);
  fitFootwear(ghost,look.id);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;
  coatMotion.setStyle(look.id);

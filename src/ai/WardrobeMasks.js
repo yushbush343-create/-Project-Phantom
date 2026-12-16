@@ -33,6 +33,20 @@ function cord(parent,c,a,b,r=.007){
  const m=put(parent,new T.CylinderGeometry(r,r,delta.length(),5),c);
  m.position.copy(p).lerp(q,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());return m;
 }
+function anchor(o,c,side,span,y,fall,depth){
+ const xyz=[],uv=[],indices=[];
+ const profile=[[span,y,-.055],[span*1.035,y+fall*.32,.008],[span*.97,y+fall*.72,depth*.65],[span*.77,y+fall,depth]];
+ for(const [i,[x,h,z]] of profile.entries()){
+  const w=.013+(1-i/3)*.005;
+  xyz.push(side*x,h-w,z,side*x,h+w,z+.004);
+  uv.push(0,i/3,1,i/3);
+  if(i){const k=i*2;indices.push(k-2,k-1,k,k-1,k+1,k);}
+ }
+ const g=new T.BufferGeometry();g.setIndex(indices);
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+ put(o,g,c);
+}
 function seam(p,c,a,b,n,lean=.024,z=-.072){
  for(let i=0;i<n;i++){
   const t=i/Math.max(1,n-1),x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
@@ -45,9 +59,9 @@ function backing(o,rx=.15,ry=.18){round(o,ink,0,0,.053,rx,ry,.087);}
 function porcelain(o,rx,ry,withEyes=false,damage=0){
  const cx=[[-.42,.99],[.35,.97],[.81,.61],[.96,.18],[.81,-.39],[.52,-.78],
   [-.025,-1],[-.53,-.84],[-.87,-.42],[-1,.15],[-.83,.62]].map(([x,y])=>[x*rx,y*ry]);
- round(o,ink,0,0,.034,rx*.91,ry*.89,.08);
+ round(o,ink,0,0,.023,rx*.85,ry*.87,.094);
  const cuts=withEyes?[[-.36*rx,.10*ry,.225*rx,.115*ry,-.42],[.40*rx,.145*ry,.164*rx,.086*ry,.32]]:[];
- const shell=plate(o,bone,cx,cuts,-.073,.097);
+ const shell=plate(o,bone,cx,cuts,-.073,damage===1?.026:damage===2?.032:.024);
  const rim=wearRim(o,cx,damage);
  rim.rotation.z=damage*.065;
  shell.rotation.z=damage*.065;
@@ -95,13 +109,13 @@ function hair(o,length,volume,seed){
 }
 const faces={
  shroud(o){porcelain(o,.112,.193,false,0);
-  for(const x of [-.104,.104])box(o,soot,x,.04,.025,.020,.048,.158,x*.2);
+  for(const side of [-1,1])anchor(o,soot,side,.105,.048,-.018,.173);
   // An empty face stays empty: worn edges, never drawn-in eyes.
   cord(o,raw,[-.088,.077,-.084],[-.077,-.079,-.083],.005);
   cord(o,cloth,[-.059,-.159,-.083],[-.032,-.178,-.083],.006);
  },
  small(o){porcelain(o,.242,.269,true,1);
-  for(const x of [-.20,.20])box(o,cloth,x,-.01,.046,.042,.081,.198,x*.39);
+  for(const side of [-1,1])anchor(o,cloth,side,.204,.014,.014,.192);
   cord(o,cloth,[.102,.157,-.086],[.065,.103,-.086],.006);
   cord(o,rust,[-.107,-.195,-.088],[-.071,-.151,-.087],.008);
  },
@@ -120,6 +134,7 @@ const faces={
  },
  'night-porter'(o){
   porcelain(o,.097,.143,true,1);
+  for(const side of [-1,1])anchor(o,ink,side,.088,.068,-.021,.118);
   box(o,ink,.015,-.063,-.093,.050,.010,.013,-.31);
   cord(o,soot,[-.054,-.079,-.085],[-.007,-.101,-.086],.005);
   cord(o,raw,[-.068,.112,-.086],[-.036,.129,-.087],.005);
@@ -127,7 +142,7 @@ const faces={
  groundskeeper(o){
   backing(o,.151,.159);
   plate(o,raw,[[-.17,.151],[.135,.163],[.181,.095],[.143,-.126],[.054,-.188],[-.111,-.154],[-.176,-.069]],
-    [[-.093,.067,.024,.034,-.18],[.060,.044,.017,.025,.25]],-.066,.047);
+    [[-.093,.067,.024,.034,-.18],[.060,.044,.017,.025,.25]],-.066,.024);
   for(let k=0;k<7;k++){
    const x=-.16+k*.044;
    cord(o,cloth,[x,.142,-.06],[x-.046*Math.sin(k),.192+.049*Math.cos(k),-.045],.008);
@@ -139,14 +154,14 @@ const faces={
  cinder(o){
   backing(o,.131,.197);
   plate(o,nickel,[[-.126,.194],[.117,.162],[.162,.107],[.134,-.129],[.082,-.202],[-.13,-.179],[-.158,.052]],
-   [[-.003,.086,.095,.038,-.06]],-.071,.104);
-  box(o,soot,-.009,.086,-.026,.208,.081,.012,-.06);
+   [[-.003,.086,.095,.038,-.06]],-.071,.039);
+  box(o,soot,-.009,.086,-.022,.203,.080,.010,-.06);
   for(const x of [-.117,.116])cord(o,raw,[x,.154,-.078],[x*.94,.036,-.077],.006);
   box(o,ink,.007,-.077,-.079,.121,.013,.019,.06);
   for(const side of [-1,1]){
    const pin=put(o,new T.CylinderGeometry(.041,.041,.039,7),nickel,side*.162,.018,.070);
    pin.rotation.z=Math.PI/2;
-   box(o,ink,side*.174,-.019,.137,.046,.083,.164,side*.08);
+   anchor(o,ink,side,.145,.043,-.032,.215);
   }
   cord(o,raw,[-.113,-.095,-.082],[-.065,-.152,-.082],.006);
  },
@@ -156,14 +171,15 @@ const faces={
   cord(locks,ink,[.086,.132,-.102],[.059,-.34,-.116],.008);
  },
  drifter(o){porcelain(o,.139,.207,false,2);
+  for(const side of [-1,1])anchor(o,rust,side,.128,-.004,side*.031,.150);
   cord(o,rust,[.012,.196,-.085],[.051,.030,-.086],.006);
   cord(o,ink,[.050,.032,-.089],[.016,-.063,-.088],.005);
  },
  warped(o){
   backing(o,.127,.167);
   plate(o,woodDust(),[[-.112,.161],[.069,.183],[.131,.097],[.129,-.049],[.092,-.089],
-    [-.084,-.078],[-.127,-.024]],[[.045,.045,.031,.023,-.18]],-.071,.088);
-  plate(o,woodDust(),[[-.098,-.100],[.091,-.110],[.075,-.159],[.025,-.191],[-.055,-.168]],[],-.068,.071);
+    [-.084,-.078],[-.127,-.024]],[[.045,.045,.031,.023,-.18]],-.071,.034);
+  plate(o,woodDust(),[[-.098,-.100],[.091,-.110],[.075,-.159],[.025,-.191],[-.055,-.168]],[],-.068,.034);
   cord(o,ink,[-.091,-.091,-.086],[.085,-.106,-.086],.010);
   for(const x of [-.109,.109]){
    round(o,woodDust(),x,-.143,.026,.039,.042,.048);

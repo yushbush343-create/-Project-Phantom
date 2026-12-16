@@ -70,11 +70,14 @@ const BOUND_PATROL = [[-.55,3.03],[-.68,3.87],[-.61,4.63],[-.55,3.80]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
 const FEVER_PATROL = [[.31,1.71],[1.1,1.45],[1.32,.66],[1.32,2.39],[.55,2.08]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const FACELESS_PATROL = [[-.58,3.1],[-.29,4.0],[.45,4.06],[.82,3.13],[.30,2.58]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {faceless:FACELESS_PATROL,fever:FEVER_PATROL,scribe:WAIL_PATROL,bound:BOUND_PATROL,marrow:GRAVE_PATROL,collector:RATTLER_PATROL,wailer:WAIL_PATROL,drifter:DRIFT_PATROL,lantern:LANTERN_PATROL,hush:HUSH_PATROL,rattler:RATTLER_PATROL,watcher:WATCHER_PATROL,usher:USHER_PATROL,grave:GRAVE_PATROL,pale:PALE_PATROL,knocker:KNOCKER_PATROL,bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
     this.game = game;
+    this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;
     this.boundPause = 0;
     this.marrowCadence = new MarrowCadence();
     this.marrowStartPending = false;
@@ -242,7 +245,7 @@ export class GhostAI {
     if (next === "warning") {
       this.setStatus(HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
-      this.marrowCadence.reset();this.marrowStartPending=false;
+      this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
       this.hasHunted = true;
       this.warningRange = 0;
       this.huntSightTime = 0;
@@ -511,6 +514,10 @@ export class GhostAI {
       if(marrow&&this.marrowCadence.phase!=='burst')this.marrowStartPending=false;
       if(visible) {
         this.lastKnownPosition=player.clone();this.lostSightTime=0;
+        if(this.profileKey==='faceless'){
+          this.facelessHadSight=true;
+          this.facelessAnchor.copy(this.group.position);
+        }
         this.huntSightTime += dt;
         this.game.furniture?.ghostContact(this,"hunt",true);
         const ramp = Math.min(1, this.huntSightTime / this.tuning.huntAccelerationTime);
@@ -530,7 +537,11 @@ export class GhostAI {
         this.lostSightTime+=dt;
         this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
         if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed+cadence,dt);
-        if(this.lostSightTime>=this.tuning.sightGrace) {this.lostSightTime=0;this.setState("search");}
+        if(this.lostSightTime>=this.tuning.sightGrace) {
+          if(this.profileKey==='faceless'&&this.facelessHadSight)
+            this.game.session?.emitFacelessShear?.(this.facelessAnchor,this.group.rotation.y);
+          this.lostSightTime=0;this.setState("search");
+        }
       }
     } else if (this.state === "search") {
       // Finish the non-lethal search and recovery even if the player is seen again.
@@ -609,11 +620,19 @@ export class GhostAI {
       const parts = this.group.userData.parts;
       parts.robe.material.opacity = 0.94 + Math.sin(this.stateTime * 4) * 0.035;
       parts.aura.material.opacity = 0.1 + Math.sin(this.stateTime * 2.8) * 0.012;
+      if(this.profileKey==='faceless'){
+        // Keep a legible core throughout the hunt; only the hem thins as its
+        // line of sight fails. No whole-screen flicker or map/lighting changes.
+        const loss=Math.min(1,this.lostSightTime/this.tuning.sightGrace);
+        parts.robe.material.opacity=.89-.22*loss;
+        parts.aura.material.opacity=.10+.10*loss;
+        this.group.rotation.x=.09*Math.sin(this.stateTime*7)*(loss+.24);
+      }
     }
   }
 
   reset() {
-    this.boundPause=0;this.marrowCadence.reset();this.marrowStartPending=false;
+    this.boundPause=0;this.marrowCadence.reset();this.marrowStartPending=false;this.facelessHadSight=false;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;

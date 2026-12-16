@@ -40,7 +40,8 @@ export const ENTITIES = [
   { name: 'The Marrow', profile: 'marrow', minClearance: 4, tell: 'Two dry clicks warn of a lunge. Break sight and it has to recover. The floor where it lunges holds an EMF pulse.', evidence: ['resonance', 'displaced', 'cold', 'whisper', 'writing'] },
   { name: 'The Bound', profile: 'bound', minClearance: 4, tell: 'It turns back at the old entry plate. The brass shifts and buzzes when it reaches the limit; during a hunt it can still follow you.', evidence: ['resonance', 'imprint', 'ultraviolet', 'cold', 'writing'] },
   { name: 'The Scribe', profile: 'scribe', minClearance: 4, tell: 'The register starts to write while it roams. Let go of the register and come back; it has changed the line.', evidence: ['writing', 'ultraviolet', 'cold', 'displaced', 'imprint'] },
-  { name: 'The Fever', profile: 'fever', minClearance: 4, tell: 'The brass cup rattles faster the longer you linger in the living room. Step out and it quiets, but the saucer can retain an EMF reading.', evidence: ['resonance', 'cold', 'whisper', 'ultraviolet', 'imprint'] }
+  { name: 'The Fever', profile: 'fever', minClearance: 4, tell: 'The brass cup rattles faster the longer you linger in the living room. Step out and it quiets, but the saucer can retain an EMF reading.', evidence: ['resonance', 'cold', 'whisper', 'ultraviolet', 'imprint'] },
+  { name: 'The Faceless', profile: 'faceless', minClearance: 4, tell: 'Its shape tears at the edge when you break sight during a hunt. Check the last place it held together with UV after the pursuit.', evidence: ['ultraviolet', 'cold', 'imprint', 'displaced', 'whisper'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

@@ -27,7 +27,8 @@ export const ENTITIES = [
   { name: 'The Drowned', profile: 'drowned', minClearance: 4, tell: 'Drips follow it through the laundry. It gains speed there during hunts but loses that advantage past the threshold.', evidence: ['cold', 'displaced', 'whisper', 'resonance', 'ultraviolet'] },
   { name: 'The Bellman', profile: 'bellman', minClearance: 4, tell: 'Three metallic chimes repeat at the caretaker’s bell. A single note can lure you into the wrong room.', evidence: ['resonance', 'writing', 'cold', 'imprint', 'whisper'] },
   { name: 'The Knocker', profile: 'knocker', minClearance: 4, tell: 'Two light knocks and a heavier third at a wooden frame. Knock back while it is quiet, then check the wood with UV.', evidence: ['imprint', 'writing', 'displaced', 'resonance', 'ultraviolet'] },
-  { name: 'The Pale Child', profile: 'pale', minClearance: 4, tell: 'A small wooden toy rolls across the study when no one is touching it. Check where it settles, not where it started.', evidence: ['displaced', 'whisper', 'writing', 'imprint', 'ultraviolet'] }
+  { name: 'The Pale Child', profile: 'pale', minClearance: 4, tell: 'A small wooden toy rolls across the study when no one is touching it. Check where it settles, not where it started.', evidence: ['displaced', 'whisper', 'writing', 'imprint', 'ultraviolet'] },
+  { name: 'The Gravedigger', profile: 'grave', minClearance: 4, tell: 'Gravel scrapes just inside the porch. Its damp tread marks only show up if you aim UV across the threshold.', evidence: ['ultraviolet', 'cold', 'resonance', 'writing', 'displaced'] }
 ];
 
 // Every borrowed trace uses a starter instrument, even when the donor's

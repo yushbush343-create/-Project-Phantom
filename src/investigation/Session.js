@@ -45,6 +45,7 @@ export class Session {
     this.coldSpot = new ColdSpot(game);
     this.washerCold = new ColdSpot(game,{pane:game.house.wing.washerCondensation,reach:2.45,eligible:inHouse});
     this.wraithTrail = new WraithTrail(game);
+    this.graveTrail = new WraithTrail(game,{damp:true});
     this.automaticWriting = new AutomaticWriting(game);
     this.foyerGrid = new FoyerGrid(game);
     this.sewingThread = new SewingThread(game);
@@ -433,6 +434,13 @@ export class Session {
   }
   emitTrailMovement(position) {
     if (this.phase !== 'playing' || !this.ghostCase.signature.includes('ultraviolet')) return null;
+    if(this.ghostCase.behaviorProfile==='grave'){
+      const p=this.game.camera.position;
+      if(this.game.ghostAI.state!=='patrol'||!inHouse(p.x,p.z))return null;
+      const record=this.graveTrail.tryMovement(position,anchor=>this.emitActivity('movement:trail',anchor));
+      if(record)this.scrapeAt(this.graveTrail.anchor,'threshold');
+      return record;
+    }
     return this.wraithTrail.tryMovement(position, anchor => this.emitActivity('movement:trail', anchor));
   }
   emitMovementActivity(position) {
@@ -495,7 +503,7 @@ export class Session {
     }
     const p = this.game.camera.position;
     this.game.emitNoise(p, this.casePerk.scanNoise);
-    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.wraithTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
+    const physicalTraces = [this.displaced,this.coldSpot,this.washerCold,this.bellChime,this.knockerTrace,this.paleSpool,this.wraithTrail,this.graveTrail,this.automaticWriting,this.foyerGrid,this.sewingThread,this.ashenFixture];
     // Keep the same record/origin; only its current physical location is live.
     for(const trace of physicalTraces){
       if(!trace.refreshAnchor || trace.recordId===null)continue;
@@ -513,7 +521,7 @@ export class Session {
         if (!this.lurkerSightline.clear(p,source)) return false;
       }
       return this.paleSpool.canScan(record,p) && this.knockerTrace.canScan(record,p) && this.bellChime.canScan(record,p) && this.displaced.canScan(record,p) && this.coldSpot.canScan(record,p) && this.washerCold.canScan(record,p) &&
-        this.wraithTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
+        this.wraithTrail.canScan(record,p,this.activeTool) && this.graveTrail.canScan(record,p,this.activeTool) && this.automaticWriting.canScan(record,p) && this.foyerGrid.canScan(record,p,this.activeTool) && this.sewingThread.canScan(record,p,this.activeTool) && this.ashenFixture.canScan(record,p);
     },preferred);
     if (result.status === 'none') {
       this.message('NO RECENT ACTIVITY', 'Stay alert for manifestations, movement, and disturbances, then scan near where they occurred.');
@@ -707,7 +715,7 @@ export class Session {
     this.caseClearance = this.progression.level;
     this.setEntity(selectEntity(this.entityIndex, Math.random, this.progression.ownedTools, this.caseClearance));
     this.game.furniture.reset();this.game.looseProps.reset();
-    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.wraithTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
+    this.found.clear(); this.notes.reset(); this.activity.clear(); this.displaced.reset(); this.coldSpot.reset(); this.washerCold.reset(); this.bellChime.reset(); this.knockerTrace.reset(); this.paleSpool.reset(); this.wraithTrail.reset(); this.graveTrail.reset(); this.automaticWriting.reset(); this.foyerGrid.reset(); this.sewingThread.reset(); this.ashenFixture.reset(); this.contactTime = 0; this.feedbackTime = 0; this.feedback.classList.remove('is-visible');
     this.caseClass = this.progression.equippedClass;
     this.casePerk = this.progression.equippedPerk;
     this.caseSkill = this.progression.equippedSkill;
@@ -743,6 +751,7 @@ export class Session {
     this.bellChime.update(dt,this.phase==='playing' && this.game.ghostAI.state==='patrol',
       (anchor,real)=>this.playCaretakerChime(anchor,real));
     this.wraithTrail.update(this.activeTool);
+    this.graveTrail.update(this.activeTool);
     this.automaticWriting.update(dt);
     this.foyerGrid.update(dt,this.activeTool);
     this.sewingThread.update(dt,this.activeTool);

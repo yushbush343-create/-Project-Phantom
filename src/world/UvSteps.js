@@ -6,7 +6,7 @@ const STRIDE = .42;
 // Samples actual ground movement. We do not draw straight-line proxies across
 // doorways or relocate the clue toward the player.
 export class UvSteps {
-  constructor() { this.reset(); }
+  constructor(region=isRoom,stride=STRIDE) { this.region=region; this.stride=stride; this.reset(); }
 
   reset() {
     this.previous = null;
@@ -14,7 +14,7 @@ export class UvSteps {
   }
 
   move(x,z) {
-    if (!Number.isFinite(x) || !Number.isFinite(z) || !isRoom(x,z)) {
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !this.region(x,z)) {
       this.reset();
       return null;
     }
@@ -24,7 +24,7 @@ export class UvSteps {
       return null;
     }
     const dx = x-prev.x, dz = z-prev.z, distance = Math.hypot(dx,dz);
-    if (distance < STRIDE) return null;
+    if (distance < this.stride) return null;
     if (distance > 1.5) this.prints.length = 0;
     else this.prints.push({ x,z, side:this.prints.length % 2 ? 1 : -1, yaw:Math.atan2(-dx,-dz) });
     this.previous = { x,z };

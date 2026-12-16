@@ -1257,3 +1257,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] After passing the first genuine latch, it can turn the latch back behind you without locking the doorway. The second genuine latch can give a distinct double clack if you leave and return within reach.
 - [x] The new behaviors, the unchanged single evidence anchor, the ordinary ordered latch/tool/hunt/replay regression, and the production build passed in Chromium. Eighteen profiles have two implemented rare diary traits, 13 remaining. No APK or Tecno-device coverage in this checkpoint.
+
+### Rattler and Collector rare-trait checkpoint
+
+- [x] Rattler can wait for its first rolling object to settle before moving the second, or make the second react to an actual pickup of the first. Both use real prop movement and retain the same single evidence record.
+- [x] Collector can sort the photograph first, or return a placed keepsake to the pile afterward. The UV trace stays attached to its original photograph and the ghost never moves field equipment.
+- [x] The four new rare paths, the 28 fixture/room variants, and both ordinary prop/tool/hunt/reset browser fixtures passed, plus the production web build. Combined with the controlled chase/route fixture, 40 field behaviors are implemented across 20 profiles. Eleven pairs remain: Poltergeist, Mimic, Watcher, Marrow, Bound, Scribe, Faceless, Undertaker, Mourner, Hollow, and Widow. No native Tecno or new APK result.

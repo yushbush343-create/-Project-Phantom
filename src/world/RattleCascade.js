@@ -13,9 +13,9 @@ export class RattleCascade {
     this.sightline=new TraceSightline(game.house);
     this.reset();
   }
-  reset() { this.recordId=null;this.firstJob=null;this.lastJob=null;this.delay=0; }
+  reset() { this.recordId=null;this.firstJob=null;this.lastJob=null;this.delay=0;this.lateResponse=false; }
   refreshAnchor() { return this.second.mesh.getWorldPosition(this.anchor); }
-  tryMovement(position) {
+  tryMovement(position,lateResponse=false) {
     const g=this.game,p=g.camera.position,loose=g.looseProps;
     if(this.recordId!==null || this.firstJob || this.lastJob || this.delay>0 || g.isHiding || !inHouse(p.x,p.z)) return;
     if(loose.held===this.first||loose.held===this.second||loose.jobs.has(this.second)) return;
@@ -25,10 +25,20 @@ export class RattleCascade {
     this.from.copy(position);this.from.y=one.y;
     if(!this.sightline.clear(this.from,one))return;
     if(loose.start(this.first,-1,-.30,.38,false,false,'roll')){
-      this.firstJob=loose.jobs.get(this.first);this.delay=.31;
+      this.firstJob=loose.jobs.get(this.first);this.lateResponse=lateResponse;this.delay=lateResponse?.93:.31;
     }
   }
-  update(dt,emit) {
+  answerPickup(mesh,witness){
+    const g=this.game, loose=g.looseProps, player=g.camera.position;
+    if(mesh!==this.first.mesh||this.recordId===null||loose.held!==this.first||g.isHiding)return;
+    const at=this.refreshAnchor(), ghost=g.ghostAI.group.position;
+    this.from.copy(ghost).setY(at.y);
+    if(at.y>.3||Math.hypot(ghost.x-at.x,ghost.z-at.z)>3.1||Math.hypot(player.x-at.x,player.z-at.z)>3.3||
+       !this.sightline.clear(this.from,at)||!this.sightline.clear(player,at))return;
+    if([[-1,-.25],[0,-1],[1,0]].some(([dx,dz])=>loose.start(this.second,dx,dz,.28,false,false,'skitter')))
+      witness(at);
+  }
+  update(dt,emit,delayedWitness) {
     const loose=this.game.looseProps;
     this.delay=Math.max(0,this.delay-dt);
     if(this.firstJob && this.delay===0){
@@ -40,7 +50,9 @@ export class RattleCascade {
       if(firstWasGhost && paired && loose.held!==this.first && loose.held!==this.second &&
          loose.start(this.second,-1,-.42,.51,false,false,'skitter')){
         this.lastJob=loose.jobs.get(this.second);
+        if(this.lateResponse)delayedWitness?.(target);
       }else this.delay=2.3;
+      this.lateResponse=false;
     }
     if(!this.lastJob)return;
     if(loose.jobs.get(this.second)===this.lastJob)return;

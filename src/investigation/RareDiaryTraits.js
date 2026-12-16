@@ -9,6 +9,14 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
+  collector: [
+    'Sometimes it sorts the photograph before the other keepsake. The photograph still carries the UV trace.',
+    'If a keepsake is moved after the pile is complete, it can put that object back without changing the reading.'
+  ],
+  rattler: [
+    'The second object can wait until the first has fully settled before it skitters in answer.',
+    'Picking up the first prop after the exchange can make the second skitter again, without creating another reading.'
+  ],
   usher: [
     'After you pass its first latch, it can turn that latch back behind you. It never locks the doorway.',
     'The second latch can answer with a double clack when approached again. The reading stays on the same latch.'

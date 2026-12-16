@@ -484,7 +484,7 @@ export class Session {
       }));
   }
   emitRattleMovement(position) {
-    if (this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler') this.rattleCascade.tryMovement(position);
+    if (this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler') this.rattleCascade.tryMovement(position,this.rareDiaryActive('rattler',0));
   }
   emitWatcherBreath(position) {
     if(this.phase!=='playing'||this.ghostCase.behaviorProfile!=='watcher'||this.found.has('whisper')) return false;
@@ -507,8 +507,13 @@ export class Session {
       }),
       (anchor,number)=>this.scrapeAt(anchor,number===1?'threshold':'rattle'));
   }
+  observePropPickup(mesh){
+    if(this.phase==="playing"&&this.game.ghostAI.state==="patrol"&&this.rareDiaryActive("rattler",1))
+      this.rattleCascade.answerPickup(mesh,at=>this.witnessRareDiary("rattler",1,at,"The second object answers as you lift the first.","rattle"));
+  }
   observePlacedProp(mesh){
     if(this.ghostCase.behaviorProfile==="pale"&&this.rareDiaryActive("pale",1))this.paleSpool.notePlacement(mesh);
+    if(this.ghostCase.behaviorProfile==="collector"&&this.rareDiaryActive("collector",1))this.collectorPile.notePlacement(mesh);
   }
   emitSpoolMovement(position) {
     if (this.phase === 'playing' && this.ghostCase.behaviorProfile === 'pale') this.paleSpool.tryMovement(position);
@@ -673,7 +678,7 @@ export class Session {
   emitTrailMovement(position) {
     if (this.phase !== 'playing' || ['faceless','widow'].includes(this.ghostCase.behaviorProfile) || !this.ghostCase.signature.includes('ultraviolet')) return null;
     if(this.ghostCase.behaviorProfile==='collector'){
-      if(this.game.ghostAI.state==='patrol')this.collectorPile.observe(position);
+      if(this.game.ghostAI.state==='patrol')this.collectorPile.observe(position,this.rareFixtureTraits('collector','gather'));
       return null;
     }
     if(this.ghostCase.behaviorProfile==='grave'){
@@ -1074,7 +1079,8 @@ export class Session {
       point=>this.witnessRareDiary("hush",1,point,"A breath follows from the edge of the quiet patch.","breath")))
       this.updateSkillAudio();
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='rattler')
-      this.rattleCascade.update(dt,anchor=>this.emitActivity('movement',anchor));
+      this.rattleCascade.update(dt,anchor=>this.emitActivity('movement',anchor),
+        at=>this.witnessRareDiary("rattler",0,at,"The second object moves only after the first goes still.","rattle"));
     if(this.phase==='playing' && this.ghostCase.behaviorProfile==='pale')
       this.paleSpool.update(dt,anchor=>this.emitActivity('movement',anchor),anchor=>this.scrapeAt(anchor,'heel'),this.rareFixtureTraits('pale','heel'));
     this.coldSpot.update(dt);

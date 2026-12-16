@@ -34,7 +34,7 @@ export class CollectorPile {
     this.recordId=null;
     this.jobs=[null,null];
     this.settled=[false,false];
-    this.delay=0;
+    this.delay=0;this.replacedProp=-1;
     this.patch.visible=false;
   }
   refreshAnchor() { return this.patch.getWorldPosition(this.anchor); }
@@ -44,12 +44,18 @@ export class CollectorPile {
     return this.aim.lengthSq()<13 && camera.getWorldDirection(this.look).dot(this.aim.normalize())>.79 &&
       this.sightline.clear(position,a);
   }
-  observe(position) {
+  notePlacement(mesh){
+    if(this.recordId!==null)this.replacedProp=this.props.findIndex(prop=>prop.mesh===mesh);
+  }
+  observe(position, traits) {
     const {camera,isHiding,looseProps:loose}=this.game;
     const player=camera.position;
-    if(this.recordId!==null||isHiding||!inHouse(player.x,player.z)||this.delay>0||
+    if(isHiding||!inHouse(player.x,player.z)||this.delay>0||
        this.props.some(p=>loose.held===p)||this.jobs.some(Boolean))return;
-    const index=this.settled.findIndex(v=>!v);
+    const returning=this.recordId!==null&&this.replacedProp>=0&&traits?.active(1);
+    if(this.recordId!==null&&!returning)return;
+    const photoFirst=!returning&&!this.settled.some(Boolean)&&traits?.active(0);
+    const index=returning?this.replacedProp:photoFirst?1:this.settled.findIndex(v=>!v);
     if(index===-1)return;
     const prop=this.props[index],target=this.targets[index],at=prop.mesh.getWorldPosition(this.anchor);
     this.source.copy(position).setY(at.y);
@@ -59,7 +65,15 @@ export class CollectorPile {
        Math.hypot(player.x-target.x,player.z-target.z)>4.9||!this.sightline.clear(this.source,at))return;
     // Do not count a keepsake that a player already set down in the pile.
     if(distance<.15)return;
-    if(loose.start(prop,dx,dz,distance,false,false,'gather'))this.jobs[index]=loose.jobs.get(prop);
+    if(loose.start(prop,dx,dz,distance,false,false,'gather')){
+      if(returning){
+        this.replacedProp=-1;
+        traits.witness(1,at,"The displaced keepsake slides back into the pile.");
+      }else{
+        this.jobs[index]=loose.jobs.get(prop);
+        if(photoFirst)traits.witness(0,at,"The photograph glides into the pile first.");
+      }
+    }
     this.delay=.66;
   }
   update(dt,tool,emit) {

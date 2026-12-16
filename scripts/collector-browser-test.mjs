@@ -12,7 +12,7 @@ try {
   await page.locator('#menu-play').tap({timeout:24000});await page.locator('#begin-case').tap({timeout:24000});
   const result=await page.evaluate(index=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI,f=s.collectorPile,loose=g.looseProps;
-    g.stop();s.setEntity(index);a.reset();
+    g.stop();s.setEntity(index);s.rareDiary.enabled=0;a.reset();
     const start=f.props.map(p=>p.mesh.getWorldPosition(f.anchor.clone()));
     const equipmentBefore=g.equipmentPickups.map(p=>[p.visible,...p.position.toArray()]);
     const tick=()=>{g.elapsed+=.05;loose.update(.05);a.update(.05);s.update(.05);};

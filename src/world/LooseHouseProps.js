@@ -83,6 +83,7 @@ export class LooseHouseProps {
     this.game.camera.attach(p.mesh);
     p.mesh.position.set(.30,-.26,-.70);
     if(p.floorCloth)p.mesh.scale.multiplyScalar(.26);
+    this.game.session?.observePropPickup?.(p.mesh);
     return "CARRYING PROP · INTERACT TO SET DOWN";
   }
   start(p,dx,dz,distance,air=false,detach=false,style=false){

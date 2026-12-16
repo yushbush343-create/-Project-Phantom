@@ -11,7 +11,7 @@ try{
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
   await page.locator('#menu-play').tap();await page.locator('#begin-case').tap();
-  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale,grave,usher})=>{
+  const results=await page.evaluate(({seamstress,ashen,drowned,bellman,hush,drifter,fever,wailer,lantern,pale,grave,usher,rattler,collector})=>{
     const g=projectPhantom,s=g.session,a=g.ghostAI;
     g.stop();
     // Controlled positions and rare draw; real trace methods, real prop interaction
@@ -233,9 +233,60 @@ try{
     for(let i=0;i<6;i++)s.update(.05);
     const reclack=!!latchId&&(s.rareDiary.witnessed&2)!==0&&beganClack&&latchCues.length===2&&
       latch.recordId===latchId&&s.activity.records.filter(r=>r.reason==='latch-follow').length===1;
-    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,crossing,skirts,behind,reclack,noFreeEvidence};
-  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale','grave','usher'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
-  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,crossing:true,skirts:true,behind:true,reclack:true,noFreeEvidence:true});
+    s.activity.clear();s.setEntity(rattler);s.rareDiary.start('rattler',()=>0);g.looseProps.reset();
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    g.camera.position.set(.9,1.65,3.6);
+    const cascade=s.rattleCascade;
+    let waitedForFirst=false;
+    for(let i=0;i<150&&cascade.recordId===null;i++){
+      g.elapsed+=.05;g.looseProps.update(.05);a.update(.05);s.update(.05);
+      waitedForFirst ||= !!cascade.lastJob&&!g.looseProps.jobs.has(cascade.first);
+    }
+    const cascadeId=cascade.recordId;
+    const late=!!cascadeId&&(s.rareDiary.witnessed&1)!==0&&waitedForFirst;
+    const firstProp=cascade.first.mesh.getWorldPosition(g.camera.position.clone());
+    g.camera.position.set(firstProp.x,1.65,firstProp.z+.56);
+    a.group.position.set(cascade.anchor.x+.45,0,cascade.anchor.z+.33);
+    g.elapsed+=1.0;
+    const picked=g.looseProps.interact(cascade.first).includes('CARRYING');
+    const pickupAnswer=picked&&(s.rareDiary.witnessed&2)!==0&&g.looseProps.jobs.has(cascade.second)&&
+      cascade.recordId===cascadeId&&s.activity.records.filter(r=>r.key==='displaced').length===1;
+    s.activity.clear();s.setEntity(collector);s.rareDiary.start('collector',()=>0);g.looseProps.reset();
+    a.reset();a.setState('patrol');a.hasLineOfSight=()=>false;
+    g.camera.position.set(.9,1.65,3.6);
+    const pile=s.collectorPile;
+    let photoFirst=false;
+    for(let i=0;i<220&&pile.recordId===null;i++){
+      g.elapsed+=.05;g.looseProps.update(.05);a.update(.05);s.update(.05);
+      photoFirst ||= pile.settled[1]&&!pile.settled[0];
+    }
+    const pileId=pile.recordId, photograph=!!pileId&&photoFirst&&(s.rareDiary.witnessed&1)!==0;
+    const item=pile.props[0], itemAt=item.mesh.getWorldPosition(pile.anchor.clone());
+    const slot=g.camera.position.clone();
+    let taking=false;
+    for(const [dx,dz] of [[0,-.85],[-1.10,0],[.75,0],[0,1.05],[-.5,-.65],[.45,.55]]){
+      slot.set(itemAt.x+dx,1.65,itemAt.z+dz);
+      if(!g.looseProps.trace.clear(slot,itemAt))continue;
+      g.camera.position.copy(slot);
+      taking=g.looseProps.interact(item).includes('CARRYING');
+      if(taking)break;
+    }
+    let placedItem=false;
+    for(const [dx,dz] of [[-.65,0],[0,-.65],[.65,0],[0,.65]]){
+      if(!taking)break;
+      g.camera.lookAt(g.camera.position.clone().add({x:dx,y:-.60,z:dz}));
+      if(g.looseProps.drop()){placedItem=true;break;}
+    }
+    const spot=item.mesh.getWorldPosition(pile.anchor.clone());
+    a.group.position.copy(spot).setY(0);a.group.position.z+=.35;
+    for(let i=0;i<35;i++){g.elapsed+=.05;g.looseProps.update(.05);s.emitTrailMovement(a.group.position);s.update(.05);}
+    const regrouped=taking&&placedItem&&(s.rareDiary.witnessed&2)!==0&&pile.recordId===pileId&&
+      s.activity.records.filter(r=>r.reason==='keepsake-uv').length===1&&
+      (g.looseProps.jobs.has(item)||item.mesh.getWorldPosition(pile.anchor.clone()).distanceTo(itemAt)<.15);
+    if(!photograph||!regrouped)throw new Error(JSON.stringify({photograph,regrouped,taking,placedItem,photoFirst,pileId,witnessed:s.rareDiary.witnessed,spot:spot.toArray(),itemAt:itemAt.toArray(),state:a.state,replaced:pile.replacedProp}));
+    return {slack,release,retained,remainsHidden,blackout,flare,quiet,soot,trail,dries,stumble,quietBell,reversed,swallowed,onlyOne,trailing,clears,movedRooms,refog,fast,quietReset,feverNoCredit,delay,movingCry,lanternHold,distinctLamp,turns,rolledAgain,crossing,skirts,behind,reclack,late,pickupAnswer,photograph,regrouped,noFreeEvidence};
+  },Object.fromEntries(['seamstress','ashen','drowned','bellman','hush','drifter','fever','wailer','lantern','pale','grave','usher','rattler','collector'].map(key=>[key,ENTITIES.findIndex(e=>e.profile===key)])));
+  assert.deepEqual(results,{slack:true,release:true,retained:true,remainsHidden:true,blackout:true,flare:true,quiet:true,soot:true,trail:true,dries:true,stumble:true,quietBell:true,reversed:true,swallowed:true,onlyOne:true,trailing:true,clears:true,movedRooms:true,refog:true,fast:true,quietReset:true,feverNoCredit:true,delay:true,movingCry:true,lanternHold:true,distinctLamp:true,turns:true,rolledAgain:true,crossing:true,skirts:true,behind:true,reclack:true,late:true,pickupAnswer:true,photograph:true,regrouped:true,noFreeEvidence:true});
   assert.deepEqual(errors,[]);
-  console.log('PASS: 24 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
+  console.log('PASS: 28 rare fixture and room-behavior paths, retained physical evidence, no automatic credit');
 }finally{await browser.close();}

@@ -84,21 +84,33 @@ function hair(o,length,volume,seed){
 const faces={
  shroud(o){porcelain(o,.112,.193,false,0);
   for(const x of [-.104,.104])box(o,soot,x,.04,.025,.020,.048,.158,x*.2);
+  // An empty face stays empty: worn edges, never drawn-in eyes.
+  cord(o,raw,[-.088,.077,-.084],[-.077,-.079,-.083],.005);
+  cord(o,cloth,[-.059,-.159,-.083],[-.032,-.178,-.083],.006);
  },
  small(o){porcelain(o,.242,.269,true,1);
   for(const x of [-.20,.20])box(o,cloth,x,-.01,.046,.042,.081,.198,x*.39);
+  cord(o,cloth,[.102,.157,-.086],[.065,.103,-.086],.006);
+  cord(o,rust,[-.107,-.195,-.088],[-.071,-.151,-.087],.008);
  },
- heavy(o){backing(o,.146,.156);hair(o,.71,.170,1.3);},
+ heavy(o){backing(o,.146,.156);hair(o,.71,.170,1.3);
+  const locks=o.getObjectByName('Trailing locks');
+  cord(locks,cloth,[-.100,.083,-.092],[.103,.057,-.108],.009);
+  cord(locks,ink,[-.098,.037,-.104],[-.059,-.127,-.130],.012);
+ },
  rainwatch(o){
   backing(o,.111,.222);
   plate(o,ink,[[-.114,.145],[.087,.164],[.113,-.174],[-.035,-.234],[-.119,-.093]],[],-.060,.028);
   for(const side of [-1,1]){
    plate(o,raw,[[side*.086,.185],[side*.211,.13],[side*.167,-.28],[side*.104,-.22],[side*.089,-.061]],[],-.082,.055);
+   cord(o,cloth,[side*.118,.117,-.093],[side*.137,-.214,-.091],.007);
   }
  },
  'night-porter'(o){
   porcelain(o,.097,.143,true,1);
   box(o,ink,.015,-.063,-.093,.050,.010,.013,-.31);
+  cord(o,soot,[-.054,-.079,-.085],[-.007,-.101,-.086],.005);
+  cord(o,raw,[-.068,.112,-.086],[-.036,.129,-.087],.005);
  },
  groundskeeper(o){
   backing(o,.151,.159);
@@ -109,12 +121,16 @@ const faces={
    cord(o,cloth,[x,.142,-.06],[x-.046*Math.sin(k),.192+.049*Math.cos(k),-.045],.008);
   }
   seam(o,ink,[-.096,-.075],[.106,-.118],6,.026,-.08);
+  cord(o,soot,[-.156,.087,-.086],[-.133,-.072,-.087],.009);
+  cord(o,rust,[-.132,-.058,-.092],[.048,-.17,-.082],.006);
  },
  cinder(o){
   backing(o,.131,.197);
   plate(o,nickel,[[-.126,.194],[.117,.162],[.162,.107],[.134,-.129],[.082,-.202],[-.13,-.179],[-.158,.052]],
    [[-.003,.086,.095,.038,-.06]],-.071,.104);
   box(o,soot,-.009,.086,-.026,.208,.081,.012,-.06);
+  for(const x of [-.117,.116])cord(o,raw,[x,.154,-.078],[x*.94,.036,-.077],.006);
+  box(o,ink,.007,-.077,-.079,.121,.013,.019,.06);
   for(const side of [-1,1]){
    const pin=put(o,new T.CylinderGeometry(.041,.041,.039,7),nickel,side*.162,.018,.070);
    pin.rotation.z=Math.PI/2;
@@ -122,10 +138,21 @@ const faces={
   }
   cord(o,raw,[-.113,-.095,-.082],[-.065,-.152,-.082],.006);
  },
- stoop(o){backing(o,.162,.17);hair(o,.79,.176,2.28);},
- drifter(o){porcelain(o,.139,.207,false,2);},
+ stoop(o){backing(o,.162,.17);hair(o,.79,.176,2.28);
+  const locks=o.getObjectByName('Trailing locks');
+  cord(locks,0x2b2726,[.044,.158,-.092],[-.021,-.29,-.145],.011);
+  cord(locks,ink,[.086,.132,-.102],[.059,-.34,-.116],.008);
+ },
+ drifter(o){porcelain(o,.139,.207,false,2);
+  cord(o,rust,[.012,.196,-.085],[.051,.030,-.086],.006);
+  cord(o,ink,[.050,.032,-.089],[.016,-.063,-.088],.005);
+ },
  warped(o){porcelain(o,.137,.181,false,1);
-  for(const x of [-.109,.109])round(o,woodDust(),x,-.143,.026,.039,.042,.048);
+  for(const x of [-.109,.109]){
+   round(o,woodDust(),x,-.143,.026,.039,.042,.048);
+   cord(o,soot,[x,.059,-.086],[x*.77,-.109,-.087],.005);
+  }
+  cord(o,raw,[.036,-.11,-.086],[.085,-.154,-.086],.005);
  }
 };
 // Dark backing joins the mask physically to the skull in profile; the thin

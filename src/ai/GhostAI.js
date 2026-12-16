@@ -6,6 +6,7 @@ import { installIntruderSilhouettes,fitIntruderSilhouette } from "./IntruderSilh
 import { poseSignature } from "./IntruderSignatures.js";
 import { poseAfterbeat } from "./IntruderAfterbeat.js";
 import { IntruderTurn,poseIntruderTurn } from "./IntruderTurn.js";
+import { poseIntruderArrival } from "./IntruderArrival.js";
 import { addIntruderKit } from "./IntruderKit.js";
 import { articulatedArm, installGhostLimbs, placeGhostFeet,placeBridgeHands,holdLowHands } from "./GhostLimbs.js";
 import { MarrowCadence } from './MarrowCadence.js';
@@ -999,6 +1000,7 @@ export class GhostAI {
       this.intruderTurn.advance(dt,speed,yawRate);
       poseIntruderTurn(look.id,this.intruderTurn,torso,ghost.userData.neck,armRig,
         ghost.userData.intruderKit.faces[look.id],f);
+      poseIntruderArrival(look.id,t,torso,ghost.userData.neck,armRig);
       if(look.id!=='heavy')p.rise+=torso.position.y-hipY;
       else {
         p.rise+=.14;

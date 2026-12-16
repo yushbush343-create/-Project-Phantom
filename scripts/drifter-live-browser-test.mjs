@@ -95,10 +95,11 @@ try {
   await page.waitForFunction(()=>window.projectPhantom);
   await tap('#menu-settings');await tap('[data-graphics-preset="performance"]');await tap('#hud-close');
   let drifter=false;
-  for(let n=0;n<32;n++){
+  for(let n=0;n<96;n++){
     await tap('#menu-play');
-    drifter=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile==='drifter');
-    log({briefing:n+1,drifter});
+    const rolled=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile);
+    drifter=rolled==='drifter';
+    log({briefing:n+1,rolled,drifter});
     if(drifter)break;
     await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   }

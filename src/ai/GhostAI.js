@@ -85,7 +85,7 @@ const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PAT
 export class GhostAI {
   constructor(game) {
     this.game = game;
-    this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;
+    this.facelessAnchor = new THREE.Vector3();this.facelessHadSight=false;this.facelessPause=0;
     this.boundPause = 0;
     this.marrowCadence = new MarrowCadence();
     this.marrowStartPending = false;
@@ -263,7 +263,7 @@ export class GhostAI {
     if (next === "warning") {
       this.setStatus(this.profileKey==="hollow"?"ROOM FALLS SILENT · TAKE COVER":HUNT_WARNING_STATUS);
     } else if (next === "hunt") {
-      this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;
+      this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
       this.hasHunted = true;
       this.warningRange = 0;
       this.huntSightTime = 0;this.rareBeamTime=0;this.drownedWasWet=false;this.drownedStumble=0;
@@ -688,7 +688,7 @@ export class GhostAI {
           }
         }
         if(this.profileKey==='faceless'){
-          this.facelessHadSight=true;
+          this.facelessHadSight=true;this.facelessPause=0;
           this.facelessAnchor.copy(this.group.position);
         }
         this.huntSightTime += dt;
@@ -729,7 +729,13 @@ export class GhostAI {
         this.rareBeamTime=0;
         this.lostSightTime+=dt;
         this.huntSightTime = Math.max(0, this.huntSightTime - dt * this.tuning.huntAccelerationDecay);
-        if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed+cadence,dt);
+        if(this.profileKey==="faceless"&&this.facelessHadSight&&this.lostSightTime>=.18&&this.lostSightTime<=.35&&
+           this.game.session?.rareDiaryActive("faceless",0)&&this.game.session.witnessRareDiary(
+             "faceless",0,this.group.position,"The pursuer stops dead for a breath.","breath")){
+          this.facelessPause=.38;
+        }
+        if(this.facelessPause>0)this.facelessPause=Math.max(0,this.facelessPause-dt);
+        else if(this.lastKnownPosition) this.moveToward(this.lastKnownPosition,this.tuning.huntSpeed+cadence,dt);
         if(this.lostSightTime>=this.tuning.sightGrace) {
           if(this.profileKey==='faceless'&&this.facelessHadSight)
             this.game.session?.emitFacelessShear?.(this.facelessAnchor,this.group.rotation.y);
@@ -845,7 +851,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;
+    this.boundPause=0;this.driftDiversion=null;this.lanternRareHold=0;this.graveDetour=null;this.marrowCadence.reset();this.marrowStartPending=false;this.marrowHadSight=false;this.marrowStall=0;this.facelessHadSight=false;this.facelessPause=0;
     this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.knockerApproachTime = 0; this.paleApproachTime = 0; this.graveOpeningTime = 0; this.usherOpeningTime = 0; this.watcherOpeningTime = 0; this.watcherStride = 0; this.propOpeningTime = 0; this.hushOpeningTime = 0; this.lanternOpeningTime = 0; this.driftOpeningTime = 0; this.wailOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.lurkerHold=0; this.lurkerRetreatLimit=0; this.lurkerRetry=0; this.lurkerBurst=0; this.drownedApproachTime = 0; this.drownedWasWet=false; this.drownedStumble=0;
     this.pilgrimStop = 0; this.pilgrimStride = 0; this.pilgrimDetourWait=0;

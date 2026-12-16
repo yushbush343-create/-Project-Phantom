@@ -1278,3 +1278,9 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] Staying near its settled original register without disturbing it can reveal fresh tally marks in the margin. A separate rare variant turns the revised writing into mirror script after the moved register is placed and the ghost makes its actual return pass.
 - [x] Both physical canvas changes, the single Writing Book reading and normal wall, hunt and replay regressions passed controlled Chromium on the production web build. Twenty-three ghost profiles have both rare traits, eight remain. No new APK or physical Tecno verification.
+
+### Faceless rare-trait checkpoint
+
+- [x] Losing sight during a real chase can briefly stop the pursuit before the standard search. This does not extend the hunt, enable a hit through walls, or move the original after-hunt evidence.
+- [x] Holding the UV beam on its actual after-hunt marks can make the existing streak fan out, without another scan record. The effect is not visible with the flashlight or through a wall.
+- [x] Both rare paths and the ordinary hunt-only silhouette, aim, walls, single credit and reset regression passed controlled Chromium. Production build passed. Twenty-four profiles have both rare traits, seven remain. No new APK or physical Tecno verification.

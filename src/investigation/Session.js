@@ -1065,7 +1065,7 @@ export class Session {
     this.wailResidue.update(dt);
     this.boundThreshold.update(dt);
     this.scribeWriting.update(dt,this.rareFixtureTraits("scribe","fabric"));
-    this.facelessShear.update(this.activeTool);
+    this.facelessShear.update(this.activeTool,dt,this.rareFixtureTraits("faceless",null));
     this.undertakerFocus.update(dt);
     this.widowTrace.update(this.activeTool);
     if(this.phase==='playing'&&this.ghostCase.behaviorProfile==='fever'){

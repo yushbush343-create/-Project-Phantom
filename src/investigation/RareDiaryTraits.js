@@ -13,6 +13,10 @@ export const RARE_DIARY_TRAITS = {
     'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
     'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
   ],
+  faceless: [
+    'After losing sight of you mid-chase, it can stop for a breath instead of immediately following your last position.',
+    'Hold UV on its after-hunt streak and the scratches can fan apart. They still count as one reading.'
+  ],
   scribe: [
     'Stay near its finished first page, without moving the register, and new tally marks can appear in the margin.',
     'After the Scribe revises a moved register, the new line can turn into mirror writing as you watch nearby.'

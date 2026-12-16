@@ -20,7 +20,10 @@ export class FacelessShear {
     this.mesh.add(new THREE.Mesh(shape,material));game.scene.add(this.mesh);
     this.reset();
   }
-  reset(){this.recordId=null;this.mesh.visible=false;}
+  reset(){
+    this.recordId=null;this.mesh.visible=false;this.uvHold=0;this.fanRevealed=false;
+    this.mesh.children[0].scale.x=1;
+  }
   leave(anchor,yaw,emit){
     if(this.recordId!==null||!anchor||!inHouse(anchor.x,anchor.z))return false;
     this.mesh.position.copy(anchor).setY(.052);
@@ -34,8 +37,14 @@ export class FacelessShear {
     return this.toward.lengthSq()<14.44&&this.game.camera.getWorldDirection(this.look).dot(this.toward.normalize())>.73&&
       this.sightline.clear(player,a);
   }
-  update(tool){
+  update(tool,dt=0,rare=null){
     this.mesh.visible=this.recordId!==null&&tool==='uv-light'&&!this.game.isHiding&&this.aimed(this.game.camera.position);
+    this.uvHold=this.mesh.visible&&rare?.active(1)?this.uvHold+dt:0;
+    if(this.uvHold>=.55&&rare.witness(1,this.mesh.position,"The streak fans out under steady UV.")){
+      this.fanRevealed=true;
+      this.uvHold=0;
+    }
+    this.mesh.children[0].scale.x=this.fanRevealed&&this.mesh.visible?1.9:1;
   }
   canScan(record,p,tool){
     return record.id!==this.recordId||(!this.game.isHiding&&this.sightline.clear(p,this.mesh.position)&&

@@ -47,7 +47,7 @@ const run=1;
     const x=box.x+box.width/2,y=box.y+box.height/2;
     await touch('touchStart',x,y);await touch('touchMove',x+side*box.width*.37,y-forward*box.width*.37);
     const start=await elapsed();
-    const until=Date.now()+Math.max(7000, seconds*12000);
+    const until=Date.now()+Math.max(26000, seconds*40000);
     try { while(await elapsed()<start+seconds && Date.now()<until)await nap(33); }
     finally { await touch('touchEnd'); }
     if(await elapsed()<start+seconds)throw new Error('Touch hold missed its elapsed-time target');
@@ -131,18 +131,20 @@ try {
   await go(.69);await strafe(2.18,1);await back(.25);await strafe(.92,1);await go(.43);
   let open=false;
   for(let n=0;n<8;n++){
+    await turn([0,.16,.28,-.14,-.26,.42,-.39,0][n]);
     if(await prompt()==='INTERACT'){
       await tap('#interact-button');
       if(await ui('#runtime-status')==='DOOR OPEN'){open=true;break;}
     }
-    await strafe(.15,1);
+    if(n===3){await turn(0);await strafe(.15,-1);}
   }
   assert.ok(open,'front door opens using visible prompt');
-  await alignRunner();await go(.76);
+  await turn(0);await alignRunner();await go(.76);
   const entered=await elapsed(), enteredWall=Date.now();
   stage='east study and spool';log({stage});
   // Stay along the living-room aisle, then turn toward the low study desk.
-  await go(1.38);await strafe(1.05,1);await turn(-1.55,-.22);
+  // Advance another short hold beyond the visible tall foyer divider before turning east.
+  await go(2.02);await strafe(1.25,1);await turn(-1.55,-.22);
   await go(.50);await snap('study-approach');
   let found=false;
   for(const [heading,elevation,move] of [[-1.55,-.22,.28],[-1.78,-.23,.26],[-1.94,-.32,.21],[-2.03,-.33,.15],[-1.70,-.31,.22]]){

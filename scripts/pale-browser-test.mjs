@@ -23,12 +23,13 @@ try {
     const noPlayerCredit=held&&dropped&&!s.activity.records.length&&trace.recordId===null;
     g.looseProps.reset();
     g.camera.position.set(5.5,1.65,1.85);
-    a.hasLineOfSight=()=>false;
+    a.hasLineOfSight=()=>true;
     a.setState('patrol');
     const start=a.group.position.clone();
     for(let i=0;i<80&&trace.recordId===null;i++){
       g.looseProps.update(.05);a.update(.05);s.update(.05);
     }
+    const readableOpening=a.state==='patrol'&&trace.recordId!==null;
     const traveled=original.x-trace.refreshAnchor().x;
     const record=s.activity.records.find(r=>r.key==='displaced');
     const stationaryWhenConfirmed=!!record&&!g.looseProps.jobs.has(trace.prop);
@@ -47,9 +48,11 @@ try {
     s.activeTool='motion-sensor';s.scan();s.scan();
     const oneCredit=!!record&&record.consumed&&s.found.has('displaced')&&s.activity.records.filter(r=>r.key==='displaced').length===1;
     const diagnostics={start:start.toArray(),pos:a.group.position.toArray(),blocked:a.isBlocked(start.x,start.z),original:original.toArray(),anchor:anchor.toArray(),traveled};
+    for(let i=0;i<175&&a.state!=='hunt';i++){a.update(.05);s.update(.05);}
+    const ordinaryHunt=a.state==='hunt';
     s.finish('wrong');s.reset();
     const reset=trace.recordId===null&&!trace.rolling&&!s.activity.records.length&&trace.refreshAnchor().distanceTo(original)<.02;
-    return {checks:{noPlayerCredit,stationaryWhenConfirmed,intentional,cannotScanCarried,followsAfterDrop,wrong,oneCredit,reset},diagnostics};
+    return {checks:{noPlayerCredit,stationaryWhenConfirmed,intentional,readableOpening,ordinaryHunt,cannotScanCarried,followsAfterDrop,wrong,oneCredit,reset},diagnostics};
   },ENTITIES.findIndex(e=>e.profile==='pale'));
   for(const [key,passed] of Object.entries(result.checks))assert.equal(passed,true,key+': '+JSON.stringify(result));
   assert.deepEqual(errors,[]);

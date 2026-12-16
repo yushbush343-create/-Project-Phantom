@@ -961,3 +961,5 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 
 - [Blackthorn plan](./PROJECT-PHANTOM-PALE-PLAN.md). The east study's small wooden spool rolls and settles through real passive activity. Check where it stops with the starter Motion Sensor. Manual movement cannot generate the evidence, but a valid clue follows the prop after it is moved. Scan cannot confirm while held. Hunt-only visibility, ordinary recovery, maps and gear unchanged.
 - Production build, controlled Chromium and existing unit regressions passed. Ordinary earned-save touch and physical Tecno remain open. No APK distributed.
+
+- An ordinary earned touch case reached the east side but the Pale Child hunted before its spool evidence formed. Its first study approach now has 5.5 seconds of real passive patrol before it can hunt once the player comes within range, even if walking or scanner noise would derail the first pass. This is limited to the first hunt. Controlled Chromium verifies genuine roll/scan and an ordinary hunt after the opening; the revised natural touch case remains open.

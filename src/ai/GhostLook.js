@@ -101,6 +101,7 @@ export function applyGhostLook(ghost,index){
  trim.faceShadow.visible=head.visible;
  trim.faceShadow.position.set(head.position.x,head.position.y+.038,head.position.z-.12);
  trim.shoulders.forEach((piece,i)=>{piece.position.x=(i===0?-1:1)*(look.id==='heavy'?.35:.285);});
+ ghost.userData.frayedHems?.material.color.setHex(look.robe).lerp(new THREE.Color(0xa5bac0),.32);
  ghost.scale.set(look.width,1,1);
  return look;
 }

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { attachToolReadout } from "./ToolReadout.js";
 
 // Use the same silhouettes as the real pickups, not inventory icons or rack geometry.
 export function createHeldEquipment(pickup, itemId) {
@@ -48,6 +49,7 @@ export function createHeldEquipment(pickup, itemId) {
   const roll=compact ? -.12 : .082;
   held.userData.pose={tilt,yaw,roll};
   held.rotation.set(tilt,yaw,roll);
+  attachToolReadout(held,itemId);
   return held;
 }
 

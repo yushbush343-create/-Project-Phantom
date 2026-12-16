@@ -84,6 +84,8 @@ const LOCAL_PATROLS = {mourner:WIDOW_PATROL,hollow:MARROW_PATROL,widow:WIDOW_PAT
 
 import { addGhostConstruction, addGhostEntranceFX, applyGhostLook, makeGhostFace, makeGhostMantle, rollGhostLook } from "./GhostLook.js";
 
+import { addFrayedHems, makeGhostSleeve, makeHoodShell, useShroudDepth } from "./ShroudDepth.js";
+
 export class GhostAI {
   constructor(game) {
     this.game = game;
@@ -136,15 +138,17 @@ export class GhostAI {
       makeGhostMantle(),
       new THREE.MeshBasicMaterial({ color: 0x182329, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, vertexColors:true })
     );
+    useShroudDepth(robe.material);
     robe.position.y = 0;
     robe.rotation.y = 0.3;
     ghost.add(robe);
     // A recessed face and torn, asymmetrical shoulders keep the silhouette readable
     // without relying on expensive skinned meshes or screen-space effects.
     const hood = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0x1a282d, transparent: true, opacity: .95 })
+      makeHoodShell(),
+      new THREE.MeshBasicMaterial({ color: 0x1a282d, transparent: true, opacity: .95, side:THREE.DoubleSide,vertexColors:true })
     );
+    useShroudDepth(hood.material);
     hood.position.y = 1.56; hood.scale.set(.85, 1.18, .86); ghost.add(hood);
     const head = new THREE.Mesh(
       makeGhostFace(),
@@ -167,8 +171,8 @@ export class GhostAI {
     split.name="old-mouth-right";split.position.set(.055,1.438,-.326); split.rotation.z=-.65; ghost.add(split);faceDetails.push(split);
     const arms = [];
     for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.ConeGeometry(.19, 1.15, 6),
-        new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .76, depthWrite: false }));
+      const arm = new THREE.Mesh(makeGhostSleeve(),
+        new THREE.MeshBasicMaterial({ color: 0x1d2b30, transparent: true, opacity: .88, depthWrite: false, side:THREE.DoubleSide, vertexColors:true }));
       arm.position.set(side * .43, .83, 0); arm.rotation.z = side * -.22; ghost.add(arm); arms.push(arm);
     }
     const aura = new THREE.Mesh(
@@ -190,6 +194,7 @@ export class GhostAI {
     ghost.userData.parts = { robe, hood, head, arms, aura, halo, eyeMaterial };
     addGhostConstruction(ghost);
     addGhostEntranceFX(ghost);
+    ghost.userData.frayedHems=addFrayedHems(ghost);
     return ghost;
   }
 
@@ -914,6 +919,11 @@ export class GhostAI {
     const waves=Math.sin(t*8.1);
     robe.rotation.z=waves*.047+.035;
     robe.rotation.y=.3+Math.sin(t*4.4)*.054;
+    const hem=this.group.userData.frayedHems;
+    hem.rotation.set(Math.sin(t*4.5)*.09,.30+Math.sin(t*5.3)*.12,waves*.053);
+    hem.scale.y=this.appearance.height;
+    hem.position.y=this.appearance.id==='drifter'?.16:0;
+
     hood.rotation.x=Math.sin(t*6.3+.8)*.078+.06;
     arms.forEach((arm,i)=>{
       const side=i===0?-1:1;

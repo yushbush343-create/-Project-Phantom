@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { updateToolReadout } from './ToolReadout.js';
 const COLORS={'emf-reader':0xffc972,'uv-light':0xb396ff,thermometer:0xa5e3fa,
  'motion-sensor':0xb6edca,'spirit-box':0x9acdfb,flashlight:0xffe7ba,
  'laser-projector':0xb4ed97,'writing-book':0xfddcb4,'video-camera':0xaee1ef,
@@ -44,6 +45,7 @@ export class FieldVisuals{
   this.uv.visible=this.game.heldEquipment?.userData.itemId==='uv-light'&&!this.game.isHiding;
   this.uv.material.opacity=.014+(this.tool==='uv-light'&&visible?.018*(1-this.age/this.life):0);
   this.group.visible=visible;
+  updateToolReadout(this.game.heldEquipment,this.kind,this.tool,visible?this.age/this.life:1);
   if(!visible)return;
   const t=this.age/this.life,fade=Math.sin(Math.PI*t)*(1-.47*t);
   const radio=['spirit-box','rf-detector'].includes(this.tool);

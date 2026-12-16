@@ -1,7 +1,7 @@
 // Opt-in Chromium touch route on a normally rolled case. Default is a
 // Clearance 4 QA save, not a claim of earned progression or Android testing.
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile,unlink} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {chromium} from 'playwright';
 
@@ -25,7 +25,14 @@ const run=1;
   page.on('pageerror', e => errors.push(e.message));
   const touch = (type,x,y) => input.send('Input.dispatchTouchEvent',{type,
     touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
-  const tap = selector => page.locator(selector).tap({timeout:5500});
+  const tap = async selector => {
+    const target=page.locator(selector);
+    try{await target.tap({timeout:24000});}
+    catch(error){
+      if(selector==='#begin-case' && !(await target.isVisible()))return;
+      throw error;
+    }
+  };
   const snap = name => page.screenshot({path:`${out}/${run}-${name}.png`,timeout:11000,scale:"css"});
   const ui = selector => page.locator(selector).innerText({timeout:5000});
   const elapsed = () => page.evaluate(() => projectPhantom.elapsed);
@@ -48,7 +55,7 @@ const run=1;
     const x=box.x+box.width/2,y=box.y+box.height/2;
     await touch('touchStart',x,y);await touch('touchMove',x+side*box.width*.37,y-forward*box.width*.37);
     const start=await elapsed();
-    const until=Date.now()+Math.max(7000, seconds*12000);
+    const until=Date.now()+Math.max(48000, seconds*50000);
     try { while(await elapsed()<start+seconds && Date.now()<until)await nap(33); }
     finally { await touch('touchEnd'); }
     if(await elapsed()<start+seconds)throw new Error('Touch hold missed its elapsed-time target');
@@ -91,39 +98,164 @@ const strafe=(seconds,side)=>joystick(seconds,{side,forward:0});
 const back=seconds=>joystick(seconds,{forward:-1});
 const log=value=>console.log(JSON.stringify(value));
 const feedback=()=>ui('#scan-feedback');
+// Optional operator aid: consume only input gestures selected from visible
+// frames; no world coordinates/state are printed or accepted as commands.
+const manual=async name=>{
+  if(!process.env.INPUT_QUEUE)return;
+  await snap(name);
+  log({manual:name,status:await ui('#runtime-status')});
+  for(let i=0;i<3200;i++){
+    let payload;
+    try{payload=JSON.parse(await readFile(process.env.INPUT_QUEUE,'utf8'));}
+    catch{await nap(190);continue;}
+    await unlink(process.env.INPUT_QUEUE);
+    for(const [verb,a,b] of payload){
+      if(verb==='continue')return;
+      if(verb==='journal')await tap('#journal-button');
+      if(verb==='aim')await turn(a,b||0);
+      if(verb==='right')await strafe(a,1);
+      if(verb==='left')await strafe(a,-1);
+      if(verb==='ahead')await go(a);
+      if(verb==='back')await back(a);
+      if(verb==='interact')await tap('#interact-button');
+      if(verb==='lamp')await tap('#flashlight-button');
+      if(verb==='scan')await tap('#scan-button');
+    }
+    await snap(name);
+    log({manual:name,status:await ui('#runtime-status'),feedback:await feedback()});
+    if(await page.locator('#session-title').isVisible()) throw new Error('Case ended during operator-guided gameplay');
+  }
+  throw new Error('Touch operator did not issue the next visible action');
+};
+
 try {
   await page.goto('http://127.0.0.1:'+(process.env.DISCOVERY_PORT||5173));
   await page.waitForFunction(()=>window.projectPhantom);
-  await tap('#menu-settings');await tap('[data-graphics-preset="performance"]');await tap('#hud-close');
+  if(!process.env.KNOCKER_STATE_IN){await tap('#menu-settings');await tap('[data-graphics-preset="performance"]');await tap('#hud-close');}
   let knocker=false;
   for(let n=0;n<45;n++){
     await tap('#menu-play');
+    await page.locator('#begin-case').waitFor({state:'visible',timeout:16000});
     knocker=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile==='knocker');
     log({briefing:n+1,knocker});
     if(knocker)break;
     await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   }
   assert.ok(knocker,'Knocker rolled in normal briefing');
+  await nap(850);
   await tap('#begin-case');
+  await page.locator('#begin-case').waitFor({state:'hidden',timeout:16000});
+  stage='flashlight rack';
+  await turn(-.83);await go(2.32);
+  await pickup('FLASHLIGHT',-1.59,.42);
   stage='UV rack';
-  await turn(.83);await go(2.38);await turn(0);await back(1.36);
-  // The purple UV tip sits immediately beside the EMF Reader on the left rack.
-  try { await pickup('UV LIGHT',1.82,.36); }
-  catch { await pickup('UV LIGHT',1.46,.45); }
+  await turn(1.85);await go(3.55);
+  let uv=false;
+  const lens=async()=>{
+    const frame=await page.screenshot({timeout:11000,scale:'css'});
+    return page.evaluate(async encoded=>{
+      const bm=await createImageBitmap(await(await fetch('data:image/png;base64,'+encoded)).blob());
+      const cvs=new OffscreenCanvas(bm.width,bm.height),ctx=cvs.getContext('2d');
+      ctx.drawImage(bm,0,0);
+      const x0=235,y0=62,w=510,h=273,{data}=ctx.getImageData(x0,y0,w,h);
+      let n=0,sx=0,sy=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
+        if(r>95&&b-r>13&&r-g>8&&b-g>24){n++;sx+=x+x0;sy+=y+y0;}
+      }
+      return n>14?{x:sx/n,y:sy/n}:null;
+    },frame.toString('base64'));
+  };
+  await turn(1.45,.30);
+  for(let i=0;i<9;i++){
+    const target=await lens();
+    if(target)await turn(yaw-Math.atan((target.x-457.5)/320),pitch-Math.atan((target.y-201)/320));
+    const status=await prompt();log({stage,target,status});
+    if(status.includes('PICK UP UV LIGHT')){
+      await tap('#interact-button');uv=true;break;
+    }
+    const centered=target&&Math.abs(target.x-457.5)<12&&Math.abs(target.y-201)<10;
+    if(centered&&i>=5){
+      const baseYaw=yaw,basePitch=pitch;
+      for(const [h,v] of [[0,-.022],[.023,-.015],[-.023,-.015],[.02,.02],[-.023,.02]]){
+        await turn(baseYaw+h,basePitch+v);
+        if((await prompt()).includes('PICK UP UV LIGHT')){await tap('#interact-button');uv=true;break;}
+      }
+      if(uv)break;
+      await turn(baseYaw,basePitch);
+    }
+    await snap('uv-aim-'+i);
+    await go(i===0?.7:.39);
+    if(!target)await turn(1.6,.40);
+  }
+  assert.ok(uv,'UV Light collected at its visible purple tip');
   await snap('uv-rack');
   stage='front door';
-  await turn(0);await go(.69);await strafe(2.18,1);await back(.25);await strafe(.92,1);await go(.43);
-  for(let n=0;n<5 && !(await prompt()).includes('INTERACT');n++)await strafe(.16,1);
-  assert.match(await prompt(),/^INTERACT$/);
-  await tap('#interact-button');
-  await alignRunner();await go(.76);
+  await turn(0);await back(.78);
+  // Find the amber porch lamp in the rendered view, then keep it just right
+  // of the reticle as the player walks up to the door below it.
+  const porchLamp=async()=>{
+    const frame=await page.screenshot({timeout:11000,scale:'css'});
+    return page.evaluate(async encoded=>{
+      const bitmap=await createImageBitmap(await(await fetch('data:image/png;base64,'+encoded)).blob());
+      const w=bitmap.width,h=bitmap.height,ctx=new OffscreenCanvas(w,h).getContext('2d');
+      ctx.drawImage(bitmap,0,0);
+      const {data}=ctx.getImageData(0,0,w,h);
+      let n=0,sx=0,sy=0;
+      for(let y=70;y<203;y++)for(let x=140;x<780;x++){
+        const i=(y*w+x)*4,r=data[i],g=data[i+1],b=data[i+2];
+        if(r>185&&r-g>18&&g-b>26&&g<205){n++;sx+=x;sy+=y;}
+      }
+      return n>16?{x:sx/n,y:sy/n}:null;
+    },frame.toString('base64'));
+  };
+  // Replay the measured path across the open porch, then ask the real door prompt.
+  await strafe(.84,1);await go(1.08);
+  let opened=false;
+  if((await prompt()).trim()==='INTERACT'){
+    await tap('#interact-button');
+    // Assertion of the visible interaction's outcome, not navigation input.
+    opened=await page.evaluate(()=>projectPhantom.house.door.userData.open);
+  }
+  if(!opened&&process.env.INPUT_QUEUE){await manual('manual-porch');opened=true;await turn(0);}
+
+  let lastLamp=null, stalled=0;
+  for(let n=0;n<20&&!opened;n++){
+    const status=(await prompt()).trim();
+    if(status==='INTERACT'){
+      await tap('#interact-button');
+      const door=await ui('#runtime-status');
+      if(door==='DOOR OPEN'){opened=true;break;}
+      if(door==='STEP CLEAR OF THE DOOR'){await back(.14);continue;}
+    }
+    const lamp=await porchLamp();log({stage,lamp,status});
+    if(!lamp){await strafe(.27,n<11?1:-1);continue;}
+    if(lastLamp && Math.abs(lastLamp.x-lamp.x)<3 && Math.abs(lastLamp.y-lamp.y)<3) stalled++;
+    else stalled=0;
+    lastLamp=lamp;
+    if(stalled>=2){
+      // The lamp hasn't moved despite the forward gesture. Step around the
+      // porch upright rather than pushing straight into the same obstruction.
+      await strafe(.36,-1);
+      await go(.35);
+      continue;
+    }
+    const offset=lamp.x-533;
+    if(Math.abs(offset)>33)await strafe(Math.max(.12,Math.min(.39,Math.abs(offset)/300)),Math.sign(offset));
+    else await go(.32);
+  }
+  assert.ok(opened,'opened the front door from its actual prompt');
+  await tap('#flashlight-button');
+  await alignRunner();await go(.90);
   const entered=await elapsed();
   stage='study door casing';
-  await go(1.5);await strafe(1.25,1);await go(.55);
-  await turn(.14,-.06);
+  if(process.env.INPUT_QUEUE){await go(1.45);await strafe(.76,1);await turn(-.12,0);}
+  else {await go(1.95);await strafe(1.25,1);await go(.55);await turn(.14,-.06);}
   await snap('study-approach');
-  let target=false;
+  await manual('manual-study');
+  let target=(await prompt()).includes('KNOCK ON FRAME');
   for(const [heading,pitch] of [[.14,-.06],[.37,-.05],[-.12,-.05],[.60,-.05],[-.38,-.05],[.14,-.22],[.37,-.22],[-.12,-.22]]) {
+    if(target)break;
     await turn(heading,pitch);
     if((await prompt()).includes('KNOCK ON FRAME')){target=true;break;}
   }

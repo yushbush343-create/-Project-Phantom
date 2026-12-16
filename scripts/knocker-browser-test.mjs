@@ -17,7 +17,7 @@ try {
     g.stop();
     g.camera.position.set(3.2,1.65,-.94);
     s.setEntity(index);a.reset();
-    a.hasLineOfSight=()=>false;
+    a.hasLineOfSight=()=>true;
     a.setState('patrol');
     const knocks=[];
     const strike=s.knockerStrike.bind(s);
@@ -47,11 +47,33 @@ try {
     const blockedScan=!!record&&!record.consumed;
     g.camera.position.set(at.x,1.65,at.z+1.05);s.scan();s.scan();
     const oneCredit=!!record&&record.consumed&&s.found.size===1&&s.found.has('imprint');
+    for(let i=0;i<190 && a.state!=='hunt';i++){a.update(.05);s.update(.05);}
+    const ordinaryHunt=a.state==='hunt';
     s.finish('wrong');s.reset();
     const reset=trace.recordId===null&&!trace.mark.visible&&!trace.exchange.canReply()&&!s.activity.records.length;
-    return {premature,natural,blockedResponse,grounded,wrong,uvOnly,blockedScan,oneCredit,reset};
+    return {premature,natural,blockedResponse,grounded,wrong,uvOnly,blockedScan,oneCredit,ordinaryHunt,reset};
   },ENTITIES.findIndex(e=>e.profile==='knocker'));
   for(const [key,passed] of Object.entries(result))assert.equal(passed,true,key+': '+JSON.stringify(result));
+  // Check the actual reticle, contextual prompt and touch handler, not
+  // only the exchange methods. Separated from the ordinary earned run.
+  const control=await page.evaluate(index=>{
+    const g=projectPhantom,s=g.session,a=g.ghostAI,trace=s.knockerTrace;
+    g.stop();s.phase='playing';s.overlay.hidden=true;
+    s.setEntity(index);a.reset();a.hasLineOfSight=()=>false;a.setState('patrol');
+    const at=trace.anchor;
+    g.camera.position.set(at.x,1.65,at.z+1.05);
+    g.camera.lookAt(at);
+    for(let i=0;i<80&&!trace.exchange.canReply();i++){a.update(.05);s.update(.05);}
+    g.updateInteractionPrompt(1);
+    return {window:trace.exchange.canReply(),target:g.interactionTarget()?.name,
+      prompt:document.querySelector('#runtime-status').textContent};
+  },ENTITIES.findIndex(e=>e.profile==='knocker'));
+  assert.equal(control.window,true);
+  assert.equal(control.target,'Study Jamb');
+  assert.match(control.prompt,/KNOCK ON FRAME/);
+  await page.locator('#interact-button').tap({timeout:24000});
+  const fromTouch=await page.evaluate(()=>projectPhantom.session.activity.records.some(r=>r.key==='imprint'&&r.reason==='frame-reply'));
+  assert.equal(fromTouch,true,'ordinary touchscreen Interact reaches the open replay window');
   assert.deepEqual(errors,[]);
   console.log('PASS: natural coded call, physical reply, UV trace, occlusion, one credit and replay',result);
 }finally{await browser.close();}

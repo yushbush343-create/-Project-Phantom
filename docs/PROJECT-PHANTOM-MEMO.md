@@ -963,3 +963,7 @@ One activation per investigation, restored on a fresh case or replay. Use a touc
 - Production build, controlled Chromium and existing unit regressions passed. Ordinary earned-save touch and physical Tecno remain open. No APK distributed.
 
 - An ordinary earned touch case reached the east side but the Pale Child hunted before its spool evidence formed. Its first study approach now has 5.5 seconds of real passive patrol before it can hunt once the player comes within range, even if walking or scanner noise would derail the first pass. This is limited to the first hunt. Controlled Chromium verifies genuine roll/scan and an ordinary hunt after the opening; the revised natural touch case remains open.
+
+### Knocker first-response refinement
+
+- The earned touch case took the real UV pickup and opened the porch before the Knocker hunted on the player’s first approach to the study frame, before the player could answer. The revised first approach grants a 6.4-second bounded window near the ghost; the rhythm starts only when an investigator is within 3.7m of the frame. Opening noise no longer diverts this one call; later hunts are unchanged. Controlled Chromium reproduced the actual reticle and normal Interact handler, a completed reply, physical trace, and ordinary eventual hunt. Revised earned touch remains open; the previous APK candidate must not be distributed.

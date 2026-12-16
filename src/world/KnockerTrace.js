@@ -27,7 +27,7 @@ export class KnockerTrace {
 
   tryMovement(position, strike) {
     const p = this.game.camera.position;
-    if (!inHouse(p.x,p.z) || this.game.isHiding || this.exchange.cooldown || this.exchange.age!==null || this.recordId!==null) return;
+    if (!inHouse(p.x,p.z) || this.game.isHiding || this.exchange.cooldown || this.exchange.age!==null || this.recordId!==null || Math.hypot(p.x-this.anchor.x,p.z-this.anchor.z)>3.7) return;
     if (Math.hypot(position.x-this.anchor.x,position.z-this.anchor.z)>2.1) return;
     this.source.copy(position);
     this.source.y = this.anchor.y;

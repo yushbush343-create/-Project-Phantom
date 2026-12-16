@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { ENTITIES, entityEligible, evidenceVariants } from '../src/investigation/CaseFiles.js';
+import { STARTER_TOOLS } from '../src/progression/Progression.js';
+import { BASE_TUNING, GHOST_PROFILES } from '../src/ai/GhostProfiles.js';
+const bellman=ENTITIES.find(entity=>entity.profile==='bellman');
+assert.ok(bellman,'Bellman has a regular case');
+assert.equal(entityEligible(bellman,STARTER_TOOLS,3),false);
+assert.equal(entityEligible(bellman,STARTER_TOOLS,4),true);
+assert.deepEqual(bellman.evidence,['resonance','writing','cold','imprint','whisper']);
+const variants=ENTITIES.flatMap(evidenceVariants).map(keys=>[...keys].sort().join(','));
+assert.equal(new Set(variants).size,variants.length);
+assert.equal(GHOST_PROFILES.bellman.tuning.cooldownDuration ?? BASE_TUNING.cooldownDuration,10);
+console.log('PASS: Bellman clearance, distinct five-clue starter case and unchanged recovery');

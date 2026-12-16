@@ -483,6 +483,14 @@ export function createHouse(scene) {
   const projectorAnchor=new THREE.Object3D();
   projectorAnchor.position.set(-2.36,1.15,5.28); foyer.add(projectorAnchor);
 
+  // The console owns the little brass bell so the clue follows it when moved.
+  const bellBase = box(.19,.03,.18,mat.trim,-2.23,.825,5.02,foyer);
+  const caretakerBell = new THREE.Mesh(new THREE.SphereGeometry(.08,12,7,0,Math.PI*2,0,Math.PI/2),mat.rust);
+  caretakerBell.name = "CaretakerBell";
+  caretakerBell.position.y = .013;
+  box(.023,.038,.023,mat.metal,0,.082,0,caretakerBell);
+  bellBase.add(caretakerBell);
+
   props.floor("Foyer console",foyer.children.slice(),[-2.8,-1.6,4.9,5.4],[-.19,.13,-.32,0],.81);
   props.item("Visitor register",[folio]);props.item("Vase",[vase]);
   box(0.9,0.06,0.05,mat.trim,1.45,1.75,5.34,foyer);
@@ -649,5 +657,5 @@ export function createHouse(scene) {
   // Enlarge the whole architectural set consistently; gameplay collision and AI use the same scale.
   group.scale.setScalar(HOUSE_SCALE);
   scene.add(group);
-  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
+  return { group, roofGroup, materials: mat, door, occluders, closets, movableFurniture, looseProps:props.loose, closetWalls, wingColliders:[...REAR_SOLID.map(([a,b])=>[a,b,-7.11,-6.89]),...WING_WALLS,...wing.props], wing, ashenFixture, flashlightPickup, displacedBook, coldPane, writingFolio, caretakerBell, projectorFoyer:{anchor:projectorAnchor,vase}, spawn: new THREE.Vector3(0,1.65,12.4) };
 }

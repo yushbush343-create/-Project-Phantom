@@ -8,6 +8,7 @@ import { intersects } from "../world/WalkInClosets.js";
 const FIRST_ENTRY_GRACE = 5.5;
 const ASHEN_OPENING_SECONDS = 6;
 const DROWNED_APPROACH_SECONDS = 5.5;
+const BELLMAN_OPENING_SECONDS = 5.2;
 const HUNT_WARNING_RETRY = .65;
 const HUNT_WARNING_STATUS = "FABRIC RIPS · TAKE COVER";
 const WAYPOINTS = [
@@ -32,7 +33,9 @@ const PILGRIM_PATROL = [[-.75,3.85],[-1.15,1.35],[.60,1.35],[3.35,1.58],[.60,1.3
 const PILGRIM_STOPS = new Set([1,3]);
 const DROWNED_PATROL = [[-1.32,-9.78],[-2.25,-9.26],[-3.02,-8.05],[-1.36,-8.5]]
   .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
-const LOCAL_PATROLS = {drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
+const BELLMAN_PATROL = [[-1.60,4.40],[-1.12,3.42],[.42,2.18],[-1.04,2.76]]
+  .map(([x,z])=>new THREE.Vector3(x,0,z).multiplyScalar(HOUSE_SCALE));
+const LOCAL_PATROLS = {bellman:BELLMAN_PATROL,drowned:DROWNED_PATROL,pilgrim:PILGRIM_PATROL,lurker:LURKER_PATROL,poltergeist:FOYER_PATROL,seamstress:SEAMSTRESS_PATROL,ashen:ASHEN_PATROL};
 
 export class GhostAI {
   constructor(game) {
@@ -40,7 +43,7 @@ export class GhostAI {
     this.state = "manifest";
     this.stateTime = 0;
     this.entryGraceTime = 0;
-    this.ashenOpeningTime = 0; this.drownedApproachTime = 0;
+    this.ashenOpeningTime = 0; this.drownedApproachTime = 0; this.bellmanOpeningTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.whisperCooldown = 0;
     this.lurkerRetreat = null;
@@ -148,7 +151,7 @@ export class GhostAI {
 
   hear(position, radius = 6) {
     if (["hunt", "warning", "manifest", "search", "cooldown"].includes(this.state)) return;
-    if (this.profileKey === "lurker" || this.profileKey === "pilgrim") return;
+    if (this.profileKey === "lurker" || this.profileKey === "pilgrim" || this.bellmanOpeningTime > 0) return;
     // Finish the opening fixture interaction before following a footstep away.
     if (this.ashenOpeningTime > 0 && this.game.session?.ashenFixture?.recordId === null) return;
     if (Math.hypot(this.group.position.x - position.x, this.group.position.z - position.z) > radius * this.tuning.hearingMultiplier) return;
@@ -331,6 +334,7 @@ export class GhostAI {
     this.statusCooldown = Math.max(0, this.statusCooldown - dt);
     this.warningRetry = Math.max(0, this.warningRetry - dt);
     this.ashenOpeningTime = Math.max(0, this.ashenOpeningTime - dt);
+    this.bellmanOpeningTime = Math.max(0, this.bellmanOpeningTime - dt);
     const player = this.game.camera.position;
     const previousX = this.group.position.x, previousZ = this.group.position.z;
     const distance = Math.hypot(this.group.position.x-player.x,this.group.position.z-player.z);
@@ -351,13 +355,16 @@ export class GhostAI {
         // patrol make the soot; a missing fixture cannot disable hunts.
         if (this.profileKey === "ashen" && this.game.session?.ghostCase?.signature.includes("scorch"))
           this.ashenOpeningTime = ASHEN_OPENING_SECONDS;
+        // Let the opening chime occur even when a player waits at the console.
+        // A misplaced bell can't keep hunts disabled beyond this short window.
+        if (this.profileKey === "bellman") this.bellmanOpeningTime = BELLMAN_OPENING_SECONDS;
         this.game.session?.emitActivity?.('state:manifest', this.group.position);
         this.setState("patrol");
       }
     } else if (this.state === "patrol") {
       if (this.profileKey === "pilgrim") this.updatePilgrim(player,distance,inside,visible,dt);
       else if (this.profileKey === "lurker") this.updateLurker(player,distance,inside,visible,dt);
-      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !drownedOpening) {
+      else if (visible && distance < this.tuning.detectionRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening) {
         this.requestHunt(player,this.tuning.detectionRange);
       } else if (this.moveToward(this.waypoints[this.waypoint],this.tuning.patrolSpeed,dt)) {
         this.waypoint=(this.waypoint+1)%this.waypoints.length;
@@ -368,7 +375,7 @@ export class GhostAI {
         this.investigateReached = true;
         this.noiseTimer = this.tuning.investigateLinger;
       }
-      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !drownedOpening) {this.requestHunt(player,this.tuning.investigateRange);}
+      if(visible && distance<this.tuning.investigateRange && !this.warningRetry && !this.ashenOpeningTime && !this.bellmanOpeningTime && !drownedOpening) {this.requestHunt(player,this.tuning.investigateRange);}
       else if(this.noiseTimer<=0) {this.noiseTarget=null;this.setState("patrol");}
     } else if (this.state === "warning") {
       // Hold the public cue above transient pickup/interaction messages. This
@@ -437,6 +444,8 @@ export class GhostAI {
         this.activityCooldown = disturbance || this.game.session?.displaced?.active ? 2.5 : .32;
       }
       if (movedThisFrame) this.game.session?.emitTrailMovement?.(this.group.position);
+      if (this.profileKey === "bellman" && movedThisFrame && this.state === "patrol")
+        this.game.session?.emitBellmanChime?.(this.group.position);
       if (this.profileKey === "drowned" && movedThisFrame && this.state === "patrol")
         this.game.session?.emitWasherCondensation?.(this.group.position);
       if (this.profileKey === "ashen" && (this.state === "patrol" || this.state === "investigate"))
@@ -454,7 +463,7 @@ export class GhostAI {
   }
 
   reset() {
-    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.waypoint = 0;
+    this.state = "manifest"; this.stateTime = 0; this.entryGraceTime = 0; this.ashenOpeningTime = 0; this.bellmanOpeningTime = 0; this.waypoint = 0;
     this.whisperCooldown = 0; this.lurkerRetreat = null; this.drownedApproachTime = 0;
     this.pilgrimStop = 0; this.pilgrimStride = 0;
     this.noiseTarget = null; this.noiseTimer = 0; this.lostSightTime = 0; this.statusCooldown = 0;

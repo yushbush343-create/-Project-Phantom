@@ -14,6 +14,20 @@ const cloth={
  drifter:['#817667','#534545','#a58a77','Twisted costume lining'],
  warped:['#616066','#323139','#9b8a6b','Split-back puppet tailcoat']
 };
+// Large details for gameplay distances, in local pattern coordinates. No
+// added overlays or draw calls. Each line reads as a different construction.
+const repairs={
+ shroud:{line:[[87,16],[98,57],[115,92],[124,130],[122,218]],panel:[[146,104],[163,111],[159,159],[149,175],[139,142]],wet:[126,223,39,31],color:'rgba(19,22,24,.28)'},
+ small:{line:[[63,43],[84,55],[90,86],[82,125],[65,172]],panel:[[141,53],[170,49],[178,75],[174,99],[145,94]],wet:[143,164,31,36],color:'rgba(79,63,46,.26)'},
+ heavy:{line:[[71,72],[97,82],[111,116],[145,138],[164,193]],panel:[[174,42],[201,64],[195,86],[177,100],[166,75]],wet:[92,132,41,32],color:'rgba(51,38,31,.31)'},
+ rainwatch:{line:[[67,55],[90,96],[118,128],[151,145],[189,161]],panel:[[65,22],[100,24],[102,49],[87,75],[59,66]],wet:[183,196,55,61],color:'rgba(28,40,36,.26)'},
+ 'night-porter':{line:[[171,47],[149,77],[148,121],[179,228],[187,245]],panel:[[113,53],[141,48],[155,70],[145,113],[116,112],[106,78]],wet:[69,190,42,62],color:'rgba(23,16,22,.34)'},
+ groundskeeper:{line:[[75,56],[92,84],[113,110],[143,128],[158,179]],panel:[[140,111],[170,108],[171,153],[161,163],[140,152]],wet:[98,178,45,42],color:'rgba(75,61,37,.34)'},
+ cinder:{line:[[83,39],[104,66],[157,70],[174,103],[187,136]],panel:[[112,84],[146,80],[155,110],[138,121],[112,116]],wet:[152,148,52,37],color:'rgba(34,26,23,.38)'},
+ stoop:{line:[[112,27],[97,58],[113,78],[119,148],[109,215]],panel:[[152,74],[173,74],[177,106],[160,120],[150,102]],wet:[124,174,45,49],color:'rgba(41,48,53,.28)'},
+ drifter:{line:[[180,33],[149,63],[103,89],[85,118],[71,177]],panel:[[94,94],[109,103],[110,141],[89,151],[80,122]],wet:[169,196,61,45],color:'rgba(60,35,29,.37)'},
+ warped:{line:[[145,26],[163,49],[144,86],[133,145],[151,212]],panel:[[70,99],[92,101],[100,130],[89,159],[70,150]],wet:[126,196,39,49],color:'rgba(32,26,21,.33)'}
+};
 const maps=new Map();
 export function tailoring(id){
  if(maps.has(id))return maps.get(id);
@@ -185,6 +199,18 @@ export function tailoring(id){
   }
   ctx.restore();
  }
+ const history=repairs[id];
+ fade(...history.wet,history.color);
+ ctx.globalAlpha=.66;
+ poly(history.panel,history.color);
+ line(history.line,shadow,5.6);
+ line(history.line.map(([x,y])=>[x+2.2,y]),thread,1.5);
+ const patchEdge=[...history.panel,history.panel[0]];
+ line(patchEdge,shadow,3.2);
+ line(patchEdge,thread,1.35,[3,2]);
+ // Wider damp mottle carries from chest to lining without making the
+ // entire outfit uniformly brighter under the stock flashlight.
+ ctx.globalAlpha=1;
  // Grain and damp wear are baked and deterministic.
  const phase=rand()*6.28,paint=ctx.getImageData(0,0,256,256);
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){

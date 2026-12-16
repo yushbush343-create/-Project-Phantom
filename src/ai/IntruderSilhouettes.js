@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {batchDecor} from '../world/BatchDecor.js';
 import {COAT_STYLE} from './CoatStyles.js';
+import {appendShoulderGussets,fabricRoughness,garmentCrossSection} from './BlackthornFabric.js';
 import {tailoring} from './TailoredClothes.js';
 import {fitSleeveCuts} from './SleeveCuts.js';
 import {headCovering} from './HeadCoverings.js';
@@ -8,6 +9,7 @@ import {fitFootwear} from './Footwear.js';
 import {fitLegTailoring} from './LegTailoring.js';
 import {garmentSurface,wornSurface,mapWornGarment} from './WornSurfaces.js';
 
+import {GHOST_LOOKS} from './GhostLook.js';
 import {REFERENCE_BODY as specs} from './ReferenceBodies.js';
 const materials={};
 function mat(hex,roughness=.93){return materials[hex]??=new T.MeshStandardMaterial({color:hex,roughness,side:T.DoubleSide,
@@ -33,7 +35,7 @@ function easedRings(rings){
  }
  return [...out,rings.at(-1)];
 }
-function shell(s,i){
+function shell(s,id,i){
  const p=[],ix=[],c=[],uv=[],n=s.sides,stride=n+1,rings=easedRings(s.rings);
  for(const [row,[y,w,d,dz=0,dx=0]] of rings.entries()){
   for(let j=0;j<=n;j++){
@@ -42,11 +44,15 @@ function shell(s,i){
    const uneven=row===0?(i===3?.14*nx:i===9?.17*nx:.03*Math.cos(k*2.9+i)):0;
    // Pucker between the original stitch/rig lines; do not move attachment rows.
    const pressure=row%2?clothPressure[i]*Math.sin((k/n)*Math.PI*(i%3+2)+row*.72+i):0;
-   p.push(dx+(w*fold+pressure*.62)*pow(nx),y+uneven,dz+(d*fold+pressure)*pow(nz));
+   const h=(y-rings[0][0])/(rings.at(-1)[0]-rings[0][0]);
+   const tailored=garmentCrossSection(id,a,h);
+   p.push(dx+tailored.dx+(w*fold+pressure*.62+tailored.cut*.70)*pow(nx),
+    y+uneven,dz+tailored.dz+(d*fold+pressure+tailored.cut)*pow(nz));
    const weather=Math.sin(k*7.63+row*2.8+i)*.065;
    
    const shade=Math.max(.44,.83+.10*nz-.08*(row/rings.length)+.08*Math.cos(k*2.8+i)+weather);
-   c.push(shade,shade*.98,shade*.94);
+   const value=shade*tailored.shade;
+   c.push(value,value*.985,value*.975);
    uv.push((j+.5)/n,y/1.52);
    if(j<n&&row<rings.length-1){const a=row*stride+j,b=a+1;ix.push(a,b,a+stride,b,b+stride,a+stride);}
   }
@@ -54,7 +60,8 @@ function shell(s,i){
  const top=p.length/3,last=s.rings.at(-1);
  p.push(last[4]??0,last[0],last[3]??0);c.push(.66,.65,.62);uv.push(.5,last[0]/1.52);
  for(let k=0;k<n;k++)ix.push(top,top-stride+k,top-stride+k+1);
- const g=geometry(p,ix,c);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return g;
+ appendShoulderGussets(GHOST_LOOKS[i],s,p,ix,c,uv);
+ const g=geometry(p,ix,c);g.name='Blackthorn cut: '+id;g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return g;
 }
 function panels(s,style,id){
  const p=[],ix=[],c=[],pins=[],strips=[],rows=6,cols=5;
@@ -162,13 +169,17 @@ function hood(id){
  }
  batchDecor(h);h.add(headCovering(id));return h;
 }
+const fabricTints={
+ shroud:0xb8bec1,small:0xcabfae,heavy:0xbeb0af,rainwatch:0xb7c1b8,'night-porter':0xb6adb5,
+ groundskeeper:0xc1b59f,cinder:0xb6bcbc,stoop:0xb9bfb7,drifter:0xc2aea3,warped:0xb9b7ba
+};
 export function installIntruderSilhouettes(torso,neck){
  const models={};
  for(const [i,[id,s]] of Object.entries(specs).entries()){
   const details=sculpt(id),head=hood(id);
   details.name=s.name;details.visible=false;torso.add(details);
   head.name=s.name+' head';head.visible=false;neck.add(head);
-  models[id]={details,head,shell:shell(s,i),panels:panels(s,COAT_STYLE[id],id),color:0xd8d1c7,frayColor:s.color,name:s.name,surface:garmentSurface[id]};
+  models[id]={details,head,shell:shell(s,id,i),panels:panels(s,COAT_STYLE[id],id),color:fabricTints[id],frayColor:s.color,name:s.name,surface:garmentSurface[id]};
  }
  return models;
 }
@@ -187,6 +198,9 @@ export function fitIntruderSilhouette(ghost,look){
  model.head.position.y-=.02;
  model.head.position.z-=.12;
  parts.robe.material.color.setHex(model.color);
+ parts.robe.material.emissiveIntensity=.095;
+ parts.robe.material.roughness=fabricRoughness(look.id);
+ frayedHems.material.roughness=parts.robe.material.roughness;
  for(const [material,tex] of [[parts.robe.material,tailoring(look.id)],[frayedHems.material,wornSurface(model.surface)]]){
   const fresh=!material.map;
   material.map=tex;
@@ -196,7 +210,8 @@ export function fitIntruderSilhouette(ghost,look){
  fitSleeveCuts(look.id,parts.armRig);
  const sleeve=parts.armRig[0].shoulder.material;
  if(!sleeve.map)sleeve.needsUpdate=true;
- sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]);
+ sleeve.roughness=Math.min(1,parts.robe.material.roughness+.08);
+ sleeve.map=wornSurface(model.surface);sleeve.color.setHex(sleeves[look.id]).multiplyScalar(.83);
  fitLegTailoring(ghost,look.id);
  fitFootwear(ghost,look.id);
  parts.robe.geometry=model.shell;frayedHems.geometry=model.panels;

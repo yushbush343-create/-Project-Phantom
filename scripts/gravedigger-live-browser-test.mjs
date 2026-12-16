@@ -261,6 +261,7 @@ try {
   for(const [heading,pitch] of [[0,-.60],[.35,-.57],[-.26,-.60],[.52,-.67],[-.43,-.62],[0,-.55]]){
     await turn(heading,pitch);
     for(let n=0;n<3;n++){
+      if(await page.locator('#session-title').isVisible())break;
       await tap('#scan-button');
       const scan=await feedback();log({scan,heading});
       if(/evidence confirmed[\s\S]*ultraviolet trace/i.test(scan)){found=true;break;}

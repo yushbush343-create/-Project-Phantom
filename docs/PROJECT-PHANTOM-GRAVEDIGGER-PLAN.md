@@ -4,3 +4,5 @@ Clearance 4 Blackthorn case with starter gear and a distinct five-clue signature
 
 - Existing Wraith and Mimic retain the default runner trail. Gravedigger has its own near-porch region and tread texture using shared motion sampling.
 - Production build, distinct-signature tests and controlled Chromium passed. Actual motion, yard gating, wrong ordinary instrument, closed porch door, UV reveal, single credit and replay were verified. Full normal earned touch and native Tecno remain open.
+
+First earned touch entered the actual foyer with UV, but the Gravedigger hunted and caught the player before the damp trace formed. Added a bounded five-second initial passive patrol after manifestation, without changing any later hunt, safe-yard rule or other ghost. The revised controlled test exercised real tracking and UV confirmation before the first hunt, then verified hunting could still start afterward. Revised full touch is underway.

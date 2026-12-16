@@ -47,7 +47,7 @@ try{
     if(i>45&&i<54&&Math.abs(coatMotion.cross)>.04)backAfterTurn++;
     if(i>16&&i<57&&Math.abs(coatMotion.panels)>.04&&coatMotion.panels*a.footContacts.pump>0)clothMirrorsStance=true;
     for(const [j,joint] of parts.armRig.entries()){
-     if(['heavy','rainwatch','night-porter','small','stoop'].includes(a.appearance.id))continue;
+     if(['heavy','rainwatch','night-porter','small','stoop','drifter','groundskeeper'].includes(a.appearance.id))continue;
      minFlex=Math.min(minFlex,joint.elbow.rotation.x);maxFlex=Math.max(maxFlex,joint.elbow.rotation.x);
      joint.hand.getWorldPosition(vec);torso.worldToLocal(vec);
      minWrist=Math.min(minWrist,vec.x*(j===0?-1:1));

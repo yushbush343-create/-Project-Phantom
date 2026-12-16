@@ -992,6 +992,7 @@ export class GhostAI {
       joint.shoulder.rotation.set(swing*(guard?.42:.68)*style.arm-.12-(guard?.16*f.ease*style.guard:0)-f.drive*.13+hitch*side,
         side*(guard?.11*f.ease:0),side*(.23+.064*f.ease+.04*p.impact)+p.bank*.17);
       joint.elbow.rotation.set(.21+.54*Math.max(0,swing)+(guard?.51*f.ease*style.guard:.10*f.ease)+f.drive*.14+f.brake*.15,0,-side*.10);
+      joint.hand.position.z=-.011;
       joint.hand.rotation.set(-.07-swing*.07-(guard?.13*f.ease:0)+style.wrist,side*.07,-side*.06);
     });
     if(hunting){
@@ -1011,7 +1012,7 @@ export class GhostAI {
           {cadence:.91,span:.82,lift:.60,stance:1.40,limp:-.10,rise:1});
         placeBridgeHands(ghost,reach);
       }
-      if(['small','stoop','night-porter'].includes(look.id))holdLowHands(ghost,look.id);
+      if(['small','stoop','night-porter','drifter','groundskeeper'].includes(look.id))holdLowHands(ghost,look.id);
       placeGhostFeet(ghost,contacts,look,p);
     }
     this.group.userData.entranceFX.visible=false;

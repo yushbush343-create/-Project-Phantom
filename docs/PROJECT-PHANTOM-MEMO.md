@@ -1300,3 +1300,8 @@ Initial controlled Chromium tests: old build reproduced the blocked Echo sweep a
 
 - [x] A direct gaze can produce a collision-checked sidestep, never an advance toward the observer. Looking sharply away after a steady gaze can yield a short quick-step burst. Both use gaze, not flashlight power, and leave the regular hunt trigger and single Whispering record intact.
 - [x] Targeted controlled Chromium and ordinary no-rare gaze, evidence, hunt and replay tests passed. The web build passed. Twenty-nine rare pairs are complete; Poltergeist and Mimic remain. No new APK or physical Tecno verification.
+
+### Poltergeist rare-trait checkpoint
+
+- [x] After an actual furniture shove, the furniture can pull partly back along a collision-checked path. A different rare response can throw a loose prop after the shove, but only when there is a reachable prop. Neither grants scanner credit or creates another record.
+- [x] Controlled Chromium confirmed genuine movement, no patrol shove outside its allowed interaction, no duplicate evidence and clean replay. The existing broken-grid, aim, wall, ordinary scan and journal test and the production build passed. Thirty profiles completed; Mimic is last. No APK or native Tecno result yet.

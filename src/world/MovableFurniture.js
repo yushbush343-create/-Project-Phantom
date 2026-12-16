@@ -12,7 +12,7 @@ export class MovableFurniture {
     this.trace=new TraceSightline(game.house);
     this.origin=new THREE.Vector3();
     this.target=new THREE.Vector3();
-    this.ghostWait=0;
+    this.ghostWait=0;this.rareToss=0;
     this.keepClear=[
       [-.70,.70,4.96,6.65],[-2.98,-2.34,-3.75,-2.82],
       [2.68,3.52,-2.38,-1.51],[-3.96,-3.12,2.55,3.15],
@@ -36,7 +36,7 @@ export class MovableFurniture {
   }
 
   reset() {
-    this.ghostWait=0;
+    this.ghostWait=0;this.rareToss=0;
     for(const p of this.props) {
       p.x=0;p.z=0;p.move=null;p.wait=0;p.lastActor=null;
       this.sync(p,p.atRest);
@@ -127,6 +127,14 @@ export class MovableFurniture {
 
   update(dt) {
     this.ghostWait=Math.max(0,this.ghostWait-dt);
+    const s=this.game.session,a=this.game.ghostAI;
+    if(this.rareToss>0){
+      this.rareToss=Math.max(0,this.rareToss-dt);
+      if(this.rareToss===0&&s?.phase==="playing"&&a?.profileKey==="poltergeist"&&
+         ["patrol","investigate","hunt","search"].includes(a.state)&&s.rareDiaryActive("poltergeist",1)&&
+         this.game.looseProps?.ghostToss(a,true))
+        s.witnessRareDiary("poltergeist",1,a.group.position,"A loose object flies after the first shove.","rattle");
+    }
     for(const p of this.props){
       p.wait=Math.max(0,p.wait-dt);
       const m=p.move;if(!m)continue;
@@ -143,12 +151,21 @@ export class MovableFurniture {
           m.sounded=true;p.lastActor=m.actor;
           const b=p.bounds, sound=new THREE.Vector3((b[0]+b[1])/2,.4,(b[2]+b[3])/2);
           this.game.session.scrapeAt(sound,m.actor!=="walk");
+          if(m.actor==="poltergeist"&&s.rareDiaryActive("poltergeist",1)&&!this.rareToss)this.rareToss=.30;
           if(m.actor==="walk" || m.actor==="run" || m.actor==="pull")this.game.emitNoise(sound,m.actor==="run"?7:4.5);
           if(this.game.ghostAI)this.game.ghostAI.pathTimer=0;
         }
       }
       if(m.remaining<.00001 || blocked){
         p.move=null;p.wait=m.sounded ? (m.actor==="run"?.68:.93) : .12;
+        if(m.sounded&&m.actor==="poltergeist"&&s.rareDiaryActive("poltergeist",0)&&
+           this.canOccupy(p,p.x-m.dx*.05,p.z-m.dz*.05)){
+          const b=p.bounds,at=this.target.set((b[0]+b[1])/2,.4,(b[2]+b[3])/2);
+          if(s.witnessRareDiary("poltergeist",0,at,"The shoved furniture scrapes part of the way back.","rattle")){
+            p.wait=0;
+            this.start(p,-m.dx,-m.dz,.18,.31,"poltergeist-return");
+          }
+        }
       }
     }
   }

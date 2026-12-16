@@ -9,9 +9,9 @@ export const RARE_DIARY_TRAITS = {
     'Follows a dropped instrument to its landing spot, leaving other noises behind.',
     'If you stand still after attracting it, it can abandon the sound before reaching it.'
   ],
-  watcher: [
-    'Holding your gaze on it can make it take one short sideways step along a clear sightline.',
-    'When you look away after watching it, it can hold its old spot for a beat before breathing and moving.'
+  poltergeist: [
+    'Furniture it shoves can scrape part of the way back after the first movement.',
+    'A loose object can be thrown a beat after an actual furniture shove.'
   ],
   watcher: [
     'If you hold it within your gaze, it can sidestep rather than advance, even without a flashlight.',

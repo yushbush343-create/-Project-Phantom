@@ -11,7 +11,7 @@ try{
   const g=projectPhantom,a=g.ghostAI;g.stop();
   const root=a.group,arms=root.userData.parts.armRig, rows=[];
   for(const fps of [20,30,60])for(let i=0;i<10;i++){
-   const dt=1/fps;let bottom=Infinity;
+   const dt=1/fps;let bottom=Infinity,cuff=Infinity;
    a.setState('search');a.setAppearance(i);a.setProfile('revenant');a.setState('hunt');
    root.position.set(-.58,0,1.61);root.rotation.set(0,Math.PI,0);
    for(let f=0;f<Math.floor(fps*4.1);f++){
@@ -22,13 +22,16 @@ try{
     root.position.z-=Math.cos(root.rotation.y)*speed*dt;
     a.stateTime=t;a.updateGhostVisuals(dt,speed,turn);
     root.updateWorldMatrix(true,true);
-    for(const arm of arms)for(const m of [arm.shoulder,arm.lower]){
+    for(const arm of arms)for(const m of [arm.shoulder,arm.lower,arm.rag]){
      if(!m.visible||!arm.shoulder.visible)continue;
      const v=m.geometry.attributes.position,e=m.matrixWorld.elements;
-     for(let j=0;j<v.count;j++)bottom=Math.min(bottom,e[1]*v.getX(j)+e[5]*v.getY(j)+e[9]*v.getZ(j)+e[13]);
+     for(let j=0;j<v.count;j++){
+      const y=e[1]*v.getX(j)+e[5]*v.getY(j)+e[9]*v.getZ(j)+e[13];
+      if(m===arm.rag)cuff=Math.min(cuff,y);else bottom=Math.min(bottom,y);
+     }
     }
    }
-   rows.push({fps,id:a.appearance.id,bottom:Number.isFinite(bottom)?bottom:null});
+   rows.push({fps,id:a.appearance.id,bottom:Number.isFinite(bottom)?bottom:null,cuff:Number.isFinite(cuff)?cuff:null});
   }
   return rows;
  });
@@ -40,6 +43,10 @@ try{
    if(row.bottom!==null)assert.ok(row.bottom>=.0005,JSON.stringify({row,old:old[i]}));
   }
  }
+ if(process.env.REQUIRE_CUFFS){
+  assert.equal(out.filter(row=>row.cuff===null).length,3);
+  assert.ok(out.every(row=>row.cuff===null||row.cuff>=.0005),JSON.stringify(out));
+ }
  await writeFile(process.env.ART_OUT||'/tmp/phantom-sleeve-floor.json',JSON.stringify(out,null,2));
- console.log('Sleeve-floor minimum:',Math.min(...out.map(x=>x.bottom??10)));
+ console.log('Sleeve-floor minimum:',Math.min(...out.map(x=>x.bottom??10)),'Cuff-floor minimum:',Math.min(...out.map(x=>x.cuff??10)));
 }finally{await b.close();}

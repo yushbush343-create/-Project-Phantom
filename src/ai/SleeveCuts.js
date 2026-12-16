@@ -45,25 +45,32 @@ function detachFloorMesh(mesh){
  mesh.geometry=g;
  floorSleeves.set(mesh,{rest:g.attributes.position.array.slice(),pressed:false});
 }
+function useFloorMesh(m,base,canPress){
+ if(floorSleeves.has(m)){m.geometry.dispose();floorSleeves.delete(m);}
+ m.geometry=base;
+ if(canPress)detachFloorMesh(m);
+}
+export function fitCuffContact(mesh,base,canPress){
+ useFloorMesh(mesh,base,canPress);
+}
 export function fitSleeveCuts(id,arms){
  for(const [i,arm] of arms.entries()){
   const [upper,lower]=tailor(id,i===0?-1:1);
   for(const [m,base] of [[arm.shoulder,upper],[arm.lower,lower]]){
-   if(floorSleeves.has(m)){m.geometry.dispose();floorSleeves.delete(m);}
-   m.geometry=base;
-   if(id==='small'||id==='heavy')detachFloorMesh(m);
+   useFloorMesh(m,base,id==='small'||id==='heavy');
   }
  }
 }
 
 
-// Only the two grounded crawl/squat silhouettes need cloth contact. Compress
-// their underside against the floor without moving the hinge, wrist or hand.
+// Compress grounded fabric against the floor without moving the arm or wrist.
 export function pressFloorSleeves(arms){
- for(const a of arms)for(const m of [a.shoulder,a.lower]){
+ for(const a of arms)for(const m of [a.shoulder,a.lower,a.rag]){
   const data=floorSleeves.get(m);if(!data||!m.visible||!a.shoulder.visible)continue;
   m.updateWorldMatrix(true,false);
-  const e=m.matrixWorld.elements,ux=e[1],uy=e[5],uz=e[9];
+  const e=m.matrixWorld.elements;
+  if(m===a.rag&&e[13]>.36&&!data.pressed)continue;
+  const ux=e[1],uy=e[5],uz=e[9];
   const inv=1/Math.max(ux*ux+uy*uy+uz*uz,1e-6);
   const {rest}=data,target=m.geometry.attributes.position;
   let pressed=false;

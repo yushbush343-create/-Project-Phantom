@@ -1015,7 +1015,7 @@ export class GhostAI {
       }
       if(['small','stoop','night-porter','drifter','groundskeeper'].includes(look.id))holdLowHands(ghost,look.id);
       placeGhostFeet(ghost,contacts,look,p);
-      if(look.id==='small'||look.id==='heavy')pressFloorSleeves(armRig);
+      pressFloorSleeves(armRig);
     }
     this.group.userData.entranceFX.visible=false;
     this.group.userData.air.visible=false;

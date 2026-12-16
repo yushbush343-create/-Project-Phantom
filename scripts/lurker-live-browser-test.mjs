@@ -104,36 +104,36 @@ try {
   }
   assert.ok(lurker,'Lurker rolled in normal briefing');
   await tap('#begin-case');
-  stage='flashlight rack';log({stage});
-  await turn(-.83);await go(2.32);
-  await pickup('FLASHLIGHT',-1.59,.42);
+  // Use the same left rack approach as the field-tested Ashen route.
+  // The standard Spirit Box is a lower blue radio, two bays porchward
+  // from the EMF Reader. The flashlight reaction has its own controlled test.
   stage='Spirit Box rack';log({stage});
-  await turn(1.6);await go(3.55);
-  // The Spirit Box is the rectangular radio in the lower rack row, one
-  // bay toward the porch from the purple UV lens.
+  await turn(.83);await go(2.38);await turn(0);await back(1.36);
+  await go(.96);
   let spirit=false;
-  for(let n=0;n<5 && !spirit;n++){
-    for(const [heading,elevation] of [[1.55,-.04],[1.28,-.14],[1.72,-.06],[1.43,-.18],[1.88,.03],[1.93,-.18]]){
-      await turn(heading,elevation);
-      if((await prompt()).includes('PICK UP SPIRIT BOX')){
-        await tap('#interact-button');spirit=true;break;
-      }
+  for(const [heading,elevation] of [[1.56,-.12],[1.45,.02],[1.30,-.13],[1.72,-.11],[1.89,-.10],[1.56,.08],[1.56,-.28],[1.1,-.12],[2.08,-.12]]){
+    await turn(heading,elevation);
+    const status=await prompt();log({heading,elevation,status});
+    if(status.includes('PICK UP SPIRIT BOX')){
+      await tap('#interact-button');spirit=true;break;
     }
-    if(!spirit){await turn(1.37);await go(.48);}
   }
   assert.ok(spirit,'Spirit Box is collected from its visible rack prompt');
+  await snap('rack');
   stage='front door';log({stage});
-  await turn(0);await go(.74);
+  // Back to the equipment path, then walk along the frontage.
+  await turn(0);await back(.96);
+  await go(.69);await strafe(2.18,1);await back(.25);await strafe(.92,1);await go(.43);
   let open=false;
-  for(let n=0;n<12;n++){
+  for(let n=0;n<8;n++){
     if(await prompt()==='INTERACT'){
       await tap('#interact-button');
       if(await ui('#runtime-status')==='DOOR OPEN'){open=true;break;}
     }
-    await strafe(.21,1);
+    await strafe(.15,1);
   }
   assert.ok(open,'front door opens using visible prompt');
-  await alignRunner();await go(.72);await alignRunner();await go(.79);
+  await alignRunner();await go(.76);
   const entered=await elapsed(), enteredWall=Date.now();
   stage='foyer whisper';log({stage});
   let found=false, cue=false;
@@ -150,12 +150,13 @@ try {
     await uiTap(840,276);
     const scan=await feedback();
     log({scan,heading,elapsed:await elapsed()});
-    if(/evidence confirmed.*whispering/i.test(scan)){found=true;break;}
+    if(/evidence confirmed[\s\S]*whispering/i.test(scan)){found=true;break;}
     if(await page.locator('#session-title').isVisible())break;
   }
   assert.ok(cue,'passive breath has a visible cue');
   assert.ok(found,'Spirit Box confirms Whispering through ordinary touch');
   const elapsedAfterEntry=Number(((await elapsed())-entered).toFixed(1));
+  const timeToWhisper=Math.round((Date.now()-enteredWall)/1000);
   await snap('whisper');
   await uiTap(840,319);
   await snap('journal');
@@ -166,13 +167,14 @@ try {
   await page.locator('.entity-choice:enabled').filter({hasText:'The Lurker'}).tap();await tap('#submit-identification');
   assert.match(await ui('#session-title'),/case closed/i);
   await snap('case-closed');
+  if(process.env.LURKER_STATE_OUT)await ctx.storageState({path:process.env.LURKER_STATE_OUT});
   await tap('#replay-case');
   assert.deepEqual(await page.evaluate(()=>{
     const s=projectPhantom.session;
     return [s.found.size,s.activity.records.length,projectPhantom.ghostAI.lurkerRetreat];
   }),[0,0,null]);
   assert.deepEqual(errors,[]);
-  log({result:'PASS',elapsedAfterEntry,wallSeconds:Math.round((Date.now()-enteredWall)/1000),seededRank:!process.env.LURKER_STATE_IN});
+  log({result:'PASS',elapsedAfterEntry,wallSeconds:timeToWhisper,seededRank:!process.env.LURKER_STATE_IN});
   success=true;
 }catch(e){
   await snap('failure').catch(()=>{});

@@ -138,11 +138,12 @@ try {
   await page.waitForFunction(()=>window.projectPhantom);
   if(!process.env.RATTLER_STATE_IN){await tap('#menu-settings');await tap('[data-graphics-preset="performance"]');await tap('#hud-close');}
   let rattler=false;
-  for(let n=0;n<45;n++){
+  for(let n=0;n<96;n++){
     await tap('#menu-play');
     await page.locator('#begin-case').waitFor({state:'visible',timeout:16000});
-    rattler=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile==='rattler');
-    log({briefing:n+1,rattler});
+    const rolled=await page.evaluate(()=>projectPhantom.session.ghostCase.behaviorProfile);
+    rattler=rolled==='rattler';
+    log({briefing:n+1,rolled,rattler});
     if(rattler)break;
     await page.reload();await page.waitForFunction(()=>window.projectPhantom);
   }

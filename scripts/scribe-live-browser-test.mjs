@@ -173,9 +173,12 @@ try {
   await turn(0,-.15);await alignRunner();await go(.59);
   await alignRunner();await go(.57);
   const entered=await elapsed();
-  stage='visitor register';log({stage});await turn(2.04,-.36);
+  // Step toward the visible left console before aiming, rather than trying
+  // to read the physical register from across the entire living-room runner.
+  await turn(0,-.12);await strafe(.28,-1);await back(.42);
+  stage='visitor register';log({stage});await turn(2.27,-.38);await go(.18);
   let found=false;
-  for(const [heading,pitch,move] of [[2.04,-.36,0],[2.27,-.40,.10],[2.54,-.43,0],[2.82,-.36,.08],[3.02,-.39,0],[1.83,-.38,.10]]){
+  for(const [heading,pitch,move] of [[2.27,-.38,0],[2.54,-.43,0],[2.82,-.36,0],[2.04,-.38,0],[3.02,-.39,0],[1.83,-.38,0]]){
     await turn(heading,pitch);
     if(move)await go(move);
     for(let i=0;i<4;i++){

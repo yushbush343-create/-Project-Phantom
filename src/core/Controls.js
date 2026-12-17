@@ -42,11 +42,11 @@ export class Controls {
       // Bathroom privacy wall; the south-end passage remains clear.
       [-3.64,-3.46,3.2,5.5],
       [-6.45,-3.75,-4.25,-3.35],
-      [-6.55,-4.65,4.16,5.15],
-      [0.33,0.83,8.0,8.7]
+      [-6.55,-4.65,4.16,5.15]
     ];
     const houseScale = this.game.house?.group.scale.x || 1.2;
     this.colliders = this.colliders.map(([minX,maxX,minZ,maxZ]) => [minX*houseScale,maxX*houseScale,minZ*houseScale,maxZ*houseScale]);
+    // Outdoor equipment walls register their real rack bounds in Game.init.
     this.colliders.push(...this.game.house.wingColliders.map(bounds=>bounds.map(value=>value*houseScale)),...this.game.house.closetWalls);
     this.bind();
   }

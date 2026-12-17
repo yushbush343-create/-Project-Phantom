@@ -1,5 +1,6 @@
 // Local coordinates used by the renderer, player bounds and ghost navigation.
 export const HOUSE_SCALE = 1.2;
+export const YARD_GROUND_Y = -.25;
 export const REAR_WALL_Z = -7;
 export const WING_BACK = -11.25;
 export const WING_HALF = 6.35;

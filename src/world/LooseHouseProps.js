@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { TraceSightline } from "./TraceSightline.js";
 import { intersects } from "./WalkInClosets.js";
-import { HOUSE_SCALE,inHouse,PLAY_REAR_LIMIT } from "./BlackthornLayout.js";
+import { HOUSE_SCALE,YARD_GROUND_Y,inHouse,PLAY_REAR_LIMIT } from "./BlackthornLayout.js";
 
 export class LooseHouseProps {
   constructor(game,definitions){
@@ -9,7 +9,16 @@ export class LooseHouseProps {
     this.object=new THREE.Vector3();this.origin=new THREE.Vector3();this.target=new THREE.Vector3();
     this.look=new THREE.Vector3();this.last=game.camera.position.clone();
     this.held=null;this.jobs=new Map();this.swings=new Map();
-    this.fixedSurfaces=[{bounds:[-6.55,-4.65,4.16,5.15].map(v=>v*HOUSE_SCALE),height:.56*HOUSE_SCALE},{bounds:[-6.45,-3.75,-4.25,-3.35].map(v=>v*HOUSE_SCALE),height:.99*HOUSE_SCALE}];
+    this.meshBounds=new THREE.Box3();
+    const scale=this.root.scale.x;
+    const bodies=new Map(game.furniture.props.map(p=>[p.mesh,p]));
+    this.terrain={height:YARD_GROUND_Y};
+    this.surfaces=game.house.propSurfaces.map(s=>{
+      const owner=bodies.get(s.owner);
+      const solid=s.solid?.map(v=>v*scale);
+      const collider=owner?.bounds??(solid&&game.controls.colliders.find(b=>b.every((v,i)=>v===solid[i])));
+      return {...s,owner,collider,bounds:s.bounds.map(v=>v*scale),height:s.height*scale};
+    });
     this.props=definitions.map(def=>{
       const {mesh}=def;
       const prop={...def,parent:mesh.parent,at:mesh.position.clone(),rotation:mesh.quaternion.clone(),scale:mesh.scale.clone(),unhooked:false,restUntil:0};
@@ -28,25 +37,35 @@ export class LooseHouseProps {
     for(let n=mesh;n;n=n.parent)if(n===this.held?.mesh)return true;
     return false;
   }
-  freeAt(x,z,r,allowSupport=false,ignored=null){
+  freeAt(x,z,r,ignored=null){
     if(Math.abs(x)+r>9.28 || z-r<PLAY_REAR_LIMIT || z+r>14.85)return false;
-    return !this.game.controls.colliders.some(b=>b!==ignored && intersects(b,x,z,r) &&
-      !(allowSupport && this.game.furniture.props.some(p=>p.bounds===b && p.support!=null &&
-        x-r>b[0] && x+r<b[1] && z-r>b[2] && z+r<b[3])));
+    return !this.game.controls.colliders.some(b=>b!==ignored && intersects(b,x,z,r));
   }
-  heightAt(x,z,r){
-    let y=0;
-    for(const p of this.game.furniture.props){
-      if(p.support==null)continue;
-      const b=p.bounds;
-      if(x-r>b[0] && x+r<b[1] && z-r>b[2] && z+r<b[3])y=Math.max(y,p.support*HOUSE_SCALE);
+  surfaceAt(x,z,r=0,ceiling=Infinity,baseOnly=false){
+    let best=this.terrain;
+    for(const s of this.surfaces){
+      if(s.height<=best.height || (!s.base&&(baseOnly||s.height>ceiling)))continue;
+      const [a,b,c,d]=s.bounds,dx=s.owner?.x??0,dz=s.owner?.z??0;
+      // Ordinary floors can meet beneath one prop; tabletops need to hold its footprint.
+      const margin=s.base?0:r;
+      if(x-margin>=a+dx && x+margin<=b+dx && z-margin>=c+dz && z+margin<=d+dz)best=s;
     }
-    for(const s of this.fixedSurfaces)if(intersects(s.bounds,x,z,r))y=Math.max(y,s.height);
-    return y;
+    return best;
   }
-  attachToSupport(p,x,y,z){
-    const s=this.game.furniture.props.find(q=>q.support!=null && Math.abs(q.support*HOUSE_SCALE+p.baseFloor*HOUSE_SCALE-y)<.025 && intersects(q.bounds,x,z,0));
-    s?.mesh.attach(p.mesh);
+  bottomOf(mesh){
+    return this.meshBounds.setFromObject(mesh,true).min.y;
+  }
+  detachToHouse(p){
+    this.root.attach(p.mesh);
+    p.mesh.quaternion.copy(p.rotation);
+    p.mesh.scale.copy(p.scale);
+  }
+  place(p,x,z,bottom){
+    this.target.set(x,bottom,z);
+    p.mesh.position.copy(this.root.worldToLocal(this.target));
+    // Work from the actual pose: thin frames turned flat and rolling props do not
+    // have the same bottom offset as their original authored upright bounds.
+    p.mesh.position.y+=(bottom+.002-this.bottomOf(p.mesh))/this.root.scale.y;
   }
   drop(){
     const p=this.held, camera=this.game.camera;
@@ -55,14 +74,14 @@ export class LooseHouseProps {
     const radius=p.radius*HOUSE_SCALE;
     for(const [distance,side] of [[.85,0],[1.12,0],[.72,.36],[.72,-.36],[.52,0]]){
       const x=eye.x+d.x*distance-d.z*side,z=eye.z+d.z*distance+d.x*side;
-      const y=this.heightAt(x,z,radius)+p.baseFloor*HOUSE_SCALE+.01;
-      this.target.set(x,y,z);
-      if(!this.freeAt(x,z,radius,true) || !this.trace.clear(eye,this.target))continue;
-      this.root.attach(p.mesh);p.mesh.position.copy(this.root.worldToLocal(this.target));
-      if(p.floorCloth)p.mesh.scale.divideScalar(.26);
-      p.mesh.quaternion.copy(p.rotation);
-      if(p.hanging)p.mesh.rotation.set(-Math.PI/2,p.mesh.rotation.y,0);
-      this.attachToSupport(p,x,y,z);
+      const surface=this.surfaceAt(x,z,radius,eye.y-.25);
+      const y=surface.height;
+      this.target.set(x,y+.05,z);
+      if(!this.freeAt(x,z,radius,surface.collider) || !this.trace.clear(eye,this.target))continue;
+      this.detachToHouse(p);
+      if(p.hanging)p.mesh.rotateX(-Math.PI/2);
+      this.place(p,x,z,y);
+      surface.owner?.mesh.attach(p.mesh);
       p.unhooked=true;this.held=null;
       this.game.session.scrapeAt(new THREE.Vector3(x,y,z));
       this.game.session.observePlacedProp?.(p.mesh);
@@ -91,7 +110,7 @@ export class LooseHouseProps {
     if(!p || p===this.held || this.jobs.has(p) || p.restUntil>this.game.elapsed)return false;
     const len=Math.hypot(dx,dz);if(len<.001)return false;
     const at=p.mesh.getWorldPosition(new THREE.Vector3());
-    const flatY=p.baseFloor*HOUSE_SCALE+.008;
+    const bottom=this.bottomOf(p.mesh);
     const radius=p.radius*HOUSE_SCALE;
     const to=at.clone();
     const support=this.game.furniture.props.find(q=>q.mesh===p.mesh.parent);
@@ -99,18 +118,17 @@ export class LooseHouseProps {
     for(let n=0;n<Math.ceil(distance/.045);n++){
       const x=to.x+dx/len*.045,z=to.z+dz/len*.045;
       this.target.set(x,at.y,z);
-      if(!this.freeAt(x,z,radius,false,support?.bounds) || !this.trace.clear(at,this.target))break;
+      if(!this.freeAt(x,z,radius,support?.bounds) || !this.trace.clear(at,this.target))break;
       to.copy(this.target);
     }
     if(to.distanceToSquared(at)<.006 && !detach)return false;
     if(!detach && p.hanging && !p.unhooked)return false;
-    if(detach){
-      this.swings.delete(p);p.mesh.quaternion.copy(p.rotation);
-      const y=this.heightAt(to.x,to.z,radius);
-      to.y=y+flatY;
-    }else if(at.y>flatY+.08)to.y=this.heightAt(to.x,to.z,radius)+flatY;
+    if(detach)this.swings.delete(p);
     this.root.attach(p.mesh);p.unhooked=true;
-    this.jobs.set(p,{at,to,age:0,duration:roll?.62:skitter?.36:gather?.55:detach?.42:air?.46:.24,arc:air?.36:0,detach,roll,gather,baseAngle:p.mesh.rotation.z});
+    if(detach)p.mesh.quaternion.copy(p.rotation);
+    this.jobs.set(p,{at,to,bottom,radius,age:0,
+      duration:roll?.62:skitter?.36:gather?.55:detach?.42:air?.46:.24,
+      arc:air?.36:0,detach,roll,gather,baseAngle:p.mesh.rotation.z});
     p.restUntil=this.game.elapsed+.94;
     this.game.session?.scrapeAt(at,gather?"gather":skitter?"rattle":roll?"threshold":(detach||air));
     if(!air&&!roll&&!skitter&&!gather)this.game.emitNoise(at,detach?5:3.5);
@@ -149,7 +167,8 @@ export class LooseHouseProps {
           }
           continue;
         }
-        if(this.object.y<.28 && Math.hypot(foot.x-this.object.x,foot.z-this.object.z)<p.radius+.31)
+        if(this.object.y<.25+this.surfaceAt(this.object.x,this.object.z,0,Infinity,true).height &&
+            Math.hypot(foot.x-this.object.x,foot.z-this.object.z)<p.radius+.31)
           this.start(p,dx,dz,run?.54:.19,false,false);
       }
     }
@@ -163,12 +182,14 @@ export class LooseHouseProps {
       job.age+=dt;
       const t=Math.min(1,job.age/job.duration);
       const progress=job.roll ? t*(2-t) : job.gather ? t*t*(3-2*t) : t;
-      this.target.lerpVectors(job.at,job.to,progress);
-      this.target.y+=Math.sin(Math.PI*t)*job.arc;
-      p.mesh.position.copy(this.root.worldToLocal(this.target));
+      const x=THREE.MathUtils.lerp(job.at.x,job.to.x,progress),z=THREE.MathUtils.lerp(job.at.z,job.to.z,progress);
+      const surface=this.surfaceAt(job.to.x,job.to.z,job.radius,job.bottom+.08);
+      const floor=this.surfaceAt(x,z,0,Infinity,true).height;
+      const bottom=Math.max(floor,THREE.MathUtils.lerp(job.bottom,surface.height,progress)+Math.sin(Math.PI*t)*job.arc);
       if(job.roll)p.mesh.rotation.z=job.baseAngle+(job.at.x-job.to.x)*progress/Math.max(.08,p.baseFloor*HOUSE_SCALE);
       if(job.detach)p.mesh.rotation.x=-Math.PI*.5*t;
-      if(t===1){this.jobs.delete(p);this.attachToSupport(p,job.to.x,job.to.y,job.to.z);}
+      this.place(p,x,z,bottom);
+      if(t===1){this.jobs.delete(p);surface.owner?.mesh.attach(p.mesh);}
     }
   }
 }

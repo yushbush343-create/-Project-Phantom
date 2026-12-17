@@ -10,7 +10,7 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   const addBox=(w,h,d,material,x,y,z,target=architecture)=>box(w,h,d,material,x,y,z,target);
   const span=REAR_WALL_Z-WING_BACK, mid=(REAR_WALL_Z+WING_BACK)/2;
   const w=2*WING_HALF+.22;
-  addBox(w,.22,span,mat.floor,0,-.11,mid).name="RearWingFloor";
+  props.surface(addBox(w,.22,span,mat.floor,0,-.11,mid),{base:true}).name="RearWingFloor";
   addBox(w-.05,.12,span,mat.ceiling,0,3.12,mid);
   for(const [a,b,c,d] of WING_WALLS)wall(b-a,3.1,d-c,(a+b)/2,1.55,(c+d)/2);
   box(w+.5,.24,span+.32,mat.roof,0,3.24,mid,roof).rotation.x=-.065;
@@ -70,7 +70,7 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   addBox(.25,.12,d-c+.08,mat.trim,0,2.40,(c+d)/2);
 
   const laundry=new THREE.Group(); laundry.name="BlackthornLaundry"; interior.add(laundry);
-  art.finish(box(5.53,.019,3.87,mat.tile,-3.21,.011,mid,laundry),5);
+  props.surface(art.finish(box(5.53,.019,3.87,mat.tile,-3.21,.011,mid,laundry),5),{base:true});
   art.panel(laundry,2,2.97,2.91,-2.69,1.48,WING_BACK+.118,0,"Peeling laundry plaster");
   art.panel(laundry,5,2.91,.94,-2.69,.48,WING_BACK+.124,0,"Laundry glazed dado");
   // Enamel sink and wringer cabinet against the rear wall. The aisle stays clear.
@@ -80,9 +80,11 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   box(.081,.27,.08,mat.metal,-2.48,1.04,-11.012,laundry);
   box(.08,.06,.16,mat.metal,-2.48,1.178,-10.96,laundry);
   box(1.73,.064,.33,mat.trim,-2.42,1.88,-10.945,laundry);
-  for(const [i,x] of [-2.93,-2.70,-2.41,-1.92].entries())
-    props.item("Laundry bottle",[box(.13,.19+(i%2)*.09,.16,i%2?mat.chalk:mat.rust,x,2.005,-10.92,laundry)]);
-  const washer=box(.71,.83,.58,mat.tile,-.73,.42,-10.76,laundry);
+  for(const [i,x] of [-2.93,-2.70,-2.41,-1.92].entries()){
+    const h=.19+(i%2)*.09;
+    props.item("Laundry bottle",[box(.13,h,.16,i%2?mat.chalk:mat.rust,x,1.912+h/2,-10.92,laundry)]);
+  }
+  const washer=box(.71,.83,.58,mat.tile,-.73,.4355,-10.76,laundry);
   const drum=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.06,16),mat.dark);
   drum.rotation.x=Math.PI/2; drum.position.set(0,.015,.30);washer.add(drum);
   // Small transparent film attached to the movable washer, not a light or waypoint.
@@ -93,7 +95,8 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   washerCondensation.visible=false;
   washer.add(washerCondensation);
   const washerTop=box(.60,.048,.51,mat.chalk,-.73,.86,-10.76,laundry);
-  props.floor("Laundry washer",[washer,washerTop],[-1.12,-.35,-11.1,-10.44],[-.01,.08,0,.78],.885);
+  const washerBody=props.floor("Laundry washer",[washer,washerTop],[-1.12,-.35,-11.1,-10.44],[-.01,.08,0,.78]);
+  props.surface(washerTop,{owner:washerBody});
   for(const x of [-1.4,-1.19]) {
     props.item("Laundry cloth",[box(.13,.82,.055,mat.linen,x,1.52,-11.06,laundry)],{hanging:true});
     box(.19,.042,.058,mat.metal,x,1.89,-11.03,laundry);
@@ -104,7 +107,7 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   art.panel(sewing,3,3.55,2.91,2.36,1.48,WING_BACK+.118,0,"Sewing room striped wallpaper");
   props.item("Dress patterns",[art.panel(sewing,12,1.03,.59,2.39,1.77,-11.092,0,"Pinned dress patterns")],{hanging:true});
   const sewingTableStart=sewing.children.length;
-  box(1.65,.075,.62,mat.faded,2.42,.84,-10.71,sewing);
+  const sewingTop=box(1.65,.075,.62,mat.faded,2.42,.84,-10.71,sewing);
   for(const x of [1.68,3.16])box(.115,.83,.52,mat.board,x,.414,-10.71,sewing);
   const machineStart=sewing.children.length;
   box(.56,.14,.30,mat.dark,2.40,.947,-10.72,sewing);
@@ -117,12 +120,13 @@ export function addBlackthornWing(group,roof,box,wall,art,mat,props){
   for(const [i,x] of [1.87,1.99,2.10].entries())
     props.item("Spool",[box(.068,.16-i*.017,.09,i%2?mat.rust:mat.linen,x,.96,-10.73,sewing)]);
   const fabric=box(.41,.036,.34,mat.linen,2.94,.899,-10.65,sewing);fabric.rotation.y=.27;props.item("Sewing cloth",[fabric]);
-  props.floor("Sewing table",sewing.children.slice(sewingTableStart),[1.55,3.29,-11.08,-10.40],[-.32,.32,0,.66],.88);
+  const sewingBody=props.floor("Sewing table",sewing.children.slice(sewingTableStart),[1.55,3.29,-11.08,-10.40],[-.32,.32,0,.66]);
+  props.surface(sewingTop,{owner:sewingBody});
   const drawerStart=sewing.children.length;
   box(.81,1.12,.47,mat.board,.59,.57,-10.82,sewing);
   for(const y of [.29,.59,.89])box(.67,.21,.033,mat.faded,.59,y,-10.564,sewing);
 
-  props.floor("Sewing drawers",sewing.children.slice(drawerStart),[.18,1.00,-11.08,-10.58],[0,.23,0,.52],1.13);
+  props.floor("Sewing drawers",sewing.children.slice(drawerStart),[.18,1.00,-11.08,-10.58],[0,.23,0,.52]);
 
   // Painted fixture pools, not extra lights or shadow maps. Their texture fades to true alpha.
   const canvas=document.createElement("canvas"); canvas.width=canvas.height=64;

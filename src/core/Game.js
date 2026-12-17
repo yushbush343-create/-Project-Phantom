@@ -131,8 +131,9 @@ export class Game {
     const pickup=this.equipmentPickups.find(item=>item.userData.itemId===itemId);
     if(!pickup)return;
     const scale=this.house.group.scale.x||1.2;
-    pickup.position.set(this.camera.position.x/scale,0,this.camera.position.z/scale);
-    pickup.visible=true;
+    const {x,z}=this.camera.position;
+    const floor=this.looseProps.surfaceAt(x,z,0,Infinity,true).height;
+    this.equipmentStation.placeOnFloor(pickup,x/scale,floor/scale,z/scale);
     if(this.session?.rareDiaryActive("wraith",0))this.emitNoise(this.camera.position,6,"dropped-kit");
     this.ghostAI?.noticeDrifterDrop(this.camera.position);
     this.session?.observeKitPlaced(this.camera.position);

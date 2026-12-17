@@ -46,7 +46,7 @@ export function addFoyerLandmark(parent, box) {
   const x=0,z=0;
   box(.46,1.82,.25,walnut,x,1.02,z,set);
   box(.54,.15,.31,walnut,x,1.98,z,set);
-  box(.54,.15,.32,walnut,x,.16,z,set);
+  box(.54,.235,.32,walnut,x,.1175,z,set);
   box(.34,.62,.025,brass,x,.78,z+.14,set);
   box(.28,.56,.030,walnut,x,.78,z+.158,set);
   box(.018,.38,.015,brass,x,.83,z+.177,set);

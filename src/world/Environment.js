@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { YARD_GROUND_Y } from "./BlackthornLayout.js";
 
 export function createEnvironment(scene) {
   const group = new THREE.Group();
@@ -12,9 +13,9 @@ export function createEnvironment(scene) {
     m.position.set(x,y,z); group.add(m); return m;
   };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(120,120),groundMat);
-  ground.rotation.x=-Math.PI/2; ground.position.y=-0.25; group.add(ground);
+  ground.rotation.x=-Math.PI/2; ground.position.y=YARD_GROUND_Y; group.add(ground);
   // Cracked path and broken gate line the route toward the front steps.
-  addBox(3.4,0.08,16,asphaltMat,0,-0.18,14);
+  addBox(3.4,0.115,16,asphaltMat,0,YARD_GROUND_Y+.0575,14);
   for(let i=0;i<7;i++){
     const slab=addBox(2.7,0.045,1.25,i%2?wood:asphaltMat,(i%2?0.12:-0.1),-0.12,8.5+i*2.1);
     slab.rotation.y=(i%3-1)*0.025;
@@ -40,18 +41,19 @@ export function createEnvironment(scene) {
   const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
   for(let i=0;i<150;i++) {
     const side=i%2 ? 1 : -1;
-    dummy.position.set(side*(2.25+random()*6.6),-.06,7.8+random()*6.6);
+    dummy.position.set(side*(2.25+random()*6.6),YARD_GROUND_Y,7.8+random()*6.6);
     dummy.rotation.set((random()-.5)*.2,random()*Math.PI,(random()-.5)*.3);
     dummy.scale.set(.65+random()*.5,.55+random()*.9,.65+random()*.5);
+    dummy.position.y+=.17*dummy.scale.y;
     dummy.updateMatrix(); grass.setMatrixAt(i,dummy.matrix);
   }
   grass.instanceMatrix.needsUpdate=true; group.add(grass);
   // Mailbox and scattered yard debris give the property a lived-in history.
   const mailboxMat=new THREE.MeshStandardMaterial({color:0x343a38,roughness:0.8,metalness:0.25});
-  addBox(0.12,1.0,0.12,wood,-4.2,0.35,13.0);
+  addBox(0.12,1.0,0.12,wood,-4.2,.25,13.0);
   addBox(0.72,0.46,0.42,mailboxMat,-4.2,0.95,13.0);
-  addBox(0.5,0.025,0.32,deadGrass,3.6,-0.08,12.4);
-  addBox(0.38,0.03,0.25,wood,4.1,-0.07,12.0);
+  addBox(0.5,0.025,0.32,deadGrass,3.6,YARD_GROUND_Y+.0125,12.4);
+  addBox(0.38,0.03,0.25,wood,4.1,YARD_GROUND_Y+.015,12.0);
   // Sparse dead shrubs, each built from a few tapered low-poly stems.
   const shrubMat=new THREE.MeshStandardMaterial({color:0x343b31,roughness:1});
   for(const [x,z] of [[-5,9],[5,10],[-11,13],[11,12],[-8,23],[8,25]]){
@@ -66,7 +68,7 @@ export function createEnvironment(scene) {
   const branchMat=new THREE.MeshStandardMaterial({color:0x343632,roughness:1});
   for(const [x,z,h] of [[-13,2,5.8],[13,-2,6.5],[-15,18,5.2],[15,20,6.1],[-9,27,4.8],[10,31,5.5]]){
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.34,h,5),trunkMat);
-    trunk.position.set(x,h/2-0.22,z); group.add(trunk);
+    trunk.position.set(x,h/2-.25,z); group.add(trunk);
     for(let j=0;j<3;j++){
       const branch=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.11,h*0.43,4),branchMat);
       branch.position.set(x+(j-1)*0.75,h*0.73-0.22,z+(j%2?0.45:-0.35));

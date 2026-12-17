@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { batchDecor } from './BatchDecor.js';
 import { addEquipmentConstruction, addEquipmentStructure, equipmentFinish, makeEquipmentFaceplate } from './EquipmentArt.js';
 
+const SHELF_TOP=.415;
 const C = { wood:0x554638, woodDark:0x302b25, metal:0x343b3a, rust:0x76513d, paper:0xb8aa8c, label:0xd2c6a8, amber:0xd39a4f, green:0x8ac59b, glass:0x9dc7d4, black:0x151c1c, leather:0x51483b };
 
 export const EQUIPMENT_BAYS = Object.freeze([
@@ -74,14 +75,15 @@ function makePickup(bay,houseGroup,flashlightPickup,m){
  pickup.name='EquipmentPickup-'+bay.id;const pickupPosition=transformBayPosition(bay,.62);pickup.position.set(pickupPosition.x,bay.y-.52,pickupPosition.z);pickup.rotation.y=pickupPosition.rotation;
  pickup.userData={interactionType:'equipment',itemId:bay.id,specialist:!bay.starter,stationBay:bay.wall,spawnPosition:pickup.position.clone()};
  const finish=equipmentFinish(bay.id,m);
- if(bay.id!=='flashlight'){
-  box(pickup,.72,.1,.52,m.shelf,0,.08,0);box(pickup,.72,.035,.06,m.rust,0,.15,.23);const device=new THREE.Group();device.name="PickupToolModel";buildTool(device,bay.id,finish);pickup.add(device);
-  const target=new THREE.Mesh(new THREE.SphereGeometry(.46,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));target.position.set(0,.92,.02);pickup.add(target);
- }else{
-  const target=pickup.children.find(child=>child.geometry?.type==='SphereGeometry');if(target)target.position.set(0,.86,.02);
-  for(const old of [...pickup.children])if(old.geometry?.type==='CylinderGeometry')pickup.remove(old);
-  const device=new THREE.Group();device.name='PickupToolModel';pickup.add(device);
+ const target=bay.id==='flashlight'
+  ?pickup.children.find(child=>child.geometry?.type==='SphereGeometry')
+  :new THREE.Mesh(new THREE.SphereGeometry(.46,8,6),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+ if(target){
+  target.position.set(0,bay.id==='flashlight'?.86:.92,.02);pickup.add(target);
  }
+ if(bay.id==='flashlight')for(const old of [...pickup.children])if(old!==target)pickup.remove(old);
+ const model=new THREE.Group();model.name='PickupToolModel';pickup.add(model);
+ if(bay.id!=='flashlight')buildTool(model,bay.id,finish);
  const device=pickup.getObjectByName('PickupToolModel');
  const decorative=(mesh)=>{mesh.raycast=()=>{};return mesh;};
  const modeler={m:finish,box:(...args)=>decorative(box(device,...args)),cylinder:(...args)=>decorative(cylinder(device,...args))};
@@ -90,6 +92,13 @@ function makePickup(bay,houseGroup,flashlightPickup,m){
  const mark=makeEquipmentFaceplate(bay.id);if(mark)device.add(mark);
  // This small per-item batch preserves the separate pickup proxy and keeps
  // the exact same source silhouette in hand after cloning.
+ pickup.updateWorldMatrix(true,true);
+ const nativeBottom=(new THREE.Box3().setFromObject(device,true).min.y-pickup.getWorldPosition(new THREE.Vector3()).y)
+  /pickup.getWorldScale(new THREE.Vector3()).y;
+ device.position.y=SHELF_TOP-nativeBottom;
+ pickup.userData.rackModelY=device.position.y;
+ pickup.userData.rackTargetY=target?.position.y;
+ if(target)target.name="EquipmentPickupTarget";
  batchDecor(device);
  houseGroup.add(pickup);
  return pickup;
@@ -114,8 +123,12 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
   const plate=box(wall,2.4,.24,.045,m.metal,0,2.96,.14);plate.name=name==='instruments'?'INVESTIGATION INSTRUMENTS':'RECORDING & SPECIALIST';
   for(let i=0;i<4;i++){const led=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:i===0?C.amber:C.green}));led.position.set(-1.05+i*.7,2.96,.19);wall.add(led);}
  }
+ const mountSet=new THREE.Group();mountSet.name='FixedEquipmentShelves';group.add(mountSet);
  const pickups=EQUIPMENT_BAYS.map(bay=>{
   const pickup=makePickup(bay,houseGroup,flashlightPickup,m);
+  const mount=new THREE.Group();mount.position.copy(pickup.position);mount.rotation.y=pickup.rotation.y;mountSet.add(mount);
+  box(mount,.79,.072,.92,m.shelf,0,SHELF_TOP-.036,-.065);
+  for(const x of [-.28,.28])box(mount,.063,.19,.66,m.metal,x,SHELF_TOP-.139,-.22);
   const texture=labelTexture(bay.label);
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(.72,.174),new THREE.MeshBasicMaterial({color:C.label,...(texture ? {map:texture} : {})}));
   const platePosition=transformBayPosition(bay,.78);plate.position.set(platePosition.x,bay.y-.31,platePosition.z);plate.rotation.y=platePosition.rotation;houseGroup.add(plate);pickup.userData.labelPlate=plate;
@@ -123,6 +136,7 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
   const pip=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:bay.starter?C.green:C.amber}));const pipPosition=transformBayPosition({...bay,x:bay.x+.3},.8);pip.position.set(pipPosition.x,bay.y-.31,pipPosition.z);houseGroup.add(pip);
   return pickup;
  });
+ batchDecor(mountSet);
  const flashlight=pickups.find(p=>p.userData.itemId==='flashlight');
  const routeMarker=new THREE.Group();routeMarker.name='FlashlightGuide';houseGroup.add(routeMarker);
  routeMarker.position.copy(flashlight.position);routeMarker.position.y+=1.02;routeMarker.rotation.y=flashlight.rotation.y;
@@ -145,8 +159,17 @@ export function createEquipmentStation({houseGroup,flashlightPickup}){
  const colliders=[[-6.29,-6.01,5.42,10.78],[6.01,6.29,5.42,10.78]];
  function setRunPurchases(runPurchases=[]){
   const purchased=new Set(Array.isArray(runPurchases)?runPurchases:[]);
-  for(const pickup of pickups){const bay=EQUIPMENT_BAYS.find(item=>item.id===pickup.userData.itemId);pickup.visible=Boolean(bay?.starter||purchased.has(bay?.id));if(pickup.userData.spawnPosition)pickup.position.copy(pickup.userData.spawnPosition);if(pickup.userData.labelPlate)pickup.userData.labelPlate.visible=pickup.visible;}
+  for(const pickup of pickups){const bay=EQUIPMENT_BAYS.find(item=>item.id===pickup.userData.itemId);pickup.visible=Boolean(bay?.starter||purchased.has(bay?.id));pickup.position.copy(pickup.userData.spawnPosition);
+    const model=pickup.getObjectByName("PickupToolModel");model.position.y=pickup.userData.rackModelY;
+    const target=pickup.getObjectByName("EquipmentPickupTarget");if(target)target.position.y=pickup.userData.rackTargetY;if(pickup.userData.labelPlate)pickup.userData.labelPlate.visible=pickup.visible;}
  }
  setRunPurchases([]);
- return {group,pickups,setRunPurchases,colliders,routeMarker};
+ function placeOnFloor(pickup,x,height,z){
+  const device=pickup.getObjectByName("PickupToolModel");
+  pickup.position.set(x,height+.002,z);
+  device.position.y=pickup.userData.rackModelY-SHELF_TOP;
+  const target=pickup.getObjectByName("EquipmentPickupTarget");if(target)target.position.y=.26;
+  pickup.visible=true;
+ }
+ return {group,pickups,setRunPurchases,placeOnFloor,colliders,routeMarker};
 }

@@ -24,9 +24,9 @@ export class MovableFurniture {
       const side=Math.sin(closet.group.rotation.y);
       this.keepClear.push(side<-.5?[a-(closet.outward?.94:.67),a+.08,c+.06,d-.06]:[a+.06,b-.06,d-.08,d+.67]);
     }
-    this.props=definitions.map(({mesh,bounds,travel,heavy=false,support=null})=>{
+    this.props=definitions.map(({mesh,bounds,travel,heavy=false})=>{
       const atRest=bounds.map(v=>v*this.scale);
-      const prop={mesh,support,atRest,bounds:[...atRest],travel:travel.map(v=>v*this.scale),heavy,
+      const prop={mesh,atRest,bounds:[...atRest],travel:travel.map(v=>v*this.scale),heavy,
         base:mesh.position.clone(),x:0,z:0,wait:0,move:null,lastActor:null};
       mesh.userData.interactionType="push-furniture";mesh.userData.prop=prop;
       game.controls.colliders.push(prop.bounds);
